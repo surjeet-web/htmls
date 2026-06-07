@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steel Works</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #080808;
+            --text: #f0ebe3;
+            --muted: #7a7570;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'DM Mono', monospace;
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: clamp(3.5rem, 9vw, 8rem);
+            line-height: 0.92;
+            letter-spacing: -0.04em;
+            text-transform: uppercase;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ─── Navigation ─── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2.5rem 3.5rem;
+            z-index: 100;
+        }
+
+        .nav-logo a {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .nav-items {
+            display: flex;
+            gap: 2.8rem;
+        }
+
+        .nav-items a {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-items a:hover {
+            opacity: 0.5;
+        }
+
+        /* ─── Preloader ─── */
+        .preloader-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 1000;
+            clip-path: inset(0% 0% 0% 0%);
+        }
+
+        .preloader {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--text);
+            transform: scaleX(0);
+            transform-origin: left center;
+            will-change: transform;
+        }
+
+        /* ─── Hero Section ─── */
+        .hero {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .intro-image {
+            position: absolute;
+            inset: 0;
+            transform-origin: center center;
+            will-change: transform;
+            overflow: hidden;
+            backface-visibility: hidden;
+        }
+
+        .hero-content {
+            position: absolute;
+            inset: 0;
+            padding: 9rem 3.5rem 3.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        .hero-content::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(8, 8, 8, 0.55) 0%,
+                rgba(8, 8, 8, 0.1) 40%,
+                transparent 60%
+            );
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .hero-header,
+        .hero-social {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-content a {
+            pointer-events: auto;
+        }
+
+        .hero-header {
+            max-width: 750px;
+        }
+
+        .hero-social {
+            display: flex;
+            gap: 2.8rem;
+        }
+
+        .hero-social a {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: opacity 0.3s ease;
+        }
+
+        .hero-social a:hover {
+            opacity: 0.5;
+        }
+
+        /* ─── Split Line Styles (injected by JS) ─── */
+        .line-wrap {
+            display: block;
+            overflow: hidden;
+        }
+
+        .line {
+            display: block;
+            will-change: transform;
+        }
+
+        /* ─── Film Grain ─── */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") repeat;
+            background-size: 180px;
+            opacity: 0.028;
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 1000px) {
+            nav {
+                padding: 1.8rem 2rem;
+            }
+
+            .nav-items {
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0.7rem;
+            }
+
+            .hero-content {
+                padding: 7rem 2rem 2.5rem;
+            }
+
+            .hero-header {
+                max-width: 100%;
+            }
+
+            .hero-social {
+                flex-wrap: wrap;
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Preloader -->
+    <div class="preloader-overlay">
+        <div class="preloader"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-logo">
+            <a href="#">Steel Works</a>
+        </div>
+        <div class="nav-items">
+            <a href="#">Projects</a>
+            <a href="#">Studio</a>
+            <a href="#">Journal</a>
+            <a href="#">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="intro-image">
+            <img src="https://picsum.photos/id/1040/1600/1000" alt="">
+        </div>
+        <div class="intro-image">
+            <img src="https://picsum.photos/id/1050/1600/1000" alt="">
+        </div>
+        <div class="intro-image hero-image">
+            <img src="https://picsum.photos/id/1059/1600/1000" alt="">
+        </div>
+        <div class="intro-image">
+            <img src="https://picsum.photos/id/1067/1600/1000" alt="">
+        </div>
+        <div class="intro-image">
+            <img src="https://picsum.photos/id/1069/1600/1000" alt="">
+        </div>
+
+        <div class="hero-content">
+            <div class="hero-header">
+                <h1>Architecture<br>of Tomorrow</h1>
+            </div>
+            <div class="hero-social">
+                <a href="#">hello@steelworks.co</a>
+                <a href="#">Instagram</a>
+                <a href="#">Behance</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- GSAP Core -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script>
+    /* ===========================================================
+       LINE SPLITTER
+       Replaces SplitText — wraps each visual line in a
+       clip-mask container so we can slide text up into view.
+       =========================================================== */
+    function splitIntoLines() {
+        const navLines = [];
+        const heroLines = [];
+        const socialLines = [];
+
+        function wrapLine(el) {
+            const w = document.createElement('span');
+            w.className = 'line-wrap';
+            const s = document.createElement('span');
+            s.className = 'line';
+            s.textContent = el.textContent;
+            w.appendChild(s);
+            el.textContent = '';
+            el.appendChild(w);
+            return s;
+        }
+
+        // Nav — logo + items (each link = one animatable line)
+        const logo = document.querySelector('.nav-logo a');
+        if (logo) navLines.push(wrapLine(logo));
+        document.querySelectorAll('.nav-items a').forEach(function (a) {
+            navLines.push(wrapLine(a));
+        });
+
+        // Hero headline — split on <br> tags
+        var h1 = document.querySelector('.hero-header h1');
+        if (h1) {
+            var parts = h1.innerHTML.split(/<br\s*\/?>/i);
+            h1.innerHTML = '';
+            parts.forEach(function (p) {
+                var w = document.createElement('span');
+                w.className = 'line-wrap';
+                var s = document.createElement('span');
+                s.className = 'line';
+                s.innerHTML = p.trim();
+                w.appendChild(s);
+                h1.appendChild(w);
+                heroLines.push(s);
+            });
+        }
+
+        // Social links (each link = one animatable line)
+        document.querySelectorAll('.hero-social a').forEach(function (a) {
+            socialLines.push(wrapLine(a));
+        });
+
+        return {
+            navLines: navLines,
+            heroLines: heroLines,
+            socialLines: socialLines,
+            all: navLines.concat(heroLines, socialLines)
+        };
+    }
+
+    /* ===========================================================
+       MAIN ANIMATION SEQUENCE
+       =========================================================== */
+    document.addEventListener('DOMContentLoaded', function () {
+
+        /* ── 1. Split all text into animatable lines ── */
+        var lines = splitIntoLines();
+
+        /* ── 2. Tuck every line below its mask ── */
+        gsap.set(lines.all, { y: '120%' });
+
+        /* ── 3. Layout constants ── */
+        var images    = gsap.utils.toArray('.intro-image');
+        var heroImg   = document.querySelector('.hero-image');
+        var vw        = window.innerWidth;
+        var scale     = 0.22;               // initial scale of each card
+        var gap       = 15;                 // px gap between cards
+        var sW        = vw * scale;         // visual width of one card
+        var rotations = [-12, -5, 0, 5, 12]; // hand-of-cards tilt
+
+        /* ── 4. Set every image to its off-screen starting state ── */
+        images.forEach(function (img, i) {
+            var cx = (i - 2) * (sW + gap);  // centered x within the row
+            var ox = cx - vw * 1.5;          // far off-screen left
+
+            gsap.set(img, {
+                scale: scale,
+                x: ox,
+                rotation: rotations[i],
+                borderRadius: 10,
+                zIndex: i === 2 ? 5 : 1
+            });
+
+            img.dataset.cx = cx;            // stash for the tween
+        });
+
+        /* ── 5. Build the master timeline ── */
+        var tl = gsap.timeline({ delay: 1 });
+
+        // ── Phase A : Preloader bar sweeps left → right ──
+        tl.to('.preloader', {
+            scaleX: 1,
+            duration: 0.8,
+            ease: 'power2.inOut'
+        });
+
+        // Flip origin so the next tween shrinks right → left
+        tl.set('.preloader', { transformOrigin: 'right center' });
+
+        tl.to('.preloader', {
+            scaleX: 0,
+            duration: 0.35,
+            ease: 'power3.inOut'
+        });
+
+        // ── Phase B : Overlay wipes upward off the screen ──
+        tl.to('.preloader-overlay', {
+            clipPath: 'inset(0% 0% 100% 0%)',
+            duration: 0.6,
+            ease: 'power3.inOut',
+            onComplete: function () {
+                this.targets()[0].style.display = 'none';
+            }
+        }, '-=0.12');
+
+        // ── Phase C : Five images cascade in from the left ──
+        tl.to(images, {
+            x: function (i, target) { return parseFloat(target.dataset.cx); },
+            duration: 0.9,
+            stagger: 0.07,
+            ease: 'power3.out'
+        }, '-=0.25');
+
+        // ── Phase D : Outer images fly off — hero fills viewport ──
+        var spread = '+=0.35';              // label-like pause after cascade
+
+        tl.to([images[0], images[1]], {
+            x: '-=' + (vw * 1.5),
+            opacity: 0,
+            duration: 0.7,
+            ease: 'power3.in'
+        }, spread);
+
+        tl.to([images[3], images[4]], {
+            x: '+=' + (vw * 1.5),
+            opacity: 0,
+            duration: 0.7,
+            ease: 'power3.in'
+        }, spread);
+
+        tl.to(heroImg, {
+            scale: 1,
+            x: 0,
+            rotation: 0,
+            borderRadius: 0,
+            duration: 0.85,
+            ease: 'power3.inOut'
+        }, spread);
+
+        // ── Phase E : Staggered text reveals ──
+        tl.to(lines.navLines, {
+            y: '0%',
+            duration: 0.55,
+            stagger: 0.06,
+            ease: 'power3.out'
+        }, '-=0.35');
+
+        tl.to(lines.heroLines, {
+            y: '0%',
+            duration: 0.65,
+            stagger: 0.1,
+            ease: 'power3.out'
+        }, '-=0.45');
+
+        tl.to(lines.socialLines, {
+            y: '0%',
+            duration: 0.5,
+            stagger: 0.06,
+            ease: 'power3.out'
+        }, '-=0.3');
+    });
+    </script>
+</body>
+</html>

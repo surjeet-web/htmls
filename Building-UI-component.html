@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Floating Editor Toolbar</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: #f5f5f7;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    padding: 60px 20px;
+    color: #111827;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .toolbar {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .ask-ai {
+    background: linear-gradient(180deg, #ff8fbe, #ff5fa2);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: filter 0.15s;
+  }
+
+  .ask-ai:hover {
+    filter: brightness(1.06);
+  }
+
+  .ask-ai:active {
+    filter: brightness(0.98);
+  }
+
+  .pill {
+    background: #f3f4f6;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 14px;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+    font-weight: 500;
+  }
+
+  .pill:hover {
+    background: #edeef0;
+  }
+
+  .chev {
+    font-size: 18px;
+    line-height: 1;
+    margin-left: 2px;
+    color: #9ca3af;
+    transform: translateY(-1px);
+  }
+
+  .size-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .size-wrap select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: none;
+    padding: 9px 26px 9px 14px;
+    font-size: 14px;
+    color: #374151;
+    cursor: pointer;
+    font-weight: 500;
+    border-radius: 999px;
+    background: #f3f4f6;
+  }
+
+  .size-wrap select:hover {
+    background: #edeef0;
+  }
+
+  .size-wrap select:focus {
+    outline: none;
+  }
+
+  .size-wrap .chev {
+    position: absolute;
+    right: 10px;
+    pointer-events: none;
+  }
+
+  .divider {
+    width: 1px;
+    height: 28px;
+    background: #e5e7eb;
+    margin: 0 4px;
+    flex-shrink: 0;
+  }
+
+  .color-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+  }
+
+  #colorBtn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #4a8bff;
+    border: 3px solid white;
+    box-shadow: 0 0 0 1.5px #e5e7eb;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.15s;
+  }
+
+  #colorBtn:hover {
+    box-shadow: 0 0 0 1.5px #d1d5db;
+    transform: scale(1.05);
+  }
+
+  #colorInput {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .format-group, .align-group {
+    display: flex;
+    background: #f3f4f6;
+    border-radius: 12px;
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .fmt, .align {
+    width: 34px;
+    height: 30px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #4b5563;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: background 0.15s, color 0.15s;
+    user-select: none;
+  }
+
+  .fmt:hover, .align:hover {
+    background: #e9eaed;
+    color: #111827;
+  }
+
+  .fmt.active {
+    background: white;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.1);
+    color: #111827;
+  }
+
+  .fmt b {
+    font-weight: 700;
+  }
+
+  .fmt i {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .fmt u {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .tooltip {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    color: #111827;
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.06);
+    border: 1px solid #f0f0f0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    font-weight: 500;
+    z-index: 10;
+  }
+
+  .fmt.active .tooltip {
+    opacity: 1;
+  }
+
+  .tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: white;
+  }
+
+  .ico {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 16px;
+  }
+
+  .ico span {
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+    width: 100%;
+    opacity: 0.9;
+  }
+
+  .ico span.short {
+    width: 11px;
+  }
+
+  .ico.center {
+    align-items: center;
+  }
+
+  .ico.right {
+    align-items: flex-end;
+  }
+
+  .editor-wrap {
+    margin-top: 48px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  #editor {
+    max-width: 720px;
+    width: 100%;
+    font-size: 17px;
+    color: #5a5a5a;
+    line-height: 1.8;
+    outline: none;
+    padding: 0 8px;
+    font-weight: 400;
+  }
+
+  #editor:focus {
+    color: #444;
+  }
+
+  .hl {
+    background: #e0f0ff;
+    color: #1a73e8;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-weight: 500;
+  }
+
+  @media (max-width: 768px) {
+    body {
+      padding: 32px 14px;
+    }
+    .toolbar {
+      gap: 6px;
+      padding: 6px;
+      border-radius: 16px;
+      max-width: 100%;
+    }
+    .divider {
+      display: none;
+    }
+    .ask-ai {
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+    .pill, .size-wrap select {
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+    .size-wrap select {
+      padding-right: 24px;
+    }
+    #editor {
+      font-size: 16px;
+      line-height: 1.7;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .toolbar {
+      justify-content: flex-start;
+    }
+    .format-group, .align-group {
+      order: 10;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="toolbar" role="toolbar" aria-label="Text formatting">
+      <button class="ask-ai" type="button">
+        <span>✦</span> Ask AI
+      </button>
+
+      <div class="divider"></div>
+
+      <button class="pill" type="button" aria-haspopup="listbox">
+        Inter · Regular <span class="chev">⌄</span>
+      </button>
+
+      <div class="size-wrap">
+        <select id="sizeSelect" aria-label="Font size">
+          <option>12px</option>
+          <option selected>14px</option>
+          <option>16px</option>
+          <option>18px</option>
+          <option>20px</option>
+          <option>24px</option>
+        </select>
+        <span class="chev">⌄</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="color-wrap">
+        <button id="colorBtn" type="button" aria-label="Text color"></button>
+        <input type="color" id="colorInput" value="#4a8bff" tabindex="-1">
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="format-group">
+        <button class="fmt active" data-cmd="bold" type="button" aria-label="Bold">
+          <b>B</b>
+          <div class="tooltip">Bold: ⌘ + B</div>
+        </button>
+        <button class="fmt" data-cmd="italic" type="button" aria-label="Italic">
+          <i>I</i>
+        </button>
+        <button class="fmt" data-cmd="underline" type="button" aria-label="Underline">
+          <u>U</u>
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="align-group">
+        <button class="align" data-align="left" type="button" aria-label="Align left">
+          <span class="ico">
+            <span></span>
+            <span class="short"></span>
+            <span></span>
+          </span>
+        </button>
+        <button class="align" data-align="center" type="button" aria-label="Align center">
+          <span class="ico center">
+            <span></span>
+            <span class="short"></span>
+            <span></span>
+          </span>
+        </button>
+        <button class="align" data-align="right" type="button" aria-label="Align right">
+          <span class="ico right">
+            <span></span>
+            <span class="short"></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div class="editor-wrap">
+      <div id="editor" contenteditable="true" spellcheck="false">Kree8 is led by a <span class="hl">passionate team Satya,</span> a brand strategist and creative mind, and Jay, a talented designer and developer. Together, we built Kree8 to deliver innovative design solutions tailored to each client's unique needs. Our vision is to help brands unlock their full potential through strategic, impactful, and visually stunning designs, while fostering long-lasting relationships built on trust and creativity.</div>
+    </div>
+  </div>
+
+<script>
+  const editor = document.getElementById('editor');
+  
+  // Formatting B/I/U
+  document.querySelectorAll('.fmt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cmd = btn.dataset.cmd;
+      document.execCommand(cmd, false, null);
+      btn.classList.toggle('active');
+      editor.focus();
+    });
+  });
+
+  // Alignment
+  document.querySelectorAll('.align').forEach(btn => {
+    btn.addEventListener('click', () => {
+      editor.style.textAlign = btn.dataset.align;
+      document.querySelectorAll('.align').forEach(b => b.style.color = '#4b5563');
+      btn.style.color = '#111827';
+      editor.focus();
+    });
+  });
+
+  // Font size
+  const sizeSelect = document.getElementById('sizeSelect');
+  sizeSelect.addEventListener('change', (e) => {
+    editor.style.fontSize = e.target.value;
+    editor.focus();
+  });
+
+  // Color picker
+  const colorBtn = document.getElementById('colorBtn');
+  const colorInput = document.getElementById('colorInput');
+  
+  colorBtn.addEventListener('click', () => {
+    colorInput.click();
+  });
+  
+  colorInput.addEventListener('input', (e) => {
+    const color = e.target.value;
+    colorBtn.style.background = color;
+    document.execCommand('foreColor', false, color);
+    editor.focus();
+  });
+
+  // Keep selection when clicking toolbar
+  document.querySelector('.toolbar').addEventListener('mousedown', (e) => {
+    if (e.target.tagName !== 'SELECT' && e.target.tagName !== 'INPUT') {
+      e.preventDefault();
+    }
+  });
+
+  // Initial focus
+  editor.addEventListener('click', () => {
+    // Hide bold tooltip after first interaction
+    setTimeout(() => {
+      document.querySelector('[data-cmd="bold"]').classList.remove('active');
+    }, 2000);
+  });
+</script>
+</body>
+</html>

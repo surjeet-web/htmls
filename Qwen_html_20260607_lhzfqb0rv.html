@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSAP Scroll Hero Recreation</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --color-bg: #f4f4f0;
+            --color-text: #1a1a1a;
+            --color-accent: #d63031; /* Warm red for revealer */
+            --color-light: #ffffff;
+            --font-main: 'Inter', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: var(--font-main);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        
+        h1, h3, p { text-transform: uppercase; font-weight: 900; line-height: 0.9; }
+        h1 { font-size: clamp(2rem, 8vw, 6rem); max-width: 80%; text-align: center; }
+        h3 { font-size: clamp(1.5rem, 4vw, 3rem); margin-bottom: 1rem; }
+        p { font-size: 1rem; font-weight: 700; max-width: 40ch; line-height: 1.4; text-transform: none; }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Shared absolute layer styling */
+        .hero-bg, .hero-content, .hero-revealer, .hero-images-wrapper {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Background starts zoomed in */
+        .hero-bg img { transform: scale(1.2); will-change: transform; }
+
+        /* Headline centered */
+        .hero-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-light);
+            z-index: 2;
+        }
+
+        /* Revealer: Hidden as thin line initially */
+        .hero-revealer {
+            background: var(--color-accent);
+            z-index: 3;
+            clip-path: inset(0 50% 0 50%); /* Invisible vertical line */
+            will-change: clip-path;
+        }
+
+        /* Images Wrapper: Starts scaled to 0 */
+        .hero-images-wrapper {
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: scale(0); /* Wrapper hidden, children animate individually */
+        }
+
+        .hero-image, .hero-outro-content {
+            position: absolute;
+            width: 60vw;
+            height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            clip-path: circle(0% at 50% 50%); /* Start collapsed */
+            will-change: clip-path, transform;
+        }
+
+        .hero-outro-content {
+            background: var(--color-accent);
+            color: var(--color-light);
+            z-index: 5;
+        }
+
+        /* Split halves styling (applied via JS) */
+        .hero-outro-left, .hero-outro-right {
+            position: absolute;
+            inset: 0;
+            width: 60vw;
+            height: 60vh;
+            background: var(--color-accent);
+            color: var(--color-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 6;
+            will-change: transform;
+        }
+        .hero-outro-left { clip-path: inset(0 50% 0 0); }
+        .hero-outro-right { clip-path: inset(0 0 0 50%); }
+
+        /* --- ABOUT SECTION --- */
+        .about {
+            position: relative;
+            min-height: 100vh;
+            background: var(--color-bg);
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Large margin provides scroll distance while hero is pinned */
+            margin-top: 700vh; 
+            padding: 4rem 2rem;
+        }
+
+        .about-content { text-align: center; }
+
+        @media (max-width: 768px) {
+            .hero-image, .hero-outro-content, .hero-outro-left, .hero-outro-right {
+                width: 90vw;
+                height: 50vh;
+            }
+            h1 { max-width: 95%; }
+            .about { margin-top: 500vh; } /* Less scroll distance on mobile */
+        }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <div class="hero-bg"><img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80" alt="Background"></div>
+        <div class="hero-content"><h1>Crafting Digital Experiences</h1></div>
+        <div class="hero-revealer"></div>
+        
+        <div class="hero-images-wrapper">
+            <div class="hero-image"><img src="https://images.unsplash.com/photo-1600607686527-6fb886090705?auto=format&fit=crop&w=1200&q=80" alt="Image 1"></div>
+            <div class="hero-image"><img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80" alt="Image 2"></div>
+            <div class="hero-image"><img src="https://images.unsplash.com/photo-1558655146-d09347e0b7a8?auto=format&fit=crop&w=1200&q=80" alt="Image 3"></div>
+            
+            <!-- Outro panel that gets cloned for the split -->
+            <div class="hero-outro-content"><h1>Let's Build Something Bold</h1></div>
+        </div>
+    </section>
+
+    <section class="about">
+        <div class="about-content">
+            <h3>About The Studio</h3>
+            <p>We create intentional, elegant digital ecosystems for brands that demand attention. Every pixel serves a purpose.</p>
+        </div>
+    </section>
+
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Smooth Scroll Setup
+            const lenis = new Lenis({ smooth: true });
+            lenis.on("scroll", ScrollTrigger.update);
+            gsap.ticker.add((time) => lenis.raf(time * 1000));
+            gsap.ticker.lagSmoothing(0);
+
+            // 2. DOM References
+            const hero = document.querySelector(".hero");
+            const bgImg = document.querySelector(".hero-bg img");
+            const headline = document.querySelector(".hero-content");
+            const revealer = document.querySelector(".hero-revealer");
+            const imagesWrapper = document.querySelector(".hero-images-wrapper");
+            const heroImages = document.querySelectorAll(".hero-image");
+            const outroOriginal = document.querySelector(".hero-outro-content");
+
+            // 3. Clone & Setup Outro Split
+            // Reset wrapper scale so children can animate independently
+            gsap.set(imagesWrapper, { scale: 1 }); 
+
+            const outroLeft = outroOriginal.cloneNode(true);
+            const outroRight = outroOriginal.cloneNode(true);
+            
+            outroLeft.classList.remove("hero-outro-content");
+            outroLeft.classList.add("hero-outro-left");
+            outroRight.classList.remove("hero-outro-content");
+            outroRight.classList.add("hero-outro-right");
+
+            // Insert clones into hero (not inside wrapper so they aren't affected by wrapper scale)
+            hero.appendChild(outroLeft);
+            hero.appendChild(outroRight);
+
+            // Hide original after cloning
+            gsap.set(outroOriginal, { autoAlpha: 0 });
+
+            // 4. Master Timeline
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: hero,
+                    start: "top top",
+                    end: "+=700%", // 7 screens of scroll
+                    pin: true,
+                    pinSpacing: false, // Margin on .about handles spacing
+                    scrub: true,
+                    invalidateOnRefresh: true
+                }
+            });
+
+            // Phase Constants
+            const CASCADE_START = 0.4;
+            const STAGGER = 0.05;
+            const IMG_DURATION = 0.3;
+
+            // A. Background Zoom Out (0 → 0.5)
+            tl.to(bgImg, { scale: 1, ease: "power2.out" }, 0);
+
+            // B. Revealer Vertical Slit (0 → 0.2)
+            tl.to(revealer, { clipPath: "inset(0 50% 0 50%)", ease: "power2.inOut" }, 0);
+            // Note: We actually want it to OPEN vertically first, then widen.
+            // Correcting: Start as invisible line, grow to full height slit, then widen.
+            // Initial CSS: inset(0 50% 0 50%) = invisible vertical line
+            // Step 1: Full height slit
+            tl.fromTo(revealer, 
+                { clipPath: "inset(50% 50% 50% 50%)" }, 
+                { clipPath: "inset(0 50% 0 50%)", duration: 0.2, ease: "power2.inOut" }, 
+                0
+            );
+
+            // C. Revealer Horizontal Wipe (0.2 → 0.5)
+            tl.to(revealer, { clipPath: "inset(0 0% 0 0%)", ease: "power2.inOut" }, 0.2);
+
+            // D. Image Cascade (0.4+)
+            heroImages.forEach((img, i) => {
+                tl.to(img, {
+                    clipPath: "circle(150% at 50% 50%)",
+                    scale: 1,
+                    duration: IMG_DURATION,
+                    ease: "power3.out"
+                }, CASCADE_START + (i * STAGGER));
+            });
+
+            // E. Outro Panel Entry (after last image)
+            const outroEntryTime = CASCADE_START + (heroImages.length * STAGGER) + (STAGGER / 2);
+            // Animate the LEFT clone as proxy for entry (both are stacked)
+            // Actually, since both clones are identical and stacked, we can just scale one visually
+            // But to keep it simple: animate the original's clip before hiding, OR animate clones from scale 0
+            // Better approach: Set clones to scale 0 initially, animate them up together
+            gsap.set([outroLeft, outroRight], { scale: 0 });
+            
+            tl.to([outroLeft, outroRight], {
+                scale: 1,
+                duration: IMG_DURATION,
+                ease: "back.out(1.7)"
+            }, outroEntryTime);
+
+            // F. Scene Clear at 0.7
+            const CLEAR_POINT = 0.7;
+            
+            // Instant snap hide
+            tl.set([bgImg, headline, revealer, ...heroImages], { autoAlpha: 0 }, CLEAR_POINT);
+            tl.set(hero, { backgroundColor: "transparent" }, CLEAR_POINT);
+
+            // G. Split Animation (0.7 → 1.0)
+            tl.to(outroLeft, { xPercent: -100, ease: "power3.inOut" }, CLEAR_POINT);
+            tl.to(outroRight, { xPercent: 100, ease: "power3.inOut" }, CLEAR_POINT);
+        });
+    </script>
+</body>
+</html>

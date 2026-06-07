@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiver — Interactive ASCII Equalizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#040a06;--surface:#081610;--accent:#04C997;
+    --accent-dim:#036b4f;--accent-bright:#3dffc4;
+    --text-muted:#0a4a35;
+    --glow:rgba(4,201,151,.3);--glow-s:rgba(4,201,151,.55);
+  }
+  body{
+    background:var(--bg);color:var(--accent);
+    font-family:'Fira Code',monospace;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;position:relative;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;
+    background:radial-gradient(ellipse at 35% 45%,rgba(4,201,151,.04) 0%,transparent 50%),
+               radial-gradient(ellipse at 65% 55%,rgba(4,201,151,.02) 0%,transparent 40%);
+    pointer-events:none;z-index:0;
+  }
+  body::after{
+    content:'';position:fixed;inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
+    opacity:.025;pointer-events:none;z-index:0;
+  }
+  .container{position:relative;z-index:1;text-align:center;padding:20px}
+  .title{
+    font-family:'Space Mono',monospace;font-size:22px;font-weight:700;
+    letter-spacing:.8em;padding-left:.8em;color:var(--accent);
+    text-shadow:0 0 20px var(--glow),0 0 40px rgba(4,201,151,.15);
+    margin-bottom:4px;opacity:0;animation:fadeDown .8s ease forwards;
+  }
+  .subtitle{
+    font-size:10px;font-weight:300;letter-spacing:.25em;
+    color:var(--text-muted);margin-bottom:24px;
+    opacity:0;animation:fadeDown .8s ease .15s forwards;
+  }
+  .stage-wrap{
+    position:relative;display:inline-block;
+    opacity:0;animation:fadeUp 1s ease .3s forwards;overflow:hidden;
+  }
+  .stage-wrap::before{
+    content:'';position:absolute;inset:-2px;
+    border:1px solid var(--accent-dim);opacity:.3;pointer-events:none;
+  }
+  .scanline{
+    position:absolute;left:0;right:0;height:2px;
+    background:var(--glow);opacity:.06;pointer-events:none;
+    animation:scanline 4s linear infinite;z-index:2;
+  }
+  #stage{
+    font-family:'Fira Code',monospace;font-size:12.5px;line-height:1.15;
+    white-space:pre;color:var(--accent);margin:0;letter-spacing:0;
+    font-variant-ligatures:none;font-feature-settings:"liga" 0;
+    text-shadow:0 0 6px var(--glow),0 0 15px rgba(4,201,151,.12);
+    cursor:crosshair;user-select:none;
+    transition:text-shadow .3s ease;
+    animation:breathe 5s ease-in-out infinite;
+  }
+  #stage:hover{text-shadow:0 0 10px var(--glow-s),0 0 25px var(--glow)}
+  .controls{
+    margin-top:20px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+    opacity:0;animation:fadeUp .8s ease .6s forwards;
+  }
+  .ctrl-btn{
+    font-family:'Fira Code',monospace;font-size:10px;font-weight:400;
+    letter-spacing:.1em;padding:6px 14px;background:0 0;
+    border:1px solid var(--accent-dim);color:var(--accent-dim);
+    cursor:pointer;transition:all .2s ease;text-transform:uppercase;
+    position:relative;overflow:hidden;
+  }
+  .ctrl-btn::before{
+    content:'';position:absolute;inset:0;background:var(--accent);
+    transform:scaleX(0);transform-origin:left;transition:transform .25s ease;z-index:-1;
+  }
+  .ctrl-btn:hover,.ctrl-btn.active{color:var(--bg);border-color:var(--accent);font-weight:600}
+  .ctrl-btn:hover::before,.ctrl-btn.active::before{transform:scaleX(1)}
+  .info{
+    margin-top:14px;font-size:9px;font-weight:300;
+    color:var(--text-muted);letter-spacing:.1em;
+    opacity:0;animation:fadeUp .6s ease .8s forwards;
+  }
+  .info kbd{
+    display:inline-block;padding:1px 5px;border:1px solid var(--text-muted);
+    margin:0 1px;font-family:'Fira Code',monospace;font-size:9px;color:var(--accent-dim);
+  }
+  .cursor-trail{
+    position:fixed;pointer-events:none;z-index:100;
+    font-family:'Fira Code',monospace;font-size:14px;
+    color:var(--accent-bright);text-shadow:0 0 8px var(--glow-s);
+    opacity:0;transition:opacity .3s;
+  }
+  .particle{
+    position:fixed;pointer-events:none;z-index:50;
+    font-family:'Fira Code',monospace;font-size:13px;
+    color:var(--accent);text-shadow:0 0 6px var(--glow);
+    animation:particleFly .9s ease-out forwards;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes scanline{0%{top:-2px}100%{top:100%}}
+  @keyframes breathe{0%,100%{opacity:.95}50%{opacity:1}}
+  @keyframes particleFly{
+    0%{opacity:1;transform:translate(0,0) scale(1)}
+    100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="title">QUIVER</div>
+  <div class="subtitle">interactive ascii equalizer</div>
+  <div class="stage-wrap">
+    <div class="scanline"></div>
+    <pre id="stage"></pre>
+  </div>
+  <div class="controls">
+    <button class="ctrl-btn active" data-mode="wave">wave</button>
+    <button class="ctrl-btn" data-mode="pulse">pulse</button>
+    <button class="ctrl-btn" data-mode="bounce">bounce</button>
+    <button class="ctrl-btn" data-mode="random">random</button>
+    <button class="ctrl-btn" data-mode="spectrum">spectrum</button>
+    <button class="ctrl-btn" data-mode="freeze">freeze</button>
+  </div>
+  <div class="info">
+    <kbd>1</kbd>&ndash;<kbd>6</kbd> modes &middot;
+    <kbd>+</kbd><kbd>&minus;</kbd> speed &middot;
+    <kbd>space</kbd> pause &middot;
+    hover to push &middot;
+    click to burst
+  </div>
+</div>
+
+<div class="cursor-trail" id="trail"></div>
+
+<script>
+(()=>{
+/* ─── constants ─── */
+const COLS=72, ROWS=32, REFLECT=3;
+const C={e:' ',l:'\u2591',m:'\u2592',d:'\u2593',f:'\u2588'}; // ░▒▓█
+
+/* ─── bar definitions (matched to SVG proportions) ─── */
+/* col, width, maxHeight, taper[left-skip per row from top] */
+const bars=[
+  {c:1, w:6, mH:14, t:[0]},           // left border
+  {c:8, w:8, mH:32, t:[4,2,0]},       // bar A — tallest, tapered top
+  {c:18,w:5, mH:25, t:[1,0]},         // bar B — tall
+  {c:24,w:2, mH:14, t:[0]},           // bar C — short
+  {c:32,w:2, mH:19, t:[0]},           // bar D — medium
+  {c:39,w:3, mH:22, t:[0]},           // bar E — medium-tall
+  {c:49,w:6, mH:31, t:[2,1,0]},       // bar F — very tall, tapered
+  {c:66,w:6, mH:19, t:[0]},           // right border
+];
+
+/* V-arrow (quiver arrow mark at bottom-center) */
+const AR={ctr:36, pk:10, bs:23, hw:7};
+
+/* ─── state ─── */
+let mode='wave', speed=1, paused=false, time=0;
+let mx=-1, mAct=false, bursts=[];
+let H=bars.map(b=>b.mH*.5), T=[...H], aT=0;
+
+const stage=document.getElementById('stage');
+const trail=document.getElementById('trail');
+const btns=document.querySelectorAll('.ctrl-btn');
+
+/* ─── update ─── */
+function update(dt){
+  if(paused) return;
+  time+=dt*speed; aT+=dt*speed;
+  bursts=bursts.filter(b=>{b.a+=dt;return b.a<1.5;});
+
+  bars.forEach((b,i)=>{
+    const cx=b.c+b.w/2, nx=cx/COLS;
+    let v;
+    switch(mode){
+      case'wave':
+        v=b.mH*(.4+.2*Math.sin(time*2.2+i*.9)+.15*Math.sin(time*3.7+nx*6)+.1*Math.cos(time*1.5+i*1.4));
+        break;
+      case'pulse':{
+        const d=Math.abs(nx-.5)*2;
+        v=b.mH*(.12+.72*Math.max(0,Math.sin(time*3.5-d*5)));
+        break;}
+      case'bounce':{
+        const p=.8+i*.2;
+        v=b.mH*(.08+.87*Math.pow(Math.abs(Math.sin((time/p)*Math.PI*2)),.7));
+        break;}
+      case'random':
+        if(Math.random()<.05*speed) T[i]=b.mH*(.1+Math.random()*.9);
+        v=T[i]; break;
+      case'spectrum':
+        v=b.mH*Math.max(.1,.5+.3*Math.sin(time*1.8+nx*4)+.2*Math.sin(time*4.2+nx*9)
+          +.15*Math.sin(time*7.1+nx*15)+.2*Math.sin(time*.5+nx*2)+.1*Math.sin(time*11+nx*20));
+        break;
+      default: v=H[i];
+    }
+    if(mAct){
+      const dx=Math.abs(cx-mx);
+      if(dx<12) v=Math.min(b.mH,v+b.mH*Math.pow(1-dx/12,1.5)*.45);
+    }
+    bursts.forEach(br=>{
+      const dx=Math.abs(cx-br.x);
+      if(dx<18) v+=b.mH*Math.sin(br.a*12-dx*.4)*Math.pow(Math.max(0,1-br.a/1.5),2)*.35;
+    });
+    T[i]=Math.max(1,Math.min(b.mH,v));
+  });
+  const lr=Math.min(1,dt*12);
+  for(let i=0;i<H.length;i++) H[i]+=(T[i]-H[i])*lr;
+}
+
+/* ─── render ─── */
+function render(){
+  const g=Array.from({length:ROWS},()=>Array(COLS).fill(C.e));
+
+  /* bars */
+  bars.forEach((b,i)=>{
+    const h=Math.round(H[i]), top=ROWS-h;
+    for(let r=Math.max(0,top);r<ROWS;r++){
+      const d=r-top, sk=d<b.t.length?b.t[d]:0;
+      const ch=d===0?C.l:d===1?C.m:d===2?C.d:C.f;
+      for(let x=b.c+sk;x<b.c+b.w&&x<COLS;x++) if(x>=0) g[r][x]=ch;
+    }
+  });
+
+  /* V-arrow */
+  const ap=Math.sin(aT*2)>.3, ac=ap?C.l:C.m;
+  for(let r=AR.pk;r<=Math.min(AR.bs,ROWS-1);r++){
+    const p=(

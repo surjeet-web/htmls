@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lava Lamp Simulation</title>
+    <style>
+        :root {
+            --glass-width: 200px;
+            --glass-height: 500px;
+            --base-width: 230px;
+            --base-height: 55px;
+            --cap-width: 200px;
+            --cap-height: 38px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #080810;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+        }
+
+        /* Ambient room glow behind the lamp */
+        .room-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 800px;
+            background: radial-gradient(ellipse at 50% 55%,
+                    rgba(255, 100, 40, 0.12) 0%,
+                    rgba(255, 70, 20, 0.06) 25%,
+                    rgba(200, 50, 20, 0.02) 50%,
+                    transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            animation: roomGlowPulse 6s ease-in-out infinite;
+        }
+
+        @keyframes roomGlowPulse {
+            0%,
+            100% {
+                opacity: 0.8;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .lamp-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 1;
+            filter: drop-shadow(0 20px 60px rgba(255, 80, 30, 0.25));
+        }
+
+        /* ---- CAP ---- */
+        .cap {
+            width: var(--cap-width);
+            height: var(--cap-height);
+            background:
+                radial-gradient(ellipse at 50% 20%, #6a6a75 0%, #3a3a44 40%, #2a2a33 70%, #1a1a24 100%);
+            border-radius: 50% 50% 8px 8px / 70% 70% 4px 4px;
+            position: relative;
+            z-index: 2;
+            margin-bottom: -3px;
+            box-shadow:
+                0 -2px 6px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .cap::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 15%;
+            width: 25%;
+            height: 30%;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* ---- CANVAS CONTAINER ---- */
+        .glass-container {
+            position: relative;
+            width: var(--glass-width);
+            height: var(--glass-height);
+            z-index: 1;
+            border-radius: 0 0 3px 3px;
+            box-shadow:
+                0 0 30px rgba(255, 120, 40, 0.18),
+                0 0 8px rgba(255, 100, 30, 0.1);
+        }
+
+        canvas {
+            display: block;
+            width: var(--glass-width);
+            height: var(--glass-height);
+            image-rendering: auto;
+        }
+
+        /* ---- BASE ---- */
+        .base {
+            width: var(--base-width);
+            height: var(--base-height);
+            background:
+                linear-gradient(180deg,
+                    #5a5a68 0%,
+                    #3e3e4a 8%,
+                    #2a2a35 20%,
+                    #1e1e28 40%,
+                    #2c2c38 55%,
+                    #1a1a24 70%,
+                    #252530 85%,
+                    #1a1a22 100%);
+            border-radius: 6px 6px 12px 12px;
+            position: relative;
+            z-index: 2;
+            margin-top: -2px;
+            box-shadow:
+                0 8px 20px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .base::before {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 12px;
+            right: 12px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 1px;
+            pointer-events: none;
+        }
+
+        .base::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 18px;
+            right: 18px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 1px;
+            pointer-events: none;
+        }
+
+        /* Subtle floor reflection */
+        .floor-reflection {
+            position: fixed;
+            bottom: calc(50% - 330px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 40px;
+            background: radial-gradient(ellipse at 50% 0%,
+                    rgba(255, 90, 30, 0.08) 0%,
+                    transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="room-glow"></div>
+    <div class="floor-reflection"></div>
+
+    <div class="lamp-wrapper">
+        <div class="cap"></div>
+        <div class="glass-container">
+            <canvas id="lavaCanvas"></canvas>
+        </div>
+        <div class="base"></div>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('lavaCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // High-DPI support
+            const CSS_WIDTH = 200;
+            const CSS_HEIGHT = 500;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2); // Cap at 2x for performance
+            const CANVAS_WIDTH = CSS_WIDTH * dpr;
+            const CANVAS_HEIGHT = CSS_HEIGHT * dpr;
+
+            canvas.width = CANVAS_WIDTH;
+            canvas.height = CANVAS_HEIGHT;
+            canvas.style.width = CSS_WIDTH + 'px';
+            canvas.style.height = CSS_HEIGHT + 'px';
+
+            ctx.scale(dpr, dpr);
+
+            // Glass shape parameters (in CSS pixels)
+            const GLASS_W = CSS_WIDTH;
+            const GLASS_H = CSS_HEIGHT;
+            const TOP_RADIUS = GLASS_W / 2; // 100px - semicircular top
+            const TOP_CENTER_X = GLASS_W / 2;
+            const TOP_CENTER_Y = TOP_RADIUS;
+
+            // Warm color palette for blobs
+            const WARM_COLORS = [
+                '#ff4500', '#ff5722', '#ff6347', '#ff7043',
+                '#e84393', '#fd79a8', '#e17055', '#d63031',
+                '#f0932b', '#eb4d4b', '#ff6b6b', '#ee5a24',
+                '#f368e0', '#ff7675', '#e66767'
+            ];
+
+            // Lighter versions for glow centers
+            function lightenColor(hex, amount) {
+                const num = parseInt(hex.slice(1), 16);
+                const r = Math.min(255, (num >> 16) + amount);
+                const g = Math.min(255, ((num >> 8) & 0x00ff) + amount);
+                const b = Math.min(255, (num & 0x0000ff) + amount);
+                return `rgb(${r},${g},${b})`;
+            }
+
+            function darkenColor(hex, amount) {
+                const num = parseInt(hex.slice(1), 16);
+                const r = Math.max(0, (num >> 16) - amount);
+                const g = Math.max(0, ((num >> 8) & 0x00ff) - amount);
+                const b = Math.max(0, (num & 0x0000ff) - amount);
+                return `rgb(${r},${g},${b})`;
+            }
+
+            // ---- BLOB CLASS ----
+            class Blob {
+                constructor(index) {
+                    this.id = index;
+                    this.baseRadius = 16 + Math.random() * 40; // radius 16-56px → diameter 32-112px
+                    this.effectiveRadius = this.baseRadius * 0.85;
+                    this.color = WARM_COLORS[Math.floor(Math.random() * WARM_COLORS.length)];
+                    this.lighterColor = lightenColor(this.color, 60);
+                    this.darkerColor = darkenColor(this.color, 50);
+
+                    // Vertical movement (sine wave)
+                    this.cycleDuration = 8 + Math.random() * 14; // 8-22 seconds
+                    this.phaseOffset = Math.random() * Math.PI * 2;
+                    this.verticalFrequency = (2 * Math.PI) / this.cycleDuration;
+
+                    // Horizontal drift
+                    this.driftAmplitude = 12 + Math.random() * 35; // px
+                    this.driftPeriod = 15 + Math.random() * 20; // 15-35 seconds
+                    this.driftFrequency = (2 * Math.PI) / this.driftPeriod;
+                    this.driftPhase = Math.random() * Math.PI * 2;
+
+                    // Morphing parameters
+                    this.morphFreqs = [
+                        2 + Math.random() * 2.5,
+                        3 + Math.random() * 3,
+                        4.5 + Math.random() * 2.5
+                    ];
+                    this.morphAmps = [
+                        0.12 + Math.random() * 0.22,
+                        0.08 + Math.random() * 0.16,
+                        0.05 + Math.random() * 0.12
+                    ];
+                    this.morphSpeeds = [
+                        0.3 + Math.random() * 0.6,
+                        0.35 + Math.random() * 0.7,
+                        0.25 + Math.random() * 0.5
+                    ];
+
+                    // Rotation
+                    this.rotationPeriod = 22 + Math.random() * 45; // 22-67 seconds
+                    this.rotationSpeed = (2 * Math.PI) / this.rotationPeriod;
+                    this.rotationPhase = Math.random() * Math.PI * 2;
+
+                    // Base X position (center area of glass)
+                    this.baseX = GLASS_W * 0.25 + Math.random() * GLASS_W * 0.5;
+
+                    // Current computed position
+                    this.x = this.baseX;
+                    this.y = GLASS_H * 0.3 + Math.random() * GLASS_H * 0.4;
+                    this.rotation = 0;
+
+                    // For collision response
+                    this.vx = 0;
+                    this.vy = 0;
+                }
+
+                update(time) {
+                    // Vertical position via sine wave (maps to 0-1 then to glass range)
+                    const vertSin = Math.sin(time * this.verticalFrequency + this.phaseOffset);
+                    const vertNorm = (vertSin + 1) / 2; // 0 to 1
+
+                    // Compute vertical range accounting for blob size and glass boundaries
+                    const minY = this.baseRadius + 8;
+                    const maxY = GLASS_H - this.baseRadius - 8;
+                    const vertRange = maxY - minY;
+
+                    // For the top curved region, further constrain
+                    const effectiveMaxY = Math.min(maxY, GLASS_H - this.baseRadius - 5);
+                    const effectiveMinY = Math.max(minY, TOP_RADIUS + this.baseRadius + 5);
+
+                    // Blend: mostly use full range but with awareness of top curve
+                    const blendedMinY = effectiveMinY;
+                    const blendedMaxY = effectiveMaxY;
+                    const blendedRange = blendedMaxY - blendedMinY;
+
+                    let targetY = blendedMinY + vertNorm * blendedRange;
+
+                    // Horizontal drift
+                    const driftX = this.driftAmplitude * Math.sin(time * this.driftFrequency + this.driftPhase);
+                    let targetX = this.baseX + driftX;
+
+                    // Small organic noise
+                    const noiseX = Math.sin(time * 1.7 + this.id * 3.1) * 2.5 +
+                        Math.cos(time * 2.3 + this.id * 1.7) * 2.0;
+                    const noiseY = Math.cos(time * 1.9 + this.id * 2.4) * 2.0 +
+                        Math.sin(time * 2.1 + this.id * 3.5) * 1.8;
+                    targetX += noiseX;
+                    targetY += noiseY;
+
+                    // Rotation
+                    this.rotation = time * this.rotationSpeed + this.rotationPhase;
+
+                    // Soft constraint: keep within glass boundaries
+                    // Rectangular zone (lower portion)
+                    if (targetY > TOP_RADIUS) {
+                        const halfWidth = GLASS_W / 2;
+                        const minX = this.effectiveRadius + 3;
+                        const maxX = GLASS_W - this.effectiveRadius - 3;
+                        targetX = Math.max(minX, Math.min(maxX, targetX));
+                        targetY = Math.max(TOP_RADIUS + this.effectiveRadius + 2, Math.min(GLASS_H - this
+                            .effectiveRadius - 3, targetY));
+                    }
+                    // Curved top zone
+                    if (targetY < TOP_RADIUS + this.effectiveRadius) {
+                        const dx = targetX - TOP_CENTER_X;
+                        const dy = targetY - TOP_CENTER_Y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const maxDist = TOP_RADIUS - this.effectiveRadius - 1;
+                        if (dist > maxDist && dist > 0) {
+                            const scale = maxDist / dist;
+                            targetX = TOP_CENTER_X + dx * scale;
+                            targetY = TOP_CENTER_Y + dy * scale;
+                        }
+                        // Also ensure Y isn't too high
+                        if (targetY < this.effectiveRadius + 2) {
+                            targetY = this.effectiveRadius + 2;
+                        }
+                    }
+
+                    // Smooth toward target (gentle spring)
+                    this.x += (targetX - this.x) * 0.35;
+                    this.y += (targetY - this.y) * 0.35;
+
+                    // Apply leftover velocity from collisions (damped)
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.vx *= 0.82;
+                    this.vy *= 0.82;
+                }
+
+                applyRepulsion(otherBlob, overlap, dx, dy, dist) {
+                    if (dist < 0.01) {
+                        dx = (Math.random() - 0.5) * 0.1;
+                        dy = (Math.random() - 0.5) * 0.1;
+                        dist = 1;
+                    }
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+                    const totalMass = this.effectiveRadius + otherBlob.effectiveRadius;
+                    const myShare = otherBlob.effectiveRadius / totalMass;
+                    const force = overlap * 0.45;
+                    this.vx -= nx * force * myShare;
+                    this.vy -= ny * force * myShare;
+                }
+            }
+
+            // ---- CREATE BLOBS ----
+            const NUM_BLOBS = 11;
+            const blobs = [];
+            for (let i = 0; i < NUM_BLOBS; i++) {
+                blobs.push(new Blob(i));
+            }
+
+            // ---- TINY PARTICLES (air bubbles / specks) ----
+            const NUM_PARTICLES = 3;
+            const particles = [];
+            for (let i = 0; i < NUM_PARTICLES; i++) {
+                particles.push({
+                    x: 30 + Math.random() * (GLASS_W - 60),
+                    y: 60 + Math.random() * (GLASS_H - 120),
+                    radius: 1.5 + Math.random() * 2.5,
+                    speedY: 0.08 + Math.random() * 0.2,
+                    speedX: 0.03 + Math.random() * 0.08,
+                    phase: Math.random() * Math.PI * 2,
+                    opacity: 0.25 + Math.random() * 0.35,
+                });
+            }
+
+            // ---- DRAW GLASS SHAPE PATH ----
+            function createGlassPath(ctx) {
+                ctx.beginPath();
+                // Bottom-left
+                ctx.moveTo(0, GLASS_H);
+                // Left side up to the top curve
+                ctx.lineTo(0, TOP_RADIUS);
+                // Top semicircle (from left to right, going through the top)
+                ctx.arc(TOP_CENTER_X, TOP_CENTER_Y, TOP_RADIUS, Math.PI, 0, true);
+                // Right side down
+                ctx.lineTo(GLASS_W, GLASS_H);
+                // Close across bottom
+                ctx.closePath();
+            }
+
+            // ---- DRAW ORGANIC BLOB SHAPE ----
+            function drawBlobShape(ctx, blob, time) {
+                const cx = blob.x;
+                const cy = blob.y;
+                const br = blob.baseRadius;
+                const numPoints = 36;
+
+                // Compute morph parameters
+                const mAmp1 = blob.morphAmps[0] * br;
+                const mAmp2 = blob.morphAmps[1] * br;
+                const mAmp3 = blob.morphAmps[2] * br;
+                const mFreq1 = blob.morphFreqs[0];
+                const mFreq2 = blob.morphFreqs[1];
+                const mFreq3 = blob.morphFreqs[2];
+                const mSpeed1 = blob.morphSpeeds[0];
+                const mSpeed2 = blob.morphSpeeds[1];
+                const mSpeed3 = blob.morphSpeeds[2];
+                const rot = blob.rotation;
+
+                // Check if blob is near the top curved ceiling - for squish effect
+                let topSquish = 0;
+                if (cy < TOP_RADIUS + br) {
+                    const distFromTopCenter = Math.sqrt((cx - TOP_CENTER_X) ** 2 + (cy - TOP_CENTER_Y) ** 2);
+                    const ceilingDist = TOP_RADIUS - distFromTopCenter;
+                    if (ceilingDist < br * 1.3 && ceilingDist > 0) {
+                        topSquish = Math.max(0, (1 - ceilingDist / (br * 1.3)) * 0.5);
+                    }
+                }
+
+                const points = [];
+                for (let i = 0; i < numPoints; i++) {
+                    const angle = (i / numPoints) * Math.PI * 2;
+                    const effectiveAngle = angle + rot;
+
+                    let r = br;
+                    r += mAmp1 * Math.sin(effectiveAngle * mFreq1 + time * mSpeed1);
+                    r += mAmp2 * Math.sin(effectiveAngle * mFreq2 + time * mSpeed2);
+                    r += mAmp3 * Math.cos(effectiveAngle * mFreq3 + time * mSpeed3);
+
+                    // Squish at top (flatten points pointing upward)
+                    if (topSquish > 0) {
+                        const upwardness = -Math.sin(effectiveAngle); // 1 for upward-pointing, -1 for downward
+                        if (upwardness > 0) {
+                            r -= r * upwardness * topSquish * 0.5;
+                        }
+                    }
+
+                    // Clamp radius
+                    r = Math.max(br * 0.5, Math.min(br * 1.55, r));
+
+                    const px = cx + Math.cos(effectiveAngle) * r;
+                    const py = cy + Math.sin(effectiveAngle) * r;
+                    points.push({ x: px, y: py });
+                }
+
+                // Draw the organic shape
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, points[0].y);
+
+                // Use quadratic bezier curves for smoothness
+                for (let i = 0; i < points.length; i++) {
+                    const curr = points[i];
+                    const next = points[(i + 1) % points.length];
+                    const midX = (curr.x + next.x) / 2;
+                    const midY = (curr.y + next.y) / 2;
+                    if (i === 0) {
+                        ctx.lineTo(midX, midY);
+                    }
+                    ctx.quadraticCurveTo(curr.x, curr.y, midX, midY);
+                }
+                ctx.closePath();
+            }
+
+            // ---- RENDER FRAME ----
+            function render(time) {
+                // time in seconds
+                const t = time * 0.001;
+
+                ctx.clearRect(0, 0, GLASS_W, GLASS_H);
+
+                // ---- 1. Draw glass background (liquid tint) ----
+                createGlassPath(ctx);
+                ctx.save();
+                ctx.clip();
+
+                // Subtle warm liquid gradient (warmer at bottom)
+                const liquidGrad = ctx.createLinearGradient(0, GLASS_H, 0, 0);
+                liquidGrad.addColorStop(0, 'rgba(255, 180, 100, 0.09)');
+                liquidGrad.addColorStop(0.3, 'rgba(255, 160, 80, 0.05)');
+                liquidGrad.addColorStop(0.7, 'rgba(255, 140, 60, 0.025)');
+                liquidGrad.addColorStop(1, 'rgba(255, 120, 50, 0.015)');
+                ctx.fillStyle = liquidGrad;
+                ctx.fillRect(0, 0, GLASS_W, GLASS_H);
+
+                // ---- 2. Sort blobs by Y for proper layering ----
+                const sortedBlobs = [...blobs].sort((a, b) => a.y - b.y);
+
+                // ---- 3. Draw glow behind each blob ----
+                for (const blob of sortedBlobs) {
+                    const glowRadius = blob.baseRadius * 1.8;
+                    const glowGrad = ctx.createRadialGradient(blob.x, blob.y, blob.baseRadius * 0.3,
+                        blob.x, blob.y, glowRadius);
+                    glowGrad.addColorStop(0, blob.color.replace(')', ', 0.35)').replace('rgb',
+                        'rgba').replace('#ff', 'rgba(').replace('#e8', 'rgba(').replace('#fd', 'rgba(')
+                        .replace('#d6', 'rgba(').replace('#e1', 'rgba(').replace('#f0', 'rgba(')
+                        .replace('#eb', 'rgba(').replace('#ee', 'rgba(').replace('#f3', 'rgba(')
+                        .replace('#ff', 'rgba('));
+
+                    // Simpler approach: use hexToRgba
+                    const rgbaGlow = hexToRgba(blob.color, 0.28);
+                    glowGrad.addColorStop(0, rgbaGlow);
+                    glowGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+                    ctx.fillStyle = glowGrad;
+                    ctx.beginPath();
+                    ctx.arc(blob.x, blob.y, glowRadius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // ---- 4. Draw each blob ----
+                for (const blob of sortedBlobs) {
+                    drawBlobShape(ctx, blob, t);
+
+                    // Radial gradient for 3D wax look
+                    const grad = ctx.createRadialGradient(
+                        blob.x - blob.baseRadius * 0.2,
+                        blob.y - blob.baseRadius * 0.3,
+                        blob.baseRadius * 0.1,
+                        blob.x,
+                        blob.y,
+                        blob.baseRadius * 1.05
+                    );
+                    grad.addColorStop(0, blob.lighterColor);
+                    grad.addColorStop(0.35, blob.color);
+                    grad.addColorStop(0.75, blob.color);
+                    grad.addColorStop(1, blob.darkerColor);
+
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+
+                    // Subtle inner highlight on blob
+                    const highlightGrad = ctx.createRadialGradient(
+                        blob.x - blob.baseRadius * 0.35,
+                        blob.y - blob.baseRadius * 0.4,
+                        blob.baseRadius * 0.05,
+                        blob.x,
+                        blob.y,
+                        blob.baseRadius * 0.9
+                    );
+                    highlightGrad.addColorStop(0, 'rgba(255,255,255,0.18)');
+                    highlightGrad.addColorStop(0.4, 'rgba(255,255,255,0.04)');
+                    highlightGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = highlightGrad;
+                    ctx.fill();
+                }
+
+                // ---- 5. Draw tiny particles ----
+                for (const p of particles) {
+                    p.y -= p.speedY;
+                    p.x += Math.sin(t * 0.7 + p.phase) * p.speedX;
+
+                    // Wrap around
+                    if (p.y < TOP_RADIUS + 5) p.y = GLASS_H - 20;
+                    if (p.y > GLASS_H - 10) p.y = TOP_RADIUS + 10;
+                    if (p.x < 8) p.x = GLASS_W - 8;
+                    if (p.x > GLASS_W - 8) p.x = 8;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255,220,180,${p.opacity})`;
+                    ctx.fill();
+
+                    // Tiny glow
+                    const pGlow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 3);
+                    pGlow.addColorStop(0, `rgba(255,200,150,${p.opacity * 0.6})`);
+                    pGlow.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = pGlow;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius * 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore(); // Remove clip
+
+                // ---- 6. Glass reflections (drawn on top of everything) ----
+                // Left highlight strip
+                const reflectGrad = ctx.createLinearGradient(0, 0, GLASS_W * 0.22, 0);
+                reflectGrad.addColorStop(0, 'rgba(255,255,255,0.22)');
+                reflectGrad.addColorStop(0.3, 'rgba(255,255,255,0.1)');
+                reflectGrad.addColorStop(0.7, 'rgba(255,255,255,0.02)');
+                reflectGrad.addColorStop(1, 'rgba(255,255,255,0)');
+
+                createGlassPath(ctx);
+                ctx.fillStyle = reflectGrad;
+                ctx.fill();
+
+                // Thin bright highlight line on left edge
+                ctx.save();
+                createGlassPath(ctx);
+                ctx.clip();
+                ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(5, GLASS_H - 5);
+                ctx.lineTo(5, TOP_RADIUS);
+                ctx.arc(TOP_CENTER_X, TOP_CENTER_Y, TOP_RADIUS - 5, Math.PI, Math.PI * 0.55, true);
+                ctx.stroke();
+
+                // Right subtle highlight
+                ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(GLASS_W - 6, GLASS_H - 5);
+                ctx.lineTo(GLASS_W - 6, TOP_RADIUS);
+                ctx.arc(TOP_CENTER_X, TOP_CENTER_Y, TOP_RADIUS - 6, 0, Math.PI * 0.45, false);
+                ctx.stroke();
+                ctx.restore();
+
+                // ---- 7. Glass outline ----
+                createGlassPath(ctx);
+                ctx.strokeStyle = 'rgba(200,200,215,0.35)';
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+
+                // Inner subtle outline
+                createGlassPath(ctx);
+                ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                ctx.lineWidth = 0.8;
+                ctx.setLineDash([8, 30]);
+                ctx.lineDashOffset = 12;
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // ---- 8. Bottom of glass subtle inner shadow ----
+                const bottomShadow = ctx.createLinearGradient(0, GLASS_H - 30, 0, GLASS_H);
+                bottomShadow.addColorStop(0, 'rgba(0,0,0,0)');
+                bottomShadow.addColorStop(1, 'rgba(0,0,0,0.25)');
+                ctx.fillStyle = bottomShadow;
+                ctx.fillRect(0, GLASS_H - 30, GLASS_W, 30);
+            }
+
+            // ---- COLLISION DETECTION ----
+            function handleCollisions() {
+                for (let i = 0; i < blobs.length; i++) {
+                    for (let j = i + 1; j < blobs.length; j++) {
+                        const a = blobs[i];
+                        const b = blobs[j];
+                        const dx = b.x - a.x;
+                        const dy = b.y - a.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const minDist = (a.effectiveRadius + b.effectiveRadius) * 0.85;
+
+                        if (dist < minDist && dist > 0.01) {
+                            const overlap = minDist - dist;
+                            a.applyRepulsion(b, overlap, -dx, -dy, dist);
+                            b.applyRepulsion(a, overlap, dx, dy, dist);
+                        }
+                    }
+                }
+            }
+
+            // ---- HEX TO RGBA HELPER ----
+            function hexToRgba(hex, alpha) {
+                const num = parseInt(hex.slice(1), 16);
+                const r = (num >> 16) & 255;
+                const g = (num >> 8) & 255;
+                const b = num & 255;
+                return `rgba(${r},${g},${b},${alpha})`;
+            }
+
+            // ---- ANIMATION LOOP ----
+            let lastTime = performance.now();
+
+            function animate(timestamp) {
+                const time = timestamp * 0.001; // seconds
+                const dt = Math.min((timestamp - lastTime) * 0.001, 0.1); // cap delta time
+                lastTime = timestamp;
+
+                // Update blobs
+                for (const blob of blobs) {
+                    blob.update(time);
+                }
+
+                // Handle collisions (multiple iterations for stability)
+                for (let iter = 0; iter < 3; iter++) {
+                    handleCollisions();
+                }
+
+                // Final boundary enforcement
+                for (const blob of blobs) {
+                    // Rectangular zone
+                    if (blob.y > TOP_RADIUS) {
+                        blob.x = Math.max(blob.effectiveRadius + 2, Math.min(GLASS_W - blob.effectiveRadius - 2, blob
+                            .x));
+                        blob.y = Math.max(TOP_RADIUS + blob.effectiveRadius + 1, Math.min(GLASS_H - blob.effectiveRadius -
+                            2, blob.y));
+                    }
+                    // Curved top zone
+                    if (blob.y < TOP_RADIUS + blob.effectiveRadius) {
+                        const dx = blob.x - TOP_CENTER_X;
+                        const dy = blob.y - TOP_CENTER_Y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const maxDist = TOP_RADIUS - blob.effectiveRadius - 1;
+                        if (dist > maxDist && dist > 0.01) {
+                            const scale = maxDist / dist;
+                            blob.x = TOP_CENTER_X + dx * scale;
+                            blob.y = TOP_CENTER_Y + dy * scale;
+                        }
+                        if (blob.y < blob.effectiveRadius + 2) {
+                            blob.y = blob.effectiveRadius + 2;
+                        }
+                    }
+                    // Clamp X within glass
+                    blob.x = Math.max(blob.effectiveRadius + 1, Math.min(GLASS_W - blob.effectiveRadius - 1, blob.x));
+                    blob.y = Math.max(blob.effectiveRadius + 1, Math.min(GLASS_H - blob.effectiveRadius - 1, blob.y));
+                }
+
+                // Render
+                render(timestamp);
+
+                requestAnimationFrame(animate);
+            }
+
+            // ---- INITIAL SETUP ----
+            // Set initial blob positions based on their phase offsets
+            const initTime = performance.now() * 0.001;
+            for (const blob of blobs) {
+                blob.update(initTime);
+                // Run update a few times to settle
+                for (let s = 0; s < 5; s++) {
+                    blob.update(initTime + s * 0.3);
+                }
+            }
+
+            // Start animation
+            requestAnimationFrame(animate);
+
+            console.log('🪔 Lava Lamp simulation ready — warm, hypnotic, and glowing.');
+            console.log(`   ${NUM_BLOBS} blobs | ${NUM_PARTICLES} particles | 60fps Canvas rendering`);
+            console.log('   Colors: warm reds, oranges, and pinks.');
+        })();
+    </script>
+</body>
+</html>

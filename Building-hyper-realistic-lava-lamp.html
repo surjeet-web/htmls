@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hyper-Realistic Lava Lamp</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#000;
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:-apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .scene {
+    position:relative;
+    transform:scale(0.95);
+  }
+  .glow {
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%, -42%);
+    width:420px;
+    height:740px;
+    background:radial-gradient(ellipse at center,
+      rgba(255,90,20,0.45) 0%,
+      rgba(255,60,0,0.25) 25%,
+      rgba(180,40,0,0.12) 45%,
+      transparent 70%);
+    filter:blur(40px);
+    z-index:0;
+    pointer-events:none;
+  }
+  .lamp {
+    position:relative;
+    width:220px;
+    height:680px;
+    z-index:1;
+  }
+  .glass {
+    position:absolute;
+    left:0;
+    top:60px;
+    width:220px;
+    height:560px;
+    border-radius:110px;
+    background:linear-gradient(180deg, rgba(255,180,80,0.04), rgba(0,0,0,0.15) 30%, rgba(0,0,0,0.3) 100%);
+    box-shadow:
+      inset 0 0 40px rgba(0,0,0,0.9),
+      inset 0 0 80px rgba(255,80,0,0.04),
+      inset 0 20px 40px rgba(255,120,40,0.03),
+      0 0 40px rgba(255,50,0,0.12);
+    overflow:hidden;
+    border:2px solid rgba(255,140,60,0.18);
+  }
+  .glass:before {
+    content:'';
+    position:absolute;
+    inset:7px;
+    border-radius:103px;
+    border:1px solid rgba(255,200,150,0.07);
+    box-shadow:inset 0 0 25px rgba(0,0,0,0.6), inset 0 0 15px rgba(255,100,20,0.05);
+    pointer-events:none;
+    z-index:3;
+  }
+  .glass:after {
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:110px;
+    box-shadow:inset 12px 0 20px rgba(0,0,0,0.5), inset -12px 0 25px rgba(0,0,0,0.7), inset 0 -30px 30px rgba(0,0,0,0.4);
+    pointer-events:none;
+    z-index:4;
+  }
+  .highlight {
+    position:absolute;
+    left:24px;
+    top:35px;
+    width:22px;
+    height:470px;
+    background:linear-gradient(180deg,
+      rgba(255,255,255,0.28) 0%,
+      rgba(255,255,255,0.12) 15%,
+      rgba(255,255,255,0.04) 40%,
+      transparent 80%);
+    border-radius:12px;
+    filter:blur(2.5px);
+    transform:skewX(-6deg);
+    opacity:0.75;
+    pointer-events:none;
+    z-index:5;
+  }
+  .highlight2 {
+    position:absolute;
+    left:48px;
+    top:50px;
+    width:8px;
+    height:420px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.15), transparent 60%);
+    border-radius:4px;
+    filter:blur(1.5px);
+    transform:skewX(-6deg);
+    opacity:0.5;
+    z-index:5;
+  }
+  .cap {
+    position:absolute;
+    top:0;
+    left:50%;
+    transform:translateX(-50%);
+    width:172px;
+    height:72px;
+    background:linear-gradient(180deg, #f0f0f0 0%, #c8c8c8 8%, #9a9a9a 22%, #6a6a6a 50%, #3a3a3a 78%, #1a1a1a 100%);
+    border-radius:86px 86px 38px 38px / 72px 72px 20px 20px;
+    box-shadow:
+      inset 0 10px 14px rgba(255,255,255,0.7),
+      inset 0 -4px 8px rgba(0,0,0,0.5),
+      inset 0 -8px 12px rgba(0,0,0,0.8),
+      0 6px 18px rgba(0,0,0,0.9);
+    z-index:6;
+  }
+  .cap:before {
+    content:'';
+    position:absolute;
+    top:14px;
+    left:18px;
+    right:18px;
+    height:22px;
+    background:linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%);
+    border-radius:50%;
+    filter:blur(2px);
+  }
+  .base {
+    position:absolute;
+    bottom:0;
+    left:50%;
+    transform:translateX(-50%);
+    width:242px;
+    height:72px;
+    background:linear-gradient(180deg, #5a5a5a 0%, #2e2e2e 18%, #151515 45%, #050505 100%);
+    clip-path:polygon(11% 0%, 89% 0%, 100% 100%, 0% 100%);
+    box-shadow:
+      inset 0 7px 12px rgba(255,255,255,0.18),
+      inset 0 -8px 16px rgba(0,0,0,1),
+      0 -12px 35px rgba(255,70,0,0.22);
+    border-radius:8px;
+    z-index:6;
+  }
+  .base:after {
+    content:'';
+    position:absolute;
+    bottom:-10px;
+    left:12%;
+    right:12%;
+    height:24px;
+    background:radial-gradient(ellipse, rgba(255,75,0,0.5), transparent 65%);
+    filter:blur(10px);
+  }
+  #lava {
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:1;
+  }
+  .ambient {
+    position:absolute;
+    inset:0;
+    z-index:2;
+    pointer-events:none;
+    overflow:hidden;
+    border-radius:110px;
+  }
+  .dot {
+    position:absolute;
+    width:3px;
+    height:3px;
+    background:radial-gradient(circle, rgba(255,160,90,0.95) 0%, rgba(255,100,40,0.6) 40%, transparent 70%);
+    border-radius:50%;
+    filter:blur(0.3px);
+    animation:drift linear infinite;
+    opacity:0;
+  }
+  @keyframes drift {
+    0% { transform:translateY(0) translateX(0); opacity:0; }
+    8% { opacity:0.9; }
+    85% { opacity:0.8; }
+    100% { transform:translateY(-530px) translateX(var(--x)); opacity:0; }
+  }
+  @media (max-width:600px){
+    .scene{ transform:scale(0.78); }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js",
+    "simplex-noise": "https://cdn.jsdelivr.net/npm/simplex-noise@4.0.1/+esm"
+  }
+}
+</script>
+</head>
+<body>
+  <div class="scene">
+    <div class="glow"></div>
+    <div class="lamp">
+      <div class="cap"></div>
+      <div class="glass">
+        <canvas id="lava"></canvas>
+        <div class="highlight"></div>
+        <div class="highlight2"></div>
+        <div class="ambient" id="ambient"></div>
+      </div>
+      <div class="base"></div>
+    </div>
+  </div>
+
+<script type="module">
+import * as THREE from 'three';
+import { createNoise2D } from 'simplex-noise';
+
+const canvas = document.getElementById('lava');
+const WIDTH = 220;
+const HEIGHT = 560;
+
+const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+renderer.setSize(WIDTH, HEIGHT);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-WIDTH/2, WIDTH/2, HEIGHT/2, -HEIGHT/2, 0.1, 10);
+camera.position.z = 1;
+
+const noise2D = createNoise2D();
+
+// Uniforms
+const MAX_BLOBS = 30;
+const blobPositions = Array(MAX_BLOBS).fill(0).map(()=> new THREE.Vector2());
+const blobRadii = new Float32Array(MAX_BLOBS);
+const blobTemps = new Float32Array(MAX_BLOBS);
+
+const uniforms = {
+  uResolution: { value: new THREE.Vector2(WIDTH, HEIGHT) },
+  blobPositions: { value: blobPositions },
+  blobRadii: { value: blobRadii },
+  blobTemps: { value: blobTemps },
+  blobCount: { value: 0 },
+  time: { value: 0 }
+};
+
+const material = new THREE.ShaderMaterial({
+  uniforms,
+  transparent: true,
+  vertexShader: `
+    varying vec2 vUv;
+    void main(){
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+    }
+  `,
+  fragmentShader: `
+    precision highp float;
+    varying vec2 vUv;
+    uniform vec2 uResolution;
+    uniform vec2 blobPositions[30];
+    uniform float blobRadii[30];
+    uniform float blobTemps[30];
+    uniform int blobCount;
+    uniform float time;
+
+    float capsuleSDF(vec2 p, vec2 a, vec2 b, float r){
+      vec2 pa = p - a;
+      vec2 ba = b - a;
+      float h = clamp(dot(pa,ba)/dot(ba,ba), 0.0, 1.0);
+      return length(pa - ba*h) - r;
+    }
+
+    float hash(vec2 p){
+      return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453);
+    }
+
+    void main(){
+      vec2 uv = gl_FragCoord.xy;
+      vec2 center = uResolution * 0.5;
+      float capsuleR = uResolution.x * 0.5 - 7.0;
+      float halfH = uResolution.y * 0.5 - capsuleR - 10.0;
+      vec2 a = vec2(center.x, center.y - halfH);
+      vec2 b = vec2(center.x, center.y + halfH);
+      float cap = capsuleSDF(uv, a, b, capsuleR);
+      
+      if(cap > 3.0) discard;
+      float inGlass = 1.0 - smoothstep(0.0, 2.5, max(cap,0.0));
+
+      float field = 0.0;
+      vec2 grad = vec2(0.0);
+      float nearestDist = 1e6;
+      float nearestTemp = 0.5;
+      vec2 nearestVec = vec2(0.0);
+      float nearestR = 30.0;
+
+      for(int i=0; i<30; i++){
+        if(i >= blobCount) break;
+        vec2 bp = blobPositions[i];
+        float br = blobRadii[i];
+        vec2 d = uv - bp;
+        float d2 = dot(d,d) + 1.0;
+        float inf = (br*br) / d2;
+        field += inf;
+        grad += -2.0 * inf * d / d2;
+        float dist = length(d);
+        if(dist < nearestDist){
+          nearestDist = dist;
+          nearestTemp = blobTemps[i];
+          nearestVec = d;
+          nearestR = br;
+        }
+      }
+
+      vec3 hotColor = vec3(1.0, 0.55, 0.10);
+      vec3 coolColor = vec3(0.55, 0.05, 0.02);
+      vec3 liquidTint = vec3(0.07, 0.025, 0.01);
+
+      float heatY = uv.y / uResolution.y;
+      vec3 color = liquidTint * (0.5 + 0.5 * heatY);
+      
+      // bottom heat glow
+      float bottomGlow = exp(-(uResolution.y - uv.y) * 0.018) * 1.2;
+      color += hotColor * bottomGlow * 0.35;
+      color += hotColor * pow(bottomGlow,2.0) * 0.25;
+
+      // ambient warm
+      color += vec3(0.15,0.05,0.01) * (1.0 - heatY) * 0.1;
+
+      if(field > 1.0){
+        // 3D shading
+        vec3 N = normalize(vec3(-grad, 60.0));
+        vec2 lightPos = vec2(uResolution.x*0.5, uResolution.y*0.95);
+        vec3 L = normalize(vec3(lightPos - uv, 80.0));
+        float diff = max(dot(N, L), 0.0);
+        
+        vec3 V = vec3(0.0,0.0,1.0);
+        vec3 R = reflect(-L, N);
+        float spec = pow(max(dot(R,V),0.0), 64.0);
+        float spec2 = pow(max(dot(R,V),0.0), 128.0);
+
+        float tempMix = clamp(heatY, 0.0, 1.0);
+        vec3 base = mix(coolColor, hotColor, tempMix);
+        base = mix(base, hotColor, nearestTemp * 0.25);
+        
+        // edge darkening
+        float edge = smoothstep(1.0, 1.6, field);
+        float rim = pow(1.0 - edge, 2.0);
+        
+        // subsurface glow
+        float subsurface = smoothstep(1.0, 3.5, field);
+        
+        // per-pixel noise
+        float n = hash(uv*0.5 + time*0.01) * 0.03;
+        
+        vec3 wax = base * (0.25 + 0.75 * diff);
+        wax += hotColor * subsurface * 0.4;
+        wax += vec3(1.0,0.6,0.3) * rim * 0.15;
+        wax += n;
+        
+        // specular highlights
+        wax += vec3(1.0,0.85,0.6) * spec * 0.85;
+        wax += vec3(1.0) * spec2 * 0.5;
+        
+        // temperature gradient visible
+        wax = mix(wax, hotColor, nearestTemp * 0.12 * (1.0 - heatY*0.5));
+        
+        // edge darkening
+        wax *= 1.0 - rim * 0.35;
+        
+        // internal glow from bottom
+        wax += hotColor * bottomGlow * 0.15 * subsurface;
+
+        color = wax;
+      }
+
+      // glass darkening at edges
+      float glassVign = smoothstep(capsuleR-10.0, capsuleR+2.0, length(uv - center));
+      color *= 1.0 - glassVign * 0.25;
+      
+      // capsule fade
+      float fade = 1.0 - smoothstep(-1.0, 2.0, cap);
+      
+      gl_FragColor = vec4(color, inGlass * fade);
+    }
+  `
+});
+
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH, HEIGHT), material);
+scene.add(quad);
+
+// Physics particles
+const particles = [];
+const POOL_COUNT = 3;
+const WAX_COUNT = 15;
+
+// capsule params for physics
+const cx = WIDTH * 0.5;
+const cy = HEIGHT * 0.5;
+const capsuleR = WIDTH * 0.5 - 8;
+const halfH = HEIGHT * 0.5 - capsuleR - 10;
+
+for(let i=0;i<WAX_COUNT;i++){
+  particles.push({
+    x: cx + (Math.random()-0.5)*50,
+    y: HEIGHT*0.4 + Math.random()*HEIGHT*0.35,
+    vx: (Math.random()-0.5)*0.3,
+    vy: (Math.random()-0.5)*0.1,
+    r: 28 + Math.random()*16,
+    temp: 0.35 + Math.random()*0.2,
+    mass: 1,
+    pool:false
+  });
+}
+for(let i=0;i<POOL_COUNT;i++){
+  particles.push({
+    x: cx + (i-1)*38,
+    y: HEIGHT - 42,
+    vx:0, vy:0,
+    r: 58 + Math.random()*8,
+    temp: 0.96,
+    mass: 3,
+    pool:true,
+    idx:i
+  });
+}
+
+// velocity field 64x64
+const GRID = 64;
+const uField = new Float32Array(GRID*GRID);
+const vField = new Float32Array(GRID*GRID);
+
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+function updatePhysics(dt, t){
+  // clear field
+  for(let i=0;i<uField.length;i++){ uField[i]*=0.85; vField[i]*=0.85; }
+
+  for(let p of particles){
+    if(p.pool){
+      p.x = cx + Math.sin(t*0.4 + p.idx)*6 + (p.idx-1)*38;
+      p.y = HEIGHT - 45 + Math.cos(t*0.6 + p.idx)*3;
+      p.temp = 0.94 + Math.sin(t*0.8 + p.idx)*0.04;
+      continue;
+    }
+
+    const normY = p.y / HEIGHT;
+
+    // temperature
+    if(normY > 0.72){
+      p.temp = Math.min(1.0, p.temp + 0.009);
+    } else if(normY < 0.28){
+      p.temp = Math.max(0.0, p.temp - 0.011);
+    } else {
+      p.temp += (0.48 - p.temp) * 0.002;
+    }
+
+    // buoyancy based on temperature
+    const buoyancy = (p.temp - 0.47) * 0.22;
+    p.vy -= buoyancy;
+
+    // horizontal convection current
+    if(normY > 0.65){
+      p.vx += 0.018; // right at bottom
+    } else if(normY < 0.35){
+      p.vx -= 0.018; // left at top
+    }
+    // center pull
+    p.vx += (cx - p.x) * 0.00012;
+    
+    // simplex noise turbulence
+    const n1 = noise2D(p.x*0.008, p.y*0.008 + t*0.12);
+    const n2 = noise2D(p.x*0.008 + 5.0, p.y*0.008 - t*0.1);
+    p.vx += n1 * 0.035;
+    p.vy += n2 * 0.028;
+
+    // damping for viscosity
+    p.vx *= 0.97;
+    p.vy *= 0.97;
+
+    // slight gravity
+    p.vy += 0.012;
+
+    // inject into velocity field
+    const gx = clamp(Math.floor(p.x / WIDTH * (GRID-1)), 1, GRID-2);
+    const gy = clamp(Math.floor(p.y / HEIGHT * (GRID-1)), 1, GRID-2);
+    const idx = gy*GRID + gx;
+    uField[idx] += p.vx * 0.6;
+    vField[idx] += p.vy * 0.6;
+  }
+
+  // simple diffuse
+  for(let iter=0; iter<2; iter++){
+    const u2 = uField.slice();
+    const v2 = vField.slice();
+    for(let y=1; y<GRID-1; y++){
+      for(let x=1; x<GRID-1; x++){
+        const i = y*GRID + x;
+        uField[i] = (u2[i] + u2[i-1]+u2[i+1]+u2[i-GRID]+u2[i+GRID])*0.2;
+        vField[i] = (v2[i] + v2[i-1]+v2[i+1]+v2[i-GRID]+v2[i+GRID])*0.2;
+      }
+    }
+  }
+
+  // sample field and integrate
+  for(let p of particles){
+    if(p.pool) continue;
+    const gx = clamp(Math.floor(p.x / WIDTH * (GRID-1)), 0, GRID-1);
+    const gy = clamp(Math.floor(p.y / HEIGHT * (GRID-1)), 0, GRID-1);
+    const idx = gy*GRID + gx;
+    p.vx += uField[idx] * 0.015;
+    p.vy += vField[idx] * 0.015;
+
+    p.x += p.vx;
+    p.y += p.vy;
+  }
+
+  // particle-particle soft collisions
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const a = particles[i], b = particles[j];
+      if(a.pool && b.pool) continue;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const d = Math.hypot(dx,dy) + 0.001;
+      const minD = (a.r + b.r) * 0.68;
+      if(d < minD){
+        const push = (minD - d) * 0.018;
+        const nx = dx/d, ny = dy/d;
+        if(!a.pool){ a.vx -= nx*push; a.vy -= ny*push; }
+        if(!b.pool){ b.vx += nx*push; b.vy += ny*push; }
+      }
+    }
+  }
+
+  // wall repulsion for capsule shape
+  for(let p of particles){
+    if(p.pool) continue;
+    const dy = p.y - cy;
+    const clampedY = clamp(dy, -halfH, halfH);
+    const closestY = cy + clampedY;
+    const dx = p.x - cx;
+    const dy2 = p.y - closestY;
+    const dist = Math.hypot(dx, dy2) + 0.001;
+    const limit = capsuleR - p.r - 1;
+    if(dist > limit){
+      const over = dist - limit;
+      const nx = dx/dist, ny = dy2/dist;
+      p.x -= nx * over * 0.8;
+      p.y -= ny * over * 0.8;
+      p.vx -= nx * 0.15;
+      p.vy -= ny * 0.15;
+      // cool at walls slightly
+      p.temp *= 0.998;
+    }
+  }
+
+  // droplet pinch-off
+  for(let p of particles){
+    if(p.pool || p.r < 34) continue;
+    if(p.vy < -0.18 && p.temp > 0.72 && Math.random() < 0.015){
+      p.r -= 0.8;
+      // small droplet will be added as temporary blob later
+      p._spawnDroplet = true;
+    }
+  }
+}
+
+let time = 0;
+function animate(){
+  requestAnimationFrame(animate);
+  time += 0.016;
+  uniforms.time.value = time;
+
+  updatePhysics(0.016, time);
+
+  // build blob arrays for shader
+  const allBlobs = [];
+  for(let p of particles) allBlobs.push(p);
+
+  // wax strings
+  const strings = [];
+  for(let i=0;i<WAX_COUNT;i++){
+    for(let j=i+1;j<WAX_COUNT;j++){
+      const a = particles[i], b = particles[j];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx,dy);
+      const minD = (a.r + b.r) * 0.75;
+      const maxD = (a.r + b.r) * 1.65;
+      if(d > minD && d < maxD){
+        const rel = (b.vx - a.vx)*dx + (b.vy - a.vy)*dy;
+        if(rel > 0.02){ // separating
+          for(let s=1;s<=3;s++){
+            const t = s/4;
+            strings.push({
+              x: a.x*(1-t) + b.x*t + (Math.random()-0.5)*1.5,
+              y: a.y*(1-t) + b.y*t,
+              r: 7 + Math.min(a.r,b.r)*0.18,
+              temp: (a.temp + b.temp)*0.5,
+              pool:false
+            });
+          }
+        }
+      }
+    }
+  }
+  for(let s of strings) allBlobs.push(s);
+
+  // droplets
+  for(let p of particles){
+    if(p._spawnDroplet){
+      allBlobs.push({
+        x: p.x + (Math.random()-0.5)*4,
+        y: p.y + 8,
+        r: 7 + Math.random()*4,
+        temp: p.temp,
+        pool:false
+      });
+      p._spawnDroplet = false;
+    }
+  }
+
+  const count = Math.min(allBlobs.length, MAX_BLOBS);
+  uniforms.blobCount.value = count;
+  for(let i=0;i<MAX_BLOBS;i++){
+    if(i < count){
+      const b = allBlobs[i];
+      blobPositions[i].set(b.x, b.y);
+      blobRadii[i] = b.r;
+      blobTemps[i] = b.temp;
+    } else {
+      blobPositions[i].set(-1000,-1000);
+      blobRadii[i] = 0;
+      blobTemps[i] = 0;
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+
+// ambient particles
+const ambient = document.getElementById('ambient');
+for(let i=0;i<9;i++){
+  const d = document.createElement('div');
+  d.className = 'dot';
+  const size = 2 + Math.random()*2.5;
+  d.style.width = size+'px';
+  d.style.height = size+'px';
+  d.style.left = (30 + Math.random()*160)+'px';
+  d.style.bottom = (10 + Math.random()*40)+'px';
+  d.style.setProperty('--x', (Math.random()*20 - 10)+'px');
+  d.style.animationDuration = (14 + Math.random()*10)+'s';
+  d.style.animationDelay = (Math.random()*-20)+'s';
+  d.style.opacity = 0.6 + Math.random()*0.4;
+  ambient.appendChild(d);
+}
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>

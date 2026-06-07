@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ServiceOS Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2563eb;
+  --green:#059669;
+  --orange:#f97316;
+  --purple:#8b5cf6;
+  --pink:#ec4899;
+  --bg:#f5f7fb;
+  --card:#ffffff;
+  --border:#eef2f7;
+  --text:#0f172a;
+  --muted:#64748b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  background:#dbe1ea;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:20px 0;
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+}
+.app{
+  width:390px;
+  max-width:390px;
+  height:852px;
+  max-height:95vh;
+  background:var(--bg);
+  border-radius:38px;
+  box-shadow:0 25px 70px rgba(15,23,42,.18), 0 0 0 8px #0f172a;
+  overflow:hidden;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+}
+.status-bar{
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 28px;
+  font-size:15px;
+  font-weight:600;
+  background:var(--bg);
+  flex-shrink:0;
+}
+.status-icons{display:flex;gap:6px;align-items:center;color:#0f172a}
+.app-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 14px 10px; background:var(--bg); flex-shrink:0;
+}
+.header-left{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:36px;height:36px;display:grid;place-items:center;border:0;background:transparent;color:#334155;border-radius:10px;cursor:pointer
+}
+.icon-btn:active{background:#e2e8f0}
+.logo-wrap{display:flex;align-items:center;gap:8px}
+.logo{width:30px;height:30px;background:var(--blue);border-radius:9px;display:grid;place-items:center;box-shadow:0 3px 8px rgba(37,99,235,.28)}
+.brand-name{font-size:18px;font-weight:700;line-height:1;letter-spacing:-.2px}
+.brand-name span{color:var(--blue)}
+.brand-tag{font-size:11px;color:var(--muted);margin-top:1px;font-weight:500;letter-spacing:-.1px}
+.header-right{display:flex;align-items:center;gap:4px}
+.bell{position:relative}
+.badge{position:absolute;top:3px;right:3px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 3px;border:2px solid var(--bg);line-height:1}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--blue);display:grid;place-items:center;margin-left:4px}
+
+.scroll-area{
+  flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px 110px;scrollbar-width:none
+}
+.scroll-area::-webkit-scrollbar{display:none}
+
+.greeting{display:flex;justify-content:space-between;align-items:flex-start;margin:4px 0 14px;gap:10px}
+.greet-left h1{font-size:21px;font-weight:700;margin:0 0 4px;letter-spacing:-.3px}
+.greet-left p{margin:0;font-size:13px;color:var(--muted);line-height:1.35}
+.date-pill{background:#fff;border:1px solid var(--border);border-radius:14px;padding:7px 10px;display:flex;align-items:center;gap:7px;box-shadow:0 2px 6px rgba(0,0,0,.03);flex-shrink:0}
+.date-pill svg{color:var(--blue);flex-shrink:0}
+.date-pill strong{display:block;font-size:12px;font-weight:600;line-height:1.1}
+.date-pill span{font-size:11px;color:var(--muted);line-height:1}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.stat-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;margin-bottom:10px}
+.stat-icon.blue{background:#e8f0fe;color:var(--blue)}
+.stat-icon.green{background:#e6f4ef;color:var(--green)}
+.stat-icon.orange{background:#fff1e8;color:var(--orange)}
+.stat-icon.purple{background:#f3efff;color:var(--purple)}
+.stat-value{font-size:22px;font-weight:700;line-height:1;margin-bottom:3px;letter-spacing:-.3px}
+.stat-label{font-size:13px;color:var(--muted);font-weight:500;margin-bottom:6px}
+.stat-meta{font-size:12px;font-weight:600}
+.blue-text{color:var(--blue)}
+.green-text{color:var(--green)}
+.orange-text{color:var(--orange)}
+.purple-text{color:var(--purple)}
+
+.card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:15px 16px;box-shadow:0 2px 8px rgba(0,0,0,.04);margin-bottom:14px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-head h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-.2px}
+.card-head a,.link{font-size:13px;color:var(--blue);font-weight:600;text-decoration:none}
+.dropdown{display:flex;align-items:center;gap:4px;background:#f8fafc;border:1px solid var(--border);padding:4px 8px;border-radius:9px;font-size:12px;font-weight:500;color:#475569;cursor:pointer}
+
+.quick-scroll{display:flex;gap:16px;overflow-x:auto;padding:2px 1px 2px;scrollbar-width:none}
+.quick-scroll::-webkit-scrollbar{display:none}
+.qaction{display:flex;flex-direction:column;align-items:center;gap:8px;background:transparent;border:0;padding:0;min-width:68px;cursor:pointer}
+.qicon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center}
+.qicon.blue{background:#e8f0fe;color:var(--blue)}
+.qicon.green{background:#e6f4ef;color:var(--green)}
+.qicon.purple{background:#f3efff;color:var(--purple)}
+.qicon.orange{background:#fff1e8;color:var(--orange)}
+.qicon.pink{background:#fce7f3;color:var(--pink)}
+.qaction span{font-size:12px;font-weight:500;color:#334155;text-align:center;line-height:1.2}
+
+.main-grid{display:grid;grid-template-columns:190px 168px;gap:12px;align-items:start;margin-bottom:14px}
+.schedule{grid-row:span 2;height:100%}
+.schedule-list{display:flex;flex-direction:column;gap:12px}
+.schedule-item{padding-bottom:12px;border-bottom:1px solid #f1f5f9}
+.schedule-item:last-child{border-bottom:0;padding-bottom:0}
+.sch-top{display:flex;align-items:center;gap:5px;font-size:12px;margin-bottom:3px;flex-wrap:wrap}
+.sch-time{color:var(--muted);font-weight:500}
+.dot{color:#cbd5e1}
+.sch-name{font-weight:600;color:var(--text)}
+.sch-desc{font-size:12px;color:var(--muted);margin-bottom:6px;line-height:1.3}
+.pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;line-height:1}
+.pill.blue-light{background:#e8f0fe;color:var(--blue)}
+.pill.green-light{background:#e6f4ef;color:var(--green)}
+.pill.orange-light{background:#fff1e8;color:var(--orange)}
+.pill.purple-light{background:#f3efff;color:var(--purple)}
+
+.health-body{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.donut{position:relative;width:78px;height:78px;flex-shrink:0}
+.donut svg{width:78px;height:78px;transform:rotate(-90deg)}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-center div{font-size:17px;font-weight:700;line-height:1}
+.donut-center span{font-size:11px;color:var(--muted);font-weight:500}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.legend li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);line-height:1.2}
+.legend li strong{color:var(--text);font-weight:600;margin-left:auto;white-space:nowrap}
+.lg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.health-foot{font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;color:var(--green)}
+
+.tasks .card-head{margin-bottom:10px}
+.task-list{display:flex;flex-direction:column;gap:11px}
+.task-item{display:flex;align-items:flex-start;gap:9px}
+.task-item input{width:18px;height:18px;border-radius:5px;border:1.5px solid #cbd5e1;appearance:none;display:grid;place-items:center;margin-top:1px;flex-shrink:0;cursor:pointer;background:#fff}
+.task-item input:checked{background:var(--blue);border-color:var(--blue)}
+.task-item input:checked::after{content:'';width:10px;height:10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E")}
+.task-item label{flex:1;display:flex;justify-content:space-between;gap:6px;cursor:pointer;align-items:flex-start}
+.task-text{font-size:13px;color:var(--text);font-weight:500;line-height:1.3}
+.task-meta{font-size:12px;color:var(--muted);font-weight:500;flex-shrink:0}
+.task-item.done .task-text{text-decoration:line-through;color:#94a3b8}
+.badge-low{background:#fee2e2;color:#dc2626;padding:2px 5px;border-radius:5px;font-size:10px;font-weight:600}
+
+.second-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.activities,.financial{margin-bottom:0}
+.activity-list{display:flex;flex-direction:column;gap:12px}
+.activity{display:flex;gap:9px;align-items:flex-start}
+.act-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.act-dot.blue{background:var(--blue)}
+.act-dot.green{background:var(--green)}
+.act-dot.purple{background:var(--purple)}
+.act-dot.orange{background:var(--orange)}
+.act-title{font-size:12.5px;font-weight:500;color:var(--text);line-height:1.3}
+.act-time{font-size:11px;color:var(--muted);margin-top:2px}
+.fin-list{display:flex;flex-direction:column;gap:11px}
+.fin-label{font-size:12px;color:var(--muted);margin-bottom:2px}
+.fin-value{font-size:15px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:5px;letter-spacing:-.2px}
+.fin-value .up{font-size:11px;font-weight:600;color:var(--green)}
+.fin-sub{font-size:11px;color:var(--muted);font-weight:500}
+
+.backup{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px}
+.backup-left{display:flex;align-items:center;gap:11px;min-width:0}
+.backup-icon{width:40px;height:40px;border-radius:11px;background:#e8f0fe;color:var(--blue);display:grid;place-items:center;flex-shrink:0}
+.backup-title{font-size:14px;font-weight:600;line-height:1.2}
+.backup-sub{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.backup-right{text-align:right;flex-shrink:0}
+.backup-next{font-size:11px;color:var(--muted);margin-bottom:4px;white-space:nowrap}
+
+.bottom-nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:#fff;border-top:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-around;padding:10px 6px 0;z-index:30;box-shadow:0 -6px 18px rgba(0,0,0,.04);border-radius:0 0 30px 30px}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:0;padding:6px 4px;color:#94a3b8;font-size:10px;font-weight:500;cursor:pointer;flex:1;max-width:62px}
+.nav-item svg{width:22px;height:22px;stroke-width:2}
+.nav-item.active{color:var(--blue)}
+.nav-fab-space{width:64px;flex-shrink:0}
+.fab{position:absolute;left:50%;transform:translateX(-50%);bottom:36px;width:56px;height:56px;border-radius:50%;background:var(--blue);border:0;color:#fff;display:grid;place-items:center;box-shadow:0 10px 22px rgba(37,99,235,.38);cursor:pointer;z-index:31}
+.fab:active{transform:translateX(-50%) scale(.96)}
+
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:#0f172a;color:#fff;padding:10px 16px;border-radius12px;border-radius:12px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:all .28s;white-space:nowrap;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:400px){
+  body{padding:0}
+  .app{border-radius:0;box-shadow:none;height:100vh;max-height:100vh;max-width:100vw;width:100vw}
+  .bottom-nav{border-radius:0}
+}
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <div class="status-icons">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="none"><path d="M1 8V3M4.5 8V1M8 8V5M11.5 8V3M15 8V1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <svg width="15" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/></svg>
+        <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.5" y="1.5" width="19" height="8" rx="2.5" stroke="currentColor"/><rect x="21" y="3.5" width="2.5" height="4" rx="1.2" fill="currentColor"/></svg>
+      </div>
+    </div>
+
+    <header class="app-header">
+      <div class="header-left">
+        <button class="icon-btn" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+        <div class="logo-wrap">
+          <div class="logo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2.5c-1.8 2.7-5.5 6.3-5.5 9.5 0 3.1 2.5 5.5 5.5s5.5-2.4 5.5-5.5c0-3.2-3.7-6.8-5.5-9.5z"/></svg>
+          </div>
+          <div class="brand">
+            <div class="brand-name">Service<span>OS</span></div>
+            <div class="brand-tag">Grow Your Service Business</div>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" aria-label="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button class="icon-btn bell" id="bellBtn" aria-label="Notifications">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="badge" id="bellBadge">5</span>
+        </button>
+        <div class="avatar" aria-label="Profile">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <div class="scroll-area">
+      <section class="greeting">
+        <div class="greet-left">
+          <h1>Good Morning, Surjeet 👋</h1>
+          <p>Here's what's happening in your business today.</p>
+        </div>
+        <div class="date-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <div>
+            <strong>Friday</strong>
+            <span>23 May 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          </div>
+          <div class="stat-value">12</div>
+          <div class="stat-label">Jobs Today</div>
+          <div class="stat-meta blue-text">3 In Progress</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="12" x2="13" y2="12"/></svg>
+          </div>
+          <div class="stat-value">₹48,650</div>
+          <div class="stat-label">Today's Revenue</div>
+          <div class="stat-meta green-text">↑ 12% vs yesterday</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14.5 14"/></svg>
+          </div>
+          <div class="stat-value">4</div>
+          <div class="stat-label">Overdue Jobs</div>
+          <div class="stat-meta orange-text">Requires attention</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 1 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15"/><path d="M18 12a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h3v-6h-3z"/></svg>
+          </div>
+          <div class="stat-value">₹1,24,800</div>
+          <div class="stat-label">Outstanding</div>
+          <div class="stat-meta purple-text">23 Invoices</div>
+        </div>
+      </section>
+
+      <section class="card quick-actions">
+        <div class="card-head">
+          <h3>Quick Actions</h3>
+          <a href="#" class="link">Edit</a>
+        </div>
+        <div class="quick-scroll">
+          <button class="qaction" data-name="New Job">
+            <div class="qicon blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            </div>
+            <span>New Job</span>
+          </button>
+          <button class="qaction" data-name="New Invoice">
+            <div class="qicon green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <span>New Invoice</span>
+          </button>
+          <button class="qaction" data-name="New Customer">
+            <div class="qicon purple">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>
+            </div>
+            <span>New Customer</span>
+          </button>
+          <button class="qaction" data-name="Add Payment">
+            <div class="qicon orange">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 1 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><circle cx="16.5" cy="15.5" r="1.5"/></svg>
+            </div>
+            <span>Add Payment</span>
+          </button>
+          <button class="qaction" data-name="Add Expense">
+            <div class="qicon pink">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/></svg>
+            </div>
+            <span>Add Expense</span>
+          </button>
+          <button class="qaction" data-name="More">
+            <div class="qicon blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <span>More</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="main-grid">
+        <div class="card schedule">
+          <div class="card-head">
+            <h3>Today's Schedule</h3>
+            <a href="#">View All</a>
+          </div>
+          <div class="schedule-list">
+            <div class="schedule-item">
+              <div class="sch-top"><span class="sch-time">10:00 AM</span><span class="dot">•</span><span class="sch-name">Rakesh Kumar</span></div>
+              <div class="sch-desc">RO Service, Filter Issue</div>
+              <span class="pill blue-light">In Progress</span>
+            </div>
+            <div class="schedule-item">
+              <div class="sch-top"><span class="sch-time">12:30 PM</span><span class="dot">•</span><span class="sch-name">Sharma Dental Clinic</span></div>
+              <div class="sch-desc">RO Service, Low Pressure</div>
+              <span class="pill green-light">Confirmed</span>
+            </div>
+            <div class="schedule-item">
+              <div class="sch-top"><span class="sch-time">3:00 PM</span><span class="dot">•</span><span class="sch-name">Amit Enterprises</span></div>
+              <div class="sch-desc">AC Service, Cooling Issue</div>
+              <span class="pill orange-light">Pending</span>
+            </div>
+            <div class="schedule-item">
+              <div class="sch-top"><span class="sch-time">5:30 PM</span><span class="dot">•</span><span class="sch-name">Gupta Residence</span></div>
+              <div class="sch-desc">RO Service, AMC Visit</div>
+              <span class="pill purple-light">Scheduled</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card health" style="margin-bottom:0">
+            <div class="card-head" style="margin-bottom:10px">
+              <h3>Business Health</h3>
+              <button class="dropdown">This Month <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            </div>
+            <div class="health-body">
+              <div class="donut">
+                <svg viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="#eef2f7" stroke-width="3.2"/>
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-dasharray="78 22" stroke-linecap="round"/>
+                </svg>
+                <div class="donut-center">
+                  <div>78%</div>
+                  <span>Good</span>
+                </div>
+              </div>
+              <ul class="legend">
+                <li><span class="lg-dot" style="background:#10b981"></span>Jobs Completed <strong>42/54</strong></li>
+                <li><span class="lg-dot" style="background:#2563eb"></span>On-Time Rate <strong>89%</strong></li>
+                <li><span class="lg-dot" style="background:#f59e0b"></span>Customer Rating <strong>4.6/5</strong></li>
+                <li><span class="lg-dot" style="background:#ef4444"></span>Repeat Customers <strong>68%</strong></li>
+              </ul>
+            </div>
+            <div class="health-foot">↑ 15% better than last month</div>
+          </div>
+
+          <div class="card tasks" style="margin-bottom:0">
+            <div class="card-head">
+              <h3>Top Tasks</h3>
+              <a href="#">View All</a>
+            </div>
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" id="t1">
+                <label for="t1"><span class="task-text">Follow up with 5 customers</span><span class="task-meta">2/5</span></label>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" id="t2">
+                <label for="t2"><span class="task-text">Send 3 pending invoices</span><span class="task-meta">1/3</span></label>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" id="t3">
+                <label for="t3"><span class="task-text">Collect payments ₹18,500</span></label>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" id="t4">
+                <label for="t4"><span class="task-text">Update inventory</span><span class="task-meta"><span class="badge-low">Low Stock</span></span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="second-grid">
+        <div class="card activities">
+          <div class="card-head">
+            <h3>Recent Activities</h3>
+            <a href="#">View All</a>
+          </div>
+          <div class="activity-list">
+            <div class="activity">
+              <span class="act-dot blue"></span>
+              <div><div class="act-title">Called Rakesh Kumar</div><div class="act-time">9:30 AM</div></div>
+            </div>
+            <div class="activity">
+              <span class="act-dot green"></span>
+              <div><div class="act-title">Sent Invoice to Amit Enterprises</div><div class="act-time">Yesterday</div></div>
+            </div>
+            <div class="activity">
+              <span class="act-dot purple"></span>
+              <div><div class="act-title">New Invoice Created</div><div class="act-time">Yesterday</div></div>
+            </div>
+            <div class="activity">
+              <span class="act-dot orange"></span>
+              <div><div class="act-title">Job Completed</div><div class="act-time">22 May 2026</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card financial">
+          <div class="card-head">
+            <h3>Financial Snapshot</h3>
+            <span style="font-size:12px;color:var(--muted);font-weight:500">This Month</span>
+          </div>
+          <div class="fin-list">
+            <div class="fin-item">
+              <div class="fin-label">Total Revenue</div>
+              <div class="fin-value">₹8,45,600 <span class="up">↑18%</span></div>
+            </div>
+            <div class="fin-item">
+              <div class="fin-label">Total Expenses</div>
+              <div class="fin-value">₹2,15,400 <span class="up">↑8%</span></div>
+            </div>
+            <div class="fin-item">
+              <div class="fin-label">Net Profit</div>
+              <div class="fin-value">₹6,30,200 <span class="up">↑22%</span></div>
+            </div>
+            <div class="fin-item">
+              <div class="fin-label">Pending Receivables</div>
+              <div class="fin-value">₹1,24,800</div>
+              <div class="fin-sub">23 Invoices</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="card backup">
+        <div class="backup-left">
+          <div class="backup-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19a4.5 0 0 0 .4-9A6 6 0 1 0 6 9a4 4 0 0 0-.1 8"/></svg>
+          </div>
+          <div>
+            <div class="backup-title">Backup Status</div>
+            <div class="backup-sub">Last backup: 1 June 2026, 10:30 AM</div>
+          </div>
+        </div>
+        <div class="backup-right">
+          <div class="backup-next">Next backup in 14 days</div>
+          <span class="pill green-light">Protected</span>
+        </div>
+      </section>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-page="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-page="jobs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="7" width="20" height="14" rx="2" stroke-width="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" stroke-width="2"/></svg>
+        <span>Jobs</span>
+      </button>
+      <button class="nav-item" data-page="customers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" stroke-width="2"/><circle cx="9" cy="7" r="4" stroke-width="2"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-width="2"/></svg>
+        <span>Customers</span>
+      </button>
+      <div class="nav-fab-space"></div>
+      <button class="nav-item" data-page="invoices">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" stroke-width="2"/><polyline points="14 2 14 8 20 8" stroke-width="2"/><line x1="9" y1="13" x2="15" y2="13" stroke-width="2"/></svg>
+        <span>Invoices</span>
+      </button>
+      <button class="nav-item" data-page="payments">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="2" stroke-width="2"/><line x1="2" y1="10" x2="22" y2="10" stroke-width="2"/></svg>
+        <span>Payments</span>
+      </button>
+      <button class="nav-item" data-page="more">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/></svg>
+        <span>More</span>
+      </button>
+      <button class="fab" id="fabBtn" aria-label="Create">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+<script>
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(window._toast);
+  window._toast=setTimeout(()=>t.classList.remove('show'),2000);
+}
+document.querySelectorAll('.qaction').forEach(b=>{
+  b.addEventListener('click',()=>showToast(b.dataset.name));
+});
+document.getElementById('fabBtn').addEventListener('click',()=>showToast('Create new...'));
+document.querySelectorAll('.nav-item').forEach(n=>{
+  n.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    n.classList.add('active');
+  });
+});
+document.querySelectorAll('.task-item input').forEach(cb=>{
+  cb.addEventListener('change',()=>{
+    cb.closest('.task-item').classList.toggle('done',cb.checked);
+  });
+});
+let bellCount=5;
+document.getElementById('bellBtn').addEventListener('click',()=>{
+  const b=document.getElementById('bellBadge');
+  if(bellCount>0){bellCount--; b.textContent=bellCount; if(bellCount===0){b.style.display='none'; showToast('All caught up!')} else {showToast(bellCount+' notifications left')}}
+  else{showToast('No new notifications')}
+});
+document.querySelectorAll('a.link, .card-head a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showToast('Opening...')}));
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoadSwift — Tracking Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#F2C94C; --chrome:#0B0C0E; --bg:#F7F8FA; --white:#FFFFFF;
+  --info:#3B82F6; --info-bg:#EFF6FF; --success:#10B981; --success-bg:#ECFDF5;
+  --warning:#F59E0B; --warning-bg:#FFFBEB; --text-1:#111827; --text-2:#6B7280; --border:#E5E7EB;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background:var(--bg); color:var(--text-1); -webkit-font-smoothing:antialiased;
+}
+.dashboard{
+  display:grid; grid-template-columns:240px 380px 1fr; height:100vh; overflow:hidden;
+}
+/* SIDEBAR */
+.sidebar{
+  background:var(--chrome); color:#fff; display:flex; flex-direction:column;
+  border-right:1px solid #15171b;
+}
+.logo{
+  display:flex; align-items:center; gap:12px; padding:20px 20px 24px; font-weight:600; font-size:18px;
+}
+.logo-box{
+  width:32px; height:32px; background:var(--primary); border-radius:8px;
+  display:flex; align-items:center; justify-content:center; color:#000; font-weight:700; font-size:16px;
+}
+.nav{padding:8px 0; flex:1; overflow-y:auto}
+.nav-item{
+  display:flex; align-items:center; gap:12px; padding:10px 16px 10px 20px; margin:2px 0;
+  color:#B4B7BE; text-decoration:none; font-size:14px; font-weight:500; cursor:pointer;
+  border-left:3px solid transparent; transition:.15s;
+}
+.nav-item:hover{color:#fff; background:rgba(255,255,255,.04)}
+.nav-item.active{
+  background:rgba(242,201,76,.12); color:var(--primary); border-left-color:var(--primary);
+}
+.nav-item svg{width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.9}
+.nav-divider{height:1px; background:rgba(255,255,255,.08); margin:12px 20px}
+.badge{
+  margin-left:auto; background:var(--primary); color:#000; font-size:11px; font-weight:600;
+  padding:2px 6px; border-radius:10px; min-width:20px; text-align:center;
+}
+.user{
+  margin-top:auto; padding:16px 20px; border-top:1px solid rgba(255,255,255,.08);
+  display:flex; align-items:center; gap:12px;
+}
+.avatar-sm{
+  width:36px; height:36px; border-radius:50%; background:#2A2D32; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:13px;
+}
+.user-name{font-size:14px; font-weight:500}
+.user-role{font-size:12px; color:#9AA0A6}
+
+/* LIST PANEL */
+.list-panel{
+  background:var(--bg); padding:24px; display:flex; flex-direction:column; gap:16px;
+  border-right:1px solid var(--border); overflow:hidden;
+}
+.list-header h1{font-size:24px; font-weight:700; letter-spacing:-.01em}
+.search{
+  position:relative;
+}
+.search input{
+  width:100%; height:40px; padding:0 12px 0 36px; border:1px solid var(--border); border-radius:10px;
+  background:#fff; font-size:14px; outline:none; transition:.15s;
+}
+.search input:focus{border-color:#D1D5DB; box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.search svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; stroke:#9CA3AF; fill:none; stroke-width:2}
+.tabs{display:flex; gap:8px; flex-wrap:wrap}
+.tab{
+  display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:20px;
+  background:#fff; border:1px solid var(--border); font-size:13px; font-weight:500; color:var(--text-2); cursor:pointer; transition:.15s;
+}
+.tab:hover{border-color:#D1D5DB}
+.tab.active{background:var(--primary); border-color:var(--primary); color:#000}
+.tab-count{background:#F3F4F6; padding:2px 6px; border-radius:10px; font-size:11px; font-weight:600; color:#4B5563}
+.tab.active .tab-count{background:rgba(0,0,0,.12); color:#000}
+
+.cards{
+  flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:16px; padding-right:4px; margin-right:-4px;
+}
+.card{
+  background:var(--white); border:1px solid var(--border); border-radius:12px; padding:16px;
+  box-shadow:0 1px 3px rgba(0,0,0,.08); cursor:pointer; transition:.18s; display:block;
+}
+.card:hover{transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.card.active{border-color:var(--primary); box-shadow:0 0 0 2px rgba(242,201,76,.35), 0 4px 12px rgba(0,0,0,.08)}
+.card-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px}
+.card-number{display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px}
+.card-number svg{width:18px; height:18px; stroke:#6B7280; fill:none; stroke-width:2}
+.pill{padding:4px 10px; border-radius:16px; font-size:12px; font-weight:500}
+.pill-blue{background:var(--info-bg); color:var(--info)}
+.pill-green{background:var(--success-bg); color:var(--success)}
+.pill-amber{background:var(--warning-bg); color:var(--warning)}
+
+.progress{position:relative; height:20px; margin:12px 0 16px}
+.progress-track{position:absolute; left:0; right:0; top:50%; height:4px; background:#E5E7EB; border-radius:2px; transform:translateY(-50%)}
+.progress-fill{position:absolute; left:0; top:50%; height:4px; background:var(--info); border-radius:2px; transform:translateY(-50%); transition:width .3s}
+.progress-dot{position:absolute; top:50%; width:12px; height:12px; background:#fff; border:3px solid var(--info); border-radius:50%; transform:translate(-50%,-50%); transition:left .3s}
+.progress-dot.end{border-color:#D1D5DB; background:#fff}
+
+.route{display:flex; flex-direction:column; gap:8px; margin-bottom:12px}
+.addr{display:flex; align-items:center; gap:8px; font-size:13px; color:#374151}
+.dot{width:8px; height:8px; border-radius:50%; background:var(--info); flex-shrink:0}
+.dot.green{background:var(--success)}
+.divider{height:1px; background:var(--border); margin:12px 0}
+.customer{display:flex; align-items:center; gap:12px}
+.avatar{
+  width:32px; height:32px; border-radius:50%; background:#F3F4F6; display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:600; color:#4B5563; flex-shrink:0;
+}
+.cust-info{flex:1; min-width:0}
+.cust-name{font-size:13px; font-weight:500; line-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cust-role{font-size:12px; color:var(--text-2)}
+.actions{display:flex; gap:8px}
+.icon-btn{
+  width:28px; height:28px; border:1px solid var(--border); border-radius:8px; background:#fff;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; transition:.15s;
+}
+.icon-btn:hover{background:#F9FAFB; border-color:#D1D5DB}
+.icon-btn svg{width:16px; height:16px; stroke:#6B7280; fill:none; stroke-width:2}
+
+.add-load{
+  margin-top:auto; width:100%; height:44px; background:var(--primary); color:#000; border:none; border-radius:12px;
+  font-weight:600; font-size:14px; cursor:pointer; transition:.15s; flex-shrink:0;
+}
+.add-load:hover{filter:brightness(.97); transform:translateY(-1px); box-shadow:0 4px 12px rgba(242,201,76,.3)}
+
+/* MAP PANEL */
+.map-panel{position:relative; background:#F3F5F7; overflow:hidden}
+.map-grid{
+  position:absolute; inset:0;
+  background-image:linear-gradient(#E5E7EB 1px,transparent 1px), linear-gradient(90deg,#E5E7EB 1px,transparent 1px);
+  background-size:40px 40px; opacity:.7;
+}
+.map-svg{position:absolute; inset:0; width:100%; height:100%}
+
+.detail-card{
+  position:absolute; top:24px; left:24px; width:320px; background:#fff; border-radius:16px;
+  box-shadow:0 8px 32px rgba(0,0,0,.12); padding:20px; z-index:5;
+}
+.detail-header{font-size:15px; margin-bottom:12px}
+.detail-header strong{font-weight:700}
+.detail-tabs{display:flex; gap:24px; border-bottom:1px solid var(--border); margin-bottom:20px}
+.detail-tab{
+  background:none; border:none; padding:8px 0 12px; font-size:14px; color:var(--text-2); cursor:pointer; position:relative; font-weight:500;
+}
+.detail-tab.active{color:var(--text-1)}
+.detail-tab.active::after{content:''; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--primary); border-radius:2px}
+
+.timeline{position:relative; padding-left:4px}
+.timeline::before{content:''; position:absolute; left:15px; top:16px; bottom:16px; width:2px; background:#E5E7EB}
+.t-step{display:flex; gap:12px; margin-bottom:20px; position:relative}
+.t-step:last-child{margin-bottom:0}
+.t-icon{
+  width:32px; height:32px; border-radius:50%; background:#fff; border:2px solid #D1D5DB;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; z-index:1;
+}
+.t-icon.blue{border-color:var(--info)}
+.t-icon.blue svg{stroke:var(--info)}
+.t-icon.green{border-color:var(--success); background:var(--success-bg)}
+.t-icon.green svg{stroke:var(--success)}
+.t-icon svg{width:16px; height:16px; fill:none; stroke:#9CA3AF; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.t-content h4{font-size:14px; font-weight:600; margin:2px 0 2px}
+.t-content p{font-size:12px; color:var(--text-2)}
+
+.view-toggle{
+  position:absolute; top:24px; right:24px; background:#fff; padding:4px; border-radius:12px;
+  display:flex; gap:4px; box-shadow:0 2px 8px rgba(0,0,0,.08); z-index:5;
+}
+.v-btn{padding:6px 14px; border:none; background:transparent; border-radius:8px; font-size:13px; font-weight:500; color:var(--text-2); cursor:pointer; transition:.15s}
+.v-btn.active{background:var(--primary); color:#000}
+
+.zoom{
+  position:absolute; right:24px; bottom:24px; display:flex; flex-direction:column; gap:8px; z-index:5;
+}
+.zoom-btn{
+  width:36px; height:36px; background:#fff; border:none; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.12);
+  font-size:20px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#374151;
+}
+.zoom-btn:hover{background:#F9FAFB}
+
+.map-label{
+  position:absolute; background:#fff; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:500;
+  box-shadow:0 2px 8px rgba(0,0,0,.1); pointer-events:none;
+}
+.label-houston{left:12%; bottom:18%}
+.label-chicago{right:14%; top:22%}
+
+/* RESPONSIVE */
+@media (max-width:1200px){
+  .dashboard{grid-template-columns:240px 1fr}
+  .map-panel{display:none}
+}
+@media (max-width:768px){
+  .dashboard{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .list-panel{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-box">L</div>
+      LoadSwift
+    </div>
+    <nav class="nav">
+      <a class="nav-item active">
+        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>
+        Loads
+      </a>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Maintenance
+      </a>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        Fuel
+      </a>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Stuff
+      </a>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83l.06-.06a1.65 0 0 0 .33-1.82 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09c0 .61.39 1.14 1 1.51.61.25 1.3.16 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 0 0 0-.33 1.82v.01c.25.61.78 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Company settings
+      </a>
+      <div class="nav-divider"></div>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Notification <span class="badge">3</span>
+      </a>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Chat <span class="badge">5</span>
+      </a>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Tutorial videos
+      </a>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Help center
+      </a>
+    </nav>
+    <div class="user">
+      <div class="avatar-sm">IM</div>
+      <div>
+        <div class="user-name">Ismail M.</div>
+        <div class="user-role">Broker</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- LIST -->
+  <section class="list-panel">
+    <div class="list-header"><h1>Tracking loads</h1></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input id="search" type="text" placeholder="Search loads...">
+    </div>
+    <div class="tabs">
+      <button class="tab" data-filter="all">All Loads <span class="tab-count">56</span></button>
+      <button class="tab active" data-filter="in-transit">In-transit <span class="tab-count">8</span></button>
+      <button class="tab" data-filter="delivered">Delivered <span class="tab-count">24</span></button>
+    </div>
+
+    <div class="cards" id="cards">
+      <!-- Card 1 -->
+      <div class="card" data-number="#41239110" data-status="in-transit" data-name="David Martinez" data-progress="35" data-origin="Houston, TX 176050" data-dest="Chicago, IL 106700">
+        <div class="card-top">
+          <div class="card-number">
+            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/></svg>
+            №: #41239110
+          </div>
+          <span class="pill pill-blue">In-transit</span>
+        </div>
+        <div class="progress">
+          <div class="progress-track"></div>
+          <div class="progress-fill" style="width:35%"></div>
+          <div class="progress-dot" style="left:0%"></div>
+          <div class="progress-dot end" style="left:35%"></div>
+        </div>
+        <div class="route">
+          <div class="addr"><span class="dot"></span> Houston, TX 176050</div>
+          <div class="addr"><span class="dot"></span> Chicago, IL 106700</div>
+        </div>
+        <div class="divider"></div>
+        <div class="customer">
+          <div class="avatar">DM</div>
+          <div class="cust-info">
+            <div class="cust-name">David Martinez</div>
+            <div class="cust-role">Customer</div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn" title="Email"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button>
+            <button class="icon-btn" title="Call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 ACTIVE -->
+      <div class="card active" data-number="#3568129" data-status="delivered" data-name="Jessica Turner" data-progress="100" data-origin="Houston, TX 176050" data-dest="Chicago, IL 106700">
+        <div class="card-top">
+          <div class="card-number">
+            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/></svg>
+            №: #3568129
+          </div>
+          <span class="pill pill-green">Delivered</span>
+        </div>
+        <div class="progress">
+          <div class="progress-track"></div>
+          <div class="progress-fill" style="width:100%; background:var(--success)"></div>
+          <div class="progress-dot" style="left:0%"></div>
+          <div class="progress-dot end" style="left:100%; border-color:var(--success)"></div>
+        </div>
+        <div class="route">
+          <div class="addr"><span class="dot"></span> Houston, TX 176050</div>
+          <div class="addr"><span class="dot green"></span> Chicago, IL 106700</div>
+        </div>
+        <div class="divider"></div>
+        <div class="customer">
+          <div class="avatar">JT</div>
+          <div class="cust-info">
+            <div class="cust-name">Jessica Turner</div>
+            <div class="cust-role">Customer</div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button>
+            <button class="icon-btn"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card" data-number="#1248075" data-status="upcoming" data-name="Michael Brown" data-progress="0" data-origin="Dallas, TX 75201" data-dest="Atlanta, GA 30303">
+        <div class="card-top">
+          <div class="card-number">
+            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/></svg>
+            №: #1248075
+          </div>
+          <span class="pill pill-amber">Upcoming</span>
+        </div>
+        <div class="progress">
+          <div class="progress-track"></div>
+          <div class="progress-fill" style="width:0%"></div>
+          <div class="progress-dot" style="left:0%"></div>
+          <div class="progress-dot end" style="left:0%"></div>
+        </div>
+        <div class="route">
+          <div class="addr"><span class="dot"></span> Dallas, TX 75201</div>
+          <div class="addr"><span class="dot"></span> Atlanta, GA 30303</div>
+        </div>
+        <div class="divider"></div>
+        <div class="customer">
+          <div class="avatar">MB</div>
+          <div class="cust-info">
+            <div class="cust-name">Michael Brown</div>
+            <div class="cust-role">Customer</div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button>
+            <button class="icon-btn"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="add-load" id="addLoad">+ Add load</button>
+  </section>
+
+  <!-- MAP -->
+  <section class="map-panel">
+    <div class="map-grid"></div>
+    <svg class="map-svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="route" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.2"/>
+          <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.9"/>
+        </linearGradient>
+      </defs>
+      <!-- route -->
+      <path d="M160 580 C 280 540, 380 480, 520 380 S 740 240, 860 160" fill="none" stroke="url(#route)" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 14"/>
+      <path d="M160 580 C 280 540, 380 480, 520 380 S 740 240, 860 160" fill="none" stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/>
+      <!-- start -->
+      <circle cx="160" cy="580" r="10" fill="#fff" stroke="#3B82F6" stroke-width="3"/>
+      <circle cx="160" cy="580" r="4" fill="#3B82F6"/>
+      <!-- end -->
+      <circle cx="860" cy="160" r="10" fill="#fff" stroke="#3B82F6" stroke-width="3"/>
+      <circle cx="860" cy="160" r="4" fill="#3B82F6"/>
+      <!-- truck -->
+      <g transform="translate(515,365) scale(1.1)">
+        <rect x="-22" y="-14" width="44" height="28" rx="6" fill="#3B82F6" opacity="0.15"/>
+        <g fill="none" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-14 4h-6v-8a1 1 0 0 1 1-1h10v9"/>
+          <path d="M2 4h8l3 3v3h-11z"/>
+          <circle cx="-10" cy="8" r="2.5" fill="#3B82F6" stroke="#3B82F6"/>
+          <circle cx="8" cy="8" r="2.5" fill="#3B82F6" stroke="#3B82F6"/>
+        </g>
+      </g>
+    </svg>
+
+    <div class="map-label label-houston">Houston</div>
+    <div class="map-label label-chicago">Chicago</div>
+
+    <div class="detail-card">
+      <div class="detail-header">No: <strong id="detail-number">#3568129</strong></div>
+      <div class="detail-tabs">
+        <button class="detail-tab">Load info</button>
+        <button class="detail-tab active">Tracking</button>
+        <button class="detail-tab">Docs</button>
+      </div>
+      <div class="timeline" id="timeline">
+        <div class="t-step">
+          <div class="t-icon blue">
+            <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <div class="t-content">
+            <h4>Pickup completed</h4>
+            <p>Nov 12, 08:30 • Houston, TX</p>
+          </div>
+        </div>
+        <div class="t-step">
+          <div class="t-icon blue">
+            <svg viewBox="0 0 24 24"><path d="M5 17h-2v-11a1 1 0 0 1 1-1h9v12m-4 0h6m4 0h2v-6h-8m0-5h4l3 3v2"/></svg>
+          </div>
+          <div class="t-content">
+            <h4>In transit</h4>
+            <p>1,080 mi • 16h 20m</p>
+          </div>
+        </div>
+        <div class="t-step">
+          <div class="t-icon green">
+            <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <div class="t-content">
+            <h4>Delivered</h4>
+            <p>Nov 13, 14:15 • Chicago, IL</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view-toggle">
+      <button class="v-btn active">Map</button>
+      <button class="v-btn">Satellite</button>
+      <button class="v-btn">Layers</button>
+    </div>
+
+    <div class="zoom">
+      <button class="zoom-btn" aria-label="Zoom in">+</button>
+      <button class="zoom-btn" aria-label="Zoom out">−</button>
+    </div>
+  </section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cards = document.querySelectorAll('.card');
+  const tabs = document.querySelectorAll('.tab');
+  const search = document.getElementById('search');
+  const detailNumber = document.getElementById('detail-number');
+  const timeline = document.getElementById('timeline');
+
+  const loadData = {
+    '#41239110': {
+      steps: [
+        {icon:'blue', title:'Pickup completed', sub:'Nov 12, 08:30 • Houston, TX', svg:'<path d="M20 6L9 17l-5-5"/>'},
+        {icon:'blue', title:'In transit — 35%', sub:'Est. arrival Nov 13, 18:00', svg:'<path d="M5 17h-2v-11a1 1 0 0 1 1-1h9v12m-4 0h6m4 0h2v-6h-8m0-5h4l3 3v2"/>'},
+        {icon:'', title:'Delivery pending', sub:'Chicago, IL 106700', svg:'<circle cx="12" cy="12" r="10"/>'}
+      ]
+    },
+    '#3568129': {
+      steps: [
+        {icon:'blue', title:'Pickup completed', sub:'Nov 12, 08:30 • Houston, TX', svg:'<path d="M20 6L9 17l-5-5"/>'},
+        {icon:'blue', title:'In transit', sub:'1,080 mi • 16h 20m', svg:'<path d="M5 17h-2v-11a1 1 0 0 1 1-1h9v12m-4 0h6m4 0h2v-6h-8m0-5h4l3 3v2"/>'},
+        {icon:'green', title:'Delivered', sub:'Nov 13, 14:15 • Chicago, IL', svg:'<path d="M20 6L9 17l-5-5"/>'}
+      ]
+    },
+    '#1248075': {
+      steps: [
+        {icon:'', title:'Scheduled pickup', sub:'Nov 15, 09:00 • Dallas, TX', svg:'<circle cx="12" cy="12" r="10"/>'},
+        {icon:'', title:'Awaiting dispatch', sub:'Driver not assigned', svg:'<circle cx="12" cy="12" r="10"/>'},
+        {icon:'', title:'Delivery', sub:'Atlanta, GA', svg:'<circle cx="12" cy="12" r="10"/>'}
+      ]
+    }
+  };
+
+  function updateTimeline(number){
+    const data = loadData[number];
+    if(!data) return;
+    timeline.innerHTML = data.steps.map(s => `
+      <div class="t-step">
+        <div class="t-icon ${s.icon}">
+          <svg viewBox="0 0 24 24">${s.svg}</svg>
+        </div>
+        <div class="t-content">
+          <h4>${s.title}</h4>
+          <p>${s.sub}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function setActiveCard(card){
+    cards.forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    const num = card.dataset.number;
+    detailNumber.textContent = num;
+    updateTimeline(num);
+  }
+
+  cards.forEach(card => {
+    card.addEventListener('click', () => setActiveCard(card));
+  });
+
+  // Tabs filter
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      const filter = tab.dataset.filter;
+      cards.forEach(card => {
+        const status = card.dataset.status;
+        let show = filter==='all' || 
+                   (filter==='in-transit' && status==='in-transit') ||
+                   (filter==='delivered' && status==='delivered');
+        card.style.display = show ? 'block' : 'none';
+      });
+    });
+  });
+
+  // initial filter to match active tab (In-transit)
+  document.querySelector('.tab.active').click();
+  // restore default active card visibility
+  setTimeout(()=>{ document.querySelector('.card[data-number="#3568129"]').style.display='block'},0);
+
+  // Search
+  search.addEventListener('input', (e)=>{
+    const q = e.target.value.toLowerCase().trim();
+    cards.forEach(card=>{
+      const match = card.dataset.number.toLowerCase().includes(q) || 
+                    card.dataset.name.toLowerCase().includes(q);
+      card.style.display = match ? 'block' : 'none';
+    });
+  });
+
+  // Add load
+  document.getElementById('addLoad').addEventListener('click', ()=>{
+    alert('Create new load — feature coming soon!');
+  });
+
+  // View toggle
+  document.querySelectorAll('.v-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.v-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // initialize timeline for default
+  updateTimeline('#3568129');
+});
+</script>
+</body>
+</html>

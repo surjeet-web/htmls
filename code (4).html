@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocol — Project Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #f4f5f9;
+            --surface: #ffffff;
+            --accent: #3b6cf5;
+            --accent-hover: #2e5ad4;
+            --accent-light: #edf0ff;
+            --accent-active: #dce4ff;
+            --text: #1b1f3b;
+            --text-secondary: #5a5f7a;
+            --text-muted: #9498ad;
+            --border: #e6e8f0;
+            --border-light: #f0f1f6;
+            --row-hover: #f8f9fc;
+            --click-flash: rgba(59, 108, 245, 0.06);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --transition-fast: 0.12s ease;
+            --transition-med: 0.2s ease;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        .app { display: flex; height: 100vh; overflow: hidden; }
+
+        /* ══════════ SIDEBAR ══════════ */
+        .sidebar {
+            width: 224px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-top {
+            padding: 16px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .logo-icon {
+            width: 32px; height: 32px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: background var(--transition-med), transform var(--transition-fast);
+        }
+        .logo-icon:hover { background: var(--accent-hover); transform: scale(1.04); }
+        .logo-icon:active { transform: scale(0.96); }
+
+        .logo-icon svg { width: 17px; height: 17px; }
+
+        .logo-text { flex: 1; min-width: 0; }
+        .logo-name { font-size: 14px; font-weight: 700; color: var(--text); display: block; line-height: 1.2; }
+        .logo-plan { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+
+        .collapse-btn {
+            width: 28px; height: 28px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            transition: all var(--transition-fast);
+        }
+        .collapse-btn:hover {
+            border-color: var(--text-muted);
+            color: var(--text);
+            background: #f7f8fb;
+        }
+        .collapse-btn:active {
+            transform: scale(0.92);
+            background: #eff0f4;
+        }
+        .collapse-btn svg { width: 14px; height: 14px; }
+
+        /* ── Nav Items ── */
+        .sidebar-nav { flex: 1; padding: 8px 8px; }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 14px 10px 6px;
+            user-select: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 10px;
+            border-radius: 7px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            margin-bottom: 1px;
+            position: relative;
+            user-select: none;
+        }
+
+        /* Hover */
+        .nav-item:hover {
+            background: #f5f6fa;
+            color: var(--text);
+        }
+
+        /* Active (mousedown) */
+        .nav-item:active {
+            background: #eef0f5;
+            transform: scale(0.985);
+        }
+
+        /* Selected / Current page */
+        .nav-item.active {
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .nav-item.active:hover {
+            background: #e4ebff;
+        }
+        .nav-item.active:active {
+            background: var(--accent-active);
+            transform: scale(0.985);
+        }
+
+        /* Active indicator bar */
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 0 3px 3px 0;
+        }
+
+        .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+        /* ── Sidebar Footer ── */
+        .sidebar-bottom {
+            padding: 12px 10px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            border-radius: 8px;
+            margin: 0 8px 8px;
+            transition: all var(--transition-fast);
+        }
+        .sidebar-bottom:hover { background: #f5f6fa; }
+        .sidebar-bottom:active { background: #eef0f5; transform: scale(0.99); }
+
+        .avatar {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+        .user-text { flex: 1; min-width: 0; }
+        .user-name { font-size: 12.5px; font-weight: 600; color: var(--text); display: block; line-height: 1.3; }
+        .user-email { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+        .user-chevron svg { width: 12px; height: 12px; color: var(--text-muted); transition: transform var(--transition-fast); }
+        .sidebar-bottom:hover .user-chevron svg { transform: translateX(2px); color: var(--text-secondary); }
+
+        /* ══════════ MAIN ══════════ */
+        .main { flex: 1; overflow-y: auto; padding: 22px 28px 28px; }
+
+        .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+        .top-bar h1 { font-size: 22px; font-weight: 700; }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-med);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.25), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(59, 108, 245, 0.35);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 4px rgba(59, 108, 245, 0.25);
+        }
+        .btn-primary:active::after { opacity: 1; }
+        .btn-primary svg { width: 14px; height: 14px; }
+
+        /* ── Toolbar ── */
+        .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+
+        .view-tabs {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--surface);
+        }
+
+        .view-tab {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 16px;
+            border: none;
+            background: none;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-right: 1px solid var(--border);
+            transition: all var(--transition-fast);
+            position: relative;
+        }
+        .view-tab:last-child { border-right: none; }
+        .view-tab svg { width: 14px; height: 14px; transition: color var(--transition-fast); }
+
+        .view-tab:hover:not(.active) {
+            background: #f8f9fc;
+            color: var(--text-secondary);
+        }
+        .view-tab:active:not(.active) {
+            background: #f0f1f5;
+        }
+        .view-tab.active {
+            background: #f0f3fb;
+            color: var(--text);
+            font-weight: 600;
+        }
+        .view-tab.active svg { color: var(--accent); }
+
+        .filters { display: flex; align-items: center; gap: 8px; }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 12px;
+            background: var(--surface);
+            transition: all var(--transition-med);
+        }
+        .search-box:hover { border-color: #d0d3de; }
+        .search-box:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 108, 245, 0.1);
+        }
+        .search-box svg { width: 14px; height: 14px; color: var(--text-muted); flex-shrink: 0; transition: color var(--transition-fast); }
+        .search-box:focus-within svg { color: var(--accent); }
+        .search-box input {
+            border: none; background: none; outline: none;
+            font-family: inherit; font-size: 12.5px; color: var(--text); width: 130px;
+        }
+        .search-box input::placeholder { color: var(--text-muted); }
+
+        .filter-pill {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 12px;
+            background: var(--surface);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .filter-pill:hover {
+            border-color: #d0d3de;
+            background: #f9fafc;
+            color: var(--text);
+        }
+        .filter-pill:active {
+            border-color: #c0c3ce;
+            background: #f3f4f8;
+            transform: scale(0.98);
+        }
+        .filter-pill.open {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+        .filter-pill svg { width: 14px; height: 14px; color: var(--text-muted); transition: color var(--transition-fast); }
+        .filter-pill:hover svg { color: var(--text-secondary); }
+        .filter-pill.open svg { color: var(--accent); }
+        .filter-pill .dd { width: 10px; height: 10px; color: var(--text-muted); transition: transform var(--transition-fast); }
+        .filter-pill.open .dd { transform: rotate(180deg); }
+
+        .more-dots {
+            width: 32px; height: 32px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 14px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            line-height: 1;
+            transition: all var(--transition-fast);
+        }
+        .more-dots:hover {
+            border-color: #d0d3de;
+            background: #f9fafc;
+            color: var(--text);
+        }
+        .more-dots:active {
+            background: #f0f1f5;
+            transform: scale(0.94);
+        }
+
+        /* ══════════ TABLE ══════════ */
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; min-width: 1050px; }
+
+        thead th {
+            text-align: left;
+            padding: 11px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            user-select: none;
+        }
+        thead th:first-child { padding-left: 14px; }
+
+        /* Sortable column hover */
+        .sortable { cursor: pointer; transition: color var(--transition-fast); }
+        .sortable:hover { color: var(--text-secondary); }
+        .sortable.sorted { color: var(--accent); }
+
+        tbody td {
+            padding: 12px 12px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+            white-space: nowrap;
+            transition: background var(--transition-fast);
+        }
+        tbody td:first-child { padding-left: 14px; }
+        tbody tr:last-child td { border-bottom: none; }
+
+        /* ── Row Interactions ── */
+        tbody tr {
+            transition: all var(--transition-fast);
+            cursor: default;
+        }
+        tbody tr:hover {
+            background: var(--row-hover);
+        }
+        tbody tr:active {
+            background: var(--click-flash);
+        }
+        tbody tr.selected {
+            background: #f0f3ff;
+        }
+        tbody tr.selected:hover {
+            background: #e8ecff;
+        }
+
+        /* Click ripple flash effect */
+        tbody tr.flash {
+            animation: rowFlash 0.4s ease;
+        }
+        @keyframes rowFlash {
+            0%   { background: rgba(59,108,245,0.1); }
+            100% { background: transparent; }
+        }
+        tbody tr.selected.flash {
+            animation: rowFlashSelected 0.4s ease;
+        }
+        @keyframes rowFlashSelected {
+            0%   { background: rgba(59,108,245,0.18); }
+            100% { background: #f0f3ff; }
+        }
+
+        /* ── Checkboxes ── */
+        .cb {
+            width: 16px; height: 16px;
+            border-radius: 4px;
+            border: 1.5px solid #c5c9d6;
+            cursor: pointer;
+            vertical-align: middle;
+            appearance: none;
+            -webkit-appearance: none;
+            background: white;
+            position: relative;
+            transition: all var(--transition-fast);
+        }
+        .cb:hover { border-color: var(--accent); }
+        .cb:active { transform: scale(0.88); }
+        .cb:checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .cb:checked::after {
+            content: '';
+            position: absolute;
+            left: 4px; top: 1px;
+            width: 5px; height: 8px;
+            border: solid white;
+            border-width: 0 1.5px 1.5px 0;
+            transform: rotate(45deg);
+        }
+        .cb:indeterminate {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .cb:indeterminate::after {
+            content: '';
+            position: absolute;
+            left: 3px; top: 6px;
+            width: 8px; height: 1.5px;
+            background: white;
+            border: none;
+            transform: none;
+        }
+
+        /* ── Project Name Link ── */
+        .p-name {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: color var(--transition-fast);
+        }
+        .p-name:hover { color: var(--accent); }
+        .p-name:active { color: var(--accent-hover); text-decoration: underline; }
+        .client { font-weight: 500; }
+
+        /* ── Status Badges ── */
+        .st {
+            display: inline-flex;
+            padding: 3px 11px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: default;
+            transition: transform var(--transition-fast);
+        }
+        .st:hover { transform: scale(1.04); }
+        .st-done { background: #e6f7ed; color: #1a9a57; }
+        .st-done:hover { background: #d4f2e0; }
+        .st-dev { background: #fde8e8; color: #d94242; }
+        .st-dev:hover { background: #fcdada; }
+        .st-ui { background: #f0e8fd; color: #7c3aed; }
+        .st-ui:hover { background: #e5d8fb; }
+        .st-shelved { background: #f0f1f5; color: #7c7f93; }
+        .st-shelved:hover { background: #e6e8ee; }
+
+        /* ── Task Tags ── */
+        .tags { display: flex; gap: 4px; }
+        .tg {
+            display: inline-flex;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10.5px;
+            font-weight: 600;
+            transition: transform var(--transition-fast), filter var(--transition-fast);
+        }
+        .tg:hover { transform: scale(1.06); filter: brightness(0.95); }
+        .tg-r { background: #dbeafe; color: #2563eb; }
+        .tg-u { background: #ede9fe; color: #7c3aed; }
+        .tg-a { background: #fef3c7; color: #b45309; }
+        .tg-d { background: #fee2e2; color: #dc2626; }
+
+        /* ── Assignee Avatars ── */
+        .avs { display: flex; }
+        .av {
+            width: 26px; height: 26px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            margin-left: -7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+        }
+        .av:first-child { margin-left: 0; }
+        .av:hover {
+            transform: translateY(-3px) scale(1.12);
+            z-index: 10;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+        .av:active { transform: translateY(-1px) scale(1.05); }
+
+        /* ── Project Link ── */
+        .link-icon {
+            color: var(--accent);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px; height: 28px;
+            border-radius: 6px;
+            transition: all var(--transition-fast);
+        }
+        .link-icon svg { width: 14px; height: 14px; }
+        .link-icon:hover {
+            background: var(--accent-light);
+            transform: scale(1.1);
+        }
+        .link-icon:active {
+            background: var(--accent-active);
+            transform: scale(0.95);
+        }
+
+        /* ══════════ PAGINATION ══════════ */
+        .paging { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding: 0 4px; }
+
+        .pg-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .pg-btn:hover {
+            border-color: var(--text-muted);
+            color: var(--text);
+            background: #f9fafc;
+        }
+        .pg-btn:active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-light);
+            transform: scale(0.97);
+        }
+        .pg-btn.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .pg-btn svg { width: 12px; height: 12px; }
+
+        .pages { display: flex; gap: 3px; align-items: center; }
+
+        .pg {
+            width: 30px; height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 6px;
+            background: none;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+        }
+        .pg:hover {
+            background: #eef0f5;
+            color: var(--text);
+        }
+        .pg:active {
+            background: #e2e5ec;
+            transform: scale(0.9);
+        }
+        .pg.on {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+            border-radius: 50%;
+        }
+        .pg.on:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 2px 8px rgba(59,108,245,0.3);
+        }
+        .pg.on:active {
+            transform: scale(0.9);
+            box-shadow: 0 1px 3px rgba(59,108,245,0.2);
+        }
+
+        .pg-dots { color: var(--text-muted); padding: 0 4px; font-size: 13px; user-select: none; }
+
+        /* ══════════ DROPDOWN MENU ══════════ */
+        .dropdown {
+            position: fixed;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
+            padding: 5px;
+            min-width: 160px;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-4px) scale(0.97);
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            pointer-events: none;
+        }
+        .dropdown.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .dropdown-item:hover {
+            background: #f5f6fa;
+            color: var(--text);
+        }
+        .dropdown-item:active {
+            background: #eef0f5;
+        }
+        .dropdown-item.active {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+        .dropdown-item svg { width: 14px; height: 14px; flex-shrink: 0; }
+        .dropdown-sep { height: 1px; background: var(--border-light); margin: 4px 8px; }
+
+        /* ══════════ TOOLTIP ══════════ */
+        [data-tip] { position: relative; }
+        [data-tip]::before {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%) translateY(4px);
+            background: var(--text);
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s ease;
+            z-index: 100;
+        }
+        [data-tip]::after {
+            content: '';
+            position: absolute;
+            bottom: calc(100% + 4px);
+            left: 50%;
+            transform: translateX(-50%);
+            border: 4px solid transparent;
+            border-top-color: var(--text);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 100;
+        }
+        [data-tip]:hover::before { opacity: 1; transform: translateX(-50%) translateY(0); }
+        [data-tip]:hover::after { opacity: 1; }
+
+        /* ══════════ SCROLLBAR ══════════ */
+        .sidebar::-webkit-scrollbar,
+        .main::-webkit-scrollbar,
+        .table-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
+        .sidebar::-webkit-scrollbar-track,
+        .main::-webkit-scrollbar-track { background: transparent; }
+        .table-wrap::-webkit-scrollbar-track { background: #f8f8fa; border-radius: 3px; }
+        .sidebar::-webkit-scrollbar-thumb,
+        .main::-webkit-scrollbar-thumb { background: #d0d3de; border-radius: 3px; }
+        .sidebar::-webkit-scrollbar-thumb:hover,
+        .main::-webkit-scrollbar-thumb:hover { background: #b0b4c2; }
+        .table-wrap::-webkit-scrollbar-thumb { background: #d8dae2; border-radius: 3px; }
+        .table-wrap::-webkit-scrollbar-thumb:hover { background: #bbbdd0; }
+
+        /* ══════════ OVERLAY ══════════ */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            display: none;
+        }
+        .overlay.show { display: block; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-top">
+            <div class="logo-icon" data-tip="Protocol Home">
+                <svg viewBox="0 0 20 20" fill="white"><path d="M10 2L3 6v3l7 4 7-4V6l-7-4z" opacity=".3"/><path d="M3 11l7 4 7-4v-2l-7 4-7-4v2z"/><path d="M3 14l7 4 7-4"/></svg>
+            </div>
+            <div class="logo-text">
+                <span class="logo-name">Protocol</span>
+                <span class="logo-plan">Free plan</span>
+            </div>
+            <button class="collapse-btn" data-tip="Collapse sidebar">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 4L6 8l4 4"/></svg>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebarNav">
+            <div class="nav-label">Menu</div>
+            <a class="nav-item" href="#" data-page="dashboard">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="1.5" width="6" height="6" rx="1.2"/><rect x="10.5" y="1.5" width="6" height="6" rx="1.2"/><rect x="1.5" y="10.5" width="6" height="6" rx="1.2"/><rect x="10.5" y="10.5" width="6" height="6" rx="1.2"/></svg>
+                Dashboard
+            </a>
+            <a class="nav-item active" href="#" data-page="projects">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="1.5" width="13" height="15" rx="2"/><path d="M6 6.5h6M6 9.5h6M6 12.5h3"/></svg>
+                Project management
+            </a>
+            <a class="nav-item" href="#" data-page="payments">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3.5" width="15" height="11" rx="2"/><path d="M1.5 7.5h15"/></svg>
+                Payment management
+            </a>
+            <a class="nav-item" href="#" data-page="status">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="1.5"/></svg>
+                Current Status
+            </a>
+            <a class="nav-item" href="#" data-page="assignees">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="6" r="2.5"/><path d="M1 16c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5"/><path d="M12 11.5c2.8 0 5 1.7 5 4.5"/></svg>
+                Assignees
+            </a>
+            <a class="nav-item" href="#" data-page="links">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5.5 10a3 3 0 0 1 0-5h7a3 3 0 0 1 0 5"/><rect x="2" y="10" width="4" height="6" rx="1.5"/><path d="M9 5V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3"/></svg>
+                Project links
+            </a>
+
+            <div class="nav-label" style="margin-top:6px">System Management</div>
+            <a class="nav-item" href="#" data-page="users">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="5.5" r="2.5"/><circle cx="12" cy="5.5" r="2.5"/><path d="M1 16c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5"/><path d="M12 11.5c2.8 0 5 1.7 5 4.5"/></svg>
+                Users
+            </a>
+            <a class="nav-item" href="#" data-page="admins">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 2L3 5v3c0 4 3.5 7.5 6 8.5 2.5-1 6-4.5 6-8.5V5l-6-3z"/><path d="M6.5 9l2 2 3-3"/></svg>
+                Admins
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom" data-tip="Account settings">
+            <div class="avatar">RD</div>
+            <div class="user-text">
+                <span class="user-name">Raunak Das</span>
+                <span class="user-email">raunak@protocol.com</span>
+            </div>
+            <span class="user-chevron"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 2l4 4-4 4"/></svg></span>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+        <div class="top-bar">
+            <h1>Project Management</h1>
+            <button class="btn-primary" data-tip="Create a new project">
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg>
+                New Project
+            </button>
+        </div>
+
+        <div class="toolbar">
+            <div class="view-tabs" id="viewTabs">
+                <button class="view-tab active" data-view="table">
+                    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="1" width="4.5" height="4.5" rx="1"/><rect x="8.5" y="1" width="4.5" height="4.5" rx="1"/><rect x="1" y="8.5" width="4.5" height="4.5" rx="1"/><rect x="8.5" y="8.5" width="4.5" height="4.5" rx="1"/></svg>
+                    Table
+                </button>
+                <button class="view-tab" data-view="kanban">
+                    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="1" width="3" height="12" rx="1"/><rect x="5.5" y="2.5" width="3" height="8" rx="1"/><rect x="10" y="1" width="3" height="10" rx="1"/></svg>
+                    Kanban
+                </button>
+            </div>
+            <div class="filters">
+                <div class="search-box">
+                    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="6" cy="6" r="4"/><path d="M9 9l3.5 3.5"/></svg>
+                    <input type="text" placeholder="Search Projects...">
+                </div>
+                <button class="filter-pill" id="filterAssignees">
+                    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="4" cy="4.5" r="2"/><circle cx="10" cy="4.5" r="2"/><path d="M1 13c0-2.5 1.5-4 3-4s3 1.5 3 4"/><path d="M10 9c1.5 0 3 1.5 3 4"/></svg>
+                    Assignees
+                    <svg class="dd" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4l2.5 2.5 2.5-2.5"/></svg>
+                </button>
+                <button class="filter-pill" id="filterStatus">
+                    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="7" cy="7" r="5.5"/><circle cx="7" cy="7" r="1.5"/></svg>
+                    Current Status
+                    <svg class="dd" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4l2.5 2.5 2.5-2.5"/></svg>
+                </button>
+                <button class="more-dots" data-tip="More options">&middot;&middot;&middot;</button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:36px"><input type="checkbox" class="cb" id="selectAll"></th>
+                        <th>Project Name</th>
+                        <th>Client Name</th>
+                        <th>Current Status</th>
+                        <th>Total Tasks</th>
+                        <th>Assignees</th>
+                        <th>Start Date</th>
+                        <th class="sortable" data-sort="end">End Date <svg style="vertical-align:middle;margin-left:2px" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 4l3-3 3 3"/><path d="M2 6l3 3 3-3"/></svg></th>
+                        <th>Project Link</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr data-id="1">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Style check</span></td>
+                        <td class="client">Hans Dune</td>
+                        <td><span class="st st-done">Completed</span></td>
+                        <td><div class="tags"><span class="tg tg-r">Research</span><span class="tg tg-u">UI Design</span><span class="tg tg-d">Development</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#6366f1" data-tip="Alex">A</div><div class="av" style="background:#ec4899" data-tip="Bella">B</div><div class="av" style="background:#f59e0b" data-tip="Chris">C</div><div class="av" style="background:#10b981" data-tip="Dana">D</div></div></td>
+                        <td>12th Jan, 2026</td>
+                        <td>16th Feb, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="2">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Conqr AI</span></td>
+                        <td class="client">Sid Maestro</td>
+                        <td><span class="st st-done">Completed</span></td>
+                        <td><div class="tags"><span class="tg tg-u">UI Design</span><span class="tg tg-d">Development</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#8b5cf6" data-tip="Sara">S</div><div class="av" style="background:#ef4444" data-tip="Mike">M</div></div></td>
+                        <td>19th Jan, 2026</td>
+                        <td>12th Feb, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="3">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Morphine Labs</span></td>
+                        <td class="client">Ray Joff</td>
+                        <td><span class="st st-done">Completed</span></td>
+                        <td><div class="tags"><span class="tg tg-r">Research</span><span class="tg tg-u">UI Design</span><span class="tg tg-a">Animation</span><span class="tg tg-d">Development</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#3b82f6" data-tip="Ray">R</div><div class="av" style="background:#14b8a6" data-tip="Joey">J</div><div class="av" style="background:#f97316" data-tip="Kate">K</div><div class="av" style="background:#06b6d4" data-tip="Leo">L</div></div></td>
+                        <td>4th Feb, 2026</td>
+                        <td>21st Mar, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="4">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Xebac</span></td>
+                        <td class="client">Ashkan Yazdanian</td>
+                        <td><span class="st st-done">Completed</span></td>
+                        <td><div class="tags"><span class="tg tg-r">Research</span><span class="tg tg-u">UI Design</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#6366f1" data-tip="Alex">A</div><div class="av" style="background:#ec4899" data-tip="Yara">Y</div><div class="av" style="background:#84cc16" data-tip="Zoe">Z</div></div></td>
+                        <td>11th Feb, 2026</td>
+                        <td>1st Mar, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="5">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Pronto</span></td>
+                        <td class="client">Remis Mark</td>
+                        <td><span class="st st-done">Completed</span></td>
+                        <td><div class="tags"><span class="tg tg-a">Animation</span><span class="tg tg-d">Development</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#f59e0b" data-tip="Remis">R</div><div class="av" style="background:#ef4444" data-tip="Mark">M</div></div></td>
+                        <td>28th Feb, 2026</td>
+                        <td>12th Mar, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="6">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Linn AI</span></td>
+                        <td class="client">Jason Holder</td>
+                        <td><span class="st st-done">Completed</span></td>
+                        <td><div class="tags"><span class="tg tg-r">Research</span><span class="tg tg-u">UI Design</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#8b5cf6" data-tip="Jason">J</div><div class="av" style="background:#10b981" data-tip="Helen">H</div></div></td>
+                        <td>7th Mar, 2026</td>
+                        <td>18th Mar, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="7">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Mons PDF</span></td>
+                        <td class="client">A Patel</td>
+                        <td><span class="st st-shelved">Shelved</span></td>
+                        <td><div class="tags"><span class="tg tg-r">Research</span><span class="tg tg-u">UI Design</span><span class="tg tg-a">Animation</span><span class="tg tg-d">Development</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#ef4444" data-tip="Arjun">A</div><div class="av" style="background:#3b82f6" data-tip="Priya">P</div><div class="av" style="background:#f97316" data-tip="Quinn">Q</div><div class="av" style="background:#14b8a6" data-tip="Ravi">R</div></div></td>
+                        <td>18th Mar, 2026</td>
+                        <td style="color:#c0c2cc">-</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="8">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Personal Pro.</span></td>
+                        <td class="client">Raunak Das</td>
+                        <td><span class="st st-done">Completed</span></td>
+                        <td><div class="tags"><span class="tg tg-u">UI Design</span><span class="tg tg-a">Animation</span><span class="tg tg-d">Development</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#667eea" data-tip="Raunak">R</div><div class="av" style="background:#764ba2" data-tip="Dev">D</div><div class="av" style="background:#06b6d4" data-tip="Kai">K</div></div></td>
+                        <td>25th Mar, 2026</td>
+                        <td>10th Apr, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="9" class="selected">
+                        <td><input type="checkbox" class="cb row-cb" checked></td>
+                        <td><span class="p-name">Ben P1</span></td>
+                        <td class="client">Mustafa Ahamed</td>
+                        <td><span class="st st-done">Completed</span></td>
+                        <td><div class="tags"><span class="tg tg-a">Animation</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#3b82f6" data-tip="Mustafa">M</div><div class="av" style="background:#8b5cf6" data-tip="Ahamed">A</div></div></td>
+                        <td>29th Mar, 2026</td>
+                        <td>1st May, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="10">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Ben P2</span></td>
+                        <td class="client">Mustafa Ahamed</td>
+                        <td><span class="st st-dev">Development</span></td>
+                        <td><div class="tags"><span class="tg tg-r">Research</span><span class="tg tg-u">UI Design</span><span class="tg tg-d">Development</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#3b82f6" data-tip="Mustafa">M</div><div class="av" style="background:#8b5cf6" data-tip="Ahamed">A</div><div class="av" style="background:#f59e0b" data-tip="Helen">H</div></div></td>
+                        <td>5th Apr, 2026</td>
+                        <td>28th Mar, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="11">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Ben P3</span></td>
+                        <td class="client">Mustafa Ahamed</td>
+                        <td><span class="st st-done">Completed</span></td>
+                        <td><div class="tags"><span class="tg tg-u">UI Design</span><span class="tg tg-d">Development</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#3b82f6" data-tip="Mustafa">M</div><div class="av" style="background:#ec4899" data-tip="Ahamed">A</div></div></td>
+                        <td>8th Apr, 2026</td>
+                        <td>22nd Apr, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="12">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Pronto extn.</span></td>
+                        <td class="client">Remis Mark</td>
+                        <td><span class="st st-dev">Development</span></td>
+                        <td><div class="tags"><span class="tg tg-a">Animation</span><span class="tg tg-d">Development</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#f59e0b" data-tip="Remis">R</div><div class="av" style="background:#ef4444" data-tip="Mark">M</div></div></td>
+                        <td>15th Apr, 2026</td>
+                        <td>26th Mar, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="13">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Ben P4</span></td>
+                        <td class="client">Mustafa Ahamed</td>
+                        <td><span class="st st-done">Completed</span></td>
+                        <td><div class="tags"><span class="tg tg-r">Research</span><span class="tg tg-u">UI Design</span><span class="tg tg-a">Animation</span><span class="tg tg-d">Development</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#3b82f6" data-tip="Mustafa">M</div><div class="av" style="background:#8b5cf6" data-tip="Ahamed">A</div><div class="av" style="background:#14b8a6" data-tip="Helen">H</div><div class="av" style="background:#f97316" data-tip="Quinn">Q</div></div></td>
+                        <td>16th Apr, 2026</td>
+                        <td>2nd May, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="14">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Gamma</span></td>
+                        <td class="client">Tim Siffered</td>
+                        <td><span class="st st-ui">UI Design</span></td>
+                        <td><div class="tags"><span class="tg tg-u">UI Design</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#f97316" data-tip="Tim">T</div></div></td>
+                        <td>28th Apr, 2026</td>
+                        <td>19th May, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="15">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Oxino</span></td>
+                        <td class="client">David Colony</td>
+                        <td><span class="st st-ui">UI Design</span></td>
+                        <td><div class="tags"><span class="tg tg-r">Research</span><span class="tg tg-u">UI Design</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#06b6d4" data-tip="David">D</div><div class="av" style="background:#ec4899" data-tip="Colony">C</div></div></td>
+                        <td>30th Apr, 2026</td>
+                        <td>26th May, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                    <tr data-id="16">
+                        <td><input type="checkbox" class="cb row-cb"></td>
+                        <td><span class="p-name">Litomon</span></td>
+                        <td class="client">Pats Bisman</td>
+                        <td><span class="st st-dev">Development</span></td>
+                        <td><div class="tags"><span class="tg tg-r">Research</span><span class="tg tg-d">Development</span></div></td>
+                        <td><div class="avs"><div class="av" style="background:#84cc16" data-tip="Pats">P</div><div class="av" style="background:#6366f1" data-tip="Bisman">B</div></div></td>
+                        <td>3rd May, 2026</td>
+                        <td>17th May, 2026</td>
+                        <td><a class="link-icon" href="#" data-tip="Open project"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.5 8.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M8.5 5.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg></a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="paging">
+            <button class="pg-btn disabled">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1L3 6l5 5"/></svg>
+                Previous
+            </button>
+            <div class="pages" id="pagination">
+                <button class="pg">1</button>
+                <button class="pg">2</button>
+                <button class="pg on">3</button>
+                <span class="pg-dots">...</span>
+                <button class="pg">10</button>
+                <button class="pg">11</button>
+                <button class="pg">12</button>
+            </div>
+            <button class="pg-btn">
+                Next
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 1l5 5-5 5"/></svg>
+            </button>
+        </div>
+    </main>
+</div>
+
+<!-- Overlay for closing dropdowns -->
+<div class="overlay" id="overlay"></div>
+
+<!-- Filter Dropdown -->
+<div class="dropdown" id="dropdown">
+    <div class="dropdown-item active" data-filter="all">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="7" cy="7" r="5"/></svg>
+        All
+    </div>
+    <div class="dropdown-item" data-filter="completed">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M4.5 7l2 2 3-3"/></svg>
+        Completed
+    </div>
+    <div class="dropdown-item" data-filter="development">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M5 7l1.5 1.5 3-3"/></svg>
+        Development
+    </div>
+    <div class="dropdown-item" data-filter="ui-design">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M5 7l1.5 1.5 3-3"/></svg>
+        UI Design
+    </div>
+    <div class="dropdown-sep"></div>
+    <div class="dropdown-item" data-filter="shelved">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M5 7h4"/></svg>
+        Shelved
+    </div>
+</div>
+
+<script>
+    // ══════════ SIDEBAR NAVIGATION ══════════
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+
+            // Flash effect
+            this.style.transition = 'background 0.05s';
+            this.style.background = '#dce4ff';
+            setTimeout(() => {
+                this.style.background = '';
+                this.style.transition = '';
+            }, 150);
+        });
+    });
+
+    // ══════════ VIEW TABS ══════════
+    document.querySelectorAll('.view-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    // ══════════ TABLE ROW CLICK TO SELECT ══════════
+    document.querySelectorAll('#tableBody tr').forEach(row => {
+        row.addEventListener('click', function(e) {
+            // Don't trigger on checkbox, link, or avatar clicks
+            if (e.target.closest('.cb') || e.target.closest('.link-icon') || e.target.closest('.av')) return;
+
+            const cb = this.querySelector('.row-cb');
+
+            // Flash animation
+            this.classList.remove('flash');
+            void this.offsetWidth; // force reflow
+            this.classList.add('flash');
+            this.addEventListener('animationend', () => this.classList.remove('flash'), { once: true });
+
+            // Toggle selection
+            if (e.shiftKey || e.ctrlKey || e.metaKey) {
+                // Multi-select
+                cb.checked = !cb.checked;
+            } else {
+                // Single select
+                document.querySelectorAll('#tableBody .row-cb').forEach(c => {
+                    c.checked = false;
+                    c.closest('tr').classList.remove('selected');
+                });
+                cb.checked = true;
+            }
+
+            this.classList.toggle('selected', cb.checked);
+            updateSelectAll();
+        });
+    });
+
+    // ══════════ ROW CHECKBOX ══════════
+    document.querySelectorAll('.row-cb').forEach(cb => {
+        cb.addEventListener('change', function() {
+            const row = this.closest('tr');
+            row.classList.toggle('selected', this.checked);
+
+            // Flash
+            row.classList.remove('flash');
+            void row.offsetWidth;
+            row.classList.add('flash');
+            row.addEventListener('animationend', () => row.classList.remove('flash'), { once: true });
+
+            updateSelectAll();
+        });
+    });
+
+    // ══════════ SELECT ALL CHECKBOX ══════════
+    const selectAll = document.getElementById('selectAll');
+    selectAll.addEventListener('change', function() {
+        const checkboxes = document.querySelectorAll('#tableBody .row-cb');
+        checkboxes.forEach(cb => {
+            cb.checked = selectAll.checked;
+            const row = cb.closest('tr');
+            row.classList.toggle('selected', cb.checked);
+        });
+    });
+
+    function updateSelectAll() {
+        const all = document.querySelectorAll('#tableBody .row-cb');
+        const checked = document.querySelectorAll('#tableBody .row-cb:checked');
+        selectAll.checked = all.length === checked.length && all.length > 0;
+        selectAll.indeterminate = checked.length > 0 && checked.length < all.length;
+    }
+
+    // ══════════ FILTER DROPDOWN ══════════
+    const dropdown = document.getElementById('dropdown');
+    const overlay = document.getElementById('overlay');
+    let activeFilterBtn = null;
+
+    function showDropdown(btn) {
+        activeFilterBtn = btn;
+        btn.classList.add('open');
+
+        const rect = btn.getBoundingClientRect();
+        dropdown.style.top = (rect.bottom + 6) + 'px';
+        dropdown.style.left = rect.left + 'px';
+
+        dropdown.classList.add('show');
+        overlay.classList.add('show');
+    }
+
+    function hideDropdown() {
+        dropdown.classList.remove('show');
+        overlay.classList.remove('show');
+        if (activeFilterBtn) {
+            activeFilterBtn.classList.remove('open');
+            activeFilterBtn = null;
+        }
+    }
+
+    document.getElementById('filterStatus').addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (dropdown.classList.contains('show') && activeFilterBtn === this) {
+            hideDropdown();
+        } else {
+            showDropdown(this);
+        }
+    });
+
+    overlay.addEventListener('click', hideDropdown);
+
+    // Dropdown item click
+    dropdown.querySelectorAll('.dropdown-item').forEach(item => {
+        item.addEventListener('click', function() {
+            dropdown.querySelectorAll('.dropdown-item').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            hideDropdown();
+        });
+    });
+
+    // ══════════ PAGINATION ══════════
+    document.querySelectorAll('.pg').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.pg').forEach(b => b.classList.remove('on'));
+            this.classList.add('on');
+
+            // Update Previous/Next button states
+            const pageNum = parseInt(this.textContent);
+            const prevBtn = document.querySelector('.pg-btn.disabled') || document.querySelectorAll('.pg-btn')[0];
+            const nextBtn = document.querySelectorAll('.pg-btn')[1];
+
+            if (pageNum === 1) {
+                prevBtn.classList.add('disabled');
+            } else {
+                prevBtn.classList.remove('disabled');
+            }
+        });
+    });
+
+    // ══════════ COLUMN SORT TOGGLE ══════════
+    document.querySelectorAll('.sortable').forEach(th => {
+        th.addEventListener('click', function() {
+            this.classList.toggle('sorted');
+            const svg = this.querySelector('svg');
+            if (this.classList.contains('sorted')) {
+                svg.style.color = 'var(--accent)';
+            } else {
+                svg.style.color = '';
+            }
+        });
+    });
+
+    // ══════════ KEYBOARD SHORTCUTS ══════════
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') hideDropdown();
+    });
+</script>
+</body>
+</html>
