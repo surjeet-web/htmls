@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employment History - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<div id="hist-content"></div>
+<div id="hist-modals"></div>
+<script>
+const empName = HRM.getData('view_employee') || 'Sarah Johnson';
+const history = [
+  {date:'Jan 15, 2025',type:'Promotion',title:'Promoted to Senior UX Designer',dept:'Design',details:'Promoted from UX Designer to Senior UX Designer based on performance review. 18% salary increase.',icon:'ri-award-line',color:'rose'},
+  {date:'Mar 01, 2023',type:'Transfer',title:'Transferred to Design Department',dept:'Design',details:'Internal transfer from Product team to Design department. Reporting to VP of Design.',icon:'ri-exchange-line',color:'blue'},
+  {date:'Jun 15, 2022',type:'Promotion',title:'Promoted to UX Designer',dept:'Product',details:'Promoted from Junior UX Designer. Received Spot Award for the Redesign Project.',icon:'ri-award-line',color:'rose'},
+  {date:'Aug 01, 2021',type:'Transfer',title:'Transferred to Product Department',dept:'Product',details:'Moved from Engineering to Product team to lead UX initiatives.',icon:'ri-exchange-line',color:'blue'},
+  {date:'Jan 10, 2020',type:'Joining',title:'Joined as Junior UX Designer',dept:'Engineering',details:'Onboarded as Junior UX Designer. Probation period: 6 months. Mentor: James Wilson.',icon:'ri-user-add-line',color:'green'},
+];
+
+const colorMap = {rose:'bg-rose-500',blue:'bg-blue-500',green:'bg-emerald-500',purple:'bg-purple-500',amber:'bg-amber-500'};
+const bgMap = {rose:'bg-rose-50 dark:bg-rose-500/10',blue:'bg-blue-50 dark:bg-blue-500/10',green:'bg-emerald-50 dark:bg-emerald-500/10'};
+
+document.getElementById('hist-content').innerHTML = `
+  <div class="mb-4 flex items-center gap-2 text-xs text-slate-500">
+    <button onclick="HRM.navigate('employee-profile')" class="hover:text-rose-500 transition-colors"><i class="ri-arrow-left-s-line"></i> Back to Profile</button>
+    <span class="text-slate-300">|</span>
+    <span>${empName}</span>
+  </div>
+  ${HRM.pageHeader('Employment History',`${empName}'s career timeline`,
+    `<button onclick="HRM.openModal('add-history-modal')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 hover:shadow-lg hover:shadow-rose-500/25 transition-all">
+      <i class="ri-add-line"></i> Add History</button>`)}
+
+  <div class="max-w-3xl">
+    ${history.map((h,i)=>`
+    <div class="flex gap-4 mb-0 ${i<history.length-1?'pb-8':''}">
+      <div class="flex flex-col items-center">
+        <div class="w-10 h-10 ${colorMap[h.color]} rounded-xl flex items-center justify-center flex-shrink-0 z-10">
+          <i class="${h.icon} text-white text-lg"></i></div>
+        ${i<history.length-1?'<div class="w-0.5 flex-1 bg-slate-200 dark:bg-slate-700 mt-2"></div>':''}
+      </div>
+      <div class="flex-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-hover">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            ${HRM.badge(h.type, h.type==='Promotion'?'purple':h.type==='Joining'?'active':'info')}
+          </div>
+          <span class="text-xs text-slate-400 font-500">${h.date}</span>
+        </div>
+        <h3 class="text-base font-700 text-slate-900 dark:text-white mb-1">${h.title}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-2"><i class="ri-building-line mr-1"></i>${h.dept} Department</p>
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${h.details}</p>
+      </div>
+    </div>`).join('')}
+  </div>`;
+
+document.getElementById('hist-modals').innerHTML = HRM.modalTemplate('add-history-modal','Add Employment History',`
+  <div class="space-y-4">
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Event Type</label>
+      <select class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white">
+        <option>Promotion</option><option>Transfer</option><option>Joining</option><option>Role Change</option><option>Department Change</option></select></div>
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Title</label>
+      <input type="text" placeholder="e.g. Promoted to Lead Developer" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Date</label>
+        <input type="date" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Department</label>
+        <select class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white">
+          <option>Engineering</option><option>Design</option><option>Product</option><option>Marketing</option><option>Sales</option></select></div>
+    </div>
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Details</label>
+      <textarea rows="3" placeholder="Describe the event..." class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white resize-none"></textarea></div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('add-history-modal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('add-history-modal');HRM.toast('History entry added!')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-gradient-to-r from-rose-500 to-rose-600 text-white">Save Entry</button>
+    </div>
+  </div>`);
+</script>
+</div>
+</body></html>

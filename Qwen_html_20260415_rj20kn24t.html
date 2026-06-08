@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Refreshing drinks without the hangover – premium beverage experience"/>
+  <meta property="og:title" content="No Hangover Drinks | Refreshing Beverages"/>
+  <meta property="og:description" content="Premium canned drinks designed for refreshment, not regret."/>
+  <meta property="og:type" content="website"/>
+  <title>Refresh | No Hangover Drinks</title>
+  
+  <!-- Google Fonts: Anton for bold headlines, Inter for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ===== BASE RESET & TYPOGRAPHY ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    :root {
+      /* Color Palette */
+      --bg-gradient-start: #1a0a4e;
+      --bg-gradient-end: #2d1b69;
+      --frame-color: #f5b8c9;
+      --headline-color: #f5d4dc;
+      --cta-bg: #ffb84d;
+      --cta-hover: #ff9f1a;
+      --text-secondary: rgba(245, 212, 220, 0.85);
+      
+      /* Typography */
+      --font-headline: 'Anton', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --headline-size-desktop: clamp(3rem, 12vw, 11.25rem); /* up to 180px */
+      --headline-size-mobile: clamp(2rem, 8vw, 4rem);
+      
+      /* Animation Timing */
+      --transition-fast: 0.3s ease;
+      --transition-medium: 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --transition-slow: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      --float-duration: 4s;
+      --state-interval: 3500ms;
+    }
+    
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      color: var(--headline-color);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.5;
+    }
+    
+    /* Pink decorative frame */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      border: 3px solid var(--frame-color);
+      border-radius: 24px;
+      pointer-events: none;
+      z-index: 1;
+      animation: framePulse 8s ease-in-out infinite;
+    }
+    
+    @keyframes framePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.005); }
+    }
+    
+    /* ===== LAYOUT CONTAINERS ===== */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      margin-bottom: 2rem;
+    }
+    
+    .logo {
+      font-family: var(--font-headline);
+      font-size: 2rem;
+      letter-spacing: 1px;
+      color: var(--headline-color);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .logo::before {
+      content: '🥤';
+      font-size: 1.5rem;
+    }
+    
+    nav ul {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    
+    nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: color var(--transition-fast);
+      position: relative;
+      padding: 0.5rem 0;
+    }
+    
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--cta-bg);
+      transition: width var(--transition-fast);
+    }
+    
+    nav a:hover {
+      color: var(--headline-color);
+    }
+    
+    nav a:hover::after {
+      width: 100%;
+    }
+    
+    /* Main Content */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      padding: 2rem 0;
+    }
+    
+    /* Paint Splatters (decorative) */
+    .splatter {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 50%;
+      filter: blur(8px);
+      z-index: 0;
+      animation: splatterFloat 6s ease-in-out infinite alternate;
+    }
+    
+    .splatter:nth-child(1) { width: 120px; height: 120px; top: 10%; left: 5%; animation-delay: 0s; }
+    .splatter:nth-child(2) { width: 80px; height: 80px; top: 25%; right: 8%; animation-delay: -1s; }
+    .splatter:nth-child(3) { width: 150px; height: 150px; bottom: 15%; left: 12%; animation-delay: -2s; }
+    .splatter:nth-child(4) { width: 60px; height: 60px; top: 40%; left: 20%; animation-delay: -3s; }
+    .splatter:nth-child(5) { width: 100px; height: 100px; bottom: 25%; right: 15%; animation-delay: -4s; }
+    .splatter:nth-child(6) { width: 70px; height: 70px; top: 15%; right: 25%; animation-delay: -5s; }
+    .splatter:nth-child(7) { width: 90px; height: 90px; bottom: 40%; left: 35%; animation-delay: -6s; }
+    
+    @keyframes splatterFloat {
+      0% { transform: translateY(0) scale(1); opacity: 0.15; }
+      100% { transform: translateY(-20px) scale(1.05); opacity: 0.25; }
+    }
+    
+    /* Animated Headline */
+    .headline-container {
+      position: relative;
+      z-index: 3;
+      margin-bottom: 3rem;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .headline {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size-desktop);
+      color: var(--headline-color);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      line-height: 0.9;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity var(--transition-fast), transform var(--transition-fast);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      will-change: transform, opacity;
+    }
+    
+    .headline.fade {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    
+    /* Products Section */
+    .products {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 1.5rem;
+      margin: 2rem 0 4rem;
+      min-height: 320px;
+      width: 100%;
+      max-width: 900px;
+    }
+    
+    .can {
+      width: clamp(60px, 12vw, 90px);
+      height: auto;
+      max-height: 280px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.4));
+      animation: float var(--float-duration) ease-in-out infinite;
+      transition: transform var(--transition-medium), filter var(--transition-medium);
+      will-change: transform;
+    }
+    
+    .can:nth-child(1) { animation-delay: 0s; }
+    .can:nth-child(2) { animation-delay: -1s; }
+    .can:nth-child(3) { animation-delay: -2s; opacity: 0; transform: scale(0.8); }
+    .can:nth-child(4) { animation-delay: -3s; opacity: 0; transform: scale(0.8); }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-15px) rotate(2deg); }
+    }
+    
+    /* Person Image Reveal */
+    .person-reveal {
+      position: absolute;
+      right: clamp(5%, 8vw, 12%);
+      bottom: 18%;
+      width: clamp(120px, 20vw, 220px);
+      height: clamp(120px, 20vw, 220px);
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid var(--frame-color);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: scale(0.3);
+      transition: opacity var(--transition-slow), transform var(--transition-slow);
+      z-index: 2;
+      background: linear-gradient(135deg, var(--bg-gradient-end), var(--bg-gradient-start));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .person-reveal img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    
+    .person-reveal:hover img {
+      transform: scale(1.05);
+    }
+    
+    .person-reveal.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+    
+    /* Bottom Content */
+    .bottom-content {
+      z-index: 3;
+      max-width: 600px;
+      margin-top: auto;
+      padding-bottom: 2rem;
+    }
+    
+    .description {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+    
+    /* CTA Button */
+    .cta-button {
+      display: inline-block;
+      background: var(--cta-bg);
+      color: #1a0a4e;
+      font-family: var(--font-headline);
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      padding: 1rem 3rem;
+      border-radius: 50px;
+      text-decoration: none;
+      transition: all var(--transition-fast);
+      box-shadow: 0 6px 20px rgba(255, 184, 77, 0.4);
+      position: relative;
+      overflow: hidden;
+      will-change: transform;
+    }
+    
+    .cta-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.6s ease;
+    }
+    
+    .cta-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(255, 184, 77, 0.6);
+      background: var(--cta-hover);
+    }
+    
+    .cta-button:hover::before {
+      left: 100%;
+    }
+    
+    .cta-button:active {
+      transform: translateY(-1px);
+    }
+    
+    /* ===== ANIMATION STATES ===== */
+    /* State 1: REFRESHING - 2 centered cans */
+    .state-1 .can:nth-child(1),
+    .state-1 .can:nth-child(2) {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .state-1 .can:nth-child(3),
+    .state-1 .can:nth-child(4) {
+      opacity: 0;
+      transform: scale(0.7) translateY(20px);
+    }
+    .state-1 .person-reveal {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    
+    /* State 2: DRINKS WITHOUT - cans spread apart */
+    .state-2 .products {
+      gap: 4rem;
+    }
+    .state-2 .can:nth-child(1) {
+      transform: translateX(-30px) translateY(-10px) rotate(-3deg);
+    }
+    .state-2 .can:nth-child(2) {
+      transform: translateX(30px) translateY(-10px) rotate(3deg);
+    }
+    .state-2 .can:nth-child(3),
+    .state-2 .can:nth-child(4) {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+    .state-2 .person-reveal {
+      opacity: 0;
+    }
+    
+    /* State 3: #HANGOVER - 3 cans + person appears */
+    .state-3 .products {
+      gap: 2rem;
+    }
+    .state-3 .can:nth-child(1),
+    .state-3 .can:nth-child(2),
+    .state-3 .can:nth-child(3) {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .state-3 .can:nth-child(4) {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    .state-3 .person-reveal {
+      opacity: 1;
+      transform: scale(1);
+    }
+    
+    /* State 4: A HANGOVER - full 4-can lineup + person */
+    .state-4 .products {
+      gap: 1.2rem;
+    }
+    .state-4 .can {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .state-4 .person-reveal {
+      opacity: 1;
+      transform: scale(1);
+    }
+    
+    /* ===== RESPONSIVE DESIGN ===== */
+    @media (max-width: 768px) {
+      :root {
+        --headline-size-desktop: var(--headline-size-mobile);
+      }
+      
+      body::before {
+        border-width: 2px;
+        border-radius: 16px;
+        top: 8px; left: 8px; right: 8px; bottom: 8px;
+      }
+      
+      header {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.5rem 0;
+      }
+      
+      nav ul {
+        gap: 1.5rem;
+      }
+      
+      nav a {
+        font-size: 1rem;
+      }
+      
+      .headline-container {
+        min-height: 120px;
+        margin-bottom: 2rem;
+      }
+      
+      .products {
+        gap: 1rem;
+        min-height: 240px;
+        margin: 1.5rem 0 3rem;
+      }
+      
+      .can {
+        width: clamp(50px, 15vw, 75px);
+        max-height: 220px;
+      }
+      
+      .person-reveal {
+        right: 5%;
+        bottom: 12%;
+        width: clamp(100px, 25vw, 180px);
+        height: clamp(100px, 25vw, 180px);
+        border-width: 3px;
+      }
+      
+      .bottom-content {
+        padding-bottom: 1.5rem;
+      }
+      
+      .description {
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      
+      .cta-button {
+        padding: 0.9rem 2.5rem;
+        font-size: 1.4rem;
+      }
+      
+      /* Adjust state layouts for mobile */
+      .state-2 .products {
+        gap: 2rem;
+      }
+      .state-2 .can:nth-child(1) {
+        transform: translateX(-15px) translateY(-8px) rotate(-2deg);
+      }
+      .state-2 .can:nth-child(2) {
+        transform: translateX(15px) translateY(-8px) rotate(2deg);
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 1rem;
+      }
+      
+      .logo {
+        font-size: 1.7rem;
+      }
+      
+      nav ul {
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      
+      .headline {
+        letter-spacing: 2px;
+      }
+      
+      .products {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      
+      .person-reveal {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        margin: 2rem auto 0;
+        width: clamp(120px, 30vw, 160px);
+        height: clamp(120px, 30vw, 160px);
+      }
+    }
+    
+    /* ===== ACCESSIBILITY & REDUCED MOTION ===== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      
+      .headline, .can, .person-reveal, .cta-button {
+        will-change: auto !important;
+      }
+    }
+    
+    /* Focus styles for accessibility */
+    a:focus-visible,
+    .cta-button:focus-visible {
+      outline: 3px solid var(--frame-color);
+      outline-offset: 4px;
+    }
+    
+    /* Skip link for keyboard users */
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: var(--cta-bg);
+      color: #1a0a4e;
+      padding: 0.5rem 1rem;
+      z-index: 100;
+      transition: top 0.3s;
+    }
+    
+    .skip-link:focus {
+      top: 0;
+    }
+  </style>
+</head>
+<body class="state-1">
+  <!-- Accessibility: Skip to content -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  
+  <!-- Decorative Paint Splatters -->
+  <div class="splatter"></div>
+  <div class="splatter"></div>
+  <div class="splatter"></div>
+  <div class="splatter"></div>
+  <div class="splatter"></div>
+  <div class="splatter"></div>
+  <div class="splatter"></div>
+  
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <a href="#" class="logo">REFRESH</a>
+      <nav>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#flavors">Flavors</a></li>
+          <li><a href="#gift">Gift Sets</a></li>
+        </ul>
+      </nav>
+    </header>
+    
+    <!-- Main Content -->
+    <main id="main-content">
+      <!-- Animated Headline -->
+      <div class="headline-container">
+        <h1 class="headline" id="animated-headline">REFRESHING</h1>
+      </div>
+      
+      <!-- Product Cans -->
+      <div class="products">
+        <!-- Placeholder images - REPLACE WITH YOUR PRODUCT PHOTOS -->
+        <img 
+          src="https://images.unsplash.com/photo-1626082927686-0c3f6c5f5e5a?w=400&h=600&fit=crop&crop=center" 
+          alt="Tropical Depression - Citrus Lime Can" 
+          class="can can-1"
+          loading="lazy"
+        >
+        <img 
+          src="https://images.unsplash.com/photo-1594381898411-846e7d193c83?w=400&h=600&fit=crop&crop=center" 
+          alt="Drunk Sailor - Berry Blast Can" 
+          class="can can-2"
+          loading="lazy"
+        >
+        <img 
+          src="https://images.unsplash.com/photo-1600271886742-f049cd5e3d7a?w=400&h=600&fit=crop&crop=center" 
+          alt="Summer Breeze - Mango Peach Can" 
+          class="can can-3"
+          loading="lazy"
+        >
+        <img 
+          src="https://images.unsplash.com/photo-1543352634-a1c51d9f1fa7?w=400&h=600&fit=crop&crop=center" 
+          alt="Ocean Wave - Coconut Water Can" 
+          class="can can-4"
+          loading="lazy"
+        >
+      </div>
+      
+      <!-- Person Testimonial Image (revealed in states 3-4) -->
+      <div class="person-reveal" id="person-reveal" aria-hidden="true">
+        <!-- REPLACE WITH CUSTOMER PHOTO -->
+        <img 
+          src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=300&fit=crop&crop=face" 
+          alt="Happy customer enjoying refreshment"
+          loading="lazy"
+        >
+      </div>
+      
+      <!-- Bottom Content -->
+      <div class="bottom-content">
+        <p class="description">
+          Premium canned beverages crafted for maximum refreshment and zero regrets. 
+          Natural ingredients, bold flavors, and a clean finish that keeps you feeling great.
+        </p>
+        <a href="#shop" class="cta-button" aria-label="Shop our collection of hangover-free drinks">
+          Shop Now
+        </a>
+      </div>
+    </main>
+  </div>
+  
+  <script>
+    /**
+     * Animated Beverage Advertisement - State Controller
+     * Cycles through 4 promotional states with smooth transitions
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Configuration
+      const CONFIG = {
+        stateInterval: 3500, // milliseconds between state changes
+        fadeDuration: 300,   // headline fade transition in ms
+        states: [
+          { headline: 'REFRESHING', class: 'state-1' },
+          { headline: 'DRINKS WITHOUT', class: 'state-2' },
+          { headline: '#HANGOVER', class: 'state-3' },
+          { headline: 'A HANGOVER', class: 'state-4' }
+        ]
+      };
+      
+      // DOM Elements
+      const body = document.body;
+      const headline = document.getElementById('animated-headline');
+      const personReveal = document.getElementById('person-reveal');
+      
+      // State Management
+      let currentStateIndex = 0;
+      let isTransitioning = false;
+      
+      /**
+       * Update the animation state
+       * @param {number} newIndex - Index of the next state
+       */
+      function updateState(newIndex) {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        
+        const nextState = CONFIG.states[newIndex];
+        
+        // Fade out current headline
+        headline.classList.add('fade');
+        
+        // After fade completes, update content and classes
+        setTimeout(() => {
+          // Update headline text
+          headline.textContent = nextState.headline;
+          
+          // Update body class for layout changes
+          body.className = ''; // Clear all state classes
+          body.classList.add(nextState.class);
+          
+          // Handle person reveal visibility (states 3 & 4)
+          if (newIndex >= 2) {
+            personReveal.classList.add('active');
+            personReveal.setAttribute('aria-hidden', 'false');
+          } else {
+            personReveal.classList.remove('active');
+            personReveal.setAttribute('aria-hidden', 'true');
+          }
+          
+          // Fade in new headline
+          headline.classList.remove('fade');
+          
+          // Update state index
+          currentStateIndex = newIndex;
+          isTransitioning = false;
+          
+        }, CONFIG.fadeDuration);
+      }
+      
+      /**
+       * Advance to the next animation state
+       */
+      function nextAnimation() {
+        const nextIndex = (currentStateIndex + 1) % CONFIG.states.length;
+        updateState(nextIndex);
+      }
+      
+      // Initialize: Set first state headline
+      headline.textContent = CONFIG.states[0].headline;
+      
+      // Start animation cycle
+      const animationInterval = setInterval(nextAnimation, CONFIG.stateInterval);
+      
+      // Pause animation on page visibility change (saves battery)
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          clearInterval(animationInterval);
+        } else {
+          // Resume with fresh interval
+          setInterval(nextAnimation, CONFIG.stateInterval);
+        }
+      });
+      
+      // Add interaction: Click headline to skip to next state (for demo/testing)
+      headline.addEventListener('click', () => {
+        nextAnimation();
+      }, { passive: true });
+      
+      // Accessibility: Pause animation when user interacts with keyboard
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          // Could add pause logic here if needed for focus management
+        }
+      });
+      
+      // Log initialization for debugging
+      console.log('✨ Beverage animation initialized • Cycling through', CONFIG.states.length, 'states');
+    });
+  </script>
+</body>
+</html>

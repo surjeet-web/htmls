@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Statutory Compliance - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Statutory Compliance','PF, ESI, PT, TDS compliance tracking',`
+  <button class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors"><i class="ri-download-line mr-1"></i>Generate Report</button>
+`)}
+
+<!-- Compliance Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  ${[
+    {icon:'ri-shield-check-line',name:'Provident Fund',code:'PF',amount:'$186K',emp:812,er:'12%',status:'active',next:'Jul 15'},
+    {icon:'ri-heart-pulse-line',name:'ESI',code:'ESI',amount:'$48K',emp:680,er:'3.25%',status:'active',next:'Jul 12'},
+    {icon:'ri-government-line',name:'Professional Tax',code:'PT',amount:'$8.2K',emp:812,er:'$200/mo',status:'active',next:'Jul 31'},
+    {icon:'ri-file-text-line',name:'TDS',code:'TDS',amount:'$680K',emp:812,er:'Varies',status:'pending',next:'Jul 7'}
+  ].map(c=>`
+    <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+      <div class="flex items-start justify-between mb-3">
+        <div class="w-11 h-11 bg-gradient-to-br from-rose-500 to-rose-600 rounded-xl flex items-center justify-center">
+          <i class="${c.icon} text-xl text-white"></i>
+        </div>
+        ${HRM.badge(c.next==='Jul 7'?'Due Soon':'Compliant', c.status)}
+      </div>
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white">${c.name}</h3>
+      <p class="text-2xl font-800 text-slate-900 dark:text-white mt-1">${c.amount}</p>
+      <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
+        <div class="flex justify-between text-xs"><span class="text-slate-500 dark:text-slate-400">Employees</span><span class="font-600 text-slate-900 dark:text-white">${c.emp}</span></div>
+        <div class="flex justify-between text-xs"><span class="text-slate-500 dark:text-slate-400">ER Contribution</span><span class="font-600 text-slate-900 dark:text-white">${c.er}</span></div>
+        <div class="flex justify-between text-xs"><span class="text-slate-500 dark:text-slate-400">Next Filing</span><span class="font-600 text-rose-500">${c.next}</span></div>
+      </div>
+    </div>`).join('')}
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Filing History -->
+  <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Filing History</h2>
+    ${HRM.tableHTML(['Month','PF','ESI','PT','TDS','Status'],[
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Jun 2025</td><td class="px-4 py-3 text-slate-600">$31,000</td><td class="px-4 py-3 text-slate-600">$8,000</td><td class="px-4 py-3 text-slate-600">$1,370</td><td class="px-4 py-3 text-slate-600">$113K</td><td class="px-4 py-3">${HRM.badge('Filed','active')}</td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">May 2025</td><td class="px-4 py-3 text-slate-600">$31,000</td><td class="px-4 py-3 text-slate-600">$8,000</td><td class="px-4 py-3 text-slate-600">$1,370</td><td class="px-4 py-3 text-slate-600">$110K</td><td class="px-4 py-3">${HRM.badge('Filed','active')}</td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Apr 2025</td><td class="px-4 py-3 text-slate-600">$30,500</td><td class="px-4 py-3 text-slate-600">$7,800</td><td class="px-4 py-3 text-slate-600">$1,360</td><td class="px-4 py-3 text-slate-600">$108K</td><td class="px-4 py-3">${HRM.badge('Filed','active')}</td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Mar 2025</td><td class="px-4 py-3 text-slate-600">$30,200</td><td class="px-4 py-3 text-slate-600">$7,700</td><td class="px-4 py-3 text-slate-600">$1,350</td><td class="px-4 py-3 text-slate-600">$105K</td><td class="px-4 py-3">${HRM.badge('Filed','active')}</td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Feb 2025</td><td class="px-4 py-3 text-slate-600">$30,000</td><td class="px-4 py-3 text-slate-600">$7,600</td><td class="px-4 py-3 text-slate-600">$1,340</td><td class="px-4 py-3 text-slate-600">$103K</td><td class="px-4 py-3">${HRM.badge('Filed','active')}</td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Jan 2025</td><td class="px-4 py-3 text-slate-600">$29,800</td><td class="px-4 py-3 text-slate-600">$7,500</td><td class="px-4 py-3 text-slate-600">$1,330</td><td class="px-4 py-3 text-slate-600">$101K</td><td class="px-4 py-3">${HRM.badge('Filed','active')}</td>`
+    ])}
+  </div>
+
+  <!-- Compliance Calendar -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Compliance Calendar</h2>
+    <div class="space-y-3">
+      ${[
+        {d:'Jul 7',t:'TDS Filing - June',s:'urgent',icon:'ri-file-text-line'},
+        {d:'Jul 12',t:'ESI Filing - June',s:'warning',icon:'ri-heart-pulse-line'},
+        {d:'Jul 15',t:'PF Filing - June',s:'warning',icon:'ri-shield-check-line'},
+        {d:'Jul 31',t:'PT Filing - July',s:'normal',icon:'ri-government-line'},
+        {d:'Aug 7',t:'TDS Filing - July',s:'normal',icon:'ri-file-text-line'},
+        {d:'Aug 15',t:'PF Filing - July',s:'normal',icon:'ri-shield-check-line'},
+        {d:'Sep 15',t:'Quarterly PF Return',s:'normal',icon:'ri-file-list-3-line'},
+        {d:'Oct 7',t:'TDS Filing - Q2',s:'normal',icon:'ri-file-text-line'}
+      ].map(e=>`
+        <div class="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+          <div class="w-10 h-10 ${e.s==='urgent'?'bg-red-50 dark:bg-red-500/10':'bg-slate-50 dark:bg-slate-800'} rounded-lg flex items-center justify-center flex-shrink-0">
+            <i class="${e.icon} ${e.s==='urgent'?'text-red-500':'text-slate-500'}"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-600 text-slate-900 dark:text-white truncate">${e.t}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${e.d}</p>
+          </div>
+          ${e.s==='urgent'?HRM.badge('Due Soon','inactive'):HRM.badge('Upcoming','info')}
+        </div>`).join('')}
+    </div>
+  </div>
+</div>
+`;
+</script>
+</div>
+</body></html>

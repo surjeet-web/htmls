@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workplace Safety - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+const incidents=[
+  {id:'INC-001',type:'Slip/Fall',sev:'Medium',loc:'Parking Lot B',date:'Jun 10',status:'Open',assigned:'Safety Officer'},
+  {id:'INC-002',type:'Fire Alarm',sev:'High',loc:'Floor 3',date:'Jun 08',status:'Investigating',assigned:'Fire Marshal'},
+  {id:'INC-003',type:'Equipment',sev:'Low',loc:'Server Room',date:'Jun 05',status:'Resolved',assigned:'IT Admin'},
+  {id:'INC-004',type:'Ergonomic',sev:'Low',loc:'Office Area',date:'Jun 03',status:'Resolved',assigned:'HR Manager'},
+  {id:'INC-005',type:'Chemical',sev:'High',loc:'Lab 2',date:'May 28',status:'Resolved',assigned:'Lab Manager'},
+  {id:'INC-006',type:'Slip/Fall',sev:'Medium',loc:'Cafeteria',date:'May 25',status:'Resolved',assigned:'Facilities'},
+  {id:'INC-007',type:'Electrical',sev:'Critical',loc:'Basement',date:'May 20',status:'Resolved',assigned:'Maintenance'},
+  {id:'INC-008',type:'First Aid',sev:'Low',loc:'Reception',date:'May 15',status:'Resolved',assigned:'HR Team'}
+];
+const sevMap={Low:'active',Medium:'pending',High:'info',Critical:'inactive'};
+const statMap={Open:'pending',Investigating:'info',Resolved:'active'};
+const training=[
+  {name:'Fire Safety',progress:100,status:'Completed'},
+  {name:'First Aid & CPR',progress:85,status:'In Progress'},
+  {name:'Ergonomics',progress:70,status:'In Progress'},
+  {name:'Hazard Communication',progress:100,status:'Completed'},
+  {name:'Emergency Evacuation',progress:60,status:'In Progress'},
+  {name:'Electrical Safety',progress:45,status:'Pending'}
+];
+document.getElementById('app').innerHTML=`
+${HRM.pageHeader('Workplace Safety','Track incidents and safety compliance',`
+<button onclick="HRM.openModal('incident-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2 transition-colors"><i class="ri-add-line"></i>Report Incident</button>`)}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-alarm-warning-line','This Month','3','+1 vs last month','rose')}
+  ${HRM.statCard('ri-error-warning-line','Open','1','Needs attention','amber')}
+  ${HRM.statCard('ri-check-double-line','Resolved','6','Avg 4 days','emerald')}
+  ${HRM.statCard('ri-shield-check-line','Days Since Last','4','No incidents Jun 11+','blue')}
+</div>
+${HRM.tableHTML(
+  ['ID','Type','Severity','Location','Date','Status','Assigned To',''],
+  incidents.map(inc=>`<td class="px-4 py-3 font-600 text-rose-600 dark:text-rose-400 whitespace-nowrap">${inc.id}</td>
+  <td class="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">${inc.type}</td>
+  <td class="px-4 py-3">${HRM.badge(inc.sev,sevMap[inc.sev])}</td>
+  <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">${inc.loc}</td>
+  <td class="px-4 py-3 text-sm text-slate-500">${inc.date}</td>
+  <td class="px-4 py-3">${HRM.badge(inc.status,statMap[inc.status])}</td>
+  <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">${inc.assigned}</td>
+  <td class="px-4 py-3"><button onclick="HRM.toast('Viewing ${inc.id}','info')" class="text-rose-500 hover:text-rose-600"><i class="ri-eye-line"></i></button></td>`)
+)}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h3 class="font-700 text-slate-900 dark:text-white mb-4"><i class="ri-book-open-line mr-2 text-rose-500"></i>Safety Training Tracker</h3>
+    <div class="space-y-4">
+      ${training.map(t=>`<div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-sm font-600 text-slate-900 dark:text-white">${t.name}</span>
+          ${HRM.badge(t.status,t.status==='Completed'?'active':t.status==='In Progress'?'info':'pending')}
+        </div>
+        ${HRM.progressBar(t.progress,100,t.status==='Completed'?'green':t.status==='In Progress'?'blue':'amber')}
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h3 class="font-700 text-slate-900 dark:text-white mb-4"><i class="ri-bar-chart-line mr-2 text-rose-500"></i>Incident by Type</h3>
+    <div class="space-y-3">
+      ${Object.entries(incidents.reduce((a,i)=>{a[i.type]=(a[i.type]||0)+1;return a},{})).map(([t,c])=>`
+      <div class="flex items-center gap-3">
+        <span class="w-24 text-xs font-500 text-slate-500 truncate">${t}</span>
+        <div class="flex-1">${HRM.progressBar(c,8,'rose')}</div>
+      </div>`).join('')}
+    </div>
+    <h3 class="font-700 text-slate-900 dark:text-white mt-6 mb-3"><i class="ri-map-pin-line mr-2 text-rose-500"></i>Incident by Location</h3>
+    <div class="space-y-2">
+      ${Object.entries(incidents.reduce((a,i)=>{a[i.loc]=(a[i.loc]||0)+1;return a},{})).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([l,c])=>`
+      <div class="flex items-center justify-between py-2 px-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <span class="text-sm text-slate-700 dark:text-slate-300">${l}</span>
+        <span class="text-sm font-700 text-rose-600 dark:text-rose-400">${c}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>
+${HRM.modalTemplate('incident-modal','Report Incident',`
+<div class="space-y-4">
+  <div class="grid grid-cols-2 gap-3">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Type</label>
+    <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>Slip/Fall</option><option>Fire Alarm</option><option>Equipment</option><option>Ergonomic</option><option>Chemical</option><option>Electrical</option><option>First Aid</option><option>Other</option></select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Severity</label>
+    <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
+  </div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Location</label>
+  <input type="text" placeholder="Where did it occur?" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Description</label>
+  <textarea rows="3" placeholder="Describe the incident..." class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></textarea></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">People Involved</label>
+  <input type="text" placeholder="Names of affected people..." class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  <button onclick="HRM.closeModal('incident-modal');HRM.toast('Incident reported!','success')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors">Report Incident</button>
+</div>`)}
+`;
+</script>
+</div></body></html>

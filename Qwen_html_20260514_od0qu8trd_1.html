@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Detail - Math Teacher</title>
+  <style>
+    :root {
+      --primary: #6c5dd3;
+      --secondary: #f5f7fb;
+      --light-gray: #e0e0e0;
+      --text: #333;
+      --success: #4CAF50;
+      --warning: #FFC107;
+      --danger: #f44336;
+      --white: #fff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f0f2f5;
+      color: var(--text);
+      height: 100vh;
+    }
+
+    .app-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 60px;
+      background: var(--white);
+      border-right: 1px solid var(--light-gray);
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sidebar-item {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+      cursor: pointer;
+      color: #777;
+      transition: all 0.3s;
+    }
+
+    .sidebar-item.active {
+      background: var(--secondary);
+      color: var(--primary);
+    }
+
+    .sidebar-item i {
+      font-size: 18px;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--light-gray);
+      background: var(--white);
+    }
+
+    .breadcrumbs {
+      display: flex;
+      gap: 5px;
+      color: #666;
+    }
+
+    .breadcrumbs a {
+      text-decoration: none;
+      color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .search-bar {
+      padding: 8px 15px;
+      border: 1px solid var(--light-gray);
+      border-radius: 20px;
+      width: 250px;
+      font-size: 14px;
+    }
+
+    .upgrade-btn {
+      background: linear-gradient(135deg, #FFC107, #FF9800);
+      color: #333;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .notification-icon {
+      position: relative;
+      background: var(--white);
+      border: 1px solid var(--light-gray);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .notification-icon::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      background: var(--danger);
+      border-radius: 50%;
+    }
+
+    .user-profile {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Job Details */
+    .job-header {
+      padding: 20px;
+      background: var(--white);
+      border-bottom: 1px solid var(--light-gray);
+    }
+
+    .job-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .job-title h1 {
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .job-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .action-btn {
+      background: var(--white);
+      border: 1px solid var(--light-gray);
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+    }
+
+    .job-meta {
+      display: flex;
+      gap: 15px;
+      color: #666;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .meta-tag {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+    }
+
+    .status-badge {
+      background: #e8f5e9;
+      color: #388e3c;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .assigned-badge {
+      background: #e3f2fd;
+      color: #1976d2;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      padding: 0 20px;
+      background: var(--white);
+      border-bottom: 1px solid var(--light-gray);
+    }
+
+    .tab {
+      padding: 15px 20px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+      color: #666;
+      position: relative;
+    }
+
+    .tab.active {
+      color: var(--primary);
+    }
+
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 3px;
+    }
+
+    /* Activity Section */
+    .activity-section {
+      padding: 20px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .activity-filters {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--light-gray);
+    }
+
+    .activity-filters input {
+      padding: 8px 15px;
+      border: 1px solid var(--light-gray);
+      border-radius: 20px;
+      width: 200px;
+      font-size: 14px;
+    }
+
+    .activity-filters select {
+      padding: 8px 15px;
+      border: 1px solid var(--light-gray);
+      border-radius: 20px;
+      font-size: 14px;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    .timeline-section h3 {
+      color: #666;
+      margin-bottom: 15px;
+      padding-left: 10px;
+    }
+
+    .timeline-entry {
+      display: flex;
+      gap: 15px;
+      position: relative;
+      padding-left: 25px;
+    }
+
+    .timeline-entry::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--light-gray);
+    }
+
+    .entry-time {
+      width: 70px;
+      color: #666;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .entry-content {
+      flex: 1;
+    }
+
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: white;
+      margin-right: 8px;
+      font-size: 12px;
+    }
+
+    .user {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .candidate-name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .stage {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      margin: 0 2px;
+    }
+
+    .stage.rejected {
+      background: #ffebee;
+      color: var(--danger);
+    }
+
+    .stage.hired {
+      background: #e8f5e9;
+      color: var(--success);
+    }
+
+    .stage.offer {
+      background: #fff8e1;
+      color: #ff8f00;
+    }
+
+    .message-box {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 8px;
+      border-left: 3px solid #e0e0e0;
+    }
+
+    .message-box p {
+      margin: 4px 0;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .message-box p:first-child {
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-item active">
+        <i>🏠</i>
+      </div>
+      <div class="sidebar-item">
+        <i>📅</i>
+      </div>
+      <div class="sidebar-item">
+        <i>📋</i>
+      </div>
+      <div class="sidebar-item">
+        <i>📁</i>
+      </div>
+      <div class="sidebar-item">
+        <i>👤</i>
+      </div>
+      <div class="sidebar-item">
+        <i>👥</i>
+      </div>
+      <div class="sidebar-item">
+        <i>📊</i>
+      </div>
+      <div class="sidebar-item">
+        <i>⚙️</i>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div class="breadcrumbs">
+          <a href="#">Jobs</a> > <a href="#">Jobs Detail</a>
+        </div>
+        <div class="header-actions">
+          <input type="text" class="search-bar" placeholder="Search...">
+          <button class="upgrade-btn">⚡ Upgrade</button>
+          <div class="notification-icon">!</div>
+          <div class="user-profile">V</div>
+        </div>
+      </header>
+
+      <!-- Job Details -->
+      <section class="job-header">
+        <div class="job-title">
+          <h1>Math Teacher</h1>
+          <div class="job-actions">
+            <button class="action-btn">❮</button>
+            <button class="action-btn">❯</button>
+            <button class="action-btn">❤️</button>
+            <button class="action-btn">⋯</button>
+            <button class="action-btn">🔗</button>
+            <button class="action-btn">✏️ Edit Job</button>
+          </div>
+        </div>
+        
+        <div class="job-meta">
+          <span class="meta-tag"><i>ID: #7781</i></span>
+          <span class="meta-tag"><i>🕒 Full Time</i></span>
+          <span class="meta-tag"><i>📍 Riyadh</i></span>
+          <span class="meta-tag"><i>👥 Job Available: 3/10</i></span>
+          <span class="meta-tag"><i>📅 Added at 14 April 2025</i></span>
+        </div>
+
+        <div class="status-tags">
+          <span class="status-badge">Active</span>
+          <span class="assigned-badge">Assigned to me</span>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab">Candidates <span style="color: #666;">(12)</span></button>
+        <button class="tab">Information</button>
+        <button class="tab active">Activity</button>
+      </div>
+
+      <!-- Activity Section -->
+      <section class="activity-section">
+        <div class="activity-filters">
+          <input type="text" placeholder="Search...">
+          <select>
+            <option>Last 30 Day</option>
+            <option>Last 7 Day</option>
+            <option>All Time</option>
+          </select>
+        </div>
+
+        <div class="timeline">
+          <!-- Today Section -->
+          <div class="timeline-section">
+            <h3>TODAY</h3>
+            
+            <div class="timeline-entry">
+              <div class="entry-time">12:12 PM</div>
+              <div class="entry-content">
+                <span class="user-avatar" style="background: #4CAF50;">J</span>
+                <span class="user">John Doe</span> change title name job to <span class="job-title">Math Teacher</span>
+              </div>
+            </div>
+
+            <div class="timeline-entry">
+              <div class="entry-time">11:42 AM</div>
+              <div class="entry-content">
+                <span class="user-avatar" style="background: #f44336;">S</span>
+                <span class="user">Sarah Malik</span> set application deadline to <span class="date">30 April, 2025</span>
+              </div>
+            </div>
+
+            <div class="timeline-entry">
+              <div class="entry-time">10:12 AM</div>
+              <div class="entry-content">
+                <span class="user-avatar" style="background: #ff9800;">C</span>
+                <span class="user">Candidate</span> <span class="candidate-name">Yahyo Prayogo Diningrat</span> moved from <span class="stage">Interview</span> to <span class="stage rejected">Rejected</span>
+                <div class="message-box">
+                  <p>Candidate no Longer Available</p>
+                  <p>Thank you for your application for the Special Education Teacher position. After review, we found that your profile does not fully meet the qualifications required for this role.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-entry">
+              <div class="entry-time">09:42 AM</div>
+              <div class="entry-content">
+                <span class="user-avatar" style="background: #4CAF50;">C</span>
+                <span class="user">Candidate</span> <span class="candidate-name">Wildan Athok</span> moved from <span class="stage offer">Offer</span> to <span class="stage hired">Hired</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Yesterday Section -->
+          <div class="timeline-section">
+            <h3>YESTERDAY</h3>
+            
+            <div class="timeline-entry">
+              <div class="entry-time">05:10 AM</div>
+              <div class="entry-content">
+                <span class="user-avatar" style="background: #4CAF50;">C</span>
+                <span class="user">Candidate</span> <span class="candidate-name">Aisha Rahman</span> moved from <span class="stage">Application</span> to <span class="stage">Shortlist</span>
+              </div>
+            </div>
+
+            <div class="timeline-entry">
+              <div class="entry-time">04:50 AM</div>
+              <div class="entry-content">
+                <span class="user-avatar" style="background: #4CAF50;">J</span>
+                <span class="user">John Doe</span> change employment to <span class="job-title">Full Time</span>
+              </div>
+            </div>
+
+            <div class="timeline-entry">
+              <div class="entry-time">03:42 AM</div>
+              <div class="entry-content">
+                <span class="user-avatar" style="background: #2196F3;">W</span>
+                <span class="user">Wildan Athok</span> applied to this job.
+              </div>
+            </div>
+
+            <div class="timeline-entry">
+              <div class="entry-time">02:33 AM</div>
+              <div class="entry-content">
+                <span class="user-avatar" style="background: #2196F3;">T</span>
+                <span class="user">Tea Assiddiq</span> applied to this job.
+                <div style="margin-top: 8px; color: #777; font-size: 13px;">• 2 activities</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Older Sections -->
+          <div class="timeline-section">
+            <h3>12 APRIL, 2025</h3>
+            
+            <div class="timeline-entry">
+              <div class="entry-time">03:42 AM</div>
+              <div class="entry-content">
+                <span class="user-avatar" style="background: #4CAF50;">J</span>
+                <span class="user">John Doe</span> change location job <span style="color: #666; margin-left: 8px;">📍 Riyadh, Saudi Arabia</span>
+              </div>
+            </div>
+
+            <div class="timeline-entry">
+              <div class="entry-time">02:10 AM</div>
+              <div class="entry-content">
+                <span class="user-avatar" style="background: #f44336;">S</span>
+                <span class="user">Sarah Malik</span> update description <span style="color: #666; margin-left: 8px;">📝 As a Math Teacher, you will play a vital role in...</span> <a href="#" style="color: var(--primary); text-decoration: none;">View Full</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

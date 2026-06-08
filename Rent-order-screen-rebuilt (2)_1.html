@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMARTECH ENTERPRISES - Service Invoice Maker</title>
+<style>
+* { box-sizing: border-box; margin:0; padding:0; }
+body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background:#f1f5f9; color:#111827; height:100vh; overflow:hidden; }
+.app { display:flex; flex-direction:column; height:100vh; }
+.topbar { background:#0f172a; color:white; display:flex; align-items:center; justify-content:space-between; padding:10px 16px; gap:12px; flex-shrink:0; }
+.topbar .brand { font-weight:700; letter-spacing:.3px; font-size:15px; white-space:nowrap; }
+.topbar .actions { display:flex; gap:8px; flex-wrap:wrap; }
+.topbar button { background:#1e293b; color:white; border:1px solid #334155; padding:7px 12px; border-radius:6px; font-size:13px; cursor:pointer; transition:.15s; }
+.topbar button:hover { background:#334155; }
+.topbar button.primary { background:#2563eb; border-color:#2563eb; }
+.topbar button.primary:hover { background:#1d4ed8; }
+
+.main { display:flex; flex:1; min-height:0; }
+.builder { width:360px; background:#f9fafb; border-right:1px solid #e5e7eb; padding:14px; overflow-y:auto; flex-shrink:0; }
+.builder details { background:white; margin-bottom:12px; border:1px solid #e5e7eb; border-radius:8px; overflow:hidden; }
+.builder summary { padding:10px 12px; cursor:pointer; font-weight:600; background:#f3f4f6; font-size:13px; text-transform:uppercase; letter-spacing:.5px; color:#374151; }
+.builder .content { padding:12px; display:grid; gap:10px; }
+.builder label { font-size:12px; color:#374151; display:grid; gap:5px; font-weight:500; }
+.builder input, .builder textarea { padding:8px 9px; border:1px solid #d1d5db; border-radius:6px; font-size:14px; font-family:inherit; background:white; }
+.builder input:focus, .builder textarea:focus { outline:2px solid #2563eb; outline-offset:0; border-color:#2563eb; }
+.builder textarea { resize:vertical; min-height:60px; }
+.builder-items { width:100%; border-collapse:collapse; }
+.builder-items th { text-align:left; font-size:11px; color:#6b7280; font-weight:600; padding:4px; text-transform:uppercase; }
+.builder-items td { padding:3px; }
+.builder-items input { width:100%; padding:6px; font-size:13px; }
+.builder-items .del { background:#fee2e2; border:1px solid #fecaca; color:#b91c1c; border-radius:4px; padding:4px 8px; cursor:pointer; font-weight:700; }
+#addRow { margin-top:8px; padding:6px 10px; background:#eef2ff; border:1px solid #c7d2fe; color:#3730a3; border-radius:6px; cursor:pointer; font-size:13px; font-weight:500; }
+
+.preview-wrap { flex:1; background:#e5e7eb; overflow:auto; padding:24px; display:flex; justify-content:center; align-items:flex-start; }
+.invoice { background:white; width:210mm; min-height:297mm; box-shadow:0 10px 30px rgba(0,0,0,.15); border:2px solid #000; color:#000; position:relative; }
+.inv-inner { padding:12mm 12mm 10mm; font-family:'Courier New', Courier, monospace; }
+.hdr { text-align:center; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:12px; }
+.hdr h1 { font-family:Georgia, 'Times New Roman', serif; font-size:28px; font-weight:700; margin:0; letter-spacing:0.5px; }
+.hdr .t1 { font-size:14px; margin-top:3px; font-weight:600; }
+.hdr .t2 { font-size:13px; font-style:italic; margin-top:1px; }
+
+.top-meta { display:flex; justify-content:space-between; margin-bottom:12px; }
+.bill-meta-table { border-collapse:collapse; }
+.bill-meta-table td { border:1px solid #000; padding:5px 10px; font-size:14px; min-width:90px; }
+.bill-meta-table td:first-child { font-weight:700; background:#f9fafb; width:85px; }
+
+.customer-details { border:1px solid #000; padding:8px 10px; margin-bottom:14px; font-size:14px; line-height:1.8; }
+.customer-details .row { display:flex; gap:8px; }
+.customer-details .row strong { min-width:85px; font-weight:700; display:inline-block; }
+
+.items-table { width:100%; border-collapse:collapse; font-size:14px; table-layout:fixed; }
+.items-table th, .items-table td { border:1px solid #000; padding:7px 6px; text-align:center; }
+.items-table th { background:#f3f4f6; font-weight:700; }
+.items-table td.left { text-align:left; padding-left:8px; }
+.items-table td.right { text-align:right; padding-right:8px; font-variant-numeric:tabular-nums; }
+.items-table tbody tr { height:32px; }
+.items-table tbody tr.empty td { color:#fff; }
+.items-table tfoot td { font-weight:700; padding:8px; border-top:2px solid #000; }
+.items-table tfoot .total-label { text-align:right; padding-right:12px; }
+
+.bottom-section { display:flex; justify-content:space-between; margin-top:28px; gap:24px; align-items:flex-start; }
+.bank-box { border:1px solid #000; padding:10px 12px; width:58%; font-size:13px; line-height:1.7; }
+.bank-title { font-weight:700; text-decoration:underline; margin-bottom:5px; text-align:center; }
+.sign-box { width:38%; text-align:center; font-size:14px; margin-top:4px; }
+.sign-box .for { font-weight:700; margin-bottom:4px; }
+.sig-space { height:65px; border-bottom:1px solid #000; margin:12px 20px 6px; }
+
+.footer-address { text-align:center; margin-top:26px; padding-top:8px; border-top:1px solid #000; font-size:13px; line-height:1.4; }
+
+dialog { border:none; border-radius:12px; padding:0; width:min(92vw,620px); box-shadow:0 20px 60px rgba(0,0,0,.3); }
+dialog::backdrop { background:rgba(0,0,0,.5); }
+.dialog-head { padding:14px 16px; border-bottom:1px solid #e5e7eb; display:flex; justify-content:space-between; align-items:center; font-weight:600; background:#f9fafb; }
+.dialog-body { padding:0; max-height:65vh; overflow:auto; }
+#closeDialog { background:transparent; border:none; font-size:20px; cursor:pointer; line-height:1; padding:0 4px; }
+.saved-item { display:grid; grid-template-columns:1fr auto auto; gap:10px; align-items:center; padding:10px 14px; border-bottom:1px solid #f0f0f0; font-size:14px; }
+.saved-item b { color:#1e40af; }
+.saved-item button { padding:5px 10px; font-size:12px; border-radius:5px; border:1px solid #d1d5db; background:white; cursor:pointer; }
+.saved-item button[data-load] { background:#2563eb; color:white; border-color:#2563eb; }
+
+@media (max-width:1100px) {
+  body { overflow:auto; }
+  .app { height:auto; }
+  .main { flex-direction:column; }
+  .builder { width:100%; border-right:none; border-bottom:1px solid #e5e7eb; height:auto; }
+  .preview-wrap { padding:12px; }
+  .invoice { width:100%; max-width:210mm; min-height:auto; box-shadow:none; }
+  .inv-inner { padding:6mm; }
+}
+
+@media print {
+  body { background:white; overflow:visible; }
+  .topbar, .builder, dialog { display:none !important; }
+  .app, .main { display:block; height:auto; }
+  .preview-wrap { padding:0 !important; background:white !important; display:block; }
+  .invoice { border:2px solid #000 !important; box-shadow:none !important; width:210mm !important; min-height:297mm !important; margin:0; page-break-after:always; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">AMARTECH Invoice Maker</div>
+    <div class="actions">
+      <button id="btnNew">New</button>
+      <button id="btnSave" class="primary">Save</button>
+      <button id="btnSaved">Saved Bills</button>
+      <button id="btnPrint">Print / PDF</button>
+      <button id="btnExport">Export JSON</button>
+      <button id="btnClear">Clear</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <aside class="builder">
+      <details open>
+        <summary>Company Profile</summary>
+        <div class="content">
+          <label>Company Name<input id="companyName" data-path="company.name"></label>
+          <label>Tagline 1<input id="tagline1" data-path="company.tag1"></label>
+          <label>Tagline 2<input id="tagline2" data-path="company.tag2"></label>
+          <label>Address<textarea id="address" data-path="company.address" rows="2"></textarea></label>
+          <label>Phone (optional)<input id="phone" data-path="company.phone"></label>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Bill Details</summary>
+        <div class="content">
+          <label>Bill No.<input id="billNo" type="number" data-path="bill.no" min="1" step="1"></label>
+          <label>Date<input id="billDate" type="date" data-path="bill.date"></label>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Customer</summary>
+        <div class="content">
+          <label>NAME<input id="custName" data-path="customer.name"></label>
+          <label>ADD.<textarea id="custAdd" data-path="customer.add" rows="3"></textarea></label>
+          <label>MOB. NO.<input id="custMob" data-path="customer.mob"></label>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Items</summary>
+        <div class="content">
+          <div id="itemsBuilder"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Bank Details</summary>
+        <div class="content">
+          <label>NAME<input id="bankNamePerson" data-path="bank.name"></label>
+          <label>BANK NAME<input id="bankBank" data-path="bank.bank"></label>
+          <label>BRANCH<input id="bankBranch" data-path="bank.branch"></label>
+          <label>A/C NO.<input id="bankAc" data-path="bank.ac"></label>
+          <label>IFSC<input id="bankIfsc" data-path="bank.ifsc"></label>
+        </div>
+      </details>
+
+      <details>
+        <summary>Footer</summary>
+        <div class="content">
+          <label>For (signatory)<input id="footerFor" data-path="footer.for"></label>
+        </div>
+      </details>
+    </aside>
+
+    <section class="preview-wrap">
+      <div class="invoice" id="invoice">
+        <div class="inv-inner">
+          <div class="hdr">
+            <h1 id="pvCompany">AMARTECH ENTERPRISES</h1>
+            <div class="t1" id="pvTag1">(RO + UV WATER PURIFIER SPECIALIST)</div>
+            <div class="t2" id="pvTag2">(sales & services)</div>
+          </div>
+
+          <div class="top-meta">
+            <table class="bill-meta-table">
+              <tr><td>Bill No. :</td><td id="pvBillNo">2035</td></tr>
+              <tr><td>Date :</td><td id="pvDate">11-06-2024</td></tr>
+            </table>
+          </div>
+
+          <div class="customer-details">
+            <div class="row"><strong>NAME :</strong> <span id="pvCustName"></span></div>
+            <div class="row"><strong>DATE :</strong> <span id="pvCustDate"></span></div>
+            <div class="row"><strong>ADD. :</strong> <span id="pvCustAdd"></span></div>
+            <div class="row"><strong>MOB. NO. :</strong> <span id="pvCustMob"></span></div>
+          </div>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th style="width:8%">Sr no.</th>
+                <th style="width:46%">Particulars</th>
+                <th style="width:10%">Qty.</th>
+                <th style="width:16%">Rate</th>
+                <th style="width:20%">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="pvItems"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4" class="total-label">Total</td>
+                <td class="right" id="pvTotal">4900.00</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="bottom-section">
+            <div class="bank-box">
+              <div class="bank-title">BANK DETAILS</div>
+              <div>NAME : <span id="pvBankName"></span></div>
+              <div>BANK NAME : <span id="pvBankBank"></span></div>
+              <div>BRANCH : <span id="pvBankBranch"></span></div>
+              <div>A/C NO. : <span id="pvBankAc"></span></div>
+              <div>IFSC : <span id="pvBankIfsc"></span></div>
+            </div>
+            <div class="sign-box">
+              <div class="for">FOR <span id="pvFor">AMARTECH ENTERPRISES</span></div>
+              <div class="sig-space"></div>
+              <div>AUTHORISED SIGNATORY</div>
+            </div>
+          </div>
+
+          <div class="footer-address" id="pvAddress">
+            Devki Appt. Shop no.6, Plot no.115, Sector-50E, Nerul, Navi Mumbai-400706
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="savedDialog">
+  <div class="dialog-head">Saved Bills <button id="closeDialog">×</button></div>
+  <div class="dialog-body"><div id="savedList"></div></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const defaultState = {
+    company: {
+      name: "AMARTECH ENTERPRISES",
+      tag1: "RO + UV WATER PURIFIER SPECIALIST",
+      tag2: "sales & services",
+      address: "Devki Appt. Shop no.6, Plot no.115, Sector-50E, Nerul, Navi Mumbai-400706",
+      phone: ""
+    },
+    bill: { no: 2035, date: "2024-06-11" },
+    customer: {
+      name: "Brennan IT (india) private limited.",
+      add: "1417, Rupa Solitare, Millenium Business Park, bld A-1, TTC ind. Area, Mahape",
+      mob: "7045994276"
+    },
+    items: [
+      { particulars: "Sediment", qty: 3, rate: 550 },
+      { particulars: "Carbon", qty: 1, rate: 650 },
+      { particulars: "Pree filter set", qty: 1, rate: 1800 },
+      { particulars: "service", qty: 2, rate: 400 }
+    ],
+    bank: {
+      name: "AMRENDRA KUMAR VASUDEVSHAHA",
+      bank: "AXIS BANK",
+      branch: "ULWE, SEC-19",
+      ac: "914010024850101",
+      ifsc: "UTIB0002573"
+    },
+    footer: { for: "AMARTECH ENTERPRISES" }
+  };
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem('amartech_current');
+      if (saved) return JSON.parse(saved);
+    } catch(e) {}
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
+  function getPath(obj, path) { return path.split('.').reduce((o,k)=>o?.[k], obj); }
+  function setPath(obj, path, val) { const keys=path.split('.'); const last=keys.pop(); const target=keys.reduce((o,k)=>o[k], obj); target[last]=val; }
+  function fmtDate(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}-${m}-${y}`; }
+  function money(n){ return Number(n||0).toFixed(2); }
+  function esc(s){ return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  function saveCurrent(){ localStorage.setItem('amartech_current', JSON.stringify(state)); }
+  function saveLast(){ localStorage.setItem('amartech_last_bill', String(state.bill.no)); }
+
+  function init(){
+    if(!localStorage.getItem('amartech_last_bill')) saveLast();
+    document.querySelectorAll('[data-path]').forEach(el=>{
+      el.addEventListener('input', ()=>{
+        const val = el.type==='number' ? Number(el.value) : el.value;
+        setPath(state, el.dataset.path, val);
+        if(el.dataset.path==='bill.no') saveLast();
+        renderPreview(); saveCurrent();
+      });
+    });
+    $('btnNew').onclick = newInvoice;
+    $('btnSave').onclick = saveInvoice;
+    $('btnSaved').onclick = openSaved;
+    $('btnPrint').onclick = ()=> window.print();
+    $('btnExport').onclick = exportJSON;
+    $('btnClear').onclick = clearCurrent;
+    $('closeDialog').onclick = ()=> $('savedDialog').close();
+    renderAll();
+  }
+
+  function syncBuilder(){
+    document.querySelectorAll('[data-path]').forEach(el=>{
+      const v = getPath(state, el.dataset.path);
+      el.value = v ?? '';
+    });
+  }
+
+  function renderItemsBuilder(){
+    const wrap = $('itemsBuilder');
+    wrap.innerHTML = `<table class="builder-items"><thead><tr><th>Sr</th><th>Particulars</th><th style="width:70px">Qty</th><th style="width:90px">Rate</th><th style="width:32px"></th></tr></thead><tbody>${
+      state.items.map((it,i)=>`<tr>
+        <td>${i+1}</td>
+        <td><input data-i="${i}" data-k="particulars" value="${esc(it.particulars)}" placeholder="Item name"></td>
+        <td><input data-i="${i}" data-k="qty" type="number" min="0" step="1" value="${it.qty}"></td>
+        <td><input data-i="${i}" data-k="rate" type="number" min="0" step="0.01" value="${it.rate}"></td>
+        <td><button class="del" data-i="${i}" title="Remove">×</button></td>
+      </tr>`).join('')
+    }</tbody></table><button id="addRow" type="button">+ Add Row</button>`;
+    
+    wrap.querySelectorAll('input').forEach(inp=>{
+      inp.addEventListener('input', ()=>{
+        const i=+inp.dataset.i, k=inp.dataset.k;
+        state.items[i][k] = k==='particulars' ? inp.value : Number(inp.value)||0;
+        renderPreview(); saveCurrent();
+      });
+    });
+    wrap.querySelectorAll('.del').forEach(btn=>{
+      btn.onclick = ()=>{
+        state.items.splice(+btn.dataset.i,1);
+        if(state.items.length===0) state.items.push({particulars:'',qty:1,rate:0});
+        renderItemsBuilder(); renderPreview(); saveCurrent();
+      };
+    });
+    $('addRow').onclick = ()=>{ state.items.push({particulars:'',qty:1,rate:0}); renderItemsBuilder(); renderPreview(); saveCurrent(); };
+  }
+
+  function renderPreview(){
+    $('pvCompany').textContent = state.company.name;
+    $('pvTag1').textContent = `(${state.company.tag1})`;
+    $('pvTag2').textContent = `(${state.company.tag2})`;
+    $('pvBillNo').textContent = state.bill.no;
+    const fd = fmtDate(state.bill.date);
+    $('pvDate').textContent = fd;
+    $('pvCustName').textContent = state.customer.name;
+    $('pvCustDate').textContent = fd;
+    $('pvCustAdd').textContent = state.customer.add;
+    $('pvCustMob').textContent = state.customer.mob;
+    
+    const tbody = $('pvItems'); tbody.innerHTML='';
+    let total=0;
+    state.items.forEach((it,i)=>{
+      const amt = (Number(it.qty)||0)*(Number(it.rate)||0); total+=amt;
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<td>${i+1}</td><td class="left">${esc(it.particulars)}</td><td>${it.qty||''}</td><td class="right">${it.rate?money(it.rate):''}</td><td class="right">${amt?money(amt):''}</td>`;
+      tbody.appendChild(tr);
+    });
+    for(let i=state.items.length;i<8;i++){
+      const tr=document.createElement('tr'); tr.className='empty';
+      tr.innerHTML=`<td>${i+1}</td><td></td>`; tbody.appendChild(tr);
+    }
+    $('pvTotal').textContent = money(total);
+    $('pvBankName').textContent = state.bank.name;
+    $('pvBankBank').textContent = state.bank.bank;
+    $('pvBankBranch').textContent = state.bank.branch;
+    $('pvBankAc').textContent = state.bank.ac;
+    $('pvBankIfsc').textContent = state.bank.ifsc;
+    $('pvFor').textContent = state.footer.for;
+    $('pvAddress').textContent = state.company.address + (state.company.phone ? ' | Ph: '+state.company.phone : '');
+  }
+
+  function renderAll(){ syncBuilder(); renderItemsBuilder(); renderPreview(); }
+
+  function saveInvoice(){
+    const invoices = JSON.parse(localStorage.getItem('amartech_invoices')||'[]');
+    const idx = invoices.findIndex(inv=>inv.bill.no==state.bill.no);
+    const copy = JSON.parse(JSON.stringify(state));
+    if(idx>=0) invoices[idx]=copy; else invoices.push(copy);
+    localStorage.setItem('amartech_invoices', JSON.stringify(invoices));
+    saveLast(); saveCurrent();
+    alert('Saved Bill #'+state.bill.no);
+  }
+
+  function newInvoice(){
+    if(!confirm('Create new bill? Current will be saved first.')) return;
+    saveInvoice();
+    const last = Number(localStorage.getItem('amartech_last_bill')||state.bill.no);
+    const next = last+1;
+    state.bill.no = next;
+    state.bill.date = new Date().toISOString().slice(0,10);
+    state.customer = {name:'',add:'',mob:''};
+    state.items = [{particulars:'',qty:1,rate:0}];
+    saveLast(); renderAll(); saveCurrent(); window.scrollTo(0,0);
+  }
+
+  function openSaved(){
+    const invoices = JSON.parse(localStorage.getItem('amartech_invoices')||'[]');
+    const list = $('savedList');
+    if(invoices.length===0){ list.innerHTML='<p style="padding:16px;color:#6b7280">No saved bills yet.</p>'; }
+    else {
+      list.innerHTML = invoices.sort((a,b)=>b.bill.no-a.bill.no).map(inv=>{
+        const tot = inv.items.reduce((s,i)=>s+(i.qty*i.rate),0);
+        return `<div class="saved-item"><div><b>#${inv.bill.no}</b> — ${esc(inv.customer.name||'Unnamed')} <span style="color:#6b7280">(${fmtDate(inv.bill.date)})</span></div><div>₹${money(tot)}</div><div style="display:flex;gap:6px"><button data-load="${inv.bill.no}">Load</button><button data-del="${inv.bill.no}">Delete</button></div></div>`;
+      }).join('');
+      list.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{ loadInvoice(+b.dataset.load); $('savedDialog').close(); });
+      list.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(confirm('Delete bill #'+b.dataset.del+'?')){ deleteInvoice(+b.dataset.del); openSaved(); }});
+    }
+    $('savedDialog').showModal();
+  }
+
+  function loadInvoice(no){
+    const invoices = JSON.parse(localStorage.getItem('amartech_invoices')||'[]');
+    const inv = invoices.find(i=>i.bill.no===no);
+    if(inv){ state = JSON.parse(JSON.stringify(inv)); saveLast(); renderAll(); saveCurrent(); }
+  }
+  function deleteInvoice(no){
+    let invoices = JSON.parse(localStorage.getItem('amartech_invoices')||'[]');
+    invoices = invoices.filter(i=>i.bill.no!==no);
+    localStorage.setItem('amartech_invoices', JSON.stringify(invoices));
+  }
+
+  function exportJSON(){
+    const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download=`AMARTECH-Invoice-${state.bill.no}.json`; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function clearCurrent(){
+    if(!confirm('Clear customer details and items?')) return;
+    state.customer = {name:'',add:'',mob:''};
+    state.items = [{particulars:'',qty:1,rate:0}];
+    renderAll(); saveCurrent();
+  }
+
+  window.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>

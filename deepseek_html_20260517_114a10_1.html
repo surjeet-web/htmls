@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Landing Page Reveal | GSAP (No Plugins)</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #000;
+      color: #fff;
+      overflow: hidden;
+      height: 100vh;
+    }
+    h1 {
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      font-size: clamp(3rem, 8vw, 7rem);
+    }
+    a, p {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 300;
+    }
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 2rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 999;
+      mix-blend-mode: difference;
+    }
+    .nav-logo a {
+      font-size: 1.5rem;
+      font-weight: 400;
+    }
+    .nav-items {
+      display: flex;
+      gap: 2.5rem;
+    }
+    .nav-items a {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .preloader-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background: #0f0f0f;
+      z-index: 10000;
+      clip-path: inset(0 0 0 0);
+      will-change: clip-path;
+    }
+    .preloader {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: #fff;
+      transform: scaleX(0);
+      transform-origin: left center;
+      will-change: transform;
+    }
+    .hero {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .intro-image {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      transform-origin: center center;
+      will-change: transform, border-radius;
+      overflow: hidden;
+    }
+    .hero-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 8rem 4rem 4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .hero-header {
+      max-width: 700px;
+    }
+    .hero-social {
+      display: flex;
+      gap: 2rem;
+    }
+    /* Manually created line wrapper (replaces SplitText) */
+    .line {
+      position: relative;
+      overflow: hidden;
+      display: block;          /* each line on its own row */
+      will-change: transform;
+    }
+    @media (max-width: 1000px) {
+      .nav {
+        padding: 1.5rem 2rem;
+      }
+      .nav-items {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.75rem;
+      }
+      .hero-content {
+        padding: 6rem 2rem 2rem;
+      }
+      .hero-header {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="preloader-overlay">
+    <div class="preloader"></div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-logo">
+      <a href="#">Steel Works</a>
+    </div>
+    <div class="nav-items">
+      <a href="#">Work</a>
+      <a href="#">Studio</a>
+      <a href="#">Contact</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="intro-image">
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80" alt="mountain">
+    </div>
+    <div class="intro-image">
+      <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&q=80" alt="forest">
+    </div>
+    <div class="intro-image hero-image">
+      <img src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=1200&q=80" alt="lake">
+    </div>
+    <div class="intro-image">
+      <img src="https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=1200&q=80" alt="autumn">
+    </div>
+    <div class="intro-image">
+      <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1200&q=80" alt="landscape">
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-header">
+        <h1>Crafting digital<br>experiences that<br>feel alive</h1>
+      </div>
+      <div class="hero-social">
+        <a href="#">Instagram</a>
+        <a href="#">Twitter</a>
+        <a href="#">Dribbble</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Only GSAP core needed now -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ---- Helper: manual line splitting (replaces SplitText) ----
+      function splitToLines(element, lineClass = 'line') {
+        // Get the text content and break it into words
+        const text = element.textContent.trim();
+        if (!text) return [];
+
+        // We'll create a temporary container to measure line breaks
+        const temp = document.createElement('span');
+        temp.style.position = 'absolute';
+        temp.style.visibility = 'hidden';
+        temp.style.whiteSpace = 'pre-wrap';
+        temp.style.width = element.offsetWidth + 'px';
+        temp.style.font = window.getComputedStyle(element).font;
+        temp.textContent = text;
+        document.body.appendChild(temp);
+
+        // Split the text by spaces, then rebuild lines based on temp height
+        const words = text.split(' ');
+        let currentLine = '';
+        let lines = [];
+        const lineHeight = parseFloat(window.getComputedStyle(element).lineHeight);
+
+        // Quick method: insert word by word and check height change
+        temp.textContent = '';
+        for (let word of words) {
+          const before = temp.textContent;
+          temp.textContent = (before ? before + ' ' : '') + word;
+          const newHeight = temp.offsetHeight;
+          if (newHeight > lineHeight * (lines.length + 1) && lines.length > 0) {
+            // This word started a new line → flush previous line
+            lines.push(currentLine.trim());
+            currentLine = word;
+            // Reset temp to just this word for accurate height measurement
+            temp.textContent = word;
+          } else {
+            currentLine = (currentLine ? currentLine + ' ' : '') + word;
+          }
+        }
+        if (currentLine) lines.push(currentLine.trim());
+        document.body.removeChild(temp);
+
+        // Replace original content with line wrappers
+        element.innerHTML = '';
+        const lineSpans = [];
+        lines.forEach(lineText => {
+          const span = document.createElement('span');
+          span.className = lineClass;
+          span.textContent = lineText;
+          element.appendChild(span);
+          lineSpans.push(span);
+        });
+        return lineSpans;
+      }
+
+      // Apply to all text elements
+      const navLinks = document.querySelectorAll('.nav-items a');
+      const heroHeader = document.querySelector('.hero-header h1');
+      const socialLinks = document.querySelectorAll('.hero-social a');
+
+      const allLines = [];
+      navLinks.forEach(el => {
+        const lines = splitToLines(el);
+        allLines.push(...lines);
+      });
+      const headerLines = splitToLines(heroHeader);
+      allLines.push(...headerLines);
+      socialLinks.forEach(el => {
+        const lines = splitToLines(el);
+        allLines.push(...lines);
+      });
+
+      // Push all lines down (invisible behind mask)
+      gsap.set(allLines, { yPercent: 125 });
+
+      // ---- Image setup ----
+      const introImages = gsap.utils.toArray('.intro-image');
+      const scaleFactor = 0.4;
+      const gap = 20;
+      const rotations = [-6, -3, 0, 3, 6];
+
+      const vw = window.innerWidth;
+      const scaledWidth = vw * scaleFactor;
+      const totalVisualWidth = (scaledWidth * 5) + (gap * 4);
+      const firstCardCenter = (vw - totalVisualWidth) / 2 + scaledWidth / 2;
+      const offScreenX = -totalVisualWidth - 200;
+
+      introImages.forEach((img, i) => {
+        const xPos = firstCardCenter + i * (scaledWidth + gap);
+        img.dataset.centeredX = xPos;
+        gsap.set(img, {
+          scale: scaleFactor,
+          x: offScreenX,
+          rotation: rotations[i],
+          borderRadius: '20px',
+          transformOrigin: 'center center'
+        });
+      });
+
+      // ---- Master Timeline (no plugins needed) ----
+      const tl = gsap.timeline({ delay: 1 });
+
+      // Preloader bar sweep
+      tl.to(".preloader", {
+        scaleX: 1,
+        duration: 1.2,
+        ease: "power3.inOut"
+      })
+      .set(".preloader", { transformOrigin: "right center" })
+      .to(".preloader", {
+        scaleX: 0,
+        duration: 0.8,
+        ease: "expo.inOut"
+      }, "-=0.3")
+      .to(".preloader-overlay", {
+        clipPath: "inset(0 0 100% 0)",
+        duration: 1,
+        ease: "power3.inOut"
+      }, "-=0.5")
+      // Images cascade in
+      .add("imagesIn", "-=0.6")
+      .to(introImages, {
+        x: (i, el) => parseFloat(el.dataset.centeredX),
+        duration: 1,
+        ease: "power3.inOut",
+        stagger: 0.08
+      }, "imagesIn")
+      // Spread + hero reveal
+      .add("spread", "+=0.2")
+      .to(introImages.slice(0, 2), {
+        x: -vw,
+        duration: 1.2,
+        ease: "power3.inOut"
+      }, "spread")
+      .to(introImages.slice(3, 5), {
+        x: vw,
+        duration: 1.2,
+        ease: "power3.inOut"
+      }, "spread")
+      .to(introImages[2], {
+        scale: 1,
+        x: 0,
+        rotation: 0,
+        borderRadius: "0px",
+        duration: 1.2,
+        ease: "power3.inOut"
+      }, "spread")
+      // Text reveals
+      .add("textReveal", "-=0.3")
+      .to(headerLines, {
+        yPercent: 0,
+        duration: 0.8,
+        ease: "power4.out",
+        stagger: 0.04
+      }, "textReveal")
+      .to(allLines.filter(l => !headerLines.includes(l)), {  // nav + social lines
+        yPercent: 0,
+        duration: 0.8,
+        ease: "power4.out",
+        stagger: 0.05
+      }, "textReveal");
+
+      tl.eventCallback("onComplete", () => {
+        document.body.style.overflow = "auto";
+      });
+    });
+  </script>
+</body>
+</html>

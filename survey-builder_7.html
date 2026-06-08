@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Survey Builder - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+<style>.progress-bar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden}.dark .progress-bar{background:#334155}.progress-fill{height:100%;border-radius:999px;transition:width .6s ease}.q-item{cursor:pointer;transition:all .15s}.q-item:hover,.q-item.active{background:#FFF1F2;border-color:#E11D48}.dark .q-item:hover,.dark .q-item.active{background:rgba(225,29,72,0.1);border-color:#E11D48}</style>
+</head><body><div id="page-content">
+<script>
+const questions = [
+  {id:1,type:'Multiple Choice',title:'How satisfied are you with your work-life balance?',required:true,options:['Very Satisfied','Satisfied','Neutral','Dissatisfied','Very Dissatisfied']},
+  {id:2,type:'Rating Scale',title:'Rate your manager on a scale of 1-5',required:true,options:['1','2','3','4','5']},
+  {id:3,type:'Text',title:'What improvements would you suggest for our team communication?',required:false,options:[]},
+  {id:4,type:'Yes/No',title:'Do you feel adequately recognized for your contributions?',required:true,options:['Yes','No']},
+  {id:5,type:'Likert Scale',title:'I have the resources I need to do my job effectively',required:true,options:['Strongly Disagree','Disagree','Neutral','Agree','Strongly Agree']},
+  {id:6,type:'Multiple Choice',title:'Which benefits matter most to you?',required:true,options:['Health Insurance','Flexible Hours','Remote Work','Learning Budget','Gym Membership']},
+  {id:7,type:'Rating Scale',title:'How would you rate the company culture?',required:true,options:['1','2','3','4','5']}
+];
+const typeIcons = {'Multiple Choice':'ri-list-check','Rating Scale':'ri-star-line','Text':'ri-text','Yes/No':'ri-toggle-line','Likert Scale':'ri-bar-chart-grouped-line'};
+function renderQuestionEditor(q){
+  let ed = `<div class="space-y-4">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Question Title</label><input type="text" value="${q.title}" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+    <div class="flex items-center gap-4">
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Type</label>
+        <select class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+          ${['Multiple Choice','Rating Scale','Text','Yes/No','Likert Scale'].map(t=>`<option ${t===q.type?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="flex items-center gap-2 mt-5"><input type="checkbox" ${q.required?'checked':''} class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"><label class="text-sm text-slate-600 dark:text-slate-400">Required</label></div>
+    </div>`;
+  if(q.type==='Multiple Choice'||q.type==='Yes/No'||q.type==='Likert Scale'){
+    ed += `<div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-2">Options</label><div class="space-y-2">`;
+    q.options.forEach((o,i)=>{
+      ed += `<div class="flex items-center gap-2"><span class="w-6 h-6 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-xs font-600 text-slate-500">${String.fromCharCode(65+i)}</span><input type="text" value="${o}" class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"><button class="p-1 text-slate-400 hover:text-red-500"><i class="ri-delete-bin-line"></i></button></div>`;
+    });
+    ed += `<button class="text-sm text-rose-600 font-600 hover:text-rose-700 flex items-center gap-1 mt-2"><i class="ri-add-line"></i>Add Option</button></div></div>`;
+  }
+  if(q.type==='Rating Scale'){
+    ed += `<div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-2">Rating Preview</label><div class="flex gap-2">${q.options.map(o=>`<div class="w-12 h-12 bg-rose-50 dark:bg-rose-500/10 border-2 border-rose-200 dark:border-rose-500/30 rounded-xl flex items-center justify-center text-lg font-700 text-rose-600 dark:text-rose-400">${o}</div>`).join('')}</div></div>`;
+  }
+  if(q.type==='Text'){
+    ed += `<div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-2">Text Input Preview</label><textarea rows="3" placeholder="Employee will type their answer here..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-400 focus:outline-none"></textarea></div>`;
+  }
+  ed += '</div>';
+  return ed;
+}
+let html = HRM.pageHeader('Survey Builder','Employee Satisfaction Survey - Q1 2024',
+  `<button class="px-4 py-2.5 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600 flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800"><i class="ri-eye-line"></i>Preview</button>
+  <button onclick="HRM.toast('Survey saved successfully')" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-save-line"></i>Save Survey</button>`);
+html += '<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">';
+html += '<div class="lg:col-span-1"><div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 fade-in">';
+html += '<div class="flex items-center justify-between mb-4"><h3 class="font-700 text-slate-900 dark:text-white text-sm">Questions (${questions.length})</h3><button onclick="HRM.toast(\'Question added\')" class="text-rose-600 hover:text-rose-700"><i class="ri-add-circle-line text-lg"></i></button></div>';
+html += '<div class="space-y-2">';
+questions.forEach((q,i)=>{
+  html += `<div class="q-item ${i===0?'active':''} p-3 rounded-xl border border-slate-200 dark:border-slate-700" onclick="selectQuestion(${q.id})">
+    <div class="flex items-center gap-2 mb-1"><i class="${typeIcons[q.type]} text-rose-500 text-sm"></i><span class="text-[10px] font-600 text-rose-600 dark:text-rose-400 uppercase">${q.type}</span>${q.required?'<span class="text-[10px] text-red-500">*</span>':''}</div>
+    <p class="text-sm font-600 text-slate-900 dark:text-white line-clamp-2">${q.title}</p>
+  </div>`;
+});
+html += '</div></div>';
+html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 fade-in mt-4">
+  <h3 class="font-700 text-slate-900 dark:text-white text-sm mb-4">Survey Settings</h3>
+  <div class="space-y-3">
+    <div><label class="block text-xs font-600 text-slate-700 dark:text-slate-300 mb-1">Audience</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>All Employees</option><option>Engineering</option><option>Full-time Only</option></select></div>
+    <div><label class="block text-xs font-600 text-slate-700 dark:text-slate-300 mb-1">Start Date</label><input type="date" value="2024-02-01" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div><label class="block text-xs font-600 text-slate-700 dark:text-slate-300 mb-1">End Date</label><input type="date" value="2024-02-15" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div class="flex items-center gap-2"><input type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"><label class="text-sm text-slate-600 dark:text-slate-400">Anonymous responses</label></div>
+    <div class="flex items-center gap-2"><input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"><label class="text-sm text-slate-600 dark:text-slate-400">Show results to participants</label></div>
+  </div>
+</div></div>`;
+html += '<div class="lg:col-span-2"><div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">';
+html += `<div class="flex items-center justify-between mb-6"><div class="flex items-center gap-2"><span class="text-sm font-600 text-slate-900 dark:text-white">Question 1 of ${questions.length}</span><span class="text-sm text-slate-500">${questions[0].type}</span></div>
+  <div class="flex items-center gap-2"><button class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-500"><i class="ri-arrow-up-line"></i></button><button class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-500"><i class="ri-arrow-down-line"></i></button><button class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-500"><i class="ri-delete-bin-line"></i></button></div></div>`;
+html += renderQuestionEditor(questions[0]);
+html += '</div></div></div>';
+function selectQuestion(id){HRM.toast('Question '+id+' selected','info');}
+document.getElementById('page-content').innerHTML = html;
+</script>
+</div></body></html>

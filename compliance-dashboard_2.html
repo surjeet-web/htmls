@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compliance Dashboard - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const a=document.getElementById('app');
+const cats=[['Policy Acknowledgments',156,162,'ri-file-text-line','green'],['Training Completion',789,847,'ri-book-open-line','blue'],['Document Verification',812,847,'ri-shield-check-line','purple'],['Safety Training',780,847,'ri-first-aid-kit-line','cyan'],['Visa Renewals',42,45,'ri-passport-line','amber'],['Certifications',634,700,'ri-award-line','rose'],['Tax Filings',100,100,'ri-government-line','green'],['Background Checks',830,847,'ri-user-search-line','blue']];
+a.innerHTML=`
+${HRM.pageHeader('Compliance Dashboard','Organization-wide compliance tracking & risk monitoring',`
+<button onclick="HRM.toast('Compliance report exported','success')" class="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"><i class="ri-download-line"></i>Export Report</button>
+`)}
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+${HRM.statCard('ri-shield-star-line','Overall Score','94%','+2% from last audit','green')}
+${HRM.statCard('ri-time-line','Pending Items','12','Due this month','amber')}
+${HRM.statCard('ri-alarm-warning-line','Overdue','3','Requires attention','red')}
+${HRM.statCard('ri-calendar-event-line','Next Audit','15 days','External audit due','blue')}
+</div>
+
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Compliance Categories</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+${cats.map(([n,c,t,ic,cl])=>{
+const pct=Math.round(c/t*100);
+const st=pct>=98?'active':pct>=90?'info':'pending';
+return `<div class="flex items-center gap-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+<div class="w-10 h-10 rounded-lg bg-${cl}-50 dark:bg-${cl}-500/10 flex items-center justify-center flex-shrink-0"><i class="${ic} text-${cl}-500"></i></div>
+<div class="flex-1 min-w-0"><div class="flex items-center justify-between mb-1"><span class="text-sm font-600 text-slate-900 dark:text-white">${n}</span>${HRM.badge(st==='active'?'Compliant':st==='info'?'In Progress':'Pending',st)}</div>
+${HRM.progressBar(c,t,cl)}</div>
+</div>`;}).join('')}
+</div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Compliance Calendar</h3>
+<div class="space-y-2">
+${[['Jan 15','Annual tax filing deadline','pending','amber'],['Feb 1','Safety training renewal','active','green'],['Mar 15','Visa audit checkpoint','pending','blue'],['Apr 1','Background check renewal cycle','active','green'],['May 20','Policy acknowledgment drive','pending','amber'],['Jun 30','Mid-year compliance review','pending','purple'],['Jul 1','Certification expiry review','inactive','red'],['Aug 15','External audit preparation','pending','blue']].map(([d,e,st,c])=>`
+<div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50">
+<div class="w-16 text-center flex-shrink-0"><p class="text-sm font-700 text-slate-900 dark:text-white">${d.split(' ')[0]}</p><p class="text-xs text-slate-500 dark:text-slate-400">${d.split(' ')[1]}</p></div>
+<div class="w-px h-8 bg-slate-200 dark:bg-slate-700 flex-shrink-0"></div>
+<div class="flex-1 min-w-0"><p class="text-sm font-500 text-slate-700 dark:text-slate-300 truncate">${e}</p></div>
+${HRM.badge(st==='active'?'Done':'Upcoming',st)}
+</div>`).join('')}
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Risk Items</h3>
+<div class="space-y-3">
+${[['5 background checks overdue','Critical - new hires without clearance','High','ri-alarm-warning-line'],['3 visa renewals pending >30 days','High - potential compliance violation','High','ri-passport-line'],['8 certifications expiring this month','Medium - renewal notices sent','Medium','ri-award-line'],['12 policy acknowledgments pending','Low - new joiners in pipeline','Low','ri-file-text-line'],['Safety training gap in Operations','Medium - 45 employees incomplete','Medium','ri-first-aid-kit-line'],['Tax document mismatch for 3 employees','High - reconciliation needed','High','ri-government-line']].map(([t,d,p,ic])=>`
+<div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+<div class="w-8 h-8 rounded-lg ${p==='High'?'bg-red-50 dark:bg-red-500/10':'bg-amber-50 dark:bg-amber-500/10'} flex items-center justify-center mt-0.5 flex-shrink-0"><i class="${ic} ${p==='High'?'text-red-500':'text-amber-500'} text-sm"></i></div>
+<div class="flex-1 min-w-0"><p class="text-sm font-600 text-slate-900 dark:text-white">${t}</p><p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${d}</p></div>
+${HRM.badge(p,p==='High'?'inactive':'pending')}</div>`).join('')}
+</div>
+</div>
+</div>
+`;
+});
+</script>
+</div></body></html>

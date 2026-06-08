@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Boards - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Job Boards','Manage job board integrations and postings',`
+  <button onclick="HRM.openModal('post-board-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors"><i class="ri-send-plane-line mr-1"></i>Post to Board</button>
+`)}
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-external-link-line','Connected Boards','6','of 8 available','rose')}
+  ${HRM.statCard('ri-user-add-line','Total Applications','1,240','Across all boards','blue')}
+  ${HRM.statCard('ri-money-dollar-circle-line','Monthly Cost','$2,850','Avg $475/board','amber')}
+  ${HRM.statCard('ri-line-chart-line','Conversion Rate','4.2%','Apps to interview','green')}
+</div>
+
+<!-- Job Board Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  ${[
+    {name:'LinkedIn',icon:'ri-linkedin-fill',color:'bg-blue-600',connected:true,cost:'$649/mo',apps:420,active:12,quality:92},
+    {name:'Indeed',icon:'ri-search-line',color:'bg-indigo-600',connected:true,cost:'$499/mo',apps:280,active:8,quality:78},
+    {name:'Glassdoor',icon:'ri-door-open-line',color:'bg-emerald-600',connected:true,cost:'$399/mo',apps:180,active:6,quality:85},
+    {name:'ZipRecruiter',icon:'ri-send-plane-2-fill',color:'bg-teal-600',connected:true,cost:'$349/mo',apps:150,active:5,quality:72},
+    {name:'Monster',icon:'ri-ghost-line',color:'bg-purple-600',connected:true,cost:'$299/mo',apps:95,active:4,quality:68},
+    {name:'AngelList',icon:'ri-rocket-line',color:'bg-slate-900',connected:true,cost:'Free',apps:60,active:3,quality:88},
+    {name:'Hired',icon:'ri-user-star-line',color:'bg-pink-600',connected:false,cost:'$449/mo',apps:0,active:0,quality:0},
+    {name:'Dice',icon:'ri-gamepad-line',color:'bg-amber-600',connected:false,cost:'$349/mo',apps:0,active:0,quality:0}
+  ].map(b=>`
+    <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 ${b.color} rounded-xl flex items-center justify-center"><i class="${b.icon} text-xl text-white"></i></div>
+          <div><h3 class="text-sm font-700 text-slate-900 dark:text-white">${b.name}</h3><p class="text-xs text-slate-500">${b.cost}</p></div>
+        </div>
+        ${b.connected?HRM.badge('Connected','active'):HRM.badge('Not Connected','gray')}
+      </div>
+      ${b.connected?`
+      <div class="grid grid-cols-3 gap-2 text-center mb-3">
+        <div><p class="text-xs text-slate-500">Apps</p><p class="text-sm font-700 text-slate-900 dark:text-white">${b.apps}</p></div>
+        <div><p class="text-xs text-slate-500">Active</p><p class="text-sm font-700 text-slate-900 dark:text-white">${b.active}</p></div>
+        <div><p class="text-xs text-slate-500">Quality</p><p class="text-sm font-700 ${b.quality>=80?'text-emerald-600':'text-amber-600'}">${b.quality}%</p></div>
+      </div>
+      <button class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-600 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Manage Postings</button>
+      `:`
+      <button onclick="HRM.toast('${b.name} connected successfully')" class="w-full px-3 py-2 bg-rose-50 dark:bg-rose-500/10 rounded-xl text-xs font-600 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors"><i class="ri-link mr-1"></i>Connect</button>
+      `}
+    </div>`).join('')}
+</div>
+
+<!-- Board Performance -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+  <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Board Performance Comparison</h2>
+  <div class="space-y-3">
+    ${[
+      {b:'LinkedIn',apps:420,views:5200,p:100},{b:'Indeed',apps:280,views:3800,p:67},
+      {b:'Glassdoor',apps:180,views:2400,p:43},{b:'ZipRecruiter',apps:150,views:1800,p:36},
+      {b:'Monster',apps:95,views:1200,p:23},{b:'AngelList',apps:60,views:800,p:14}
+    ].map(d=>`
+      <div>
+        <div class="flex justify-between mb-1">
+          <span class="text-sm font-600 text-slate-700 dark:text-slate-300">${d.b}</span>
+          <span class="text-sm text-slate-500">${d.apps} applications</span>
+        </div>
+        <div class="h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-rose-500 to-rose-400 rounded-full" style="width:${d.p}%"></div>
+        </div>
+      </div>`).join('')}
+  </div>
+</div>
+
+${HRM.modalTemplate('post-board-modal','Post to Job Board',`
+  <div class="space-y-4">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Job Board</label>
+    <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+      <option>LinkedIn</option><option>Indeed</option><option>Glassdoor</option><option>ZipRecruiter</option><option>Monster</option><option>AngelList</option>
+    </select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Job Position</label>
+    <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+      <option>Senior Software Engineer</option><option>Product Manager</option><option>UX Designer</option><option>Data Analyst</option><option>DevOps Engineer</option>
+    </select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Duration</label>
+    <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>30 days</option><option>60 days</option><option>90 days</option></select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Budget ($)</label>
+    <input type="number" value="649" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('post-board-modal')" class="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('post-board-modal');HRM.toast('Job posted successfully')" class="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 rounded-xl text-sm font-600 text-white">Post Job</button>
+    </div>
+  </div>
+`)}
+`;
+</script>
+</div>
+</body></html>

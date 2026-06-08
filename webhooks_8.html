@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webhooks - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+const webhooks=[
+  {name:'Slack Integration',url:'https://hooks.slack.com/services/T0X/B0X/***',events:['employee.created','employee.updated','leave.approved'],status:'Active',rate:99.2,created:'Feb 15'},
+  {name:'Jira Sync',url:'https://acme.atlassian.net/webhook/***',events:['recruitment.candidate.moved','interview.scheduled','offer.sent'],status:'Active',rate:97.8,created:'Mar 01'},
+  {name:'BambooHR Sync',url:'https://api.bamboohr.com/webhook/***',events:['employee.created','employee.updated','employee.terminated'],status:'Active',rate:98.5,created:'Jan 10'},
+  {name:'Slack - Payroll Alerts',url:'https://hooks.slack.com/services/T0X/B1X/***',events:['payroll.processed','payslip.generated'],status:'Active',rate:100,created:'Apr 05'},
+  {name:'Email Service',url:'https://api.sendgrid.com/webhooks/***',events:['email.sent','email.bounced','email.opened'],status:'Active',rate:95.4,created:'Jan 20'},
+  {name:'Analytics Tracker',url:'https://analytics.acme.com/track/***',events:['attendance.marked','leave.created','expense.submitted'],status:'Inactive',rate:88.2,created:'May 12'},
+  {name:'Security Monitor',url:'https://security.acme.com/alerts/***',events:['auth.login_failed','auth.password_changed','audit.critical'],status:'Active',rate:99.9,created:'Feb 28'},
+  {name:'Custom ERP',url:'https://erp.acme.com/api/webhooks/***',events:['payroll.processed','employee.created','employee.salary_changed'],status:'Failed',rate:72.1,created:'Jun 01'}
+];
+const deliveryLog=[
+  {ts:'Jun 11, 10:45 AM',webhook:'Slack Integration',event:'employee.updated',status:'Success',code:200,dur:'124ms'},
+  {ts:'Jun 11, 10:30 AM',webhook:'Jira Sync',event:'interview.scheduled',status:'Success',code:200,dur:'89ms'},
+  {ts:'Jun 11, 10:15 AM',webhook:'Custom ERP',event:'payroll.processed',status:'Failed',code:500,dur:'3.2s'},
+  {ts:'Jun 11, 09:50 AM',webhook:'Slack - Payroll Alerts',event:'payslip.generated',status:'Success',code:200,dur:'156ms'},
+  {ts:'Jun 11, 09:30 AM',webhook:'Security Monitor',event:'auth.login_failed',status:'Success',code:200,dur:'45ms'},
+  {ts:'Jun 11, 09:00 AM',webhook:'Email Service',event:'email.sent',status:'Success',code:200,dur:'210ms'},
+  {ts:'Jun 11, 08:45 AM',webhook:'BambooHR Sync',event:'employee.created',status:'Success',code:200,dur:'178ms'},
+  {ts:'Jun 11, 08:30 AM',webhook:'Analytics Tracker',event:'attendance.marked',status:'Timeout',code:408,dur:'5.0s'}
+];
+const allEvents=['employee.created','employee.updated','employee.terminated','employee.salary_changed','leave.created','leave.approved','leave.rejected','payroll.processed','payslip.generated','recruitment.candidate.moved','interview.scheduled','interview.feedback','offer.sent','attendance.marked','expense.submitted','expense.approved','auth.login_failed','auth.password_changed','audit.critical','email.sent','email.bounced','email.opened'];
+const statusMap={Active:'active',Inactive:'pending',Failed:'inactive'};
+const logStatusMap={Success:'active',Failed:'inactive',Timeout:'pending'};
+function maskUrl(u){const p=u.split('/');return p.slice(0,p.length-1).join('/')+'/***';}
+document.getElementById('app').innerHTML=`
+${HRM.pageHeader('Webhooks','Manage webhook integrations and delivery logs',`
+<button onclick="HRM.openModal('webhook-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2 transition-colors"><i class="ri-add-line"></i>Create Webhook</button>`)}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-link','Total Webhooks','8','6 active','rose')}
+  ${HRM.statCard('ri-checkbox-circle-line','Active','6','All healthy','emerald')}
+  ${HRM.statCard('ri-alarm-warning-line','Failed','1','Needs attention','amber')}
+  ${HRM.statCard('ri-bar-chart-line','Avg Success Rate','93.9%','Last 30 days','blue')}
+</div>
+<h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Webhook Endpoints</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+  ${webhooks.map(w=>`<div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <div class="flex items-start justify-between mb-3">
+      <div>
+        <h3 class="font-700 text-slate-900 dark:text-white">${w.name}</h3>
+        <p class="text-xs text-slate-400 font-mono mt-1 truncate max-w-[280px]">${maskUrl(w.url)}</p>
+      </div>
+      ${HRM.badge(w.status,statusMap[w.status])}
+    </div>
+    <div class="flex flex-wrap gap-1 mb-3">
+      ${w.events.slice(0,3).map(e=>`<span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[10px] font-mono text-slate-600 dark:text-slate-400">${e}</span>`).join('')}
+      ${w.events.length>3?`<span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[10px] font-600 text-slate-500">+${w.events.length-3}</span>`:''}
+    </div>
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-24">${HRM.progressBar(w.rate,100,w.rate>=99?'green':w.rate>=90?'amber':'rose')}</div>
+        <span class="text-xs font-600 ${w.rate>=99?'text-emerald-600':w.rate>=90?'text-amber-600':'text-red-600'}">${w.rate}%</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="HRM.toast('Webhook tested: ${w.name}','success')" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-400"><i class="ri-play-line"></i></button>
+        <button onclick="HRM.toast('Settings: ${w.name}','info')" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-400"><i class="ri-settings-3-line"></i></button>
+      </div>
+    </div>
+  </div>`).join('')}
+</div>
+<h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Delivery Log</h2>
+${HRM.tableHTML(
+  ['Timestamp','Webhook','Event','Status','Code','Duration'],
+  deliveryLog.map(l=>`<td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${l.ts}</td>
+  <td class="px-4 py-3 text-sm font-500 text-slate-900 dark:text-white">${l.webhook}</td>
+  <td class="px-4 py-3"><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-[10px] font-mono text-slate-600 dark:text-slate-400">${l.event}</span></td>
+  <td class="px-4 py-3">${HRM.badge(l.status,logStatusMap[l.status])}</td>
+  <td class="px-4 py-3 text-sm font-mono ${l.code>=200&&l.code<300?'text-emerald-600':'text-red-500'}">${l.code}</td>
+  <td class="px-4 py-3 text-sm text-slate-500">${l.dur}</td>`)
+)}
+${HRM.modalTemplate('webhook-modal','Create Webhook',`
+<div class="space-y-4">
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Webhook Name</label>
+  <input type="text" placeholder="e.g., Slack Notifications" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Endpoint URL</label>
+  <input type="url" placeholder="https://example.com/webhook" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Secret Key</label>
+  <input type="text" placeholder="Auto-generated or custom secret" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white font-mono"></div>
+  <div>
+    <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-2">Events</label>
+    <div class="max-h-48 overflow-y-auto space-y-1 bg-slate-50 dark:bg-slate-800 rounded-xl p-3">
+      ${allEvents.map(e=>`<label class="flex items-center gap-2 py-1 cursor-pointer">
+        <input type="checkbox" class="w-4 h-4 rounded accent-rose-600"><span class="text-xs font-mono text-slate-600 dark:text-slate-400">${e}</span>
+      </label>`).join('')}
+    </div>
+  </div>
+  <div class="grid grid-cols-2 gap-3">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Content Type</label>
+    <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>application/json</option><option>application/x-www-form-urlencoded</option></select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Retry Policy</label>
+    <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>3 retries (5min interval)</option><option>5 retries (1min interval)</option><option>No retry</option></select></div>
+  </div>
+  <button onclick="HRM.closeModal('webhook-modal');HRM.toast('Webhook created!','success')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors">Create Webhook</button>
+</div>`)}
+`;
+</script>
+</div></body></html>

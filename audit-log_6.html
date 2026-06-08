@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audit Log - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+const entries=[
+  {ts:'Jun 11, 10:45 AM',user:'John Admin',action:'Updated',module:'Employee',detail:'Changed salary for EMP-0042 (Marcus Rivera) from $8,500 to $9,000',sev:'info',ip:'192.168.1.45'},
+  {ts:'Jun 11, 10:30 AM',user:'HR Manager',action:'Created',module:'Leave',detail:'Created leave application for Sarah Chen - Vacation Leave (Jun 20-25)',sev:'info',ip:'192.168.1.12'},
+  {ts:'Jun 11, 10:15 AM',user:'System',action:'Deleted',module:'Payroll',detail:'Deleted draft payroll run PR-2025-06',sev:'warning',ip:'10.0.0.1'},
+  {ts:'Jun 11, 09:50 AM',user:'John Admin',action:'Updated',module:'Roles',detail:'Added "Approve" permission to "HR Manager" role for Payroll module',sev:'warning',ip:'192.168.1.45'},
+  {ts:'Jun 11, 09:30 AM',user:'Finance Lead',action:'Created',module:'Reimbursement',detail:'Submitted reimbursement REQ-2025-0342 for $450 (Travel)',sev:'info',ip:'192.168.1.67'},
+  {ts:'Jun 10, 04:45 PM',user:'System',action:'Login',module:'Auth',detail:'Failed login attempt for user "unknown" from IP 203.0.113.42',sev:'danger',ip:'203.0.113.42'},
+  {ts:'Jun 10, 04:30 PM',user:'John Admin',action:'Updated',module:'Settings',detail:'Changed password policy: min length 8 → 12 characters',sev:'warning',ip:'192.168.1.45'},
+  {ts:'Jun 10, 03:15 PM',user:'HR Manager',action:'Created',module:'Employee',detail:'Onboarded new employee: Lisa Wang (EMP-0089)',sev:'info',ip:'192.168.1.12'},
+  {ts:'Jun 10, 02:00 PM',user:'System',action:'Exported',module:'Reports',detail:'Exported attendance report for May 2025 (CSV, 245 records)',sev:'info',ip:'10.0.0.1'},
+  {ts:'Jun 10, 01:30 PM',user:'John Admin',action:'Deleted',module:'Documents',detail:'Deleted expired policy document "WFH Policy v2"',sev:'warning',ip:'192.168.1.45'},
+  {ts:'Jun 10, 11:00 AM',user:'Finance Lead',action:'Approved',module:'Expense',detail:'Approved expense EXP-2025-0156 ($280 - Software License)',sev:'info',ip:'192.168.1.67'},
+  {ts:'Jun 10, 10:15 AM',user:'System',action:'Error',module:'Payroll',detail:'Payroll calculation error: missing tax configuration for state CA',sev:'danger',ip:'10.0.0.1'},
+  {ts:'Jun 09, 05:00 PM',user:'HR Manager',action:'Updated',module:'Employee',detail:'Changed department for EMP-0034 (David Kim): Engineering → Product',sev:'info',ip:'192.168.1.12'},
+  {ts:'Jun 09, 03:30 PM',user:'John Admin',action:'Created',module:'Webhook',detail:'Created webhook endpoint for "employee.created" event',sev:'info',ip:'192.168.1.45'},
+  {ts:'Jun 09, 02:00 PM',user:'System',action:'Backup',module:'System',detail:'Daily database backup completed successfully (2.4 GB)',sev:'info',ip:'10.0.0.1'}
+];
+const sevColors={info:'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',warning:'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400',danger:'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400'};
+const actionColors={Created:'active',Updated:'info',Deleted:'inactive',Approved:'active',Exported:'purple',Login:'gray',Error:'inactive',Backup:'gray'};
+function toggleDetail(i){const el=document.getElementById('detail-'+i);el?.classList.toggle('hidden');}
+document.getElementById('app').innerHTML=`
+${HRM.pageHeader('Audit Log','System activity and change tracking',`
+<div class="flex items-center gap-2">
+  <div class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-500/10 rounded-lg">
+    <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+    <span class="text-xs font-600 text-emerald-700 dark:text-emerald-400">Live</span>
+  </div>
+  <button onclick="HRM.toast('Exporting audit log...','info')" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600 flex items-center gap-2 transition-colors"><i class="ri-download-line"></i>Export</button>
+</div>`)}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-file-list-line','Total Entries','1,247','Today: 15','rose')}
+  ${HRM.statCard('ri-edit-line','Updates','543','Last hour: 2','blue')}
+  ${HRM.statCard('ri-user-add-line','Creations','312','Today: 5','emerald')}
+  ${HRM.statCard('ri-error-warning-line','Errors','28','Last 24h: 2','amber')}
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 mb-6 fade-in">
+  <div class="flex flex-wrap items-center gap-3">
+    <div class="flex-1 min-w-[200px]"><input type="date" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <select class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>All Users</option><option>John Admin</option><option>HR Manager</option><option>Finance Lead</option><option>System</option></select>
+    <select class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>All Actions</option><option>Created</option><option>Updated</option><option>Deleted</option><option>Approved</option></select>
+    <select class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>All Modules</option><option>Employee</option><option>Payroll</option><option>Leave</option><option>Settings</option></select>
+    <select class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>All Severity</option><option>Info</option><option>Warning</option><option>Critical</option></select>
+    <button onclick="HRM.toast('Filters applied','info')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors">Apply</button>
+  </div>
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+  <div class="divide-y divide-slate-100 dark:divide-slate-800">
+    ${entries.map((e,i)=>`<div class="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer" onclick="toggleDetail(${i})">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+        <span class="text-xs text-slate-400 w-36 flex-shrink-0">${e.ts}</span>
+        ${HRM.avatar(e.user,'w-7 h-7')}
+        <span class="text-sm font-600 text-slate-900 dark:text-white">${e.user}</span>
+        ${HRM.badge(e.action,actionColors[e.action])}
+        <span class="text-sm text-slate-500 dark:text-slate-400">${e.module}</span>
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-600 ${sevColors[e.sev]}">${e.sev}</span>
+        <i class="ri-arrow-down-s-line text-slate-400 ml-auto"></i>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mt-1 ml-36">${e.detail}</p>
+      <div id="detail-${i}" class="hidden mt-2 ml-36 p-3 bg-slate-100 dark:bg-slate-800 rounded-xl">
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div><span class="text-slate-400">IP Address:</span> <span class="font-600 text-slate-700 dark:text-slate-300">${e.ip}</span></div>
+          <div><span class="text-slate-400">User Agent:</span> <span class="font-600 text-slate-700 dark:text-slate-300">Chrome/125.0</span></div>
+          <div><span class="text-slate-400">Session ID:</span> <span class="font-600 text-slate-700 dark:text-slate-300 font-mono">sess_${Math.random().toString(36).substr(2,8)}</span></div>
+          <div><span class="text-slate-400">Duration:</span> <span class="font-600 text-slate-700 dark:text-slate-300">${Math.floor(Math.random()*500+50)}ms</span></div>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>
+</div>
+`;
+</script>
+</div></body></html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse Survey - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Pulse Survey','Quick employee sentiment tracking',`
+    <button onclick="HRM.toast('Results exported','info')" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-download-line"></i>Export</button>
+    <button onclick="HRM.navigate('surveys')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">All Surveys</button>
+  `)}
+  <!-- Current Pulse -->
+  <div class="bg-gradient-to-br from-rose-500 to-rose-600 rounded-2xl p-6 mb-6 text-white">
+    <div class="flex items-center justify-between mb-4"><div><h3 class="font-700 text-lg">How are you feeling today?</h3><p class="text-rose-100 text-sm">Weekly pulse · 142 of 200 responded</p></div><span class="text-sm bg-white/20 px-3 py-1 rounded-full">71% response</span></div>
+    <div class="flex gap-3" id="emoji-rating">
+      ${['😫|1|Exhausted','😕|2|Stressed','😐|3|Neutral','🙂|4|Good','🤩|5|Great'].map((e,i)=>{
+        const[em,v,l]=e.split('|');return`<button onclick="submitPulse(${v})" class="flex flex-col items-center gap-1 p-3 bg-white/10 hover:bg-white/25 rounded-xl transition-all flex-1"><span class="text-3xl">${em}</span><span class="text-xs">${l}</span></button>`;
+      }).join('')}
+    </div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Weekly Trend SVG -->
+    <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-4">Weekly Mood Trend</h3>
+      <svg viewBox="0 0 400 140" class="w-full">
+        <line x1="40" y1="10" x2="40" y2="120" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="40" y1="120" x2="390" y2="120" stroke="#E2E8F0" stroke-width="1"/>
+        ${['Great','Good','Neutral','Stressed','Exhausted'].forEach((l,i)=>`<text x="35" y="${20+i*25}" text-anchor="end" font-size="8" fill="#94A3B8">${l}</text><line x1="40" y1="${20+i*25}" x2="390" y2="${20+i*25}" stroke="#F1F5F9" stroke-width="0.5"/>`)}
+        ${[4.2,3.8,4.0,3.5,4.1,3.9,4.3].map((v,i)=>{
+          const x=60+i*50;const y=20+(5-v)*25;
+          const px=i>0?60+(i-1)*50:60;const py=i>0?20+(5-[4.2,3.8,4.0,3.5,4.1,3.9,4.3][i-1])*25:120;
+          return`<circle cx="${x}" cy="${y}" r="5" fill="#E11D48"/><text x="${x}" y="135" text-anchor="middle" font-size="8" fill="#94A3B8">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}</text>${i>0?`<line x1="${px}" y1="${py}" x2="${x}" y2="${y}" stroke="#E11D48" stroke-width="2" opacity="0.3"/>`:''}`;
+        }).join('')}
+      </svg>
+    </div>
+    <!-- Department Bars -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-4">Department Score</h3>
+      <div class="space-y-3">
+        ${[{d:'Engineering',v:4.3,c:'emerald'},{d:'Marketing',v:3.9,c:'blue'},{d:'Sales',v:3.7,c:'amber'},{d:'HR',v:4.1,c:'rose'},{d:'Finance',v:3.5,c:'purple'},{d:'Operations',v:3.8,c:'cyan'}].map(d=>`
+          <div><div class="flex justify-between text-sm mb-1"><span class="text-slate-700 dark:text-slate-300">${d.d}</span><span class="font-700 text-slate-900 dark:text-white">${d.v}</span></div><div class="h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full"><div class="h-full bg-${d.c}-500 rounded-full" style="width:${d.v*20}%"></div></div></div>
+        `).join('')}
+      </div>
+    </div>
+  </div>
+  <!-- Quick Questions -->
+  <div class="mt-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+    <h3 class="font-700 text-slate-900 dark:text-white mb-4">Quick Questions</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      ${['How satisfied are you with your workload this week?','Do you feel supported by your manager?','Is your team collaboration effective?','How clear are your current priorities?'].map((q,i)=>`
+        <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <p class="text-sm font-600 text-slate-900 dark:text-white mb-3">${q}</p>
+          <div class="flex gap-2">
+            ${[1,2,3,4,5].map(v=>`<button onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('bg-rose-500','text-white'));this.classList.add('bg-rose-500','text-white');HRM.toast('Rated ${v}/5','info')" class="flex-1 py-1.5 text-sm font-600 rounded-lg bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:border-rose-300 transition-all">${v}</button>`).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+  <!-- Admin Settings -->
+  <div class="mt-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+    <h3 class="font-700 text-slate-900 dark:text-white mb-4">Pulse Settings</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Frequency</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>Weekly</option><option>Daily</option><option>Bi-weekly</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Day</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>Monday</option><option>Friday</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Time</label><input type="time" value="09:00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"></div>
+    </div>
+    <div class="flex items-center justify-between mt-4 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+      <div><p class="text-sm font-600 text-slate-900 dark:text-white">Anonymous Responses</p><p class="text-xs text-slate-500">Employees' identities are hidden</p></div>
+      <button onclick="HRM.toast('Setting updated')" class="px-4 py-1.5 bg-rose-600 text-white rounded-lg text-sm font-600">Enabled</button>
+    </div>
+  </div>
+`;
+});
+function submitPulse(v){HRM.toast('Thanks! You rated: '+v+'/5');document.querySelectorAll('#emoji-rating button').forEach((b,i)=>{b.style.opacity=i+1===v?'1':'0.5';b.style.transform=i+1===v?'scale(1.1)':'';});}
+</script>
+</div></body></html>

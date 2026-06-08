@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milestone Tracker - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 fade-in">
+    <div><h1 class="text-2xl font-800 text-slate-900 dark:text-white">Milestone Tracker</h1><p class="text-sm text-slate-500 dark:text-slate-400">Track project milestones and deliverables</p></div>
+    <div class="flex gap-2"><select class="text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-600 dark:text-slate-400"><option>Website Redesign</option><option>Mobile App v2</option><option>HR System Migration</option></select><button onclick="HRM.openModal('milestone-modal')" class="flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-600 text-sm"><i class="ri-add-line"></i>Add Milestone</button></div>
+  </div>
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 fade-in">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4"><p class="text-xs text-slate-500 dark:text-slate-400">Total Milestones</p><p class="text-2xl font-800 text-slate-900 dark:text-white">12</p></div>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4"><p class="text-xs text-slate-500 dark:text-slate-400">Completed</p><p class="text-2xl font-800 text-emerald-600">5</p></div>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4"><p class="text-xs text-slate-500 dark:text-slate-400">At Risk</p><p class="text-2xl font-800 text-amber-600">2</p></div>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4"><p class="text-xs text-slate-500 dark:text-slate-400">Overdue</p><p class="text-2xl font-800 text-red-600">1</p></div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+    <h3 class="font-700 text-slate-900 dark:text-white mb-6">Project Timeline — Website Redesign</h3>
+    <div class="relative" id="timeline"></div>
+  </div>
+
+  <!-- Milestone Table -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+    <div class="overflow-x-auto" id="milestone-table"></div>
+  </div>
+
+  <div id="milestone-modal"></div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const ms = [
+    {name:'Requirements Finalized',target:'Jan 15',status:'Completed',owner:'Michael Chen',deliverables:'PRD, User Stories',deps:'-',pct:100},
+    {name:'Design Mockups',target:'Feb 1',status:'Completed',owner:'Emily Davis',deliverables:'Figma designs, Style guide',deps:'Requirements',pct:100},
+    {name:'Frontend Development',target:'Mar 15',status:'Completed',owner:'Sarah Johnson',deliverables:'UI components, Pages',deps:'Design Mockups',pct:100},
+    {name:'Backend API',target:'Mar 20',status:'Completed',owner:'David Park',deliverables:'REST APIs, Database',deps:'Requirements',pct:100},
+    {name:'Integration Testing',target:'Mar 28',status:'On Track',owner:'Lisa Wang',deliverables:'Test reports, Bug fixes',deps:'Frontend, Backend',pct:65},
+    {name:'UAT Testing',target:'Apr 5',status:'At Risk',owner:'Robert Kim',deliverables:'UAT sign-off',deps:'Integration Testing',pct:20},
+    {name:'Performance Optimization',target:'Apr 10',status:'Pending',owner:'Sarah Johnson',deliverables:'Lighthouse score > 90',deps:'UAT Testing',pct:0},
+    {name:'Content Migration',target:'Apr 12',status:'At Risk',owner:'Rachel Green',deliverables:'All pages migrated',deps:'UAT Testing',pct:10},
+    {name:'Security Audit',target:'Apr 15',status:'Pending',owner:'Alex Turner',deliverables:'Audit report',deps:'Performance',pct:0},
+    {name:'Go-Live Preparation',target:'Apr 18',status:'Pending',owner:'Michael Chen',deliverables:'Deployment plan',deps:'Security Audit',pct:0},
+    {name:'Soft Launch',target:'Apr 22',status:'Pending',owner:'Michael Chen',deliverables:'Beta release',deps:'Go-Live Prep',pct:0},
+    {name:'Full Launch',target:'May 1',status:'Pending',owner:'Michael Chen',deliverables:'Production release',deps:'Soft Launch',pct:0},
+  ];
+  const statusColors = {Completed:'emerald',On\ Track:'blue','At Risk':'amber',Overdue:'red',Pending:'slate'};
+  const statusIcons = {Completed:'ri-check-double-line','On Track':'ri-time-line','At Risk':'ri-alarm-warning-line',Overdue:'ri-error-warning-line',Pending:'ri-timer-line'};
+
+  document.getElementById('timeline').innerHTML = `<div class="flex items-start gap-3">${ms.map((m,i)=>`
+    <div class="flex flex-col items-center flex-shrink-0" style="width:120px">
+      <div class="w-8 h-8 bg-${statusColors[m.status]}-100 dark:bg-${statusColors[m.status]}-500/10 rounded-full flex items-center justify-center"><i class="${statusIcons[m.status]} text-sm text-${statusColors[m.status]}-600 dark:text-${statusColors[m.status]}-400"></i></div>
+      ${i<ms.length-1?`<div class="w-0.5 flex-1 mt-1 ${m.status==='Completed'?'bg-emerald-300 dark:bg-emerald-600':'bg-slate-200 dark:bg-slate-700'} min-h-[40px]"></div>`:''}
+    </div>
+    <div class="pb-6 ${i===ms.length-1?'pb-0':''}">
+      <p class="text-sm font-600 text-slate-900 dark:text-white">${m.name}</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Target: ${m.target} · ${HRM.avatar(m.owner,'w-5 h-5 text-[10px]')} <span class="ml-1">${m.owner}</span></p>
+      <div class="mt-2 w-32">${HRM.progressBar(m.pct,100,statusColors[m.status]==='emerald'?'green':statusColors[m.status]==='amber'?'amber':statusColors[m.status]==='red'?'rose':'blue')}</div>
+      ${HRM.badge(m.status, m.status==='Completed'?'active':m.status==='On Track'?'info':m.status==='At Risk'?'pending':'gray')}
+    </div>`).join('')}</div>`;
+
+  document.getElementById('milestone-table').innerHTML = `<table class="w-full text-sm"><thead><tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+    <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Milestone</th><th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Target Date</th><th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Owner</th><th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Deliverables</th><th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Dependencies</th><th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Progress</th><th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Status</th></tr></thead>
+    <tbody>${ms.map(m=>`<tr class="border-b border-slate-100 dark:border-slate-800 table-row-hover"><td class="px-4 py-3 font-500 text-slate-900 dark:text-white">${m.name}</td><td class="px-4 py-3 text-slate-600 dark:text-slate-400 text-xs">${m.target}</td><td class="px-4 py-3 text-slate-600 dark:text-slate-400">${HRM.avatar(m.owner,'w-6 h-6 text-[8px]')} <span class="ml-1 text-xs">${m.owner}</span></td><td class="px-4 py-3 text-slate-500 dark:text-slate-400 text-xs">${m.deliverables}</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400 text-xs">${m.deps}</td><td class="px-4 py-3"><div class="w-16">${HRM.progressBar(m.pct,100,'blue')}</div></td><td class="px-4 py-3">${HRM.badge(m.status,m.status==='Completed'?'active':m.status==='On Track'?'info':m.status==='At Risk'?'pending':'gray')}</td></tr>`).join('')}</tbody></table>`;
+
+  document.getElementById('milestone-modal').innerHTML = HRM.modalTemplate('milestone-modal','Add Milestone',`
+    <div class="space-y-4">
+      <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Milestone Name</label><input class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white" placeholder="Enter milestone name"></div>
+      <div class="grid grid-cols-2 gap-4"><div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Target Date</label><input type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"></div><div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Owner</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"><option>Michael Chen</option><option>Emily Davis</option><option>Sarah Johnson</option><option>David Park</option></select></div></div>
+      <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Deliverables</label><input class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white" placeholder="Key deliverables"></div>
+      <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Dependencies</label><input class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white" placeholder="Depends on which milestones?"></div>
+      <button onclick="HRM.closeModal('milestone-modal');HRM.toast('Milestone added')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-600 text-sm">Add Milestone</button>
+    </div>`);
+});
+</script>
+</body></html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tax & Investment - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Tax & Investment','Tax regime comparison and investment planning',`
+  <a href="javascript:HRM.navigate('tax-declarations')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors"><i class="ri-file-text-line mr-1"></i>My Declarations</a>
+`)}
+
+<!-- Tax Regime Comparison -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+  <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Tax Regime Comparison</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="p-4 rounded-xl border-2 border-emerald-300 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-700 text-slate-900 dark:text-white">New Regime</h3>
+        ${HRM.badge('Recommended','active')}
+      </div>
+      <p class="text-3xl font-800 text-emerald-600 dark:text-emerald-400">$42,500</p>
+      <p class="text-xs text-slate-500 mt-1">Total tax liability</p>
+      <div class="mt-3 space-y-1.5">
+        <div class="flex justify-between text-sm"><span class="text-slate-600 dark:text-slate-400">Standard Deduction</span><span class="font-600">$7,500</span></div>
+        <div class="flex justify-between text-sm"><span class="text-slate-600 dark:text-slate-400">Slab Tax</span><span class="font-600">$50,000</span></div>
+        <div class="flex justify-between text-sm"><span class="text-slate-600 dark:text-slate-400">Rebate u/s 87A</span><span class="font-600 text-emerald-500">-$7,500</span></div>
+      </div>
+    </div>
+    <div class="p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-3">Old Regime</h3>
+      <p class="text-3xl font-800 text-slate-700 dark:text-slate-300">$58,200</p>
+      <p class="text-xs text-slate-500 mt-1">Total tax liability</p>
+      <div class="mt-3 space-y-1.5">
+        <div class="flex justify-between text-sm"><span class="text-slate-600 dark:text-slate-400">80C Deduction</span><span class="font-600">$2,500</span></div>
+        <div class="flex justify-between text-sm"><span class="text-slate-600 dark:text-slate-400">HRA Exemption</span><span class="font-600">$1,800</span></div>
+        <div class="flex justify-between text-sm"><span class="text-slate-600 dark:text-slate-400">80D Deduction</span><span class="font-600">$500</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-500/10 rounded-xl flex items-center gap-2">
+    <i class="ri-information-line text-blue-500"></i>
+    <p class="text-sm text-blue-700 dark:text-blue-400">You save <strong>$15,700</strong> with the New Regime based on your current income and investments.</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+  <!-- Tax Slab Visualization -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Tax Slabs (New Regime)</h2>
+    <div class="space-y-3">
+      ${[
+        {r:'$0 - $50K',rate:'0%',a:50000,c:'slate',p:20},
+        {r:'$50K - $100K',rate:'5%',a:50000,c:'emerald',p:20},
+        {r:'$100K - $150K',rate:'10%',a:50000,c:'amber',p:20},
+        {r:'$150K - $200K',rate:'15%',a:50000,c:'orange',p:20},
+        {r:'$200K - $300K',rate:'20%',a:80000,c:'rose',p:32},
+        {r:'$300K - $500K',rate:'25%',a:200000,c:'red',p:80},
+        {r:'Above $500K',rate:'30%',a:0,c:'purple',p:0}
+      ].map(s=>`
+        <div>
+          <div class="flex justify-between mb-1">
+            <span class="text-xs font-600 text-slate-700 dark:text-slate-300">${s.r}</span>
+            <span class="text-xs font-600 text-slate-500">${s.rate}</span>
+          </div>
+          <div class="h-6 bg-slate-100 dark:bg-slate-800 rounded-lg overflow-hidden">
+            <div class="h-full bg-${s.c}-500 rounded-lg transition-all flex items-center justify-end pr-2" style="width:${Math.max(s.p,5)}%">
+              <span class="text-[10px] font-600 text-white">${s.a>0?'$'+(s.a/1000).toFixed(0)+'K':'-'}</span>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <!-- Investment Declarations -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Investment Declarations</h2>
+    ${HRM.tableHTML(['Section','Declared','Submitted','Status'],[
+      `<td class="px-4 py-3 font-500">80C</td><td class="px-4 py-3 font-600">$2,500</td><td class="px-4 py-3">$2,100</td><td class="px-4 py-3">${HRM.badge('Partial','pending')}</td>`,
+      `<td class="px-4 py-3 font-500">80D</td><td class="px-4 py-3 font-600">$500</td><td class="px-4 py-3">$500</td><td class="px-4 py-3">${HRM.badge('Complete','active')}</td>`,
+      `<td class="px-4 py-3 font-500">80CCD(1B)</td><td class="px-4 py-3 font-600">$750</td><td class="px-4 py-3">$0</td><td class="px-4 py-3">${HRM.badge('Not Submitted','inactive')}</td>`,
+      `<td class="px-4 py-3 font-500">24(b) HRA</td><td class="px-4 py-3 font-600">$1,800</td><td class="px-4 py-3">$1,800</td><td class="px-4 py-3">${HRM.badge('Complete','active')}</td>`,
+      `<td class="px-4 py-3 font-500">80E</td><td class="px-4 py-3 font-600">$400</td><td class="px-4 py-3">$400</td><td class="px-4 py-3">${HRM.badge('Complete','active')}</td>`,
+      `<td class="px-4 py-3 font-500">80G</td><td class="px-4 py-3 font-600">$200</td><td class="px-4 py-3">$150</td><td class="px-4 py-3">${HRM.badge('Partial','pending')}</td>`
+    ])}
+  </div>
+</div>
+
+<!-- Tax Saving Suggestions -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+  <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Tax Saving Suggestions</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    ${[
+      {i:'ri-shield-check-line',t:'Maximize 80C',d:'Invest ₹1.5L in ELSS/PPF/NSC to save up to ₹46,800 in tax.',s:'Potential: $1,200',c:'emerald'},
+      {i:'ri-heart-pulse-line',t:'Health Insurance (80D)',d:'Get additional health cover for parents to claim ₹50K deduction.',s:'Potential: $600',c:'blue'},
+      {i:'ri-home-4-line',t:'NPS (80CCD 1B)',d:'Contribute ₹50K to NPS for extra deduction beyond 80C.',s:'Potential: $750',c:'purple'},
+      {i:'ri-book-open-line',t:'Education Loan (80E)',d:'Claim interest paid on education loan for 8 years.',s:'Potential: $400',c:'amber'},
+      {i:'ri-hand-heart-line',t:'Donations (80G)',d:'Donate to approved charities for 50-100% deduction.',s:'Potential: $200',c:'rose'},
+      {i:'ri-home-gear-line',t:'Home Loan Interest',d:'Claim up to $2,000 interest deduction under section 24(b).',s:'Potential: $1,800',c:'cyan'}
+    ].map(s=>`
+      <div class="card-hover border border-slate-200 dark:border-slate-800 rounded-xl p-4 hover:border-rose-300 dark:hover:border-rose-500/30">
+        <div class="w-10 h-10 bg-${s.c}-50 dark:bg-${s.c}-500/10 rounded-lg flex items-center justify-center mb-3">
+          <i class="${s.i} text-${s.c}-500"></i>
+        </div>
+        <h3 class="text-sm font-700 text-slate-900 dark:text-white">${s.t}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-2">${s.d}</p>
+        <p class="text-xs font-600 text-emerald-600 dark:text-emerald-400">${s.s}</p>
+      </div>`).join('')}
+  </div>
+</div>
+`;
+</script>
+</div>
+</body></html>

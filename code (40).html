@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domestic Shorthair — Interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&family=DM+Mono:wght@300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow:hidden;background:#0a0a0e;cursor:none}
+canvas{display:block}
+.cursor{position:fixed;width:20px;height:20px;border:1px solid rgba(240,236,228,.3);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);transition:width .25s,height .25s,border-color .25s;z-index:100;mix-blend-mode:difference}
+.cursor.on{width:40px;height:40px;border-color:rgba(240,236,228,.5)}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(10,10,14,.9));z-index:5}
+body::after{content:'';position:fixed;inset:0;opacity:.03;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");z-index:200}
+.ui{position:fixed;bottom:32px;left:36px;z-index:10;color:#f0ece4;opacity:0;animation:fi 1.6s ease .6s forwards}
+.ui h1{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:12px;letter-spacing:.35em;text-transform:uppercase;margin-bottom:4px}
+.ui p{font-family:'DM Mono',monospace;font-weight:300;font-size:9px;color:rgba(240,236,228,.28);letter-spacing:.1em}
+.tag{position:fixed;top:32px;right:36px;z-index:10;font-family:'DM Mono',monospace;font-weight:300;font-size:9px;color:rgba(240,236,228,.16);letter-spacing:.12em;opacity:0;animation:fi 1.6s ease 1s forwards}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:none){.cursor{display:none}body{cursor:auto}}
+</style>
+</head>
+<body>
+<div class="cursor" id="cur"></div>
+<div class="vig"></div>
+<div class="ui"><h1>Felis catus — study no. 1</h1><p>move cursor to interact</p></div>
+<div class="tag">three.js / webgl / procedural fur</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ═══════════════════════════════════════════
+   PERLIN NOISE
+   ═══════════════════════════════════════════ */
+class Perlin{
+  constructor(seed){
+    const p=[];for(let i=0;i<256;i++)p[i]=i;
+    let s=seed||42;
+    for(let i=255;i>0;i--){s=(s*16807+0)%2147483647;const j=s%(i+1);[p[i],p[j]]=[p[j],p[i]];}
+    this.p=new Array(512);for(let i=0;i<512;i++)this.p[i]=p[i&255];
+  }
+  fade(t){return t*t*t*(t*(t*6-15)+10)}
+  lerp(a,b,t){return a+t*(b-a)}
+  grad(h,x,y){const v=h&3;return((v&1)?-x:x)+((v&2)?-y:y)}
+  n(x,y){
+    const X=Math.floor(x)&255,Y=Math.floor(y)&255;
+    x-=Math.floor(x);y-=Math.floor(y);
+    const u=this.fade(x),v=this.fade(y);
+    const A=this.p[X]+Y,B=this.p[X+1]+Y;
+    return this.lerp(
+      this.lerp(this.grad(this.p[A],x,y),this.grad(this.p[B],x-1,y),u),
+      this.lerp(this.grad(this.p[A+1],x,y-1),this.grad(this.p[B+1],x-1,y-1),u),v);
+  }
+  fbm(x,y,oct){
+    let v=0,a=.5,f=1;
+    for(let i=0;i<oct;i++){v+=a*this.n(x*f,y*f);f*=2;a*=.5;}
+    return v;
+  }
+}
+const perlin=new Perlin(7);
+
+/* ═══════════════════════════════════════════
+   FUR TEXTURE
+   ═══════════════════════════════════════════ */
+function makeFurTex(){
+  const w=1024,h=1024,c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  const ctx=c.getContext('2d'),img=ctx.createImageData(w,h),d=img.data;
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const i=(y*w+x)*4,u=x/w,v=y/h;
+      const n1=perlin.fbm(x*.007,y*.007,5)*.5+.5;
+      const n2=perlin.fbm(x*.025+100,y*.025+100,4)*.5+.5;
+      const n3=perlin.fbm(x*.08+200,y*.08+200,3)*.5+.5;
+      const n4=perlin.fbm(x*.2+300,y*.2+300,2)*.5+.5;
+      const stripe=Math.pow(Math.sin(u*31.4+n1*5)*.5+.5,.65);
+      const microStripe=Math.sin(v*80+n3*12)*.5+.5;
+      let r=212-stripe*48+n2*18-microStripe*5+(n4-.5)*10;
+      let g=142-stripe*38+n2*12-microStripe*4+(n4-.5)*7;
+      let b=78-stripe*28+n2*9-microStripe*3+(n4-.5)*5;
+      const belly=Math.max(0,1-v*1.8)*(1-Math.abs(u-.5)*2.2)*.35;
+      r+=belly*32;g+=belly*28;b+=belly*18;
+      const topD=Math.max(0,v-.65)*.4;
+      r-=topD*18;g-=topD*14;b-=topD*10;
+      d[i]=Math.max(0,Math.min(255,r));
+      d[i+1]=Math.max(0,Math.min(255,g));
+      d[i+2]=Math.max(0,Math.min(255,b));
+      d[i+3]=255;
+    }
+  }
+  ctx.putImageData(img,0,0);
+  const t=new THREE.CanvasTexture(c);
+  t.encoding=THREE.sRGBEncoding;
+  return t;
+}
+
+/* ═══════════════════════════════════════════
+   EYE TEXTURE
+   ═══════════════════════════════════════════ */
+function makeEyeTex(){
+  const s=512,c=document.createElement('canvas');
+  c.width=c.height=s;
+  const x=c.getContext('2d');
+  x.fillStyle='#ebe7df';
+  x.beginPath();x.arc(s/2,s/2,s/2,0,Math.PI*2);x.fill();
+  const ig=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s*.34);
+  ig.addColorStop(0,'#050505');
+  ig.addColorStop(.10,'#0c0804');
+  ig.addColorStop(.20,'#7a5510');
+  ig.addColorStop(.42,'#c89020');
+  ig.addColorStop(.70,'#a87018');
+  ig.addColorStop(.92,'#6a4810');
+  ig.addColorStop(1,'#ebe7df');
+  x.fillStyle=ig;
+  x.beginPath();x.arc(s/2,s/2,s*.34,0,Math.PI*2);x.fill();
+  x.strokeStyle='rgba(0,0,0,.12)';x.lineWidth=.8;
+  for(let a=0;a<Math.PI*2;a+=.08){
+    x.beginPath();
+    x.moveTo(s/2+Math.cos(a)*s*.05,s/2+Math.sin(a)*s*.05);
+    x.lineTo(s/2+Math.cos(a+(.5-Math.random())*.1)*s*.31,s/2+Math.sin(a+(.5-Math.random())*.1)*s*.31);
+    x.stroke();
+  }
+  x.fillStyle='#030303';
+  x.beginPath();x.ellipse(s/2,s/2,s*.022,s*.20,0,0,Math.PI*2);x.fill();
+  x.fillStyle='rgba(255,255,255,.92)';
+  x.beginPath();x.arc(s*.39,s*.35,s*.05,0,Math.PI*2);x.fill();
+  x.fillStyle='rgba(255,255,255,.3)';
+  x.beginPath();x.arc(s*.56,s*.56,s*.02,0,Math.PI*2);x.fill();
+  const t=new THREE.CanvasTexture(c);
+  t.encoding=THREE.sRGBEncoding;
+  return t;
+}
+
+/* ═══════════════════════════════════════════
+   FUR SHADER
+   ═══════════════════════════════════════════ */
+const furVert=`
+varying vec2 vUv;
+varying vec3 vN;
+varying vec3 vWP;
+varying vec3 vVd;
+void main(){
+  vUv=uv;
+  vN=normalize(normalMatrix*normal);
+  vec4 wp=modelMatrix*vec4(position,1.);
+  vWP=wp.xyz;
+  vVd=normalize(cameraPosition-wp.xyz);
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+}`;
+
+const furFrag=`
+uniform sampler2D uTex;
+uniform vec3 uKL;uniform vec3 uKC;
+uniform vec3 uFL;uniform vec3 uFC;
+uniform vec3 uRL;uniform float uT;
+varying vec2 vUv;varying vec3 vN;varying vec3 vWP;varying vec3 vVd;
+
+float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float n3(vec3 p){
+  vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
+float fbm(vec3 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n3(p);p*=2.;a*=.5;}return v;}
+
+void main(){
+  vec3 N=normalize(vN),V=normalize(vVd);
+  vec3 fc=texture2D(uTex,vUv).rgb;
+  fc+=fbm(vWP*30.+uT*.03)*.05;
+
+  vec3 L1=normalize(uKL-vWP);
+  float d1=max((dot(N,L1)+.35)/1.35,0.);
+  vec3 H1=normalize(L1+V);
+  float s1=pow(max(dot(N,H1),0.),50.);
+
+  vec3 L2=normalize(uFL-vWP);
+  float d2=max((dot(N,L2)+.4)/1.4,0.)*.35;
+
+  float fr=pow(1.-max(dot(N,V),0.),2.8);
+  vec3 L3=normalize(uRL-vWP);
+  float rl=max(dot(N,L3),0.)*fr;
+
+  float sss=pow(max(dot(V,-L1+N*.4),0.),4.)*.1;
+
+  vec3 col=fc*(.18+d1*.72);
+  col+=fc*d2*vec3(.7,.75,.9);
+  col+=s1*vec3(.85,.8,.72)*.07;
+  col+=fc*sss*vec3(1.,.55,.25);
+  col+=fr*rl*vec3(.45,.4,.35)*.22;
+  col+=fr*vec3(.3,.26,.22)*.08;
+
+  col=col/(col+vec3(1.));
+  col=pow(col,vec3(1./2.2));
+  gl_FragColor=vec4(col,1.);
+}`;
+
+/* ═══════════════════════════════════════════
+   RENDERER / SCENE / CAMERA
+   ═══════════════════════════════════════════ */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+document.body.prepend(renderer.domElement);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0a0a0e);
+scene.fog=new THREE.FogExp2(0x0a0a0e,.04);
+
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,60);
+camera.position.set(0,.95,4.2);
+camera.lookAt(0,.75,0);
+
+/* ═══════════════════════════════════════════
+   MATERIALS
+   ═══════════════════════════════════════════ */
+const furTex=makeFurTex();
+const furMat=new THREE.ShaderMaterial({
+  vertexShader:furVert,fragmentShader:furFrag,
+  uniforms:{
+    uTex:{value:furTex},
+    uKL:{value:new THREE.Vector3(3,4.5,2.5)},
+    uKC:{value:new THREE.Vector3(1,.95,.88)},
+    uFL:{value:new THREE.Vector3(-3,1.5,3)},
+    uFC:{value:new THREE.Vector3(.6,.7,1)},
+    uRL:{value:new THREE.Vector3(0,2.5,-3)},
+    uT:{value:0}
+  }
+});
+
+const eyeTex=makeEyeTex();
+const eyeMat=new THREE.MeshPhongMaterial({
+  map:eyeTex,emissiveMap:eyeTex,
+  emissive:new THREE.Color(.15,.1,.03),emissiveIntensity:.3,
+  shininess:120,specular:new THREE.Color(.4,.4,.4)
+});
+
+const noseMat=new THREE.MeshPhongMaterial({color:0xc88080,emissive:0x1a0808,shininess:50});
+const earMat=new THREE.MeshPhongMaterial({color:0xd89090,emissive:0x180810,shininess:20});
+const mouthMat=new THREE.MeshPhongMaterial({color:0xb07070,emissive:0x0a0505});
+const whiskerMat=new THREE.LineBasicMaterial({color:0xd0ccc4,transparent:true,opacity:.55});
+
+/* ═══════════════════════════════════════════
+   BUILD CAT
+   ═══════════════════════════════════════════ */
+const cat=new THREE.Group();
+const headG=new THREE.Group();
+headG.position.set(0,1.72,0);
+
+// Head
+const head=new THREE.Mesh(new THREE.SphereGeometry(.36,48,48),furMat);
+head.scale.set(1,.95,.92);
+headG.add(head);
+
+// Cheeks
+const cheekG=new THREE.SphereGeometry(.13,24,24);
+const cL=new THREE.Mesh(cheekG,furMat);cL.position.set(-.16,-.04,.14);cL.scale.set(1,.82,.88);headG.add(cL);
+const cR=new THREE.Mesh(cheekG,furMat);cR.position.set(.16,-.04,.14);cR.scale.set(1,.82,.88);headG.add(cR);
+
+// Muzzle
+const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.12,24,24),furMat);
+muzzle.position.set(0,-.09,.22);muzzle.scale.set(1.05,.68,.78);headG.add(muzzle);
+
+// Ears
+function mkEar(s){
+  const g=new THREE.Group();
+  const out=new THREE.Mesh(new THREE.ConeGeometry(.13,.33,4),furMat);
+  out.rotation.z=s*-.15;g.add(out);
+  const inn=new THREE.Mesh(new THREE.ConeGeometry(.07,.22,4),earMat);
+  inn.position.z=.02;inn.rotation.z=s*-.15;g.add(inn);
+  g.position.set(s*.2,.36,.02);
+  return g;
+}
+const earL=mkEar(-1),earR=mkEar(1);
+headG.add(earL,earR);
+
+// Eyes
+const eyeGrps=[];
+function mkEye(s){
+  const g=new THREE.Group();
+  const m=new THREE.Mesh(new THREE.SphereGeometry(.072,32,32),eyeMat);
+  m.scale.set(1,1.12,.62);g.add(m);
+  // Eyelid ring
+  const ring=new THREE.Mesh(
+    new THREE.TorusGeometry(.078,.006,8,32),
+    new THREE.MeshPhongMaterial({color:0x8a6050,emissive:0x0a0505})
+  );
+  ring.scale.set(1,1.15,.5);g.add(ring);
+  g.position.set(s*.12,.04,.30);
+  return g;
+}
+const eyeL=mkEye(-1),eyeR=mkEye(1);
+headG.add(eyeL,eyeR);
+eyeGrps.push(eyeL,eyeR);
+
+// Nose
+const nose=new THREE.Mesh(new THREE.SphereGeometry(.026,16,16),noseMat);
+nose.position.set(0,-.065,.32);nose.scale.set(1.4,.72,.6);headG.add(nose);
+
+// Mouth
+function mkMouth(s){
+  const pts=[];for(let i=0;i<=12;i++){const t=i/12;pts.push(new THREE.Vector3(s*t*.06,-.005-t*t*.03,t*.01));}
+  const g=new THREE.BufferGeometry().setFromPoints(pts);
+  return new THREE.Line(g,mouthMat);
+}
+headG.add(mkMouth(-1),mkMouth(1));
+
+// Whiskers
+function mkWhiskers(){
+  const ws=[];
+  const sides=[-1,1];
+  sides.forEach(s=>{
+    for(let i=0;i<4;i++){
+      const yOff=(i-1.5)*.018;
+      const zOff=(i-1.5)*.012;
+      const spread=.32+i*.04;
+      const pts=[
+        new THREE.Vector3(s*.09,-.05+yOff,.28+zOff),
+        new THREE.Vector3(s*spread,-.03+yOff+i*.008,.34+zOff+i*.015)
+      ];
+      const g=new THREE.BufferGeometry().setFromPoints(pts);
+      const l=new THREE.Line(g,whiskerMat);
+      headG.add(l);ws.push(l);
+    }
+  });
+  return ws;
+}
+const whiskers=mkWhiskers();
+
+cat.add(headG);
+
+// Neck
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,.28,24),furMat);
+neck.position.y=1.48;cat.add(neck);
+
+// Body
+const bodyG=new THREE.Group();
+bodyG.position.set(0,.82,-.04);
+const body=new THREE.Mesh(new THREE.SphereGeometry(.48,48,48),furMat);
+body.scale.set(.95,1.2,.85);bodyG.add(body);
+
+// Chest (lighter patch)
+const chestMat=new THREE.ShaderMaterial({
+  vertexShader:furVert,fragmentShader:furFrag,
+  uniforms:{
+    uTex:{value:makeChestTex()},
+    uKL:{value:furMat.uniforms.uKL.value},
+    uKC:{value:furMat.uniforms.uKC.value},
+    uFL:{value:furMat.uniforms.uFL.value},
+    uFC:{value:furMat.uniforms.uFC.value},
+    uRL:{value:furMat.uniforms.uRL.value},
+    uT:{value:0}
+  }
+});
+const chest=new THREE.Mesh(new THREE.SphereGeometry(.32,32,32),chestMat);
+chest.position.set(0,-.08,.22);chest.scale.set(.65,.7,.5);bodyG.add(chest);
+
+cat.add(bodyG);
+
+function makeChestTex(){
+  const w=256,h=256,c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');
+  x.fillStyle='#e8d8c0';x.fillRect(0,0,w,h);
+  const img=x.getImageData(0,0,w,h),d=img.data;
+  for(let i=0;i<d.length;i+=4){
+    const n=(perlin.n(i*.03,i*.03)*.5+.5)*15;
+    d[i]=Math.min(255,d[i]+n-5);
+    d[i+1]=Math.min(255,d[i+1]+n-8);
+    d[i+2]=Math.min(255,d[i+2]+n-10);
+  }
+  x.putImageData(img,0,0);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+}
+
+// Front legs
+function mkLeg(s){
+  const g=new THREE.Group();
+  const upper=new THREE.Mesh(new THREE.CylinderGeometry(.068,.062,.52,16),furMat);
+  upper.position.y=.3;g.add(upper);
+  const paw=new THREE.Mesh(new THREE.SphereGeometry(.06,16,16),furMat);
+  paw.position.y=.035;paw.scale.set(1,.55,1.15);g.add(paw);
+  // Paw pads hint
+  const pad=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),
+    new THREE.MeshPhongMaterial({color:0xb08080,emissive:0x0a0505}));
+  pad.position.set(0,.01,.05);pad.scale.set(1.2,.4,1);g.add(pad);
+  g.position.set(s*.17,0,.12);
+  return g;
+}
+cat.add(mkLeg(-1),mkLeg(1));
+
+// Hind haunches
+function mkHaunch(s){
+  const h=new THREE.Mesh(new THREE.SphereGeometry(.17,24,24),furMat);
+  h.scale.set(.75,.85,.65);h.position.set(s*.33,.4,-.12);
+  return h;
+}
+cat.add(mkHaunch(-1),mkHaunch(1));
+
+// Tail
+const tailPts=[
+  new THREE.Vector3(0,.52,-.34),
+  new THREE.Vector3(.1,.4,-.48),
+  new THREE.Vector3(.28,.3,-.46),
+  new THREE.Vector3(.38,.22,-.32),
+  new THREE.Vector3(.36,.16,-.14),
+  new THREE.Vector3(.28,.12,.0)
+];
+const tailCurve=new THREE.CatmullRomCurve3(tailPts);
+const tail=new THREE.Mesh(new THREE.TubeGeometry(tailCurve,40,.035,10,false),furMat);
+cat.add(tail);
+
+// Tail tip (slightly different shade)
+const tailTip=new THREE.Mesh(
+  new THREE.SphereGeometry(.032,12,12),
+  new THREE.MeshPhongMaterial({color:0xc07838,emissive:0x0a0505})
+);
+const tipPos=tailCurve.getPoint(1);
+tailTip.position.copy(tipPos);
+cat.add(tailTip);
+
+scene.add(cat);
+
+/* ═══════════════════════════════════════════
+   GROUND
+   ═══════════════════════════════════════════ */
+const ground=new THREE.Mesh(
+  new THREE.CircleGeometry(6,64),
+  new THREE.MeshStandardMaterial({color:0x111116,metalness:.7,roughness:.25})
+);
+ground.rotation.x=-Math.PI/2;ground.position.y=-.01;
+scene.add(ground);
+
+/* ═══════════════════════════════════════════
+   LIGHTING
+   ═══════════════════════════════════════════ */
+scene.add(new THREE.AmbientLight(0x181828,.5));
+const kL=new THREE.PointLight(0xfff0dd,1.5,20);kL.position.set(3,4.5,2.5);scene.add(kL);
+const fL=new THREE.PointLight(0x5588cc,.8,16);fL.position.set(-3,1.5,3);scene.add(fL);
+const rL=new THREE.PointLight(0x7744aa,.9,16);rL.position.set(0,2.5,-3);scene.add(rL);
+
+/* ═══════════════════════════════════════════
+   MOUSE
+   ═══════════════════════════════════════════ */
+const mouse={x:0,y:0,tx:0,ty:0};
+const cur=document.getElementById('cur');
+document.addEventListener('mousemove',e=>{
+  mouse.tx=(e.clientX/innerWidth)*2-1;
+  mouse.ty=-(e.clientY/innerHeight)*2+1;
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+});
+document.addEventListener('mousedown',()=>cur.classList.add('on'));
+document.addEventListener('mouseup',()=>cur.classList.remove('on'));
+document.addEventListener('touchmove',e=>{
+  const t=e.touches[0];
+  mouse.tx=(t.clientX/innerWidth)*2-1;
+  mouse.ty=-(t.clientY/innerHeight)*2+1;
+},{passive:true});
+
+/* ═══════════════════════════════════════════
+   ANIMATION STATE
+   ═══════════════════════════════════════════ */
+let prevTime=performance.now()*.001;
+
+// Blink
+let blinkTimer=0,nextBlink=2+Math.random()*3;
+let blinking=false,blinkProg=0;
+
+// Ear twitch
+let earTimer=0,nextTwitch=3+Math.random()*4;
+let earTwitching=false,earTwitchProg=0;
+let earTwitchSide=1;
+
+// Tail sway
+let tailPhase=0;
+
+// Breathing
+let breathPhase=0;
+
+function animate(){
+  requestAnimationFrame(animate);
+  const now=performance.now()*.001;
+  const dt=Math.min(now-prevTime,.1);
+  prevTime=now;
+
+  // Smooth mouse
+  mouse.x+=(mouse.tx-mouse.x)*.04;
+  mouse.y+=(mouse.ty-mouse.y)*.04;
+
+  // ── Head tracking ──
+  headG.rotation.y=mouse.x*.5;
+  headG.rotation.x=mouse.y*.18;
+
+  // ── Eye tracking (amplified) ──
+  const erx=mouse.y*.35;
+  const ery=mouse.x*.65;
+  eyeL.rotation.x=erx;eyeL.rotation.y=ery;
+  eyeR.rotation.x=erx;eyeR.rotation.y=ery;
+
+  // ── Breathing ──
+  breathPhase+=dt*1.8;
+  const breath=Math.sin(breathPhase)*.008;
+  bodyG.scale.set(1+breath*.3,1+breath,1+breath*.2);
+
+  // ── Blinking ──
+  blinkTimer+=dt;
+  if(!blinking&&blinkTimer>=nextBlink){
+    blinking=true;blinkProg=0;blinkTimer=0;
+    nextBlink=1.5+Math.random()*4;
+  }
+  if(blinking){
+    blinkProg+=dt*13;
+    const b=Math.sin(blinkProg*Math.PI);
+    eyeL.scale.y=1-b*.96;eyeR.scale.y=1-b*.96;
+    if(blinkProg>=1){blinking=false;eyeL.scale.y=1;eyeR.scale.y=1;}
+  }
+
+  // ── Ear twitch ──
+  earTimer+=dt;
+  if(!earTwitching&&earTimer>=nextTwitch){
+    earTwitching=true;earTwitchProg=0;earTimer=0;
+    nextTwitch=2+Math.random()*5;
+    earTwitchSide=Math.random()>.4?(Math.random()>.5?1:-1):0;
+  }
+  if(earTwitching){
+    earTwitchProg+=dt*8;
+    const tw=Math.sin(earTwitchProg*Math.PI*2)*.12;
+    if(earTwitchSide<=0)earL.rotation.z=tw;
+    if(earTwitchSide>=0)earR.rotation.z=tw;
+    if(earTwitchProg>=1){
+      earTwitching=false;
+      earL.rotation.z=0;earR.rotation.z=0;
+    }
+  }
+  // Subtle ear micro-movement
+  earL.rotation.z+=Math.sin(now*1.5)*.008;
+  earR.rotation.z+=Math.sin(now*1.5+1)*.008;
+
+  // ── Tail sway ──
+  tailPhase+=dt*.9;
+  const tailSwing=Math.sin(tailPhase)*.08;
+  const tailPtsNew=[
+    tailPts[0],
+    tailPts[1].clone().add(new THREE.Vector3(0,0,tailSwing*.3)),
+    tailPts[2].clone().add(new THREE.Vector3(tailSwing*.5,0,0)),
+    tailPts[3].clone().add(new THREE.Vector3(tailSwing*.8,tailSwing*.1,0)),
+    tailPts[4].clone().add(new THREE.Vector3(tailSwing*.6,-tailSwing*.15,tailSwing*.2)),
+    tailPts[5].clone().add(new THREE.Vector3(tailSwing*.3,-tailSwing*.1,tailSwing*.3)),
+  ];
+  const newCurve=new THREE.CatmullRomCurve3(tailPtsNew);
+  tail.geometry.dispose();
+  tail.geometry=new THREE.TubeGeometry(newCurve,40,.035,10,false);
+  tailTip.position.copy(newCurve.getPoint(1));
+
+  // ── Subtle body sway ──
+  cat.rotation.z=Math.sin(now*.4)*.008;
+  cat.position.y=Math.sin(now*.7)*.015;
+
+  // ── Shader time ──
+  furMat.uniforms.uT.value=now;
+  chestMat.uniforms.uT.value=now;
+
+  // ── Whisker sway ──
+  whiskers.forEach((w,i)=>{
+    const pts=w.geometry.attributes.position;
+    const bx=pts.getX(1),by=pts.getY(1),bz=pts.getZ(1);
+    pts.setX(1,bx+Math.sin(now*1.2+i*.7)*.0003);
+    pts.setY(1,by+Math.sin(now*.9+i*.5)*.0002);
+    pts.needsUpdate=true;
+  });
+
+  renderer.render(scene,camera);
+}
+animate();
+
+/* ═══════════════════════════════════════════
+   RESIZE
+   ═══════════════════════════════════════════ */
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+})();
+</script>
+</body>
+</html>

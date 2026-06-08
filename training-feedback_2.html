@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Feedback - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Training Feedback','Collect and analyze feedback on training programs',
+  '<button onclick="HRM.toast(\'Feedback report exported\')" class="px-4 py-2.5 text-sm font-600 text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"><i class="ri-download-line mr-1"></i>Export Report</button>')}
+
+<!-- Program Selector -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 mb-6 fade-in">
+  <div class="flex items-center gap-3">
+    <span class="text-sm font-600 text-slate-500 dark:text-slate-400">Program:</span>
+    ${['AWS Solutions Architect','Leadership Essentials','React Advanced','Data Analytics'].map((p,i)=>`
+      <button onclick="document.querySelectorAll('.prog-btn').forEach(b=>b.classList.remove('bg-rose-50','dark:bg-rose-500/10','text-rose-600','dark:text-rose-400','border-rose-500'));this.classList.add('bg-rose-50','dark:bg-rose-500/10','text-rose-600','dark:text-rose-400','border-rose-500')" class="prog-btn px-4 py-2 text-sm font-600 rounded-xl border transition-colors whitespace-nowrap ${i===0?'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500':'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'}">${p}</button>
+    `).join('')}
+  </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-star-line','Overall Rating','4.5','out of 5.0','amber')}
+  ${HRM.statCard('ri-user-line','Responses',32,'of 35 enrolled','blue')}
+  ${HRM.statCard('ri-thumb-up-line','Recommend',89,'would recommend','green')}
+  ${HRM.statCard('ri-book-open-line','NPS Score',72,'Good','purple')}
+</div>
+
+<!-- CSS Bar Charts -->
+<div class="grid md:grid-cols-2 gap-6 mb-6">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 fade-in">
+    <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-4">Rating Breakdown</h3>
+    <div class="space-y-3">
+      ${[
+        {label:'Content Quality',val:92},{label:'Instructor',val:88},{label:'Pace',val:85},
+        {label:'Materials',val:78},{label:'Practical Exercises',val:82},{label:'Overall Experience',val:90}
+      ].map(r=>`
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-500 text-slate-600 dark:text-slate-400">${r.label}</span>
+            <span class="text-xs font-700 text-slate-900 dark:text-white">${r.val}%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full">
+            <div class="h-2 rounded-full ${r.val>=90?'bg-emerald-500':r.val>=80?'bg-blue-500':r.val>=70?'bg-amber-500':'bg-red-500'}" style="width:${r.val}%"></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 fade-in">
+    <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-4">Score Distribution</h3>
+    <div class="flex items-end gap-3 h-44 px-2">
+      ${[
+        {label:'1★',count:1,pct:3},{label:'2★',count:1,pct:3},{label:'3★',count:4,pct:13},
+        {label:'4★',count:12,pct:38},{label:'5★',count:14,pct:44}
+      ].map(d=>`
+        <div class="flex-1 flex flex-col items-center gap-1">
+          <span class="text-xs font-700 text-slate-900 dark:text-white">${d.count}</span>
+          <div class="w-full bg-amber-500 rounded-t-md" style="height:${Math.max(d.pct*2.5,5)}%"></div>
+          <span class="text-[10px] text-slate-500">${d.label}</span>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+</div>
+
+<!-- Question-wise Analysis -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in">
+  <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-4">Question-wise Analysis</h3>
+  <div class="space-y-4">
+    ${[
+      {q:'How well did the training meet your expectations?',avg:4.6,excellent:18,good:10,avg:3,poor:1},
+      {q:'How would you rate the instructor\'s knowledge?',avg:4.7,excellent:20,good:9,avg:2,poor:1},
+      {q:'Were the practical exercises useful?',avg:4.2,excellent:14,good:12,avg:4,poor:2},
+      {q:'How relevant was the content to your role?',avg:4.4,excellent:16,good:11,avg:4,poor:1},
+      {q:'Would you recommend this training to others?',avg:4.5,excellent:17,good:12,avg:2,poor:1}
+    ].map(r=>`
+      <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-600 text-slate-700 dark:text-slate-300">${r.q}</span>
+          <span class="text-sm font-800 text-amber-500">${r.avg}</span>
+        </div>
+        <div class="flex gap-1 h-3">
+          <div class="bg-emerald-500 rounded-l-md" style="width:${(r.excellent/32)*100}%"></div>
+          <div class="bg-blue-500" style="width:${(r.good/32)*100}%"></div>
+          <div class="bg-amber-500" style="width:${(r.avg/32)*100}%"></div>
+          <div class="bg-red-500 rounded-r-md" style="width:${(r.poor/32)*100}%"></div>
+        </div>
+        <div class="flex gap-4 mt-1.5 text-[10px] text-slate-500">
+          <span>Excellent: ${r.excellent}</span><span>Good: ${r.good}</span><span>Average: ${r.avg}</span><span>Poor: ${r.poor}</span>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+</div>
+
+<!-- Individual Feedback -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden mb-6 fade-in">
+  <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+    <h3 class="font-700 text-slate-900 dark:text-white">Individual Feedback</h3>
+  </div>
+  <div class="divide-y divide-slate-100 dark:divide-slate-800">
+    ${[
+      {name:'Sarah Chen',rating:5,comment:'Excellent training! The hands-on labs were incredibly helpful for understanding real-world scenarios.',date:'2025-01-05'},
+      {name:'James Wilson',rating:5,comment:'Best AWS training I\'ve attended. The instructor was very knowledgeable and patient.',date:'2025-01-05'},
+      {name:'Priya Sharma',rating:4,comment:'Good content overall. Would have liked more time on the networking module.',date:'2025-01-04'},
+      {name:'Emily Davis',rating:5,comment:'The practical exercises made complex concepts easy to understand. Highly recommend!',date:'2025-01-04'},
+      {name:'Marcus Brown',rating:4,comment:'Well-structured program. Some sections felt rushed towards the end.',date:'2025-01-03'},
+      {name:'Nina Patel',rating:5,comment:'Outstanding quality. The case studies were relevant to our current projects.',date:'2025-01-03'},
+      {name:'Ryan Martinez',rating:3,comment:'Content was good but the pace was too fast for beginners. More breaks needed.',date:'2025-01-02'},
+      {name:'Lisa Park',rating:4,comment:'Great instructor and materials. I feel confident applying these skills at work.',date:'2025-01-02'}
+    ].map(f=>`
+      <div class="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+        <div class="flex items-start gap-3">
+          ${HRM.avatar(f.name,'w-9 h-9')}
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-600 text-slate-900 dark:text-white">${f.name}</span>
+                <span class="text-amber-500 text-xs">${'★'.repeat(f.rating)}${'☆'.repeat(5-f.rating)}</span>
+              </div>
+              <span class="text-xs text-slate-400">${f.date}</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${f.comment}</p>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <a href="training-calendar.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-calendar-schedule-line text-lg text-blue-500"></i>Calendar</a>
+  <a href="training-materials.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-folder-video-line text-lg text-purple-500"></i>Materials</a>
+  <a href="training-certificates.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-award-line text-lg text-amber-500"></i>Certificates</a>
+  <a href="learning-paths.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-road-map-line text-lg text-emerald-500"></i>Learning Paths</a>
+</div>
+`;
+</script>
+</div></body></html>

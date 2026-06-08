@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maison — Luxury Menu</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+        /* ============================================
+           RESET
+           ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============================================
+           CUSTOM PROPERTIES
+           ============================================ */
+        :root {
+            --black: #050505;
+            --surface: #0a0a0a;
+            --gold: #c9a96e;
+            --gold-light: #dcc492;
+            --cream: #e8e0d4;
+            --muted: #5a554d;
+            --deep: #1a1815;
+        }
+
+        /* ============================================
+           BASE
+           ============================================ */
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background: var(--black);
+            color: var(--cream);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        img { display: block; max-width: 100%; }
+
+        /* ============================================
+           GRAIN OVERLAY
+           ============================================ */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+        }
+
+        /* ============================================
+           HERO
+           ============================================ */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(ellipse at 50% 50%, rgba(201, 169, 110, 0.04) 0%, transparent 60%),
+                var(--black);
+        }
+
+        .hero-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            font-weight: 300;
+            font-style: italic;
+            color: var(--gold);
+            opacity: 0.2;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* ============================================
+           TOP BAR
+           ============================================ */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2.2rem 3rem;
+        }
+
+        .brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.85rem;
+            font-weight: 400;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--cream);
+        }
+
+        .menu-btn {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            user-select: none;
+        }
+
+        .menu-btn-text {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 300;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--muted);
+            transition: color 0.4s ease;
+        }
+
+        .menu-btn:hover .menu-btn-text {
+            color: var(--gold);
+        }
+
+        .menu-btn-line {
+            width: 32px;
+            height: 1px;
+            background: var(--muted);
+            transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                        background 0.4s ease;
+        }
+
+        .menu-btn:hover .menu-btn-line {
+            width: 48px;
+            background: var(--gold);
+        }
+
+        /* ============================================
+           FULL SCREEN MENU
+           ============================================ */
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: var(--black);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            clip-path: circle(0% at calc(100% - 4rem) 2.2rem);
+            pointer-events: none;
+        }
+
+        .menu-overlay.is-open {
+            pointer-events: auto;
+        }
+
+        /* ============================================
+           CLOSE BUTTON
+           ============================================ */
+        .close-area {
+            position: absolute;
+            top: 2.2rem;
+            right: 3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            user-select: none;
+        }
+
+        .close-text {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 300;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--muted);
+            transition: color 0.4s ease;
+        }
+
+        .close-area:hover .close-text {
+            color: var(--gold);
+        }
+
+        .close-x {
+            width: 20px;
+            height: 20px;
+            position: relative;
+        }
+
+        .close-x::before,
+        .close-x::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--muted);
+            transition: background 0.4s ease;
+        }
+
+        .close-x::before { transform: rotate(45deg); }
+        .close-x::after  { transform: rotate(-45deg); }
+
+        .close-area:hover .close-x::before,
+        .close-area:hover .close-x::after {
+            background: var(--gold);
+        }
+
+        /* ============================================
+           MENU LAYOUT
+           ============================================ */
+        .menu-body {
+            padding: 0 8vw;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 6vw;
+        }
+
+        /* ============================================
+           NAV LINKS
+           ============================================ */
+        .menu-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .menu-link-item {
+            overflow: hidden;
+        }
+
+        .menu-link {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(3.5rem, 8vw, 7.5rem);
+            font-weight: 300;
+            line-height: 1.05;
+            color: var(--cream);
+            text-decoration: none;
+            display: inline-block;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.4s ease;
+        }
+
+        .menu-link::after {
+            content: attr(data-index);
+            position: absolute;
+            top: 0.15em;
+            left: -3.5rem;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            color: var(--gold);
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .menu-link:hover {
+            color: var(--gold);
+        }
+
+        .menu-link:hover::after {
+            opacity: 0.6;
+            transform: translateX(0);
+        }
+
+        .menu-link em {
+            font-style: italic;
+            color: var(--gold);
+            opacity: 0.5;
+        }
+
+        /* ============================================
+           SIDE INFO
+           ============================================ */
+        .menu-side {
+            flex-shrink: 0;
+            padding-bottom: 1.2rem;
+            max-width: 260px;
+        }
+
+        .menu-side-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 2rem;
+            opacity: 0.7;
+        }
+
+        .menu-side-item {
+            margin-bottom: 1.6rem;
+        }
+
+        .menu-side-item h4 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--cream);
+            margin-bottom: 0.2rem;
+        }
+
+        .menu-side-item p {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 300;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .menu-side-divider {
+            width: 40px;
+            height: 1px;
+            background: var(--gold);
+            opacity: 0.2;
+            margin: 2rem 0;
+        }
+
+        .menu-side-social {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .menu-side-social a {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .menu-side-social a:hover {
+            color: var(--gold);
+        }
+
+        /* ============================================
+           BOTTOM BAR
+           ============================================ */
+        .menu-bottom {
+            position: absolute;
+            bottom: 2.2rem;
+            left: 8vw;
+            right: 8vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-bottom-left {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            color: var(--muted);
+        }
+
+        .menu-bottom-right {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.85rem;
+            font-weight: 300;
+            font-style: italic;
+            color: var(--gold);
+            opacity: 0.4;
+        }
+
+        /* ============================================
+           DECORATIVE LINE
+           ============================================ */
+        .deco-line {
+            position: absolute;
+            left: 8vw;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1px;
+            height: 0;
+            background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+            opacity: 0.15;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 900px) {
+            .menu-body {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 6rem 2rem 4rem;
+                gap: 3rem;
+            }
+
+            .menu-link {
+                font-size: clamp(2.5rem, 10vw, 4rem);
+            }
+
+            .menu-link::after {
+                left: -2rem;
+                font-size: 0.6rem;
+            }
+
+            .menu-side {
+                padding-bottom: 0;
+                max-width: none;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 2rem;
+            }
+
+            .menu-side-divider {
+                display: none;
+            }
+
+            .menu-bottom {
+                left: 2rem;
+                right: 2rem;
+            }
+
+            .topbar {
+                padding: 1.8rem 2rem;
+            }
+
+            .close-area {
+                right: 2rem;
+            }
+
+            .deco-line {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==========================================
+         PAGE CONTENT
+         ========================================== -->
+    <section class="hero">
+        <h1 class="hero-title">Maison</h1>
+    </section>
+
+    <!-- ==========================================
+         TOP BAR
+         ========================================== -->
+    <div class="topbar">
+        <span class="brand">Maison</span>
+        <div class="menu-btn">
+            <span class="menu-btn-text">Menu</span>
+            <span class="menu-btn-line"></span>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         FULL SCREEN MENU
+         ========================================== -->
+    <div class="menu-overlay">
+
+        <div class="deco-line"></div>
+
+        <div class="close-area">
+            <span class="close-text">Close</span>
+            <span class="close-x"></span>
+        </div>
+
+        <div class="menu-body">
+
+            <ul class="menu-links">
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#" data-index="01">The <em>C</em>ollection</a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#" data-index="02">Atelier</a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#" data-index="03">Herit<em>a</em>ge</a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#" data-index="04">Journ<em>a</em>l</a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#" data-index="05">Appointments</a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#" data-index="06">Cont<em>a</em>ct</a>
+                </li>
+            </ul>
+
+            <div class="menu-side">
+                <p class="menu-side-label">Private Inquiry</p>
+
+                <div class="menu-side-item">
+                    <h4>Appointments</h4>
+                    <p>appointments@maison.com</p>
+                </div>
+
+                <div class="menu-side-item">
+                    <h4>Press</h4>
+                    <p>press@maison.com</p>
+                </div>
+
+                <div class="menu-side-divider"></div>
+
+                <div class="menu-side-item">
+                    <h4>Flagship</h4>
+                    <p>
+                        31 Rue du Faubourg<br>
+                        Saint-Honoré<br>
+                        75008 Paris, France
+                    </p>
+                </div>
+
+                <div class="menu-side-social">
+                    <a href="#">Instagram</a>
+                    <a href="#">Pinterest</a>
+                    <a href="#">LinkedIn</a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="menu-bottom">
+            <span class="menu-bottom-left">© 2025 Maison — All rights reserved</span>
+            <span class="menu-bottom-right">Crafted with intention</span>
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT
+         ========================================== -->
+    <script>
+        // ==========================================
+        // DOM
+        // ==========================================
+        const menuBtn     = document.querySelector('.menu-btn');
+        const closeArea   = document.querySelector('.close-area');
+        const menuOverlay = document.querySelector('.menu-overlay');
+        const decoLine    = document.querySelector('.deco-line');
+        const linkItems   = document.querySelectorAll('.menu-link-item');
+        const links       = document.querySelectorAll('.menu-link');
+        const sideItems   = document.querySelectorAll('.menu-side-item, .menu-side-label, .menu-side-divider, .menu-side-social');
+        const bottomItems = document.querySelectorAll('.menu-bottom-left, .menu-bottom-right');
+
+        // ==========================================
+        // STATE
+        // ==========================================
+        let isOpen      = false;
+        let isAnimating = false;
+
+        // ==========================================
+        // INITIAL STATES
+        // ==========================================
+        gsap.set(links,      { yPercent: 110, opacity: 0 });
+        gsap.set(sideItems,  { opacity: 0, x: 20 });
+        gsap.set(bottomItems,{ opacity: 0 });
+        gsap.set(decoLine,   { height: 0 });
+
+        // ==========================================
+        // OPEN
+        // ==========================================
+        function openMenu() {
+            menuOverlay.classList.add('is-open');
+
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    isAnimating = false;
+                    // Clear inline styles so CSS hover works
+                    linkItems.forEach(el => el.style.cssText = '');
+                    sideItems.forEach(el => el.style.cssText = '');
+                    bottomItems.forEach(el => el.style.cssText = '');
+                }
+            });
+
+            // Clip-path circle expands from top-right corner
+            tl.to(menuOverlay, {
+                'clip-path': 'circle(150% at calc(100% - 4rem) 2.2rem)',
+                duration: 1.1,
+                ease: 'power3.inOut'
+            });
+
+            // Decorative line draws
+            tl.to(decoLine, {
+                height: '40%',
+                duration: 0.9,
+                ease: 'power2.inOut'
+            }, 0.2);
+
+            // Links reveal — staggered slide up from below
+            tl.to(links, {
+                yPercent: 0,
+                opacity: 1,
+                duration: 0.9,
+                ease: 'power3.out',
+                stagger: 0.06
+            }, 0.35);
+
+            // Side items fade in from right
+            tl.to(sideItems, {
+                opacity: 1,
+                x: 0,
+                duration: 0.7,
+                ease: 'power3.out',
+                stagger: 0.05
+            }, 0.6);
+
+            // Bottom bar
+            tl.to(bottomItems, {
+                opacity: 1,
+                duration: 0.6,
+                ease: 'power2.out',
+                stagger: 0.1
+            }, 0.8);
+
+            return tl;
+        }
+
+        // ==========================================
+        // CLOSE
+        // ==========================================
+        function closeMenu() {
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    menuOverlay.classList.remove('is-open');
+                    isAnimating = false;
+                    // Reset all inline styles
+                    linkItems.forEach(el => el.style.cssText = '');
+                    sideItems.forEach(el => el.style.cssText = '');
+                    bottomItems.forEach(el => el.style.cssText = '');
+                    gsap.set(links,      { yPercent: 110, opacity: 0 });
+                    gsap.set(sideItems,  { opacity: 0, x: 20 });
+                    gsap.set(bottomItems,{ opacity: 0 });
+                    gsap.set(decoLine,   { height: 0 });
+                    gsap.set(menuOverlay,{ 'clip-path': 'circle(0% at calc(100% - 4rem) 2.2rem)' });
+                }
+            });
+
+            // Content fades out
+            tl.to(links, {
+                yPercent: -30,
+                opacity: 0,
+                duration: 0.45,
+                ease: 'power2.in',
+                stagger: 0.02
+            }, 0);
+
+            tl.to(sideItems, {
+                opacity: 0,
+                x: 15,
+                duration: 0.35,
+                ease: 'power2.in',
+                stagger: 0.02
+            }, 0);
+
+            tl.to(bottomItems, {
+                opacity: 0,
+                duration: 0.3,
+                ease: 'power2.in'
+            }, 0);
+
+            // Clip-path collapses back to corner
+            tl.to(menuOverlay, {
+                'clip-path': 'circle(0% at calc(100% - 4rem) 2.2rem)',
+                duration: 0.9,
+                ease: 'power3.inOut'
+            }, 0.15);
+
+            return tl;
+        }
+
+        // ==========================================
+        // HANDLERS
+        // ==========================================
+        menuBtn.addEventListener('click', () => {
+            if (isAnimating) return;
+            isAnimating = true;
+            isOpen = true;
+            openMenu();
+        });
+
+        closeArea.addEventListener('click', () => {
+            if (isAnimating || !isOpen) return;
+            isAnimating = true;
+            isOpen = false;
+            closeMenu();
+        });
+
+        // Close on Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOpen && !isAnimating) {
+                isAnimating = true;
+                isOpen = false;
+                closeMenu();
+            }
+        });
+
+        // Close when clicking a link
+        links.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (isAnimating || !isOpen) return;
+                isAnimating = true;
+                isOpen = false;
+                closeMenu();
+            });
+        });
+
+        // ==========================================
+        // HOVER — dim non-hovered links
+        // ==========================================
+        linkItems.forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                if (item.style.cssText === '') {
+                    linkItems.forEach(other => {
+                        if (other !== item) {
+                            gsap.to(other, { opacity: 0.15, duration: 0.4, ease: 'power2.out' });
+                        }
+                    });
+                }
+            });
+
+            item.addEventListener('mouseleave', () => {
+                if (item.style.cssText === '') {
+                    linkItems.forEach(other => {
+                        gsap.to(other, { opacity: 1, duration: 0.5, ease: 'power2.out' });
+                    });
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVG × WebGL — Arctic Frost</title>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@100;300;700&family=Fira+Code:wght@300&display=swap" rel="stylesheet">
+<style>
+:root{--s1:#a8d8ea;--s2:#cce5f0;--s3:#88c0d0;--s4:#5eadd5;--s6:#e5f0f8;--s5:#b8dce8}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{overflow-x:hidden;font-family:'Fira Code',monospace;-webkit-font-smoothing:antialiased;background:#040810;color:#d8eef8}
+#gl-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0}
+.noise-overlay{position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.02;background-repeat:repeat;background-size:200px 200px}
+.progress-track{position:fixed;right:1.5rem;top:50%;transform:translateY(-50%);width:2px;height:90px;background:rgba(216,238,248,.06);z-index:100;border-radius:1px;overflow:hidden}
+.progress-fill{width:100%;height:0%;background:rgba(136,192,208,.4);border-radius:1px;transition:height .1s linear}
+.page-label{position:fixed;top:1.5rem;left:1.5rem;font-size:.6rem;font-weight:300;letter-spacing:.22em;text-transform:uppercase;color:#d8eef8;opacity:.3;z-index:100}
+.section-counter{position:fixed;bottom:1.5rem;left:1.5rem;font-size:.6rem;letter-spacing:.15em;color:#d8eef8;opacity:.2;z-index:100}
+.section-counter span{font-weight:700;opacity:1}
+.section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:3rem 2rem;overflow:hidden;z-index:1}
+.section::before{content:'';position:absolute;inset:0;background:rgba(4,8,16,.5);z-index:0}
+.section-divider{position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(to right,transparent,currentColor,transparent);opacity:.06;z-index:2}
+.section-number{position:absolute;top:2.2rem;left:2.5rem;font-size:.75rem;font-weight:100;letter-spacing:.15em;opacity:.18;z-index:4}
+.variant-badge{position:absolute;top:2.2rem;right:2.5rem;font-size:.55rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;padding:.4em 1em;border:1px solid currentColor;border-radius:2px;opacity:.2;z-index:4;transition:opacity .3s}
+.variant-badge:hover{opacity:.45}
+.section-label{position:absolute;bottom:2.2rem;left:50%;transform:translateX(-50%);font-size:.6rem;font-weight:100;letter-spacing:.22em;text-transform:uppercase;opacity:.18;z-index:4;white-space:nowrap}
+.svg-header{position:relative;z-index:3;width:92%;max-width:960px}
+.svg-header svg{width:100%;height:auto;display:block;overflow:visible}
+.ambient{position:absolute;border-radius:50%;pointer-events:none;z-index:1}
+.amb1{width:350px;height:350px;background:currentColor;opacity:.03;filter:blur(100px);top:8%;left:-4%;animation:af1 26s infinite ease-in-out}
+.amb2{width:250px;height:250px;background:currentColor;opacity:.02;filter:blur(80px);bottom:12%;right:-3%;animation:af2 32s infinite ease-in-out}
+@keyframes af1{0%,100%{transform:translate(0,0)}33%{transform:translate(25px,-18px)}66%{transform:translate(-18px,14px)}}
+@keyframes af2{0%,100%{transform:translate(0,0)}33%{transform:translate(-22px,18px)}66%{transform:translate(14px,-20px)}}
+.replay-btn{position:absolute;bottom:2.2rem;right:2.5rem;width:30px;height:30px;border:1px solid currentColor;border-radius:50%;background:transparent;color:inherit;cursor:pointer;opacity:.12;z-index:4;display:flex;align-items:center;justify-content:center;transition:opacity .3s,transform .3s;font-size:13px;line-height:1}
+.replay-btn:hover{opacity:.35;transform:scale(1.1)}
+.section-1{color:var(--s1)}.section-2{color:var(--s2)}.section-3{color:var(--s3)}
+.section-4{color:var(--s4)}.section-5{color:var(--s5)}.section-6{color:var(--s6)}
+.crystal{position:absolute;border:1px solid currentColor;opacity:.03;pointer-events:none;z-index:2;transform:rotate(45deg)}
+</style>
+</head>
+<body>
+<canvas id="gl-canvas"></canvas>
+<div class="noise-overlay" id="noiseOverlay"></div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<div class="page-label">ARCTIC FROST</div>
+<div class="section-counter" id="sectionCounter"><span>01</span> / 06</div>
+
+<section class="section section-1" data-shader="0">
+<div class="section-divider"></div><div class="ambient amb1"></div><div class="ambient amb2"></div>
+<div class="crystal" style="width:60px;height:60px;top:15%;right:12%"></div><div class="crystal" style="width:40px;height:40px;bottom:20%;left:18%"></div>
+<span class="section-number">01</span><span class="variant-badge">Frost · Crystallize</span>
+<div class="svg-header" id="hdr1"><svg viewBox="0 0 1000 180">
+<text id="s1t" x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="none" stroke="currentColor" stroke-width="1" font-size="80" font-weight="100" font-family="'Josefin Sans',sans-serif" stroke-dasharray="2400" stroke-dashoffset="2400">FROST CRYSTAL</text>
+</svg></div>
+<span class="section-label">ice crystallization</span>
+<button class="replay-btn" data-replay="0" aria-label="Replay">&#x21BB;</button>
+</section>
+
+<section class="section section-2" data-shader="1">
+<div class="section-divider"></div><div class="ambient amb1"></div><div class="ambient amb2"></div>
+<span class="section-number">02</span><span class="variant-badge">Glacier · Slow Reveal</span>
+<div class="svg-header" id="hdr2"><svg viewBox="0 0 1000 180">
+<text id="s2t" x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="currentColor" font-size="76" font-weight="100" font-family="'Josefin Sans',sans-serif" opacity="0">GLACIER MASS</text>
+</svg></div>
+<span class="section-label">slow emergence</span>
+<button class="replay-btn" data-replay="1" aria-label="Replay">&#x21BB;</button>
+</section>
+
+<section class="section section-3" data-shader="2">
+<div class="section-divider"></div><div class="ambient amb1"></div><div class="ambient amb2"></div>
+<span class="section-number">03</span><span class="variant-badge">Snowfall · Particle</span>
+<div class="svg-header" id="hdr3"><svg viewBox="0 0 1000 180">
+<text id="s3t" x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="currentColor" font-size="78" font-weight="100" font-family="'Josefin Sans',sans-serif" opacity="0">SNOWFALL</text>
+</svg></div>
+<span class="section-label">particle descent</span>
+<button class="replay-btn" data-replay="2" aria-label="Replay">&#x21BB;</button>
+</section>
+
+<section class="section section-4" data-shader="3">
+<div class="section-divider"></div><div class="ambient amb1"></div>
+<span class="section-number">04</span><span class="variant-badge">Aurora · Borealis</span>
+<div class="svg-header" id="hdr4"><svg viewBox="0 0 1000 180">
+<text id="s4t" x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="currentColor" font-size="74" font-weight="100" font-family="'Josefin Sans',sans-serif" opacity="0">AURORA BOREALIS</text>
+</svg></div>
+<span class="section-label">curtain light</span>
+<button class="replay-btn" data-replay="3" aria-label="Replay">&#x21BB;</button>
+</section>
+
+<section class="section section-5" data-shader="4">
+<div class="section-divider"></div><div class="ambient amb1"></div><div class="ambient amb2"></div>
+<span class="section-number">05</span><span class="variant-badge">Permafrost · Layer</span>
+<div class="svg-header" id="hdr5"><svg viewBox="0 0 1000 180">
+<text id="s5t" x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="currentColor" font-size="76" font-weight="100" font-family="'Josefin Sans',sans-serif" opacity="0">PERMAFROST</text>
+</svg></div>
+<span class="section-label">layered reveal</span>
+<button class="replay-btn" data-replay="4" aria-label="Replay">&#x21BB;</button>
+</section>
+
+<section class="section section-6" data-shader="5">
+<div class="section-divider"></div><div class="ambient amb1"></div><div class="ambient amb2"></div>
+<span class="section-number">06</span><span class="variant-badge">Thaw · Melt</span>
+<div class="svg-header" id="hdr6"><svg viewBox="0 0 1000 180">
+<text id="s6t" x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="currentColor" font-size="80" font-weight="100" font-family="'Josefin Sans',sans-serif" opacity="0">THAW</text>
+</svg></div>
+<span class="section-label">dissolve effect</span>
+<button class="replay-btn" data-replay="5" aria-label="Replay">&#x21BB;</button>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script>
+const canvas=document.getElementById('gl-canvas'),gl=canvas.getContext('webgl',{alpha:false,antialias:false});
+const VERT=`attribute vec2 a_pos;void main(){gl_Position=vec4(a_pos,0.0,1.0);}`;
+const FRAG=`precision highp float;
+uniform float u_time;uniform vec2 u_res;uniform vec2 u_mouse;uniform float u_sec;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.0;a*=0.5;}return v;}
+vec3 e0(vec2 uv,float t){float n=fbm(uv*6.+t*.05);float crystal=smoothstep(.45,.55,n);return mix(vec3(.01,.02,.04),vec3(.4,.6,.75),crystal*.4);}
+vec3 e1(vec2 uv,float t){float reveal=smoothstep(0.,1.,(t*.1));float n=fbm(uv*3.);return mix(vec3(.01,.02,.04),vec3(.3,.5,.65),reveal*n*.5);}
+vec3 e2(vec2 uv,float t){float fall=fract(uv.y+t*.15);float flake=step(.97,hash(vec2(floor(uv.x*30.),floor(fall*20.))));return vec3(.01,.02,.05)+vec3(.7,.85,.95)*flake*.25;}
+vec3 e3(vec2 uv,float t){float w=sin(uv.x*4.+t*.5)*.15;float a=exp(-abs(uv.y-.5-w)*5.);float c=sin(uv.x*3.+t*.3)*.5+.5;return vec3(.01,.02,.04)+mix(vec3(.2,.6,.4),vec3(.4,.3,.7),c)*a*.25;}
+vec3 e4(vec2 uv,float t){float layer1=smoothstep(.4,.6,uv.y+sin(uv.x*3.+t*.2)*.05);float layer2=smoothstep(.5,.7,uv.y+cos(uv.x*2.-t*.15)*.08);return mix(vec3(.01,.02,.04),vec3(.3,.5,.65),layer1*.3+layer2*.2);}
+vec3 e5(vec2 uv,float t){float melt=sin(t*.3)*.5+.5;float d=uv.y-melt*.3;float n=fbm(uv*4.+vec2(0,t*.1));return mix(vec3(.01,.02,.04),vec3(.5,.7,.8),smoothstep(0.,.3,d)*n*.4);}
+void main(){vec2 uv=gl_FragCoord.xy/u_res;float t=u_time;int s=int(u_sec+.5);vec3 color=vec3(.01,.02,.04);
+if(s==0)color=e0(uv,t);else if(s==1)color=e1(uv,t);else if(s==2)color=e2(uv,t);else if(s==3)color=e3(uv,t);else if(s==4)color=e4(uv,t);else color=e5(uv,t);
+float md=length(uv-u_mouse);color+=vec3(.03,.05,.07)*exp(-md*6.);gl_FragColor=vec4(color,1.);}`;
+function makeShader(t,s){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh;}
+function makeProgram(v,f){const p=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);return p;}
+gl.useProgram(makeProgram(makeShader(gl.VERTEX_SHADER,VERT),makeShader(gl.FRAGMENT_SHADER,FRAG)));
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const aPos=gl.getAttribLocation(gl.getParameter(gl.CURRENT_PROGRAM),'a_pos');gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,0,0);
+const uTime=gl.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM),'u_time'),uRes=gl.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM),'u_res'),uMouse=gl.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM),'u_mouse'),uSec=gl.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM),'u_sec');
+let mouseX=.5,mouseY=.5;document.addEventListener('mousemove',e=>{mouseX=e.clientX/innerWidth;mouseY=1-e.clientY/innerHeight;});
+function resize(){const d=Math.min(devicePixelRatio,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;gl.viewport(0,0,canvas.width,canvas.height);}
+addEventListener('resize',resize);resize();
+const sectionEls=document.querySelectorAll('.section');
+function getActiveSection(){const m=scrollY+innerHeight*.45;let i=0;sectionEls.forEach((s,j)=>{if(m>=s.offsetTop)i=j;});return i;}
+const t0=performance.now();
+(function render(){const e=(performance.now()-t0)/1000;gl.uniform1f(uTime,e);gl.uniform2f(uRes,canvas.width,canvas.height);gl.uniform2f(uMouse,mouseX,mouseY);gl.uniform1f(uSec,getActiveSection());gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(render);})();
+
+gsap.registerPlugin(ScrollTrigger);const animations=[];
+(function(){const tl=gsap.timeline({paused:true});tl.to('#s1t',{strokeDashoffset:0,duration:3,ease:'power1.inOut'});
+ScrollTrigger.create({trigger:'#hdr1',start:'top 78%',onEnter:()=>tl.restart()});animations.push(tl);})();
+(function(){const tl=gsap.timeline({paused:true});tl.fromTo('#s2t',{opacity:0,y:20},{opacity:1,y:0,duration:2,ease:'power2.out'});
+ScrollTrigger.create({trigger:'#hdr2',start:'top 78%',onEnter:()=>tl.restart()});animations.push(tl);})();
+(function(){const tl=gsap.timeline({paused:true});tl.fromTo('#s3t',{opacity:0,y:-30},{opacity:1,y:0,duration:1.5,ease:'bounce.out'});
+ScrollTrigger.create({trigger:'#hdr3',start:'top 78%',onEnter:()=>tl.restart()});animations.push(tl);})();
+(function(){const tl=gsap.timeline({paused:true});tl.fromTo('#s4t',{opacity:0,filter:'blur(10px)'},{opacity:1,filter:'blur(0px)',duration:1.8,ease:'power3.out'});
+ScrollTrigger.create({trigger:'#hdr4',start:'top 78%',onEnter:()=>tl.restart()});animations.push(tl);})();
+(function(){const tl=gsap.timeline({paused:true});const t=document.getElementById('s5t');
+tl.set(t,{opacity:1,clipPath:'inset(100% 0 0 0)'}).to(t,{clipPath:'inset(0% 0 0 0)',duration:1.5,ease:'power3.inOut'});
+ScrollTrigger.create({trigger:'#hdr5',start:'top 78%',onEnter:()=>tl.restart()});animations.push(tl);})();
+(function(){const tl=gsap.timeline({paused:true});tl.fromTo('#s6t',{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(15px)',duration:2,ease:'power2.in'});
+ScrollTrigger.create({trigger:'#hdr6',start:'top 78%',onEnter:()=>tl.restart()});animations.push(tl);})();
+document.querySelectorAll('[data-replay]').forEach(b=>b.addEventListener('click',()=>{const i=parseInt(b.dataset.replay);if(animations[i])animations[i].restart();}));
+
+function generateNoise(){const c=document.createElement('canvas');c.width=c.height=200;const x=c.getContext('2d'),d=x.createImageData(200,200);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}x.putImageData(d,0,0);document.getElementById('noiseOverlay').style.backgroundImage=`url(${c.toDataURL()})`;}
+generateNoise();
+window.addEventListener('scroll',()=>{const s=scrollY,d=document.documentElement.scrollHeight-innerHeight;document.getElementById('progressFill').style.height=(d>0?s/d*100:0)+'%';const m=s+innerHeight/2;let c=1;sectionEls.forEach((el,i)=>{if(m>=el.offsetTop)c=i+1;});document.getElementById('sectionCounter').innerHTML=`<span>${String(c).padStart(2,'0')}</span> / 06`;});
+</script>
+</body>
+</html>

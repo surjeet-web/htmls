@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NutriTrack Project Parser</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <style>
+    :root {
+      --primary: #3B82F6;
+      --primary-dark: #2563EB;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --text-secondary: #64748B;
+      --border: #E2E8F0;
+      --shadow: 0 1px 3px rgba(0,0,0,0.1);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px 0 30px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 30px;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+    }
+
+    .workflow-steps {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px 0 30px;
+      padding: 15px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 60px;
+      padding: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .step.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .step.completed .step-number {
+      background: var(--success);
+      color: white;
+    }
+
+    .step-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      margin-bottom: 4px;
+      transition: all 0.2s;
+    }
+
+    .step-label {
+      font-size: 0.75rem;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .file-tree {
+      max-height: 600px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+
+    .file-item {
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .file-item:hover {
+      background: var(--bg);
+    }
+
+    .file-item.selected {
+      background: rgba(59, 130, 246, 0.1);
+      border-left: 3px solid var(--primary);
+    }
+
+    .file-item.duplicate {
+      opacity: 0.7;
+      color: var(--text-secondary);
+    }
+
+    .file-item.merged {
+      color: var(--warning);
+    }
+
+    .file-icon {
+      width: 16px;
+      text-align: center;
+    }
+
+    .content-area {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .code-editor {
+      width: 100%;
+      min-height: 400px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      resize: vertical;
+      background: #1e1e1e;
+      color: #d4d4d4;
+    }
+
+    .code-editor:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg);
+      padding: 15px;
+      border-radius: var(--radius);
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: white;
+    }
+
+    .btn-error {
+      background: var(--error);
+      color: white;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-footer {
+      padding: 15px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .file-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+
+    .file-list-item {
+      padding: 10px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .file-list-item:last-child {
+      border-bottom: none;
+    }
+
+    .file-list-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.3s;
+    }
+
+    .duplicate-report {
+      background: var(--bg);
+      padding: 15px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-size: 0.9rem;
+    }
+
+    .log-output {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      max-height: 200px;
+      overflow-y: auto;
+      margin: 10px 0;
+    }
+
+    .hidden { display: none !important; }
+    .text-center { text-align: center; }
+    .mt-2 { margin-top: 10px; }
+    .mb-2 { margin-bottom: 10px; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .gap-2 { gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🥗 NutriTrack Project Parser</h1>
+      <p>15-Step Workflow: Parse → Analyze → Deduplicate → Review → Export</p>
+    </header>
+
+    <!-- Workflow Steps -->
+    <div class="workflow-steps" id="workflowSteps">
+      <!-- Steps generated by JS -->
+    </div>
+
+    <div class="main-grid">
+      <!-- Left Panel: File Tree & Stats -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">📁 Project Structure</span>
+          <span id="fileCount">0 files</span>
+        </div>
+        
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="totalFiles">0</div>
+            <div class="stat-label">Total Files</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="duplicates">0</div>
+            <div class="stat-label">Duplicates</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="merged">0</div>
+            <div class="stat-label">Merged</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="approved">0</div>
+            <div class="stat-label">Approved</div>
+          </div>
+        </div>
+
+        <div class="file-tree" id="fileTree">
+          <div class="text-center" style="color: var(--text-secondary); padding: 20px;">
+            Upload a file to begin parsing...
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Content & Actions -->
+      <div class="content-area">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">📝 File Content</span>
+            <span id="currentFile">No file selected</span>
+          </div>
+          
+          <textarea class="code-editor" id="codeEditor" placeholder="File content will appear here..." readonly></textarea>
+          
+          <div class="action-bar">
+            <button class="btn btn-outline" id="btnPreview">👁️ Preview</button>
+            <button class="btn btn-outline" id="btnEdit">✏️ Edit</button>
+            <button class="btn btn-success" id="btnApprove">✓ Approve</button>
+            <button class="btn btn-error" id="btnReject">✗ Reject</button>
+            <button class="btn btn-warning" id="btnMerge">🔗 Merge</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">⚙️ Workflow Actions</span>
+          </div>
+          
+          <div id="workflowActions">
+            <button class="btn btn-primary" id="btnStart">🚀 Start Parsing</button>
+            <button class="btn btn-primary hidden" id="btnNext">Next Step →</button>
+            <button class="btn btn-success hidden" id="btnExport">📦 Export ZIP</button>
+          </div>
+
+          <div class="log-output" id="logOutput">
+            Ready to parse. Upload a file and click "Start Parsing".
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Approval Modal -->
+  <div class="modal" id="approvalModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📋 Review & Approve Changes</h3>
+        <button class="btn btn-outline" id="closeModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="pendingCount">0</div>
+            <div class="stat-label">Pending Review</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="majorDups">0</div>
+            <div class="stat-label">Major Duplicates</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="mergedCount">0</div>
+            <div class="stat-label">Merged Files</div>
+          </div>
+        </div>
+
+        <h4 style="margin: 15px 0 10px;">🔍 Options:</h4>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+          <button class="btn btn-outline" id="btnPreviewAll">1. Preview All</button>
+          <button class="btn btn-success" id="btnApproveAll">2. Approve ALL</button>
+          <button class="btn btn-error" id="btnRejectAll">3. Reject ALL</button>
+          <button class="btn btn-primary" id="btnSelectApprove">4. Select to Approve</button>
+          <button class="btn btn-warning" id="btnSelectReject">5. Select to Reject</button>
+          <button class="btn btn-outline" id="btnEditFile">6. Edit File</button>
+        </div>
+
+        <div id="fileSelectionArea" class="hidden">
+          <h4>Select files:</h4>
+          <div class="file-list" id="fileSelectionList"></div>
+          <div style="margin-top: 10px;">
+            <input type="text" id="selectionInput" placeholder="Enter numbers separated by commas (or 'all')" 
+                   style="width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+          </div>
+        </div>
+
+        <div id="editArea" class="hidden">
+          <h4>Edit content:</h4>
+          <textarea class="code-editor" id="editEditor" style="min-height: 200px;"></textarea>
+          <div style="margin-top: 10px; display: flex; gap: 10px;">
+            <button class="btn btn-outline" id="btnKeep">Keep Original</button>
+            <button class="btn btn-primary" id="btnReplace">Replace Content</button>
+            <button class="btn btn-success" id="btnAppend">Append Content</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="btnContinue">7. Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal" id="previewModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>👁️ File Preview</h3>
+        <button class="btn btn-outline" id="closePreview">✕</button>
+      </div>
+      <div class="modal-body">
+        <pre id="previewContent" style="white-space: pre-wrap; font-family: monospace; font-size: 0.9rem;"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // DATA STRUCTURES (Equivalent to Python classes)
+    // ============================================
+    
+    const FileStatus = {
+      PENDING: "pending",
+      APPROVED: "approved", 
+      REJECTED: "rejected",
+      MERGED: "merged",
+      DUPLICATE: "duplicate"
+    };
+
+    const ActionType = {
+      APPROVE_ALL: "approve_all",
+      REJECT_ALL: "reject_all",
+      APPROVE_SELECTED: "approve_selected",
+      REJECT_SELECTED: "reject_selected",
+      EDIT: "edit",
+      PREVIEW: "preview"
+    };
+
+    class FileNode {
+      constructor(name, path, isFolder, extension = null) {
+        this.name = name;
+        this.path = path;
+        this.isFolder = isFolder;
+        this.extension = extension;
+        this.content = null;
+        this.contentHash = null;
+        this.lineCount = 0;
+        this.status = FileStatus.PENDING;
+        this.duplicateOf = null;
+        this.mergeSource = null;
+        this.metadata = {};
+        
+        if (!isFolder && name && name.includes('.')) {
+          this.extension = name.split('.').pop();
+        }
+      }
+
+      computeHash() {
+        if (this.content) {
+          // Simple hash for demo (in production, use crypto.subtle)
+          let hash = 0;
+          for (let i = 0; i < this.content.length; i++) {
+            const char = this.content.charCodeAt(i);
+            hash = ((hash << 5) - hash) + char;
+            hash = hash & hash;
+          }
+          return Math.abs(hash).toString(16);
+        }
+        return "";
+      }
+
+      getRelativePath(basePath = "") {
+        return basePath ? `${basePath}/${this.name}` : this.name;
+      }
+    }
+
+    class ProjectStructure {
+      constructor(rootName) {
+        this.rootName = rootName;
+        this.files = {};
+        this.folders = new Set();
+        this.extensions = new Set();
+        this.duplicates = [];
+        this.mergedFiles = [];
+      }
+
+      addFile(node) {
+        this.files[node.path] = node;
+        if (!node.isFolder) {
+          if (node.extension) {
+            this.extensions.add(node.extension);
+          }
+          if (node.content) {
+            node.contentHash = node.computeHash();
+            node.lineCount = (node.content.match(/\n/g) || []).length + 1;
+          }
+        }
+      }
+
+      addFolder(path) {
+        this.folders.add(path);
+      }
+
+      getFilesByExtension(ext) {
+        return Object.values(this.files).filter(f => 
+          !f.isFolder && f.extension === ext
+        );
+      }
+
+      getFilesWithContent() {
+        return Object.values(this.files).filter(f => 
+          !f.isFolder && f.content
+        );
+      }
+    }
+
+    // ============================================
+    // MAIN PARSER CLASS
+    // ============================================
+
+    class ProjectParser {
+      constructor(inputContent, outputDir = "output") {
+        this.inputContent = inputContent;
+        this.outputDir = outputDir;
+        this.structure = null;
+        this.step = 0;
+        this.history = [];
+        this.currentFile = null;
+      }
+
+      async runWorkflow(logCallback) {
+        this.log = logCallback;
+        
+        // Step 1: Casual read
+        this.step = 1;
+        const rawContent = this.step1CasualRead();
+        this.logStep("Casual read complete", { chars: rawContent.length });
+        
+        // Step 2: Extract file tree
+        this.step = 2;
+        const treeData = this.step2ExtractTree(rawContent);
+        this.logStep("Tree extraction complete", treeData);
+        
+        // Step 3: Analyze structure
+        this.step = 3;
+        this.structure = this.step3BuildStructure(treeData);
+        this.logStep("Structure built", {
+          files: Object.keys(this.structure.files).length,
+          folders: this.structure.folders.size,
+          extensions: this.structure.extensions.size
+        });
+        
+        // Step 4: Initialize empty structure
+        this.step = 4;
+        this.step4InitializeEmpty();
+        this.logStep("Empty structure initialized");
+        
+        // Step 5: Locate and extract code
+        this.step = 5;
+        this.step5ExtractCode(rawContent);
+        this.logStep("Code extraction complete", {
+          filesWithCode: this.structure.getFilesWithContent().length
+        });
+        
+        // Step 6: Compute hashes
+        this.step = 6;
+        this.step6ComputeHashes();
+        this.logStep("Hashes computed");
+        
+        // Step 7: Detect major duplicates
+        this.step = 7;
+        const majorDups = this.step7DetectDuplicates(10);
+        this.logStep("Major duplicates detected", { count: majorDups.length });
+        
+        // Step 8: Handle major duplicates
+        this.step = 8;
+        this.step8HandleMajorDuplicates(majorDups);
+        this.logStep("Major duplicates handled");
+        
+        // Step 9: Detect minor duplicates
+        this.step = 9;
+        const minorDups = this.step9DetectMinorDuplicates(10);
+        this.logStep("Minor duplicates detected", { count: minorDups.length });
+        
+        // Step 10: Merge minor duplicates
+        this.step = 10;
+        this.step10MergeMinorDuplicates(minorDups);
+        this.logStep("Minor duplicates merged");
+        
+        // Step 11: Verify duplicates
+        this.step = 11;
+        const verification = this.step11VerifyDuplicates();
+        this.logStep("Verification complete", verification);
+        
+        // Steps 12-15 require user interaction (handled by UI)
+        return { structure: this.structure, verification };
+      }
+
+      step1CasualRead() {
+        return this.inputContent;
+      }
+
+      step2ExtractTree(content) {
+        const treeData = {
+          root: null,
+          files: [],
+          folders: new Set(),
+          extensions: new Set(),
+          rawLines: []
+        };
+
+        const lines = content.split('\n');
+        
+        for (const line of lines) {
+          const stripped = line.trim();
+          if (!stripped || stripped.startsWith('#')) continue;
+          
+          // Match file patterns
+          const fileMatch = stripped.match(/([a-zA-Z0-9_\-./\\]+\.(ts|js|tsx|jsx|json|py|html|css))/);
+          if (fileMatch) {
+            const filepath = fileMatch[1];
+            treeData.files.push(filepath);
+            if (filepath.includes('.')) {
+              treeData.extensions.add(filepath.split('.').pop());
+            }
+            
+            // Extract folders
+            const folder = filepath.split('/').slice(0, -1).join('/');
+            if (folder) {
+              folder.split('/').forEach(part => {
+                if (part) treeData.folders.add(part);
+              });
+            }
+          }
+          
+          treeData.rawLines.push(stripped);
+        }
+        
+        return treeData;
+      }
+
+      step3BuildStructure(treeData) {
+        const structure = new ProjectStructure("nutri-track");
+        structure.addFolder("");
+        
+        treeData.folders.forEach(folder => structure.addFolder(folder));
+        
+        treeData.files.forEach(filepath => {
+          const node = new FileNode(
+            filepath.split('/').pop(),
+            filepath,
+            false,
+            filepath.includes('.') ? filepath.split('.').pop() : null
+          );
+          structure.addFile(node);
+        });
+        
+        return structure;
+      }
+
+      step4InitializeEmpty() {
+        Object.values(this.structure.files).forEach(node => {
+          if (!node.isFolder) {
+            node.content = "";
+            node.status = FileStatus.PENDING;
+          }
+        });
+      }
+
+      step5ExtractCode(rawContent) {
+        // Extract code blocks
+        const codeBlocks = [...rawContent.matchAll(/```(?:typescript|javascript|json|tsx|jsx|python|html|css)?\s*\n([\s\S]*?)```/g)];
+        
+        // Map code to files (simplified heuristic)
+        const fileToCode = {};
+        
+        codeBlocks.forEach((match, index) => {
+          const content = match[1].trim();
+          // Look for filename in nearby context
+          const contextStart = Math.max(0, match.index - 200);
+          const context = rawContent.substring(contextStart, match.index);
+          
+          const fileMatch = context.match(/(?:###|##)?\s*([a-zA-Z0-9_\-./\\]+\.(ts|js|tsx|jsx|json|py|html|css))/);
+          if (fileMatch) {
+            fileToCode[fileMatch[1]] = content;
+          }
+        });
+        
+        // Assign code to files
+        Object.values(this.structure.files).forEach(node => {
+          if (!node.isFolder) {
+            if (fileToCode[node.path]) {
+              node.content = fileToCode[node.path];
+            } else if (fileToCode[node.name]) {
+              node.content = fileToCode[node.name];
+            }
+          }
+        });
+      }
+
+      step6ComputeHashes() {
+        Object.values(this.structure.files).forEach(node => {
+          if (!node.isFolder && node.content) {
+            node.contentHash = node.computeHash();
+          }
+        });
+      }
+
+      step7DetectDuplicates(threshold) {
+        const duplicates = [];
+        const files = this.structure.getFilesWithContent();
+        
+        for (let i = 0; i < files.length; i++) {
+          const file1 = files[i];
+          if (file1.lineCount < threshold) continue;
+          
+          for (let j = i + 1; j < files.length; j++) {
+            const file2 = files[j];
+            if (file2.lineCount < threshold) continue;
+            
+            if (file1.contentHash === file2.contentHash) {
+              duplicates.push([file1.path, file2.path]);
+            } else if (this.similarityRatio(file1.content, file2.content) > 0.95) {
+              duplicates.push([file1.path, file2.path]);
+            }
+          }
+        }
+        
+        return duplicates;
+      }
+
+      step8HandleMajorDuplicates(duplicates) {
+        duplicates.forEach(([original, duplicate]) => {
+          const dupNode = this.structure.files[duplicate];
+          if (!dupNode) return;
+          
+          const base = dupNode.name.split('.').slice(0, -1).join('.');
+          const ext = dupNode.name.split('.').pop();
+          const newName = `${base}_1.${ext}`;
+          const newPath = `${dupNode.path.split('/').slice(0, -1).join('/')}/${newName}`;
+          
+          dupNode.name = newName;
+          dupNode.path = newPath;
+          dupNode.status = FileStatus.DUPLICATE;
+          dupNode.duplicateOf = original;
+          
+          this.structure.files[newPath] = dupNode;
+          delete this.structure.files[duplicate];
+          this.structure.duplicates.push([original, newPath]);
+        });
+      }
+
+      step9DetectMinorDuplicates(threshold) {
+        const minorDups = [];
+        const files = this.structure.getFilesWithContent();
+        
+        for (let i = 0; i < files.length; i++) {
+          const file1 = files[i];
+          if (file1.lineCount >= threshold) continue;
+          
+          for (let j = i + 1; j < files.length; j++) {
+            const file2 = files[j];
+            if (file2.lineCount >= threshold) continue;
+            
+            if (file1.extension === file2.extension) {
+              const similarity = this.similarityRatio(file1.content, file2.content);
+              if (similarity >= 0.7 && similarity < 0.95) {
+                minorDups.push([file1.path, file2.path, similarity]);
+              }
+            }
+          }
+        }
+        
+        return minorDups;
+      }
+
+      step10MergeMinorDuplicates(minorDups) {
+        minorDups.forEach(([path1, path2, similarity]) => {
+          const file1 = this.structure.files[path1];
+          const file2 = this.structure.files[path2];
+          if (!file1 || !file2) return;
+          
+          const merged = `${file1.content}\n\n// Merged from: ${file2.name}\n${file2.content}`;
+          
+          file1.content = merged;
+          file1.status = FileStatus.MERGED;
+          file1.mergeSource = path2;
+          file1.contentHash = file1.computeHash();
+          file1.lineCount = merged.split('\n').length;
+          
+          file2.status = FileStatus.REJECTED;
+          this.structure.mergedFiles.push(path1);
+        });
+      }
+
+      step11VerifyDuplicates() {
+        return {
+          totalFiles: Object.keys(this.structure.files).length,
+          majorDuplicates: this.structure.duplicates.length,
+          mergedFiles: this.structure.mergedFiles.length,
+          rejectedFiles: Object.values(this.structure.files)
+            .filter(f => f.status === FileStatus.REJECTED && !f.isFolder)
+            .map(f => f.path),
+          pendingReview: Object.values(this.structure.files)
+            .filter(f => f.status === FileStatus.PENDING && !f.isFolder)
+            .map(f => f.path)
+        };
+      }
+
+      similarityRatio(text1, text2) {
+        // Simple similarity calculation
+        if (!text1 || !text2) return 0;
+        const longer = text1.length > text2.length ? text1 : text2;
+        const shorter = text1.length > text2.length ? text2 : text1;
+        if (longer.length === 0) return 1.0;
+        
+        let matches = 0;
+        for (let i = 0; i < shorter.length; i++) {
+          if (longer.includes(shorter[i])) matches++;
+        }
+        return matches / longer.length;
+      }
+
+      logStep(message, data = null) {
+        const entry = {
+          step: this.step,
+          message,
+          timestamp: new Date().toISOString(),
+           data || {}
+        };
+        this.history.push(entry);
+        if (this.log) this.log(`✓ Step ${this.step}/15: ${message}`);
+      }
+
+      async exportZip() {
+        const zip = new JSZip();
+        
+        Object.values(this.structure.files).forEach(node => {
+          if (node.isFolder || node.status !== FileStatus.APPROVED) return;
+          if (node.content) {
+            zip.file(node.path, node.content);
+          }
+        });
+        
+        // Add manifest
+        const manifest = {
+          generatedAt: new Date().toISOString(),
+          totalFiles: Object.values(this.structure.files).filter(
+            f => f.status === FileStatus.APPROVED && !f.isFolder
+          ).length,
+          extensions: Array.from(this.structure.extensions),
+          workflowSteps: 15
+        };
+        zip.file("MANIFEST.json", JSON.stringify(manifest, null, 2));
+        
+        return await zip.generateAsync({ type: "blob" });
+      }
+    }
+
+    // ============================================
+    // UI CONTROLLER
+    // ============================================
+
+    class UIController {
+      constructor() {
+        this.parser = null;
+        this.currentStep = 0;
+        this.selectedFile = null;
+        this.approvalResult = { approved: [], rejected: [], edited: {}, action: null };
+        
+        this.initElements();
+        this.initEventListeners();
+        this.renderWorkflowSteps();
+      }
+
+      initElements() {
+        this.elements = {
+          workflowSteps: document.getElementById('workflowSteps'),
+          fileTree: document.getElementById('fileTree'),
+          fileCount: document.getElementById('fileCount'),
+          codeEditor: document.getElementById('codeEditor'),
+          currentFile: document.getElementById('currentFile'),
+          totalFiles: document.getElementById('totalFiles'),
+          duplicates: document.getElementById('duplicates'),
+          merged: document.getElementById('merged'),
+          approved: document.getElementById('approved'),
+          logOutput: document.getElementById('logOutput'),
+          btnStart: document.getElementById('btnStart'),
+          btnNext: document.getElementById('btnNext'),
+          btnExport: document.getElementById('btnExport'),
+          btnPreview: document.getElementById('btnPreview'),
+          btnEdit: document.getElementById('btnEdit'),
+          btnApprove: document.getElementById('btnApprove'),
+          btnReject: document.getElementById('btnReject'),
+          btnMerge: document.getElementById('btnMerge'),
+          approvalModal: document.getElementById('approvalModal'),
+          previewModal: document.getElementById('previewModal'),
+          closeModal: document.getElementById('closeModal'),
+          closePreview: document.getElementById('closePreview'),
+          pendingCount: document.getElementById('pendingCount'),
+          majorDups: document.getElementById('majorDups'),
+          mergedCount: document.getElementById('mergedCount'),
+          fileSelectionArea: document.getElementById('fileSelectionArea'),
+          fileSelectionList: document.getElementById('fileSelectionList'),
+          selectionInput: document.getElementById('selectionInput'),
+          editArea: document.getElementById('editArea'),
+          editEditor: document.getElementById('editEditor'),
+          btnPreviewAll: document.getElementById('btnPreviewAll'),
+          btnApproveAll: document.getElementById('btnApproveAll'),
+          btnRejectAll: document.getElementById('btnRejectAll'),
+          btnSelectApprove: document.getElementById('btnSelectApprove'),
+          btnSelectReject: document.getElementById('btnSelectReject'),
+          btnEditFile: document.getElementById('btnEditFile'),
+          btnContinue: document.getElementById('btnContinue'),
+          btnKeep: document.getElementById('btnKeep'),
+          btnReplace: document.getElementById('btnReplace'),
+          btnAppend: document.getElementById('btnAppend'),
+          previewContent: document.getElementById('previewContent')
+        };
+      }
+
+      initEventListeners() {
+        // File upload via drag & drop or input
+        document.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (e.dataTransfer.files?.[0]) {
+            this.handleFileUpload(e.dataTransfer.files[0]);
+          }
+        });
+        document.addEventListener('dragover', (e) => e.preventDefault());
+        
+        // Workflow buttons
+        this.elements.btnStart.addEventListener('click', () => this.startParsing());
+        this.elements.btnNext.addEventListener('click', () => this.nextStep());
+        this.elements.btnExport.addEventListener('click', () => this.exportProject());
+        
+        // File actions
+        this.elements.btnPreview.addEventListener('click', () => this.previewFile());
+        this.elements.btnEdit.addEventListener('click', () => this.editFile());
+        this.elements.btnApprove.addEventListener('click', () => this.approveFile());
+        this.elements.btnReject.addEventListener('click', () => this.rejectFile());
+        this.elements.btnMerge.addEventListener('click', () => this.mergeFile());
+        
+        // Modal controls
+        this.elements.closeModal.addEventListener('click', () => this.closeModal());
+        this.elements.closePreview.addEventListener('click', () => this.closePreview());
+        
+        // Approval modal actions
+        this.elements.btnPreviewAll.addEventListener('click', () => this.previewAllPending());
+        this.elements.btnApproveAll.addEventListener('click', () => this.approveAll());
+        this.elements.btnRejectAll.addEventListener('click', () => this.rejectAll());
+        this.elements.btnSelectApprove.addEventListener('click', () => this.showFileSelection('approve'));
+        this.elements.btnSelectReject.addEventListener('click', () => this.showFileSelection('reject'));
+        this.elements.btnEditFile.addEventListener('click', () => this.showEditInterface());
+        this.elements.btnContinue.addEventListener('click', () => this.continueWorkflow());
+        
+        // Edit actions
+        this.elements.btnKeep.addEventListener('click', () => this.keepOriginal());
+        this.elements.btnReplace.addEventListener('click', () => this.replaceContent());
+        this.elements.btnAppend.addEventListener('click', () => this.appendContent());
+      }
+
+      renderWorkflowSteps() {
+        const steps = [
+          "Read", "Tree", "Structure", "Init", "Extract",
+          "Hash", "Detect", "Handle", "Minor", "Merge",
+          "Verify", "Review", "Apply", "Preview", "Export"
+        ];
+        
+        this.elements.workflowSteps.innerHTML = steps.map((label, i) => `
+          <div class="step" data-step="${i + 1}">
+            <div class="step-number">${i + 1}</div>
+            <div class="step-label">${label}</div>
+          </div>
+        `).join('');
+      }
+
+      updateStepIndicator(step) {
+        this.currentStep = step;
+        document.querySelectorAll('.step').forEach((el, i) => {
+          el.classList.remove('active', 'completed');
+          if (i + 1 < step) el.classList.add('completed');
+          if (i + 1 === step) el.classList.add('active');
+        });
+      }
+
+      async handleFileUpload(file) {
+        this.log(`📁 Loading: ${file.name}`);
+        
+        const content = await file.text();
+        this.parser = new ProjectParser(content);
+        
+        this.elements.btnStart.disabled = false;
+        this.elements.btnStart.textContent = "🚀 Start Parsing";
+        this.log("File loaded. Click 'Start Parsing' to begin.");
+      }
+
+      log(message) {
+        const output = this.elements.logOutput;
+        output.innerHTML += `<div>${new Date().toLocaleTimeString()}: ${message}</div>`;
+        output.scrollTop = output.scrollHeight;
+      }
+
+      async startParsing() {
+        if (!this.parser) {
+          this.log("❌ Please upload a file first");
+          return;
+        }
+        
+        this.elements.btnStart.disabled = true;
+        this.elements.btnNext.classList.remove('hidden');
+        
+        try {
+          const result = await this.parser.runWorkflow((msg) => this.log(msg));
+          this.renderFileTree();
+          this.updateStats();
+          
+          // Auto-proceed to step 12 (user approval)
+          this.showApprovalModal(result.verification);
+          
+        } catch (error) {
+          this.log(`❌ Error: ${error.message}`);
+          console.error(error);
+        }
+      }
+
+      renderFileTree() {
+        if (!this.parser?.structure) return;
+        
+        const files = Object.values(this.parser.structure.files)
+          .filter(f => !f.isFolder)
+          .sort((a, b) => a.path.localeCompare(b.path));
+        
+        this.elements.fileCount.textContent = `${files.length} files`;
+        
+        this.elements.fileTree.innerHTML = files.map(file => {
+          const icon = this.getFileIcon(file.extension);
+          const statusClass = file.status === FileStatus.DUPLICATE ? 'duplicate' : 
+                             file.status === FileStatus.MERGED ? 'merged' : '';
+          const selected = file.path === this.selectedFile ? 'selected' : '';
+          
+          return `
+            <div class="file-item ${statusClass} ${selected}" 
+                 data-path="${file.path}"
+                 title="${file.status}">
+              <span class="file-icon">${icon}</span>
+              <span>${file.name}</span>
+              ${file.duplicateOf ? `<small>↗ ${file.duplicateOf.split('/').pop()}</small>` : ''}
+            </div>
+          `;
+        }).join('');
+        
+        // Add click handlers
+        this.elements.fileTree.querySelectorAll('.file-item').forEach(el => {
+          el.addEventListener('click', (e) => {
+            const path = el.dataset.path;
+            this.selectFile(path);
+          });
+        });
+      }
+
+      getFileIcon(ext) {
+        const icons = {
+          ts: '📜', js: '📜', tsx: '⚛️', jsx: '⚛️',
+          json: '📋', py: '🐍', html: '🌐', css: '🎨',
+          md: '📝', txt: '📄', default: '📄'
+        };
+        return icons[ext?.toLowerCase()] || icons.default;
+      }
+
+      selectFile(path) {
+        this.selectedFile = path;
+        const file = this.parser?.structure?.files?.[path];
+        
+        if (file) {
+          this.elements.currentFile.textContent = file.name;
+          this.elements.codeEditor.value = file.content || '// No content';
+          this.elements.codeEditor.readOnly = file.status !== FileStatus.PENDING;
+          
+          // Highlight selected in tree
+          document.querySelectorAll('.file-item').forEach(el => {
+            el.classList.toggle('selected', el.dataset.path === path);
+          });
+        }
+      }
+
+      updateStats() {
+        if (!this.parser?.structure) return;
+        
+        const files = Object.values(this.parser.structure.files);
+        const approved = files.filter(f => f.status === FileStatus.APPROVED && !f.isFolder).length;
+        const duplicates = this.parser.structure.duplicates.length;
+        const merged = this.parser.structure.mergedFiles.length;
+        
+        this.elements.totalFiles.textContent = files.filter(f => !f.isFolder).length;
+        this.elements.duplicates.textContent = duplicates;
+        this.elements.merged.textContent = merged;
+        this.elements.approved.textContent = approved;
+      }
+
+      previewFile() {
+        if (!this.selectedFile) {
+          this.log("⚠️ Select a file first");
+          return;
+        }
+        
+        const file = this.parser.structure.files[this.selectedFile];
+        this.elements.previewContent.textContent = file.content || '// Empty file';
+        this.elements.previewModal.classList.add('active');
+      }
+
+      closePreview() {
+        this.elements.previewModal.classList.remove('active');
+      }
+
+      editFile() {
+        if (!this.selectedFile) {
+          this.log("⚠️ Select a file first");
+          return;
+        }
+        
+        const file = this.parser.structure.files[this.selectedFile];
+        this.elements.codeEditor.readOnly = false;
+        this.elements.codeEditor.focus();
+        this.log(`✏️ Editing: ${file.name}`);
+      }
+
+      approveFile() {
+        if (!this.selectedFile) return;
+        const file = this.parser.structure.files[this.selectedFile];
+        file.status = FileStatus.APPROVED;
+        file.content = this.elements.codeEditor.value;
+        this.log(`✓ Approved: ${file.name}`);
+        this.renderFileTree();
+        this.updateStats();
+      }
+
+      rejectFile() {
+        if (!this.selectedFile) return;
+        const file = this.parser.structure.files[this.selectedFile];
+        file.status = FileStatus.REJECTED;
+        this.log(`✗ Rejected: ${file.name}`);
+        this.renderFileTree();
+        this.updateStats();
+      }
+
+      mergeFile() {
+        if (!this.selectedFile) return;
+        this.log("🔗 Merge feature: Select another file to merge with");
+        // Simplified for demo
+      }
+
+      showApprovalModal(verification) {
+        this.elements.pendingCount.textContent = verification.pendingReview.length;
+        this.elements.majorDups.textContent = verification.majorDuplicates;
+        this.elements.mergedCount.textContent = verification.mergedFiles;
+        
+        this.elements.approvalModal.classList.add('active');
+        this.elements.fileSelectionArea.classList.add('hidden');
+        this.elements.editArea.classList.add('hidden');
+      }
+
+      closeModal() {
+        this.elements.approvalModal.classList.remove('active');
+        this.elements.fileSelectionArea.classList.add('hidden');
+        this.elements.editArea.classList.add('hidden');
+      }
+
+      previewAllPending() {
+        if (!this.parser?.structure) return;
+        
+        const pending = Object.values(this.parser.structure.files)
+          .filter(f => f.status === FileStatus.PENDING && !f.isFolder);
+        
+        let preview = '';
+        pending.slice(0, 3).forEach(file => {
+          preview += `\n📄 ${file.path}\n`;
+          preview += `   Lines: ${file.lineCount}\n`;
+          preview += `   ${file.content?.substring(0, 100)}...\n`;
+        });
+        
+        if (pending.length > 3) {
+          preview += `\n   ... and ${pending.length - 3} more files`;
+        }
+        
+        this.elements.previewContent.textContent = preview || 'No pending files';
+        this.elements.previewModal.classList.add('active');
+      }
+
+      approveAll() {
+        if (!this.parser?.structure) return;
+        
+        Object.values(this.parser.structure.files).forEach(file => {
+          if (file.status === FileStatus.PENDING && !file.isFolder) {
+            file.status = FileStatus.APPROVED;
+          }
+        });
+        
+        this.log("✓ Approved all pending files");
+        this.closeModal();
+        this.renderFileTree();
+        this.updateStats();
+        this.elements.btnExport.classList.remove('hidden');
+      }
+
+      rejectAll() {
+        if (!this.parser?.structure) return;
+        
+        Object.values(this.parser.structure.files).forEach(file => {
+          if (file.status === FileStatus.PENDING && !file.isFolder) {
+            file.status = FileStatus.REJECTED;
+          }
+        });
+        
+        this.log("✗ Rejected all pending files");
+        this.closeModal();
+        this.renderFileTree();
+        this.updateStats();
+      }
+
+      showFileSelection(action) {
+        if (!this.parser?.structure) return;
+        
+        const pending = Object.values(this.parser.structure.files)
+          .filter(f => f.status === FileStatus.PENDING && !f.isFolder)
+          .map(f => f.path);
+        
+        this.elements.fileSelectionList.innerHTML = pending.map((path, i) => `
+          <label class="file-list-item">
+            <input type="checkbox" value="${path}" data-index="${i}">
+            <span>${path.split('/').pop()}</span>
+          </label>
+        `).join('');
+        
+        this.elements.fileSelectionArea.classList.remove('hidden');
+        this.elements.editArea.classList.add('hidden');
+        
+        // Store action for later
+        this.pendingAction = action;
+      }
+
+      showEditInterface() {
+        if (!this.parser?.structure) return;
+        
+        const pending = Object.values(this.parser.structure.files)
+          .filter(f => f.status === FileStatus.PENDING && !f.isFolder)
+          .map(f => f.path);
+        
+        if (pending.length === 0) {
+          this.log("⚠️ No pending files to edit");
+          return;
+        }
+        
+        // Auto-select first pending file for demo
+        this.selectedFile = pending[0];
+        const file = this.parser.structure.files[this.selectedFile];
+        
+        this.elements.editEditor.value = file.content || '';
+        this.elements.editArea.classList.remove('hidden');
+        this.elements.fileSelectionArea.classList.add('hidden');
+      }
+
+      keepOriginal() {
+        if (this.selectedFile && this.parser?.structure) {
+          const file = this.parser.structure.files[this.selectedFile];
+          file.status = FileStatus.APPROVED;
+          this.log(`✓ Kept original: ${file.name}`);
+          this.closeModal();
+          this.renderFileTree();
+          this.updateStats();
+        }
+      }
+
+      replaceContent() {
+        if (this.selectedFile && this.parser?.structure) {
+          const file = this.parser.structure.files[this.selectedFile];
+          file.content = this.elements.editEditor.value;
+          file.status = FileStatus.APPROVED;
+          this.log(`✓ Replaced content: ${file.name}`);
+          this.closeModal();
+          this.renderFileTree();
+          this.updateStats();
+        }
+      }
+
+      appendContent() {
+        if (this.selectedFile && this.parser?.structure) {
+          const file = this.parser.structure.files[this.selectedFile];
+          const append = this.elements.editEditor.value;
+          file.content = (file.content || '') + '\n\n' + append;
+          file.status = FileStatus.APPROVED;
+          this.log(`✓ Appended to: ${file.name}`);
+          this.closeModal();
+          this.renderFileTree();
+          this.updateStats();
+        }
+      }
+
+      continueWorkflow() {
+        // Auto-approve remaining for demo
+        if (this.parser?.structure) {
+          Object.values(this.parser.structure.files).forEach(file => {
+            if (file.status === FileStatus.PENDING && !file.isFolder) {
+              file.status = FileStatus.APPROVED;
+            }
+          });
+        }
+        
+        this.closeModal();
+        this.renderFileTree();
+        this.updateStats();
+        this.elements.btnExport.classList.remove('hidden');
+        this.log("✓ Workflow complete! Ready to export.");
+      }
+
+      async exportProject() {
+        if (!this.parser) return;
+        
+        try {
+          this.log("📦 Generating ZIP...");
+          const blob = await this.parser.exportZip();
+          saveAs(blob, "nutritrack_project.zip");
+          this.log("✅ Export complete! Download started.");
+        } catch (error) {
+          this.log(`❌ Export failed: ${error.message}`);
+        }
+      }
+
+      nextStep() {
+        if (this.currentStep < 15) {
+          this.updateStepIndicator(this.currentStep + 1);
+          this.log(`→ Advanced to step ${this.currentStep + 1}`);
+        }
+      }
+    }
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const ui = new UIController();
+      
+      // Demo mode: auto-load sample content
+      if (!window.location.search.includes('no-demo')) {
+        const demoContent = `# NutriTrack Project
+
+## File Structure
+\`\`\`
+nutri-track/
+├── app/
+│   ├── _layout.tsx
+│   ├── (tabs)/index.tsx
+│   └── (auth)/login.tsx
+├── src/
+│   ├── components/
+│   │   ├── Button/Button.tsx
+│   │   └── Card/Card.tsx
+│   └── utils/format.ts
+\`\`\`
+
+## Sample Code
+\`\`\`typescript
+// src/utils/format.ts
+export const formatCalories = (cal: number): string => {
+  return cal >= 1000 ? \`\${(cal/1000).toFixed(1)}k\` : \`\${cal}\`;
+};
+\`\`\`
+
+\`\`\`typescript
+// Duplicate for testing
+export const formatCalories = (cal: number): string => {
+  return cal >= 1000 ? \`\${(cal/1000).toFixed(1)}k\` : \`\${cal}\`;
+};
+\`\`\`
+`;
+        
+        // Simulate file upload with demo content
+        setTimeout(() => {
+          ui.handleFileUpload(new File([demoContent], "nutritrack_demo.txt", { type: "text/plain" }));
+          ui.log("🎯 Demo content loaded! Click 'Start Parsing' to begin.");
+        }, 500);
+      }
+    });
+  </script>
+</body>
+</html>

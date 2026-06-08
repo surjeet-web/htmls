@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article Paragraph Splitter — Divide into Equal Groups</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            color: #f1f5f9;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .sub {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            background: #0f172a;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            color: #cbd5e1;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 1rem;
+            color: #e2e8f0;
+            resize: vertical;
+            transition: 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+            margin-top: 1rem;
+        }
+
+        .number-control {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .number-control input {
+            width: 100%;
+            padding: 0.75rem;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .mode-select {
+            flex: 2;
+            min-width: 200px;
+        }
+
+        .mode-select select {
+            width: 100%;
+            padding: 0.75rem;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            background: #2563eb;
+            transform: scale(1.02);
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            background: #0f172a;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            margin-bottom: 1.5rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            gap: 1rem;
+        }
+
+        .groups-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .group-card {
+            background: #0f172a;
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        .group-header {
+            background: #1e293b;
+            padding: 0.75rem 1rem;
+            font-weight: bold;
+            color: #38bdf8;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .group-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+        }
+
+        .group-stats span {
+            background: #334155;
+            padding: 0.2rem 0.6rem;
+            border-radius: 2rem;
+            color: white;
+        }
+
+        .group-content {
+            padding: 1rem;
+            color: #cbd5e1;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.95rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .group-content p {
+            margin: 0 0 1rem 0;
+        }
+
+        .group-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .copy-btn {
+            background: #334155;
+            margin: 0.5rem 1rem 1rem auto;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.75rem;
+            width: fit-content;
+        }
+
+        .copy-btn:hover {
+            background: #475569;
+        }
+
+        .error {
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .info-note {
+            background: #1e293b;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 1rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>📄 Article Paragraph Splitter</h1>
+        <div class="sub">Paste an article → splits into paragraphs → groups them into N equal parts</div>
+
+        <div class="input-group">
+            <label>📝 Your article (plain text):</label>
+            <textarea id="inputText" rows="8" placeholder="Paste your article here...&#10;&#10;Paragraph 1: Lorem ipsum dolor sit amet...&#10;&#10;Paragraph 2: Consectetur adipiscing elit...&#10;&#10;Paragraph 3: Sed do eiusmod tempor...&#10;&#10;Paragraph 4: Ut enim ad minim veniam...&#10;&#10;Paragraph 5: Duis aute irure dolor..."></textarea>
+
+            <div class="controls">
+                <div class="number-control">
+                    <label>🔢 Number of groups:</label>
+                    <input type="number" id="groupCount" min="1" max="50" value="3" step="1">
+                </div>
+                <div class="mode-select">
+                    <label>📏 Paragraph separator:</label>
+                    <select id="separatorMode">
+                        <option value="double">Double line break (blank line)</option>
+                        <option value="single">Single line break</option>
+                        <option value="both">Both (blank line or single break)</option>
+                    </select>
+                </div>
+                <button id="splitBtn">⚡ SPLIT INTO GROUPS</button>
+            </div>
+        </div>
+
+        <div class="stats" id="statsPanel" style="display: none;">
+            <span>📊 Total paragraphs: <strong id="totalParagraphs">0</strong></span>
+            <span>📦 Groups: <strong id="groupCountDisplay">0</strong></span>
+            <span>📏 Avg paragraphs/group: <strong id="avgPerGroup">0</strong></span>
+            <span>📝 Total characters: <strong id="totalChars">0</strong></span>
+        </div>
+
+        <div id="results"></div>
+        <div class="info-note" id="infoNote" style="display: none;"></div>
+    </div>
+</div>
+
+<script>
+    // Split text into paragraphs based on separator mode
+    function getParagraphs(text, mode) {
+        if (!text || text.trim().length === 0) return [];
+        
+        let paragraphs = [];
+        
+        if (mode === 'double') {
+            // Split by double line breaks (blank lines)
+            paragraphs = text.split(/\n\s*\n/);
+        } else if (mode === 'single') {
+            // Split by single line breaks
+            paragraphs = text.split(/\r?\n/);
+        } else {
+            // Both: split by any line break, but group non-empty lines
+            const lines = text.split(/\r?\n/);
+            let currentPara = [];
+            for (let line of lines) {
+                if (line.trim().length === 0) {
+                    if (currentPara.length > 0) {
+                        paragraphs.push(currentPara.join('\n'));
+                        currentPara = [];
+                    }
+                } else {
+                    currentPara.push(line);
+                }
+            }
+            if (currentPara.length > 0) {
+                paragraphs.push(currentPara.join('\n'));
+            }
+            return paragraphs;
+        }
+        
+        // Clean up: trim each paragraph and remove empty ones
+        paragraphs = paragraphs.map(p => p.trim()).filter(p => p.length > 0);
+        
+        return paragraphs;
+    }
+    
+    // Group paragraphs into roughly equal groups
+    function groupParagraphs(paragraphs, numGroups) {
+        if (numGroups <= 0) return [paragraphs];
+        if (paragraphs.length === 0) return [];
+        if (numGroups >= paragraphs.length) {
+            // Each paragraph becomes its own group
+            return paragraphs.map(p => [p]);
+        }
+        
+        const total = paragraphs.length;
+        const baseSize = Math.floor(total / numGroups);
+        const remainder = total % numGroups;
+        
+        const groups = [];
+        let start = 0;
+        
+        for (let i = 0; i < numGroups; i++) {
+            // First 'remainder' groups get one extra paragraph
+            let groupSize = baseSize + (i < remainder ? 1 : 0);
+            let group = paragraphs.slice(start, start + groupSize);
+            groups.push(group);
+            start += groupSize;
+        }
+        
+        return groups;
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+    
+    function renderGroups(groups, originalParagraphs, separatorMode) {
+        const container = document.getElementById('results');
+        const statsPanel = document.getElementById('statsPanel');
+        const infoNote = document.getElementById('infoNote');
+        
+        if (!groups || groups.length === 0) {
+            container.innerHTML = '<div class="error">⚠️ No paragraphs found. Check your text and separator settings.</div>';
+            statsPanel.style.display = 'none';
+            infoNote.style.display = 'none';
+            return;
+        }
+        
+        // Calculate total characters across all groups
+        let totalChars = 0;
+        groups.forEach(group => {
+            totalChars += group.join('\n\n').length;
+        });
+        
+        statsPanel.style.display = 'flex';
+        document.getElementById('totalParagraphs').textContent = originalParagraphs.length;
+        document.getElementById('groupCountDisplay').textContent = groups.length;
+        document.getElementById('avgPerGroup').textContent = (originalParagraphs.length / groups.length).toFixed(1);
+        document.getElementById('totalChars').textContent = totalChars.toLocaleString();
+        
+        // Build groups display
+        let html = '<div class="groups-container">';
+        
+        groups.forEach((group, idx) => {
+            const paragraphCount = group.length;
+            const percent = ((paragraphCount / originalParagraphs.length) * 100).toFixed(1);
+            const groupText = group.join('\n\n');
+            
+            html += `
+                <div class="group-card">
+                    <div class="group-header">
+                        <span>📦 Group #${idx + 1}</span>
+                        <div class="group-stats">
+                            <span>📄 ${paragraphCount} paragraph${paragraphCount !== 1 ? 's' : ''}</span>
+                            <span>📊 ${percent}% of total</span>
+                            <span>📝 ${groupText.length.toLocaleString()} chars</span>
+                        </div>
+                    </div>
+                    <div class="group-content">
+                        ${group.map(para => `<p>${escapeHtml(para)}</p>`).join('')}
+                    </div>
+                    <button class="copy-btn" data-group-idx="${idx}" data-group-text="${escapeHtml(groupText)}">📋 Copy Group</button>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        container.innerHTML = html;
+        
+        // Add copy functionality (using plain text, not escaped for clipboard)
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const groupIdx = parseInt(btn.getAttribute('data-group-idx'));
+                const groupText = groups[groupIdx].join('\n\n');
+                
+                navigator.clipboard.writeText(groupText).then(() => {
+                    const originalText = btn.textContent;
+                    btn.textContent = '✅ Copied!';
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                    }, 1500);
+                }).catch(() => {
+                    alert('Failed to copy');
+                });
+            });
+        });
+        
+        // Show info note about paragraph detection
+        let modeText = '';
+        if (separatorMode === 'double') modeText = 'double line breaks (blank lines)';
+        else if (separatorMode === 'single') modeText = 'single line breaks';
+        else modeText = 'both double and single line breaks';
+        
+        infoNote.style.display = 'block';
+        infoNote.innerHTML = `ℹ️ Detected ${originalParagraphs.length} paragraph${originalParagraphs.length !== 1 ? 's' : ''} using <strong>${modeText}</strong> as separator. Groups are roughly equal by paragraph count.`;
+    }
+    
+    function mainSplit() {
+        const text = document.getElementById('inputText').value;
+        let numGroups = parseInt(document.getElementById('groupCount').value, 10);
+        const separatorMode = document.getElementById('separatorMode').value;
+        
+        if (isNaN(numGroups) || numGroups < 1) {
+            numGroups = 1;
+        }
+        if (numGroups > 100) {
+            alert('Maximum 100 groups allowed.');
+            document.getElementById('groupCount').value = 100;
+            numGroups = 100;
+        }
+        
+        if (!text || text.trim().length === 0) {
+            document.getElementById('results').innerHTML = '<div class="error">📭 Please paste some article text first.</div>';
+            document.getElementById('statsPanel').style.display = 'none';
+            document.getElementById('infoNote').style.display = 'none';
+            return;
+        }
+        
+        // Step 1: Split into paragraphs
+        const paragraphs = getParagraphs(text, separatorMode);
+        
+        if (paragraphs.length === 0) {
+            document.getElementById('results').innerHTML = '<div class="error">⚠️ No paragraphs found. Try changing the separator mode.</div>';
+            document.getElementById('statsPanel').style.display = 'none';
+            document.getElementById('infoNote').style.display = 'none';
+            return;
+        }
+        
+        // Step 2: Group paragraphs
+        const groups = groupParagraphs(paragraphs, numGroups);
+        
+        // Step 3: Render
+        renderGroups(groups, paragraphs, separatorMode);
+    }
+    
+    // Event listeners
+    document.getElementById('splitBtn').addEventListener('click', mainSplit);
+    
+    // Ctrl+Enter shortcut
+    document.getElementById('inputText').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            mainSplit();
+        }
+    });
+    
+    // Demo on load
+    window.addEventListener('load', () => {
+        const demoText = `The quick brown fox jumps over the lazy dog. This is the first paragraph of our demo article. It introduces the topic and sets the scene.
+
+Here is the second paragraph. It provides additional context and supporting details. You can see that paragraphs are separated by blank lines.
+
+This is the third paragraph. It continues the discussion and adds more information. Articles usually have multiple paragraphs to organize content.
+
+Fourth paragraph comes here. It might present a counterargument or alternative viewpoint. Good articles balance different perspectives.
+
+Finally, the fifth paragraph concludes the article. It summarizes the key points and leaves the reader with a thought-provoking statement.`;
+        
+        document.getElementById('inputText').value = demoText;
+        document.getElementById('groupCount').value = 3;
+        mainSplit();
+    });
+</script>
+</body>
+</html>

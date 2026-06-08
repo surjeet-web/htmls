@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Budget - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+<style>.progress-bar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden}.dark .progress-bar{background:#334155}.progress-fill{height:100%;border-radius:999px;transition:width .6s ease}</style>
+</head><body><div id="page-content">
+<script>
+const lineItems = [
+  {cat:'Personnel',budget:180000,actual:165000,variance:15000,status:'under'},
+  {cat:'Software Licenses',budget:24000,actual:26500,variance:-2500,status:'over'},
+  {cat:'Cloud Infrastructure',budget:36000,actual:32000,variance:4000,status:'under'},
+  {cat:'Training & Dev',budget:15000,actual:12500,variance:2500,status:'under'},
+  {cat:'Hardware',budget:20000,actual:22000,variance:-2000,status:'over'},
+  {cat:'Travel',budget:12000,actual:14500,variance:-2500,status:'over'},
+  {cat:'Contractors',budget:45000,actual:38000,variance:7000,status:'under'},
+  {cat:'Miscellaneous',budget:8000,actual:4200,variance:3800,status:'under'}
+];
+const totalBudget = lineItems.reduce((s,i)=>s+i.budget,0);
+const totalActual = lineItems.reduce((s,i)=>s+i.actual,0);
+const totalVariance = totalBudget - totalActual;
+const spendPct = Math.round((totalActual/totalBudget)*100);
+let html = HRM.pageHeader('Project Budget','HRM Platform v2.0 - Budget tracking and analysis',
+  `<button onclick="HRM.openModal('expense-modal')" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-add-line"></i>Add Expense</button>`);
+html += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">';
+html += HRM.statCard('ri-money-dollar-circle-line','Total Budget','$340K','Annual budget','blue');
+html += HRM.statCard('ri-receipt-line','Spent to Date','$' + (totalActual/1000).toFixed(0) + 'K', spendPct + '% utilized','rose');
+html += HRM.statCard('ri-arrow-up-down-line','Variance','$' + (totalVariance/1000).toFixed(0) + 'K', totalVariance>=0?'Under budget':'Over budget', totalVariance>=0?'green':'rose');
+html += HRM.statCard('ri-calendar-line','Monthly Burn','$' + Math.round(totalActual/12/1000) + 'K','Avg per month','amber');
+html += '</div>';
+html += '<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">';
+html += `<div class="lg:col-span-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-4">Budget Allocation</h3>
+  <div class="flex justify-center mb-6">
+    <div style="width:180px;height:180px;border-radius:50%;background:conic-gradient(#3B82F6 0% 53%,#10B981 53% 68%,#06B6D4 68% 79%,#F59E0B 79% 86%,#8B5CF6 86% 91%,#E11D48 91% 95%,#EC4899 95% 100%);position:relative" class="mx-auto">
+      <div class="absolute inset-0 flex items-center justify-center"><div class="w-24 h-24 bg-white dark:bg-slate-900 rounded-full flex flex-col items-center justify-center"><span class="text-lg font-800 text-slate-900 dark:text-white">${spendPct}%</span><span class="text-xs text-slate-500">Spent</span></div></div>
+    </div>
+  </div>
+  <div class="space-y-2">
+    ${[{l:'Personnel',c:'bg-blue-500',p:'53%'},{l:'Contractors',c:'bg-emerald-500',p:'15%'},{l:'Cloud',c:'bg-cyan-500',p:'11%'},{l:'Software',c:'bg-amber-500',p:'7%'},{l:'Hardware',c:'bg-purple-500',p:'5%'},{l:'Travel',c:'bg-rose-500',p:'4%'},{l:'Other',c:'bg-pink-500',p:'5%'}].map(i=>`<div class="flex items-center justify-between text-sm"><div class="flex items-center gap-2"><div class="w-3 h-3 ${i.c} rounded-full"></div><span class="text-slate-600 dark:text-slate-400">${i.l}</span></div><span class="text-slate-500 text-xs">${i.p}</span></div>`).join('')}
+  </div>
+</div>`;
+html += `<div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-4">Monthly Spend Trend</h3>
+  <div class="flex items-end justify-between gap-2 h-48 mt-6">
+    ${[{m:'Jan',h:'60%',v:'$22K'},{m:'Feb',h:'65%',v:'$24K'},{m:'Mar',h:'70%',v:'$26K'},{m:'Apr',h:'55%',v:'$20K'},{m:'May',h:'80%',v:'$30K'},{m:'Jun',h:'75%',v:'$28K'},{m:'Jul',h:'50%',v:'$19K'},{m:'Aug',h:'45%',v:'$17K'},{m:'Sep',h:'85%',v:'$32K'},{m:'Oct',h:'90%',v:'$34K'},{m:'Nov',h:'70%',v:'$26K'},{m:'Dec',h:'100%',v:'$37K'}].map(b=>`<div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg relative" style="height:160px"><div class="absolute bottom-0 w-full bg-gradient-to-t from-blue-600 to-blue-400 rounded-t-lg" style="height:${b.h}"></div></div><span class="text-[10px] text-slate-500">${b.m}</span><span class="text-[10px] text-slate-400">${b.v}</span></div>`).join('')}
+  </div>
+</div></div>`;
+html += HRM.tableHTML(['Category','Budget','Actual','Variance','Status'],
+  lineItems.map(i => {
+    const isOver = i.status === 'over';
+    return `<td class="px-4 py-3 font-600 text-slate-900 dark:text-white">${i.cat}</td>
+    <td class="px-4 py-3 text-slate-600 dark:text-slate-400">$${(i.budget/1000).toFixed(0)}K</td>
+    <td class="px-4 py-3 text-slate-600 dark:text-slate-400">$${(i.actual/1000).toFixed(1)}K</td>
+    <td class="px-4 py-3 font-600 ${isOver?'text-red-600 dark:text-red-400':'text-emerald-600 dark:text-emerald-400'}">${isOver?'-':'+'}$${(Math.abs(i.variance)/1000).toFixed(1)}K</td>
+    <td class="px-4 py-3">${isOver?HRM.badge('Over Budget','inactive'):HRM.badge('Under Budget','active')}</td>`;
+  }));
+html += HRM.modalTemplate('expense-modal','Add Expense',`
+  <div class="space-y-4">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Category</label><select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"><option>Personnel</option><option>Software Licenses</option><option>Cloud Infrastructure</option><option>Training</option><option>Hardware</option><option>Travel</option><option>Contractors</option><option>Other</option></select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Description</label><input type="text" placeholder="Expense description" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Amount ($)</label><input type="number" placeholder="0.00" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Date</label><input type="date" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+    </div>
+    <div class="flex gap-3 pt-2"><button onclick="HRM.closeModal('expense-modal');HRM.toast('Expense added successfully')" class="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Add Expense</button>
+    <button onclick="HRM.closeModal('expense-modal')" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600">Cancel</button></div>
+  </div>`);
+document.getElementById('page-content').innerHTML = html;
+</script>
+</div></body></html>

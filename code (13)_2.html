@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ServiceOS — Premium Landing Page Concept Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --sage:#8FAE7E;--sage-light:#B5CDA8;--sage-muted:#A8C29A;--sage-pale:#D4E4CC;
+  --forest:#3A6B35;--forest-deep:#2D5016;--forest-glow:#4A8B42;
+  --warm-white:#FAF7F2;--cream:#F0EBE3;--cream-dark:#E5DDD2;
+  --charcoal:#2C2C2C;--charcoal-light:#4A4A4A;--charcoal-muted:#6B6560;
+  --wood:#C4A882;--wood-dark:#A88B68;--wood-light:#D4BFA0;--wood-pale:#E2D4BE;
+  --cork:#C8A870;--cork-dark:#B89860;
+  --paper:#FEFCF8;--paper-aged:#F5F0E8;
+  --ink:#1D1D1D;--ink-light:#3A3632;
+  --muted:#8A8580;--muted-light:#B0AAA4;
+  --board-bg:#0C0C0C;--board-surface:#141414;
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.06),0 2px 6px rgba(0,0,0,0.04);
+  --shadow-md:0 2px 4px rgba(0,0,0,0.08),0 8px 24px rgba(0,0,0,0.06);
+  --shadow-lg:0 4px 8px rgba(0,0,0,0.1),0 16px 48px rgba(0,0,0,0.08);
+  --shadow-xl:0 8px 16px rgba(0,0,0,0.12),0 32px 64px rgba(0,0,0,0.1);
+}
+html{font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{
+  background:var(--board-bg);
+  color:var(--charcoal);
+  font-family:'Source Serif 4','Georgia',serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  opacity:0.35;pointer-events:none;z-index:100000;mix-blend-mode:overlay;
+}
+
+/* ===== BOARD LAYOUT ===== */
+.board{max-width:1680px;margin:0 auto;padding:40px 32px 80px}
+.board-header{
+  text-align:center;padding:48px 0 44px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  margin-bottom:32px;
+}
+.board-header .eyebrow{
+  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.25em;
+  text-transform:uppercase;color:rgba(255,255,255,0.25);margin-bottom:16px;
+}
+.board-header h1{
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:clamp(32px,4vw,56px);color:var(--warm-white);
+  letter-spacing:-0.02em;line-height:1.1;margin-bottom:12px;
+}
+.board-header h1 em{font-style:italic;font-weight:400;color:var(--sage)}
+.board-header .subtitle{
+  font-family:'DM Mono',monospace;font-size:12px;
+  color:rgba(255,255,255,0.3);letter-spacing:0.08em;
+}
+
+/* ===== GRID ===== */
+.grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+}
+.cell{
+  aspect-ratio:16/9;position:relative;overflow:hidden;
+  border-radius:6px;
+}
+.cell::after{
+  content:'';position:absolute;inset:0;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,0.06),inset 0 0 60px rgba(0,0,0,0.08);
+  pointer-events:none;z-index:999;border-radius:6px;
+}
+.cell-label{
+  position:absolute;top:10px;left:14px;
+  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.18em;
+  text-transform:uppercase;z-index:998;
+  padding:3px 8px;border-radius:3px;
+  background:rgba(0,0,0,0.35);color:rgba(255,255,255,0.55);
+  backdrop-filter:blur(8px);
+}
+
+/* ===== SHARED ELEMENT STYLES ===== */
+.paper{
+  background:var(--paper);border-radius:2px;
+  box-shadow:var(--shadow-md);position:absolute;
+}
+.paper-cream{background:var(--cream);box-shadow:var(--shadow-md);position:absolute;border-radius:2px}
+.paper-aged{background:var(--paper-aged);box-shadow:var(--shadow-md);position:absolute;border-radius:2px}
+.txt-line{
+  height:2px;border-radius:1px;background:rgba(0,0,0,0.08);margin-bottom:4px;
+}
+.txt-line.short{width:60%}.txt-line.xs{width:35%}.txt-line.md{width:80%}
+.badge{
+  display:inline-block;padding:2px 6px;border-radius:3px;
+  font-family:'DM Mono',monospace;font-size:6px;letter-spacing:0.1em;
+  text-transform:uppercase;font-weight:500;
+}
+
+/* ===== 01 — HERO SECTION ===== */
+.cell-hero{
+  background:
+    repeating-linear-gradient(87deg,rgba(0,0,0,0.018) 0px,transparent 1px,transparent 45px),
+    repeating-linear-gradient(93deg,rgba(0,0,0,0.012) 0px,transparent 1px,transparent 28px),
+    repeating-linear-gradient(85deg,rgba(0,0,0,0.008) 0px,transparent 1px,transparent 90px),
+    linear-gradient(90deg,#D4BFA0,#CCAE90,#D2B898,#C9B08A);
+}
+.cell-hero .sunbeam{
+  position:absolute;top:-20%;right:-5%;width:70%;height:140%;
+  background:radial-gradient(ellipse at center,rgba(255,248,220,0.25) 0%,transparent 70%);
+  transform:rotate(-15deg);z-index:2;pointer-events:none;
+}
+.cell-hero .plant{
+  position:absolute;z-index:10;pointer-events:none;
+}
+.cell-hero .plant-1{top:-5%;right:-3%;width:35%;transform:rotate(8deg)}
+.cell-hero .plant-2{bottom:-8%;left:55%;width:22%;transform:rotate(-20deg) scaleX(-1);opacity:0.5}
+.cell-hero .plant svg{width:100%;height:auto}
+.cell-hero .blueprint{
+  width:38%;height:45%;top:12%;left:4%;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 11px,rgba(100,140,180,0.08) 11px,rgba(100,140,180,0.08) 12px),
+    repeating-linear-gradient(90deg,transparent,transparent 11px,rgba(100,140,180,0.08) 11px,rgba(100,140,180,0.08) 12px),
+    var(--paper);
+  box-shadow:var(--shadow-lg);border-radius:2px;
+  transform:rotate(-2deg);z-index:5;
+}
+.cell-hero .blueprint::before{
+  content:'';position:absolute;top:10px;left:10px;right:10px;height:1px;
+  background:rgba(100,140,180,0.2);
+}
+.cell-hero .blueprint .bp-line{
+  position:absolute;left:12px;height:1px;background:rgba(100,140,180,0.15);border-radius:1px;
+}
+.cell-hero .work-order{
+  width:28%;top:20%;right:22%;padding:12px 10px 10px;
+  background:linear-gradient(180deg,#FFF9EE,#FEF5E4);z-index:7;
+  box-shadow:0 2px 8px rgba(0,0,0,0.08),0 12px 32px rgba(0,0,0,0.06);
+  border-radius:2px;transform:rotate(1.5deg);
+  border-left:3px solid var(--sage);
+}
+.cell-hero .work-order .wo-head{
+  font-family:'DM Mono',monospace;font-size:6px;letter-spacing:0.15em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:6px;
+}
+.cell-hero .work-order .wo-title{
+  font-family:'Cormorant Garamond',serif;font-size:11px;font-weight:600;
+  color:var(--ink);margin-bottom:5px;line-height:1.2;
+}
+.cell-hero .customer-note{
+  width:22%;height:auto;padding:10px;bottom:15%;right:8%;
+  background:var(--paper);z-index:8;
+  box-shadow:0 2px 6px rgba(0,0,0,0.06),0 8px 20px rgba(0,0,0,0.04);
+  transform:rotate(3deg);border-radius:2px;
+}
+.cell-hero .customer-note .cn-icon{
+  width:14px;height:14px;border-radius:50%;background:var(--sage-light);
+  margin-bottom:6px;opacity:0.6;
+}
+.cell-hero .phone{
+  bottom:8%;left:8%;z-index:12;
+  width:18%;transform:rotate(-4deg);
+}
+.cell-hero .phone .phone-body{
+  background:#1a1a1a;border-radius:10px;padding:4px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.2),0 16px 40px rgba(0,0,0,0.15);
+  aspect-ratio:9/18;
+}
+.cell-hero .phone .phone-screen{
+  background:linear-gradient(180deg,#f8f8f8,#f0f0f0);
+  border-radius:7px;height:100%;padding:10% 8%;overflow:hidden;
+}
+.cell-hero .phone .ps-bar{
+  width:40%;height:3px;background:rgba(0,0,0,0.06);
+  border-radius:2px;margin:0 auto 8%;
+}
+.cell-hero .phone .ps-title{
+  font-family:'DM Mono',monospace;font-size:4px;color:var(--ink);
+  letter-spacing:0.08em;margin-bottom:6%;font-weight:500;
+}
+.cell-hero .phone .ps-card{
+  background:white;border-radius:3px;padding:6%;
+  margin-bottom:5%;box-shadow:0 1px 2px rgba(0,0,0,0.04);
+}
+.cell-hero .phone .ps-card .psc-title{
+  height:2px;width:70%;background:rgba(0,0,0,0.12);border-radius:1px;margin-bottom:3px;
+}
+.cell-hero .phone .ps-card .psc-sub{
+  height:1.5px;width:45%;background:rgba(0,0,0,0.05);border-radius:1px;
+}
+.cell-hero .phone .ps-card .psc-dot{
+  width:3px;height:3px;border-radius:50%;background:var(--sage);position:absolute;right:8%;top:30%;
+}
+.cell-hero .phone .ps-card{position:relative}
+.cell-hero .hero-text{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:20;text-align:center;width:70%;
+}
+.cell-hero .hero-text h2{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(14px,2.5vw,26px);
+  font-weight:300;color:var(--ink);line-height:1.15;letter-spacing:-0.02em;
+  text-shadow:0 1px 8px rgba(255,248,220,0.6);margin-bottom:8px;
+}
+.cell-hero .hero-text .tagline{
+  font-family:'DM Mono',monospace;font-size:clamp(6px,0.9vw,9px);
+  color:var(--charcoal-muted);letter-spacing:0.06em;line-height:1.5;
+}
+.cell-hero .desk-items{
+  position:absolute;z-index:4;
+}
+.cell-hero .pen{
+  bottom:30%;left:40%;width:2px;height:28px;
+  background:linear-gradient(180deg,#2a2a2a,#1a1a1a);
+  border-radius:1px 1px 0 0;transform:rotate(25deg);
+  box-shadow:0 1px 3px rgba(0,0,0,0.15);z-index:6;
+}
+.cell-hero .pen::after{
+  content:'';position:absolute;bottom:-4px;left:-1px;width:4px;height:4px;
+  background:var(--sage);border-radius:0 0 1px 1px;
+}
+.cell-hero .key{
+  bottom:42%;left:35%;width:10px;height:7px;
+  border:1.5px solid #B8A080;border-radius:1px;
+  z-index:6;transform:rotate(-15deg);
+}
+.cell-hero .key::before{
+  content:'';position:absolute;right:-7px;top:50%;transform:translateY(-50%);
+  width:6px;height:1.5px;background:#B8A080;
+}
+.cell-hero .key::after{
+  content:'';position:absolute;right:-12px;top:50%;transform:translateY(-50%);
+  width:3px;height:2px;background:#B8A080;border-radius:0 1px 1px 0;
+}
+
+/* ===== 02 — SCHEDULING ===== */
+.cell-scheduling{
+  background:
+    radial-gradient(circle 2px at 8% 12%,rgba(139,90,43,0.12) 50%,transparent 50%),
+    radial-gradient(circle 1.5px at 22% 38%,rgba(139,90,43,0.08) 50%,transparent 50%),
+    radial-gradient(circle 2px at 48% 18%,rgba(139,90,43,0.1) 50%,transparent 50%),
+    radial-gradient(circle 1px at 65% 55%,rgba(139,90,43,0.06) 50%,transparent 50%),
+    radial-gradient(circle 2px at 82% 28%,rgba(139,90,43,0.12) 50%,transparent 50%),
+    radial-gradient(circle 1.5px at 35% 72%,rgba(139,90,43,0.08) 50%,transparent 50%),
+    radial-gradient(circle 1px at 90% 80%,rgba(139,90,43,0.1) 50%,transparent 50%),
+    linear-gradient(135deg,#CAA86C,#C0A062,#D0AC74);
+}
+.cell-scheduling .board-frame{
+  position:absolute;inset:5%;
+  border:3px solid #A08450;border-radius:3px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.08);z-index:1;
+}
+.cell-scheduling .cal-header{
+  position:absolute;top:8%;left:8%;right:8%;height:14%;
+  background:rgba(255,255,255,0.15);border-radius:3px;
+  display:flex;align-items:center;padding:0 12px;z-index:5;
+  backdrop-filter:blur(2px);
+}
+.cell-scheduling .cal-header .ch-month{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(10px,1.5vw,16px);
+  font-weight:600;color:var(--ink);margin-right:auto;
+}
+.cell-scheduling .cal-header .ch-days{
+  display:flex;gap:6px;
+}
+.cell-scheduling .cal-header .ch-day{
+  width:clamp(16px,2.5vw,28px);height:clamp(16px,2.5vw,28px);
+  border-radius:50%;background:rgba(0,0,0,0.04);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.7vw,8px);
+  color:var(--charcoal-muted);
+}
+.cell-scheduling .cal-header .ch-day.active{
+  background:var(--forest);color:white;
+}
+.cell-scheduling .job-card{
+  position:absolute;padding:clamp(6px,1vw,12px);
+  border-radius:4px;z-index:6;
+  box-shadow:0 2px 6px rgba(0,0,0,0.12),0 1px 2px rgba(0,0,0,0.06);
+}
+.cell-scheduling .job-card .jc-time{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,7px);
+  letter-spacing:0.08em;color:rgba(255,255,255,0.7);margin-bottom:3px;
+}
+.cell-scheduling .job-card .jc-name{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(7px,1vw,11px);
+  font-weight:600;color:white;line-height:1.2;margin-bottom:2px;
+}
+.cell-scheduling .job-card .jc-type{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.5vw,6px);
+  color:rgba(255,255,255,0.5);letter-spacing:0.06em;text-transform:uppercase;
+}
+.cell-scheduling .jc-1{
+  top:28%;left:7%;width:28%;background:linear-gradient(135deg,#3A6B35,#2D5528);
+  transform:rotate(-0.5deg);
+}
+.cell-scheduling .jc-2{
+  top:28%;left:38%;width:26%;background:linear-gradient(135deg,#4A7B8A,#3A6570);
+  transform:rotate(0.8deg);
+}
+.cell-scheduling .jc-3{
+  top:50%;left:10%;width:24%;background:linear-gradient(135deg,#8B6B4A,#7A5A3A);
+  transform:rotate(1.2deg);
+}
+.cell-scheduling .jc-4{
+  top:50%;left:38%;width:25%;background:linear-gradient(135deg,#6B5A8A,#5A4870);
+  transform:rotate(-0.3deg);
+}
+.cell-scheduling .jc-5{
+  top:28%;right:7%;width:26%;background:linear-gradient(135deg,#8A6B5A,#705848);
+  transform:rotate(0.5deg);
+}
+.cell-scheduling .route-line{
+  position:absolute;z-index:3;pointer-events:none;
+}
+.cell-scheduling .route-line svg{width:100%;height:100%}
+.cell-scheduling .pin{
+  position:absolute;width:clamp(8px,1.2vw,14px);height:clamp(8px,1.2vw,14px);
+  border-radius:50%;z-index:10;
+  box-shadow:0 2px 4px rgba(0,0,0,0.2);
+}
+.cell-scheduling .pin::after{
+  content:'';position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);
+  width:2px;height:3px;background:inherit;opacity:0.6;border-radius:0 0 1px 1px;
+}
+.cell-scheduling .pin-1{top:25%;left:18%;background:var(--forest)}
+.cell-scheduling .pin-2{top:25%;left:50%;background:#4A7B8A}
+.cell-scheduling .pin-3{top:48%;left:20%;background:#8B6B4A}
+.cell-scheduling .pin-4{top:48%;left:48%;background:#6B5A8A}
+.cell-scheduling .pin-5{top:25%;right:18%;background:#8A6B5A}
+.cell-scheduling .timeline-strip{
+  position:absolute;bottom:8%;left:8%;right:8%;height:10%;
+  background:rgba(255,255,255,0.12);border-radius:3px;
+  display:flex;align-items:center;padding:0 8px;z-index:5;
+  backdrop-filter:blur(2px);
+}
+.cell-scheduling .ts-bar{
+  flex:1;height:3px;background:rgba(0,0,0,0.06);border-radius:2px;
+  margin:0 2px;position:relative;
+}
+.cell-scheduling .ts-bar.filled{background:var(--sage)}
+.cell-scheduling .ts-bar.filled::after{
+  content:'';position:absolute;top:-2px;left:0;right:0;bottom:-2px;
+  background:var(--sage);border-radius:4px;opacity:0.15;
+}
+
+/* ===== 03 — CUSTOMER MANAGEMENT ===== */
+.cell-customers{
+  background:linear-gradient(180deg,#F3EDE4,#EBE4D9);
+}
+.cell-customers::before{
+  content:'';position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 80px,rgba(0,0,0,0.015) 80px,rgba(0,0,0,0.015) 81px),
+    repeating-linear-gradient(90deg,transparent,transparent 80px,rgba(0,0,0,0.015) 80px,rgba(0,0,0,0.015) 81px);
+  z-index:1;
+}
+.cell-customers .folder{
+  position:absolute;z-index:5;
+}
+.cell-customers .folder-tab{
+  width:100%;height:clamp(12px,1.8vw,20px);
+  border-radius:4px 4px 0 0;position:relative;
+}
+.cell-customers .folder-body{
+  background:var(--paper);border-radius:0 4px 4px 4px;
+  box-shadow:var(--shadow-lg);padding:clamp(8px,1.2vw,16px);
+}
+.cell-customers .folder-1{
+  top:12%;left:5%;width:32%;transform:rotate(-1deg);
+}
+.cell-customers .folder-1 .folder-tab{background:var(--sage)}
+.cell-customers .folder-2{
+  top:8%;left:35%;width:30%;transform:rotate(0.5deg);z-index:6;
+}
+.cell-customers .folder-2 .folder-tab{background:#6B8A9A}
+.cell-customers .folder-3{
+  top:14%;right:5%;width:28%;transform:rotate(1.5deg);
+}
+.cell-customers .folder-3 .folder-tab{background:#9A8A6B}
+.cell-customers .profile-card{
+  position:absolute;z-index:10;
+  background:var(--paper);border-radius:6px;
+  box-shadow:var(--shadow-xl);padding:clamp(10px,1.5vw,18px);
+}
+.cell-customers .pc-1{
+  top:38%;left:8%;width:36%;transform:rotate(-0.5deg);
+}
+.cell-customers .pc-avatar{
+  width:clamp(20px,3vw,36px);height:clamp(20px,3vw,36px);
+  border-radius:50%;margin-bottom:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:clamp(10px,1.4vw,16px);
+  font-weight:600;color:white;
+}
+.cell-customers .pc-name{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(9px,1.2vw,14px);
+  font-weight:600;color:var(--ink);margin-bottom:3px;
+}
+.cell-customers .pc-detail{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,7px);
+  color:var(--muted);letter-spacing:0.04em;margin-bottom:2px;
+}
+.cell-customers .pc-stat{
+  display:flex;gap:12px;margin-top:8px;padding-top:8px;
+  border-top:1px solid rgba(0,0,0,0.05);
+}
+.cell-customers .pc-stat-item{
+  text-align:center;
+}
+.cell-customers .pc-stat-num{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(10px,1.4vw,16px);
+  font-weight:700;color:var(--forest);
+}
+.cell-customers .pc-stat-label{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.5vw,6px);
+  color:var(--muted-light);text-transform:uppercase;letter-spacing:0.08em;
+}
+.cell-customers .timeline{
+  position:absolute;z-index:8;
+  top:40%;right:8%;width:25%;
+}
+.cell-customers .tl-line{
+  width:1px;height:100%;background:var(--sage-light);position:absolute;left:6px;
+}
+.cell-customers .tl-item{
+  display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;position:relative;
+}
+.cell-customers .tl-dot{
+  width:12px;height:12px;border-radius:50%;flex-shrink:0;
+  border:2px solid var(--sage);background:white;z-index:2;
+}
+.cell-customers .tl-content{
+  flex:1;
+}
+.cell-customers .tl-date{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,7px);
+  color:var(--muted-light);margin-bottom:2px;
+}
+.cell-customers .tl-text{
+  font-family:'Source Serif 4',serif;font-size:clamp(6px,0.8vw,9px);
+  color:var(--ink-light);line-height:1.3;
+}
+.cell-customers .search-bar{
+  position:absolute;bottom:10%;left:10%;right:10%;z-index:8;
+  background:var(--paper);border-radius:20px;
+  padding:clamp(6px,0.8vw,10px) clamp(12px,1.5vw,20px);
+  box-shadow:var(--shadow-md);
+  display:flex;align-items:center;gap:8px;
+}
+.cell-customers .search-bar .sb-icon{
+  width:clamp(10px,1.2vw,14px);height:clamp(10px,1.2vw,14px);
+  border:1.5px solid var(--muted-light);border-radius:50%;
+  position:relative;flex-shrink:0;
+}
+.cell-customers .search-bar .sb-icon::after{
+  content:'';position:absolute;bottom:-3px;right:-3px;
+  width:4px;height:1.5px;background:var(--muted-light);
+  transform:rotate(45deg);border-radius:1px;
+}
+.cell-customers .search-bar .sb-text{
+  font-family:'DM Mono',monospace;font-size:clamp(6px,0.7vw,9px);
+  color:var(--muted-light);letter-spacing:0.02em;
+}
+.cell-customers .document-stack{
+  position:absolute;bottom:25%;right:5%;width:20%;z-index:4;
+  transform:rotate(2deg);
+}
+.cell-customers .doc{
+  background:var(--paper);height:clamp(20px,3vw,32px);
+  border-radius:2px;box-shadow:var(--shadow-sm);
+  margin-bottom:-16px;border:1px solid rgba(0,0,0,0.03);
+}
+.cell-customers .doc:nth-child(2){transform:rotate(1deg);margin-left:4px}
+.cell-customers .doc:nth-child(3){transform:rotate(-0.5deg);margin-left:-2px}
+
+/* ===== 04 — INVOICE & PAYMENTS ===== */
+.cell-invoices{
+  background:
+    repeating-linear-gradient(88deg,rgba(0,0,0,0.015) 0px,transparent 1px,transparent 50px),
+    linear-gradient(90deg,#E8DCC8,#E0D4BE,#E4D8C4);
+}
+.cell-invoices .receipt{
+  position:absolute;top:8%;left:8%;width:30%;z-index:8;
+  background:white;padding:clamp(10px,1.5vw,18px);
+  box-shadow:var(--shadow-lg);border-radius:1px;
+  border-top:3px solid var(--charcoal);
+  transform:rotate(-1deg);
+}
+.cell-invoices .receipt .r-header{
+  font-family:'DM Mono',monospace;font-size:clamp(7px,0.9vw,10px);
+  letter-spacing:0.1em;text-transform:uppercase;color:var(--charcoal);
+  text-align:center;margin-bottom:8px;font-weight:500;
+}
+.cell-invoices .receipt .r-line{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:3px 0;border-bottom:1px dashed rgba(0,0,0,0.06);
+}
+.cell-invoices .receipt .r-item{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,8px);
+  color:var(--charcoal-light);
+}
+.cell-invoices .receipt .r-price{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,8px);
+  color:var(--ink);font-weight:500;
+}
+.cell-invoices .receipt .r-total{
+  display:flex;justify-content:space-between;
+  padding-top:6px;margin-top:4px;border-top:2px solid var(--charcoal);
+}
+.cell-invoices .receipt .r-total span{
+  font-family:'DM Mono',monospace;font-size:clamp(7px,0.9vw,11px);
+  font-weight:500;color:var(--ink);
+}
+.cell-invoices .receipt .r-dots{
+  text-align:center;margin:6px 0;
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.5vw,6px);
+  color:var(--muted-light);letter-spacing:0.3em;
+}
+.cell-invoices .payment-card{
+  position:absolute;z-index:9;
+  background:white;border-radius:8px;
+  box-shadow:var(--shadow-xl);overflow:hidden;
+}
+.cell-invoices .pc-main{
+  top:12%;right:6%;width:34%;transform:rotate(1deg);
+}
+.cell-invoices .pc-header{
+  padding:clamp(8px,1.2vw,14px);
+  background:linear-gradient(135deg,var(--forest),var(--forest-deep));
+  color:white;
+}
+.cell-invoices .pc-header .pch-label{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,7px);
+  letter-spacing:0.12em;text-transform:uppercase;opacity:0.7;margin-bottom:4px;
+}
+.cell-invoices .pc-header .pch-amount{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(14px,2vw,22px);
+  font-weight:700;
+}
+.cell-invoices .pc-body{padding:clamp(8px,1.2vw,14px)}
+.cell-invoices .pc-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:3px 0;
+}
+.cell-invoices .pc-row-label{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,7px);
+  color:var(--muted);
+}
+.cell-invoices .pc-row-val{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,7px);
+  color:var(--ink);font-weight:500;
+}
+.cell-invoices .stamp{
+  position:absolute;z-index:10;
+  width:clamp(36px,5vw,56px);height:clamp(36px,5vw,56px);
+  border:3px solid var(--forest);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  transform:rotate(-12deg);opacity:0.7;
+}
+.cell-invoices .stamp-text{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.7vw,8px);
+  font-weight:700;color:var(--forest);letter-spacing:0.08em;
+  text-transform:uppercase;
+}
+.cell-invoices .stamp-1{top:55%;left:35%;z-index:12}
+.cell-invoices .ccard{
+  position:absolute;z-index:7;
+  width:clamp(80px,14vw,160px);height:clamp(50px,9vw,100px);
+  border-radius:8px;padding:clamp(8px,1.2vw,14px);
+  box-shadow:var(--shadow-lg);
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.cell-invoices .ccard-1{
+  bottom:10%;left:5%;
+  background:linear-gradient(135deg,#2a3a2a,#1a2a1a);transform:rotate(-3deg);
+}
+.cell-invoices .ccard .cc-chip{
+  width:clamp(14px,2vw,22px);height:clamp(10px,1.4vw,16px);
+  border-radius:3px;background:linear-gradient(135deg,#D4AF37,#C4A030);
+}
+.cell-invoices .ccard .cc-number{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.7vw,9px);
+  color:rgba(255,255,255,0.6);letter-spacing:0.15em;
+}
+.cell-invoices .ccard .cc-name{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.5vw,7px);
+  color:rgba(255,255,255,0.4);letter-spacing:0.08em;text-transform:uppercase;
+}
+.cell-invoices .calculator{
+  position:absolute;bottom:8%;right:12%;z-index:6;
+  width:clamp(50px,8vw,90px);transform:rotate(2deg);
+}
+.cell-invoices .calc-body{
+  background:linear-gradient(180deg,#3a3a3a,#2a2a2a);
+  border-radius:4px;padding:clamp(4px,0.6vw,8px);
+  box-shadow:0 3px 8px rgba(0,0,0,0.2);
+}
+.cell-invoices .calc-screen{
+  background:#a8c8a0;border-radius:2px;
+  height:clamp(12px,1.8vw,20px);margin-bottom:clamp(3px,0.5vw,6px);
+  display:flex;align-items:center;justify-content:flex-end;
+  padding:0 4px;
+  font-family:'DM Mono',monospace;font-size:clamp(6px,0.8vw,10px);
+  color:#2a3a2a;
+}
+.cell-invoices .calc-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+}
+.cell-invoices .calc-btn{
+  aspect-ratio:1;border-radius:2px;
+  background:linear-gradient(180deg,#555,#444);
+}
+.cell-invoices .calc-btn.accent{background:linear-gradient(180deg,var(--sage),var(--forest))}
+.cell-invoices .signed-doc{
+  position:absolute;top:55%;left:5%;width:26%;z-index:6;
+  background:var(--paper);padding:clamp(8px,1.2vw,14px);
+  border-radius:2px;box-shadow:var(--shadow-md);
+  transform:rotate(1.5deg);
+  border-left:3px solid var(--sage);
+}
+.cell-invoices .signed-doc .sd-title{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,8px);
+  letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;
+}
+.cell-invoices .signed-doc .sd-sig{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(12px,1.8vw,20px);
+  font-style:italic;color:var(--ink-light);margin-bottom:4px;
+}
+.cell-invoices .signed-doc .sd-date{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.5vw,6px);
+  color:var(--muted-light);
+}
+
+/* ===== 05 — DASHBOARD (CENTER) ===== */
+.cell-dashboard{
+  background:linear-gradient(160deg,#1a1c1e,#141618,#181a1c);
+  box-shadow:inset 0 0 80px rgba(0,0,0,0.3);
+}
+.cell-dashboard .glow{
+  position:absolute;width:60%;height:60%;top:20%;left:20%;
+  background:radial-gradient(ellipse,rgba(143,174,126,0.08) 0%,transparent 70%);
+  pointer-events:none;z-index:1;
+}
+.cell-dashboard .dash-frame{
+  position:absolute;top:8%;left:6%;right:6%;bottom:8%;
+  background:rgba(255,255,255,0.03);border-radius:8px;
+  border:1px solid rgba(255,255,255,0.06);z-index:5;
+  overflow:hidden;
+}
+.cell-dashboard .dash-sidebar{
+  position:absolute;left:0;top:0;bottom:0;width:14%;
+  background:rgba(0,0,0,0.3);border-right:1px solid rgba(255,255,255,0.04);
+  padding:clamp(6px,0.8vw,12px);
+}
+.cell-dashboard .dash-logo{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.7vw,9px);
+  color:var(--sage);letter-spacing:0.08em;font-weight:500;
+  margin-bottom:clamp(8px,1.2vw,16px);padding-bottom:clamp(6px,0.8vw,10px);
+  border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.cell-dashboard .dash-nav-item{
+  display:flex;align-items:center;gap:6px;
+  padding:clamp(3px,0.4vw,6px) 0;margin-bottom:2px;
+}
+.cell-dashboard .dash-nav-icon{
+  width:clamp(6px,0.8vw,10px);height:clamp(6px,0.8vw,10px);
+  border-radius:2px;background:rgba(255,255,255,0.06);
+}
+.cell-dashboard .dash-nav-item.active .dash-nav-icon{
+  background:var(--sage);opacity:0.8;
+}
+.cell-dashboard .dash-nav-label{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.5vw,7px);
+  color:rgba(255,255,255,0.3);
+}
+.cell-dashboard .dash-nav-item.active .dash-nav-label{
+  color:rgba(255,255,255,0.7);
+}
+.cell-dashboard .dash-main{
+  position:absolute;left:14%;top:0;right:0;bottom:0;
+  padding:clamp(8px,1.2vw,16px);
+}
+.cell-dashboard .dash-topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:clamp(6px,1vw,12px);
+}
+.cell-dashboard .dash-page-title{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(9px,1.3vw,15px);
+  font-weight:500;color:rgba(255,255,255,0.85);
+}
+.cell-dashboard .dash-search{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);
+  border-radius:4px;padding:3px 8px;
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.5vw,7px);
+  color:rgba(255,255,255,0.2);width:25%;
+}
+.cell-dashboard .dash-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(4px,0.6vw,8px);
+  margin-bottom:clamp(6px,1vw,12px);
+}
+.cell-dashboard .stat-card{
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);
+  border-radius:6px;padding:clamp(5px,0.8vw,10px);
+}
+.cell-dashboard .stat-card .sc-label{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.45vw,6px);
+  color:rgba(255,255,255,0.3);letter-spacing:0.08em;text-transform:uppercase;
+  margin-bottom:3px;
+}
+.cell-dashboard .stat-card .sc-value{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(12px,1.8vw,22px);
+  font-weight:700;color:rgba(255,255,255,0.9);
+}
+.cell-dashboard .stat-card .sc-change{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.45vw,5px);
+  color:var(--sage);margin-top:2px;
+}
+.cell-dashboard .dash-content{
+  display:grid;grid-template-columns:1fr 1fr;gap:clamp(4px,0.6vw,8px);
+  height:55%;
+}
+.cell-dashboard .dash-chart{
+  background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);
+  border-radius:6px;padding:clamp(5px,0.8vw,10px);
+  position:relative;overflow:hidden;
+}
+.cell-dashboard .chart-title{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.5vw,7px);
+  color:rgba(255,255,255,0.4);letter-spacing:0.06em;margin-bottom:clamp(4px,0.6vw,8px);
+}
+.cell-dashboard .chart-bars{
+  display:flex;align-items:flex-end;gap:3px;height:70%;
+}
+.cell-dashboard .chart-bar{
+  flex:1;border-radius:2px 2px 0 0;
+  background:linear-gradient(180deg,var(--sage),rgba(143,174,126,0.4));
+  min-height:4px;
+}
+.cell-dashboard .chart-bar:nth-child(even){
+  background:linear-gradient(180deg,rgba(143,174,126,0.5),rgba(143,174,126,0.2));
+}
+.cell-dashboard .dash-table{
+  background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);
+  border-radius:6px;padding:clamp(5px,0.8vw,10px);overflow:hidden;
+}
+.cell-dashboard .table-row{
+  display:flex;align-items:center;gap:6px;
+  padding:clamp(3px,0.4vw,5px) 0;
+  border-bottom:1px solid rgba(255,255,255,0.02);
+}
+.cell-dashboard .table-row:last-child{border-bottom:none}
+.cell-dashboard .tr-dot{
+  width:clamp(4px,0.6vw,7px);height:clamp(4px,0.6vw,7px);
+  border-radius:50%;flex-shrink:0;
+}
+.cell-dashboard .tr-text{
+  flex:1;height:2px;border-radius:1px;background:rgba(255,255,255,0.06);
+}
+.cell-dashboard .tr-status{
+  font-family:'DM Mono',monospace;font-size:clamp(3px,0.4vw,5px);
+  padding:1px 4px;border-radius:2px;
+  color:rgba(255,255,255,0.5);background:rgba(255,255,255,0.04);
+}
+.cell-dashboard .floating-tool{
+  position:absolute;z-index:4;pointer-events:none;
+  opacity:0.15;
+}
+.cell-dashboard .ft-wrench{
+  top:15%;right:3%;width:clamp(20px,3vw,35px);
+  transform:rotate(30deg);
+}
+.cell-dashboard .ft-cal{
+  bottom:12%;left:2%;width:clamp(18px,2.5vw,28px);
+  transform:rotate(-15deg);
+}
+.cell-dashboard .ecosystem-line{
+  position:absolute;z-index:3;pointer-events:none;opacity:0.06;
+}
+.cell-dashboard .ecosystem-line svg{width:100%;height:100%}
+
+/* ===== 06 — INVENTORY ===== */
+.cell-inventory{
+  background:linear-gradient(180deg,#D8CFC0,#CEC4B2,#D4CABC);
+}
+.cell-inventory .toolbox{
+  position:absolute;inset:8%;
+  background:linear-gradient(180deg,#6B5A48,#5A4A38);
+  border-radius:6px;box-shadow:var(--shadow-xl);
+  padding:clamp(8px,1.2vw,14px);
+  border:2px solid #7A6850;
+}
+.cell-inventory .toolbox-handle{
+  position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+  width:30%;height:10px;background:linear-gradient(180deg,#8A7860,#6B5A48);
+  border-radius:8px 8px 0 0;
+  box-shadow:0 -2px 4px rgba(0,0,0,0.1);
+}
+.cell-inventory .tb-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);
+  gap:clamp(4px,0.6vw,8px);height:100%;
+}
+.cell-inventory .compartment{
+  background:linear-gradient(180deg,#4A3A2A,#3A2A1A);
+  border-radius:4px;padding:clamp(4px,0.6vw,8px);
+  border:1px solid #5A4A38;position:relative;
+  overflow:hidden;
+}
+.cell-inventory .compartment .comp-part{
+  position:absolute;
+}
+.cell-inventory .compartment .screw{
+  width:clamp(8px,1.2vw,14px);height:clamp(8px,1.2vw,14px);
+  border-radius:50%;background:linear-gradient(135deg,#C0C0C0,#909090);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,0.3),0 1px 2px rgba(0,0,0,0.2);
+}
+.cell-inventory .compartment .screw::after{
+  content:'';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:60%;height:1px;background:rgba(0,0,0,0.3);
+}
+.cell-inventory .compartment .fitting{
+  width:clamp(10px,1.4vw,18px);height:clamp(6px,0.8vw,12px);
+  border-radius:2px;
+  background:linear-gradient(180deg,#D4AF37,#B89530);
+  box-shadow:0 1px 3px rgba(0,0,0,0.3);
+}
+.cell-inventory .compartment .nut{
+  width:clamp(10px,1.2vw,16px);height:clamp(10px,1.2vw,16px);
+  background:linear-gradient(135deg,#A0A0A0,#707070);
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+}
+.cell-inventory .compartment .washer{
+  width:clamp(10px,1.2vw,16px);height:clamp(10px,1.2vw,16px);
+  border-radius:50%;border:2px solid #B0B0B0;background:transparent;
+}
+.cell-inventory .compartment .wire{
+  width:clamp(20px,2.5vw,32px);height:clamp(20px,2.5vw,32px);
+  border-radius:50%;border:3px solid #D4AF37;
+  background:transparent;position:relative;
+}
+.cell-inventory .compartment .cap{
+  width:clamp(8px,1vw,14px);height:clamp(12px,1.5vw,20px);
+  background:linear-gradient(180deg,#E84040,#C03030);
+  border-radius:3px 3px 1px 1px;
+}
+.cell-inventory .compartment .tape{
+  width:clamp(16px,2vw,24px);height:clamp(8px,1vw,14px);
+  background:linear-gradient(180deg,#3060B0,#204890);
+  border-radius:2px;
+}
+.cell-inventory .comp-label{
+  position:absolute;bottom:4px;left:4px;right:4px;
+  font-family:'DM Mono',monospace;font-size:clamp(3px,0.4vw,5px);
+  color:rgba(255,255,255,0.2);letter-spacing:0.06em;
+  text-transform:uppercase;
+}
+.cell-inventory .barcode{
+  position:absolute;bottom:10%;right:8%;z-index:10;
+  background:white;padding:clamp(4px,0.6vw,8px);
+  border-radius:3px;box-shadow:var(--shadow-md);
+  transform:rotate(2deg);
+}
+.cell-inventory .barcode-lines{
+  display:flex;gap:1px;height:clamp(16px,2.4vw,28px);
+}
+.cell-inventory .barcode-lines span{
+  width:1px;background:var(--ink);display:block;
+}
+.cell-inventory .barcode-lines span:nth-child(even){width:2px}
+.cell-inventory .barcode-lines span:nth-child(3n){opacity:0.4}
+.cell-inventory .barcode-text{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.5vw,6px);
+  color:var(--ink);text-align:center;margin-top:3px;letter-spacing:0.15em;
+}
+.cell-inventory .stock-label{
+  position:absolute;top:10%;right:6%;z-index:10;
+  background:var(--paper);padding:clamp(6px,0.8vw,10px);
+  border-radius:4px;box-shadow:var(--shadow-md);
+  transform:rotate(-1deg);
+}
+.cell-inventory .stock-label .sl-title{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,7px);
+  letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:4px;
+}
+.cell-inventory .stock-bar{
+  height:clamp(4px,0.6vw,8px);border-radius:4px;
+  background:rgba(0,0,0,0.04);overflow:hidden;margin-bottom:3px;
+}
+.cell-inventory .stock-bar-fill{
+  height:100%;border-radius:4px;background:var(--sage);
+}
+.cell-inventory .stock-label .sl-count{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.5vw,6px);
+  color:var(--charcoal-light);
+}
+
+/* ===== 07 — MOBILE APP ===== */
+.cell-mobile{
+  background:linear-gradient(160deg,#2a3530,#1a2520,#2a3530);
+  position:relative;
+}
+.cell-mobile .field-gradient{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 30% 80%,rgba(143,174,126,0.08) 0%,transparent 50%),
+    radial-gradient(ellipse at 70% 20%,rgba(100,130,100,0.05) 0%,transparent 40%);
+  pointer-events:none;
+}
+.cell-mobile .mobile-phone{
+  position:absolute;top:8%;left:50%;transform:translateX(-50%);
+  width:clamp(100px,16vw,180px);z-index:10;
+}
+.cell-mobile .mp-body{
+  background:#1a1a1a;border-radius:clamp(12px,1.5vw,20px);
+  padding:clamp(5px,0.7vw,10px);
+  box-shadow:0 8px 24px rgba(0,0,0,0.4),0 24px 64px rgba(0,0,0,0.3);
+  border:1px solid rgba(255,255,255,0.06);
+}
+.cell-mobile .mp-notch{
+  width:30%;height:clamp(6px,0.8vw,10px);background:#1a1a1a;
+  border-radius:0 0 8px 8px;margin:-1px auto 0;position:relative;z-index:5;
+}
+.cell-mobile .mp-screen{
+  background:var(--warm-white);border-radius:clamp(8px,1vw,14px);
+  overflow:hidden;aspect-ratio:9/17;
+}
+.cell-mobile .mp-header{
+  background:var(--forest);padding:clamp(6px,0.8vw,12px);
+  color:white;
+}
+.cell-mobile .mp-header .mph-title{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(7px,1vw,12px);
+  font-weight:600;
+}
+.cell-mobile .mp-header .mph-sub{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.4vw,5px);
+  opacity:0.6;letter-spacing:0.06em;margin-top:2px;
+}
+.cell-mobile .mp-body-content{padding:clamp(4px,0.6vw,10px)}
+.cell-mobile .mp-wo{
+  background:white;border-radius:4px;
+  padding:clamp(4px,0.5vw,8px);margin-bottom:clamp(3px,0.4vw,6px);
+  box-shadow:0 1px 2px rgba(0,0,0,0.04);
+  border-left:2px solid var(--sage);
+}
+.cell-mobile .mp-wo .mpwo-title{
+  font-family:'Source Serif 4',serif;font-size:clamp(5px,0.6vw,8px);
+  color:var(--ink);font-weight:500;margin-bottom:2px;
+}
+.cell-mobile .mp-wo .mpwo-detail{
+  font-family:'DM Mono',monospace;font-size:clamp(3px,0.35vw,5px);
+  color:var(--muted);
+}
+.cell-mobile .mp-wo .mpwo-status{
+  display:inline-block;padding:1px 4px;border-radius:2px;
+  font-family:'DM Mono',monospace;font-size:clamp(3px,0.3vw,4px);
+  background:rgba(143,174,126,0.15);color:var(--forest);
+  margin-top:3px;
+}
+.cell-mobile .mp-checklist{
+  padding:clamp(4px,0.5vw,8px);
+}
+.cell-mobile .mp-check{
+  display:flex;align-items:center;gap:4px;margin-bottom:3px;
+}
+.cell-mobile .mp-check-box{
+  width:clamp(6px,0.8vw,10px);height:clamp(6px,0.8vw,10px);
+  border-radius:2px;border:1.5px solid var(--sage);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.cell-mobile .mp-check-box.done{
+  background:var(--sage);
+}
+.cell-mobile .mp-check-box.done::after{
+  content:'✓';font-size:clamp(3px,0.4vw,5px);color:white;
+}
+.cell-mobile .mp-check-text{
+  font-family:'DM Mono',monospace;font-size:clamp(3px,0.4vw,5px);
+  color:var(--charcoal-light);
+}
+.cell-mobile .mp-photo-btn{
+  margin:clamp(3px,0.4vw,6px) 0;
+  background:var(--sage);border-radius:4px;
+  padding:clamp(3px,0.4vw,6px);
+  text-align:center;
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.45vw,6px);
+  color:white;letter-spacing:0.04em;
+}
+.cell-mobile .gps-map{
+  position:absolute;bottom:8%;left:6%;width:38%;z-index:8;
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.06);
+  border-radius:8px;padding:clamp(8px,1.2vw,14px);
+  backdrop-filter:blur(4px);
+}
+.cell-mobile .gps-map .gm-title{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,7px);
+  color:rgba(255,255,255,0.5);letter-spacing:0.08em;
+  text-transform:uppercase;margin-bottom:8px;
+}
+.cell-mobile .gps-map .gm-visual{
+  height:clamp(40px,6vw,80px);position:relative;
+  background:rgba(255,255,255,0.03);border-radius:4px;overflow:hidden;
+}
+.cell-mobile .gps-map .gm-route{
+  position:absolute;top:30%;left:10%;width:80%;height:1px;
+}
+.cell-mobile .gps-map .gm-route svg{width:100%;height:100%}
+.cell-mobile .gps-map .gm-pin{
+  position:absolute;width:clamp(6px,0.8vw,10px);height:clamp(6px,0.8vw,10px);
+}
+.cell-mobile .gps-map .gm-pin-start{
+  top:25%;left:10%;background:var(--sage);border-radius:50%;
+}
+.cell-mobile .gps-map .gm-pin-end{
+  top:55%;right:12%;background:#E84040;border-radius:50%;
+}
+.cell-mobile .gps-map .gm-stops{
+  display:flex;gap:4px;margin-top:6px;
+}
+.cell-mobile .gps-map .gm-stop{
+  flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,0.06);
+}
+.cell-mobile .gps-map .gm-stop.active{background:var(--sage);opacity:0.6}
+.cell-mobile .field-badge{
+  position:absolute;bottom:8%;right:6%;z-index:8;
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.06);
+  border-radius:8px;padding:clamp(8px,1.2vw,14px);
+  text-align:center;backdrop-filter:blur(4px);
+}
+.cell-mobile .field-badge .fb-icon{
+  width:clamp(16px,2.4vw,28px);height:clamp(16px,2.4vw,28px);
+  border-radius:50%;background:var(--sage);opacity:0.6;
+  margin:0 auto 6px;display:flex;align-items:center;justify-content:center;
+}
+.cell-mobile .field-badge .fb-text{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,7px);
+  color:rgba(255,255,255,0.4);letter-spacing:0.04em;
+}
+.cell-mobile .field-badge .fb-num{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(12px,1.8vw,20px);
+  font-weight:700;color:rgba(255,255,255,0.8);
+}
+
+/* ===== 08 — TESTIMONIALS ===== */
+.cell-testimonials{
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(0,0,0,0.012) 60px,rgba(0,0,0,0.012) 61px),
+    repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(0,0,0,0.012) 60px,rgba(0,0,0,0.012) 61px),
+    linear-gradient(180deg,#F0EAE0,#E8E2D8);
+}
+.cell-testimonials .polaroid{
+  position:absolute;background:white;
+  padding:clamp(4px,0.6vw,8px) clamp(4px,0.6vw,8px) clamp(12px,1.8vw,24px);
+  box-shadow:var(--shadow-lg);z-index:5;
+}
+.cell-testimonials .polaroid .p-img{
+  width:100%;aspect-ratio:4/3;border-radius:1px;margin-bottom:clamp(4px,0.6vw,8px);
+}
+.cell-testimonials .polaroid .p-name{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(7px,0.9vw,12px);
+  font-weight:600;color:var(--ink);
+}
+.cell-testimonials .polaroid .p-role{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.45vw,6px);
+  color:var(--muted);letter-spacing:0.04em;
+}
+.cell-testimonials .polaroid .p-stars{
+  margin-top:4px;display:flex;gap:2px;
+}
+.cell-testimonials .polaroid .p-star{
+  color:var(--sage);font-size:clamp(6px,0.8vw,10px);
+}
+.cell-testimonials .pol-1{
+  top:8%;left:6%;width:28%;transform:rotate(-3deg);
+  z-index:6;
+}
+.cell-testimonials .pol-1 .p-img{
+  background:linear-gradient(135deg,var(--sage-light),var(--sage-pale));
+}
+.cell-testimonials .pol-2{
+  top:5%;left:36%;width:26%;transform:rotate(1.5deg);
+  z-index:7;
+}
+.cell-testimonials .pol-2 .p-img{
+  background:linear-gradient(135deg,#B8C8D8,#A0B0C0);
+}
+.cell-testimonials .pol-3{
+  top:10%;right:5%;width:27%;transform:rotate(-1deg);
+  z-index:5;
+}
+.cell-testimonials .pol-3 .p-img{
+  background:linear-gradient(135deg,#D8C8B0,#C4B498);
+}
+.cell-testimonials .polaroid .p-quote{
+  font-family:'Source Serif 4',serif;font-size:clamp(5px,0.6vw,8px);
+  color:var(--ink-light);line-height:1.4;font-style:italic;
+  margin-top:4px;
+}
+.cell-testimonials .thank-you{
+  position:absolute;z-index:8;
+  background:var(--paper-aged);
+  padding:clamp(8px,1.2vw,14px);
+  box-shadow:var(--shadow-md);border-radius:2px;
+}
+.cell-testimonials .ty-1{
+  bottom:10%;left:8%;width:30%;transform:rotate(2deg);
+  border-left:2px solid var(--sage);
+}
+.cell-testimonials .ty-1 .ty-text{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(8px,1.1vw,13px);
+  font-style:italic;color:var(--ink-light);line-height:1.3;
+  margin-bottom:6px;
+}
+.cell-testimonials .ty-1 .ty-from{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,7px);
+  color:var(--muted);
+}
+.cell-testimonials .award{
+  position:absolute;z-index:9;
+  width:clamp(48px,7vw,80px);height:clamp(48px,7vw,80px);
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--sage-pale),#E8F0E4);
+  border:2px solid var(--sage-light);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-md);
+}
+.cell-testimonials .award-1{
+  bottom:8%;right:10%;transform:rotate(-5deg);
+}
+.cell-testimonials .award .aw-icon{
+  font-size:clamp(10px,1.6vw,22px);margin-bottom:2px;
+}
+.cell-testimonials .award .aw-text{
+  font-family:'DM Mono',monospace;font-size:clamp(3px,0.4vw,5px);
+  color:var(--forest);letter-spacing:0.08em;text-transform:uppercase;
+  text-align:center;line-height:1.2;
+}
+.cell-testimonials .review-strip{
+  position:absolute;bottom:32%;right:5%;z-index:7;
+  background:var(--paper);padding:clamp(6px,0.8vw,10px);
+  border-radius:4px;box-shadow:var(--shadow-md);
+  transform:rotate(-1deg);
+  display:flex;align-items:center;gap:8px;
+}
+.cell-testimonials .review-strip .rs-stars{
+  display:flex;gap:1px;
+}
+.cell-testimonials .review-strip .rs-star{
+  color:#D4AF37;font-size:clamp(7px,1vw,12px);
+}
+.cell-testimonials .review-strip .rs-text{
+  font-family:'DM Mono',monospace;font-size:clamp(5px,0.6vw,7px);
+  color:var(--charcoal-light);
+}
+.cell-testimonials .review-strip .rs-num{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(10px,1.4vw,16px);
+  font-weight:700;color:var(--ink);
+}
+.cell-testimonials .thumbtack{
+  position:absolute;width:clamp(8px,1vw,12px);height:clamp(8px,1vw,12px);
+  border-radius:50%;z-index:15;
+  box-shadow:0 2px 4px rgba(0,0,0,0.15);
+}
+.cell-testimonials .thumbtack::after{
+  content:'';position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);
+  width:2px;height:2px;background:inherit;border-radius:0 0 1px 1px;opacity:0.5;
+}
+.cell-testimonials .tt-1{top:6%;left:14%;background:#D45050}
+.cell-testimonials .tt-2{top:3%;left:44%;background:#5080D4}
+.cell-testimonials .tt-3{top:8%;right:12%;background:var(--sage)}
+
+/* ===== 09 — CTA SECTION ===== */
+.cell-cta{
+  background:linear-gradient(160deg,#1a2a18,#0e1a0c,#1a2a18);
+  position:relative;overflow:hidden;
+}
+.cell-cta .nature-glow{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 50% 80%,rgba(143,174,126,0.12) 0%,transparent 50%),
+    radial-gradient(ellipse at 30% 30%,rgba(100,150,100,0.06) 0%,transparent 40%),
+    radial-gradient(ellipse at 80% 60%,rgba(143,174,126,0.05) 0%,transparent 35%);
+  pointer-events:none;
+}
+.cell-cta .tree{
+  position:absolute;bottom:0;z-index:3;pointer-events:none;
+}
+.cell-cta .tree-1{
+  left:5%;width:clamp(40px,6vw,80px);
+}
+.cell-cta .tree-2{
+  right:8%;width:clamp(30px,4.5vw,60px);opacity:0.5;
+}
+.cell-cta .tree svg{width:100%;height:auto}
+.cell-cta .sunlight{
+  position:absolute;top:0;left:30%;width:40%;height:60%;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,248,200,0.08) 0%,transparent 70%);
+  pointer-events:none;z-index:2;
+}
+.cell-cta .cta-content{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);
+  text-align:center;z-index:10;width:70%;
+}
+.cell-cta .cta-content .cta-icon{
+  width:clamp(28px,4vw,48px);height:clamp(28px,4vw,48px);
+  border-radius:50%;background:rgba(143,174,126,0.15);
+  border:1px solid rgba(143,174,126,0.2);
+  margin:0 auto clamp(8px,1.2vw,16px);
+  display:flex;align-items:center;justify-content:center;
+}
+.cell-cta .cta-content .cta-icon svg{width:50%;height:50%}
+.cell-cta .cta-content h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(14px,2.2vw,26px);font-weight:300;
+  color:var(--warm-white);line-height:1.15;
+  letter-spacing:-0.02em;margin-bottom:clamp(6px,0.8vw,12px);
+}
+.cell-cta .cta-content h2 em{font-style:italic;font-weight:500;color:var(--sage-light)}
+.cell-cta .cta-content .cta-sub{
+  font-family:'Source Serif 4',serif;
+  font-size:clamp(6px,0.8vw,10px);color:rgba(255,255,255,0.35);
+  line-height:1.5;margin-bottom:clamp(10px,1.5vw,20px);
+}
+.cell-cta .cta-btn{
+  display:inline-block;
+  padding:clamp(6px,1vw,12px) clamp(16px,2.5vw,32px);
+  background:var(--sage);border-radius:4px;
+  font-family:'DM Mono',monospace;
+  font-size:clamp(6px,0.8vw,10px);letter-spacing:0.1em;
+  text-transform:uppercase;color:white;font-weight:500;
+  box-shadow:0 4px 16px rgba(143,174,126,0.3);
+  transition:all 0.3s ease;
+}
+.cell-cta .cta-btn:hover{
+  background:var(--sage-light);box-shadow:0 6px 24px rgba(143,174,126,0.4);
+  transform:translateY(-1px);
+}
+.cell-cta .cta-note{
+  font-family:'DM Mono',monospace;
+  font-size:clamp(4px,0.5vw,6px);
+  color:rgba(255,255,255,0.2);margin-top:clamp(6px,0.8vw,12px);
+  letter-spacing:0.04em;
+}
+.cell-cta .growth-metric{
+  position:absolute;z-index:8;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:6px;padding:clamp(6px,0.8vw,12px);
+  backdrop-filter:blur(4px);
+}
+.cell-cta .gm-1{
+  bottom:15%;left:8%;
+}
+.cell-cta .gm-2{
+  bottom:15%;right:8%;
+}
+.cell-cta .growth-metric .gm-label{
+  font-family:'DM Mono',monospace;font-size:clamp(4px,0.5vw,6px);
+  color:rgba(255,255,255,0.3);letter-spacing:0.08em;
+  text-transform:uppercase;margin-bottom:2px;
+}
+.cell-cta .growth-metric .gm-val{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(10px,1.4vw,18px);
+  font-weight:700;color:var(--sage-light);
+}
+.cell-cta .growth-metric .gm-change{
+  font-family:'DM Mono',monospace;font-size:clamp(3px,0.4vw,5px);
+  color:rgba(143,174,126,0.5);
+}
+.cell-cta .fireflies{
+  position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;
+}
+.cell-cta .firefly{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:var(--sage-light);opacity:0;
+  animation:firefly 6s ease-in-out infinite;
+}
+.cell-cta .firefly:nth-child(1){left:20%;top:40%;animation-delay:0s}
+.cell-cta .firefly:nth-child(2){left:60%;top:30%;animation-delay:1.5s}
+.cell-cta .firefly:nth-child(3){left:40%;top:60%;animation-delay:3s}
+.cell-cta .firefly:nth-child(4){left:75%;top:50%;animation-delay:4.5s}
+.cell-cta .firefly:nth-child(5){left:15%;top:55%;animation-delay:2s}
+
+/* ===== ANIMATIONS ===== */
+@keyframes firefly{
+  0%,100%{opacity:0;transform:translateY(0)}
+  20%{opacity:0.4}
+  50%{opacity:0.6;transform:translateY(-15px)}
+  80%{opacity:0.3}
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.cell{animation:fadeIn 0.8s ease forwards;opacity:0}
+.cell:nth-child(1){animation-delay:0.05s}
+.cell:nth-child(2){animation-delay:0.12s}
+.cell:nth-child(3){animation-delay:0.19s}
+.cell:nth-child(4){animation-delay:0.26s}
+.cell:nth-child(5){animation-delay:0.33s}
+.cell:nth-child(6){animation-delay:0.40s}
+.cell:nth-child(7){animation-delay:0.47s}
+.cell:nth-child(8){animation-delay:0.54s}
+.cell:nth-child(9){animation-delay:0.61s}
+@keyframes gentleFloat{
+  0%,100%{transform:translate(-50%,-55%)}
+  50%{transform:translate(-50%,-57%)}
+}
+.cell-cta .cta-content{animation:gentleFloat 8s ease-in-out infinite}
+
+/* ===== FOOTER ===== */
+.board-footer{
+  text-align:center;padding:40px 0 20px;
+  border-top:1px solid rgba(255,255,255,0.04);margin-top:32px;
+}
+.board-footer p{
+  font-family:'DM Mono',monospace;font-size:10px;
+  color:rgba(255,255,255,0.15);letter-spacing:0.1em;
+}
+.board-footer .bf-row{
+  display:flex;justify-content:center;gap:24px;margin-top:8px;
+}
+.board-footer .bf-tag{
+  font-family:'DM Mono',monospace;font-size:9px;
+  color:rgba(255,255,255,0.1);letter-spacing:0.06em;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1100px){
+  .grid{grid-template-columns:1fr;gap:12px}
+  .cell{aspect-ratio:16/10}
+  .board{padding:20px 16px 60px}
+}
+@media(min-width:1101px) and (max-width:1400px){
+  .grid{gap:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="board">
+
+  <!-- ===== HEADER ===== -->
+  <header class="board-header">
+    <div class="eyebrow">Premium SaaS Concept Board · Field Service Management</div>
+    <h1>Service<em>OS</em></h1>
+    <div class="subtitle">Nine cinematic sections · Handcrafted design direction · Award-winning product storytelling</div>
+  </header>
+
+  <!-- ===== 3×3 GRID ===== -->
+  <div class="grid">
+
+    <!-- ==================== 01 — HERO ==================== -->
+    <section class="cell cell-hero">
+      <span class="cell-label">01 — Hero</span>
+
+      <!-- Sunlight beam -->
+      <div class="sunbeam"></div>
+
+      <!-- Plant SVG top-right -->
+      <div class="plant plant-1">
+        <svg viewBox="0 0 200 160" fill="none">
+          <path d="M160,140 Q140,80 100,60 Q60,40 20,50 Q60,30 100,20 Q140,10 180,40 Q160,20 130,30 Q100,40 80,70 Q60,100 70,140" fill="#5B8C5A" opacity="0.5"/>
+          <path d="M170,150 Q150,100 120,80 Q90,60 50,65 Q90,50 120,35 Q150,20 185,55 Q165,30 140,40 Q110,55 95,85 Q80,115 90,150" fill="#4A7A49" opacity="0.6"/>
+          <path d="M180,155 Q160,110 135,95 Q110,80 80,88 Q110,70 135,55 Q160,40 190,70" fill="#6B9E6A" opacity="0.4"/>
+          <path d="M160,140 Q120,80 100,60" stroke="#3A6A39" stroke-width="0.8" fill="none" opacity="0.3"/>
+          <path d="M170,150 Q130,90 120,80" stroke="#3A6A39" stroke-width="0.6" fill="none" opacity="0.2"/>
+        </svg>
+      </div>
+
+      <!-- Plant SVG bottom-left -->
+      <div class="plant plant-2">
+        <svg viewBox="0 0 140 120" fill="none">
+          <path d="M110,110 Q95,70 70,55 Q45,40 15,48 Q45,30 70,20 Q95,10 120,35" fill="#6B9E6A" opacity="0.35"/>
+          <path d="M120,115 Q105,80 85,68 Q65,56 40,62 Q65,48 85,38 Q105,28 125,50" fill="#5B8C5A" opacity="0.3"/>
+        </svg>
+      </div>
+
+      <!-- Blueprint paper -->
+      <div class="paper blueprint" style="width:38%;height:48%;top:10%;left:4%;transform:rotate(-2deg);z-index:5;
+        background:repeating-linear-gradient(0deg,transparent,transparent 10px,rgba(100,140,180,0.06) 10px,rgba(100,140,180,0.06) 11px),
+        repeating-linear-gradient(90deg,transparent,transparent 10px,rgba(100,140,180,0.06) 10px,rgba(100,140,180,0.06) 11px),
+        var(--paper);">
+        <div style="position:absolute;top:10px;left:10px;right:10px;height:1px;background:rgba(100,140,180,0.15)"></div>
+        <div style="position:absolute;top:14px;left:10px;width:40%;height:2px;background:rgba(100,140,180,0.12);border-radius:1px"></div>
+        <div style="position:absolute;top:22px;left:10px;width:70%;height:1px;background:rgba(100,140,180,0.08)"></div>
+        <div style="position:absolute;top:28px;left:10px;width:55%;height:1px;background:rgba(100,140,180,0.08)"></div>
+        <div style="position:absolute;top:36px;left:10px;width:30%;height:2px;background:rgba(100,140,180,0.1);border-radius:1px"></div>
+        <div style="position:absolute;top:10px;right:10px;width:25%;height:60%;border:1px solid rgba(100,140,180,0.08);border-radius:2px"></div>
+        <div style="position:absolute;top:50px;left:10px;right:10px;height:40%;border:1px dashed rgba(100,140,180,0.06);border-radius:2px"></div>
+      </div>
+
+      <!-- Work order card -->
+      <div class="paper work-order" style="width:30%;top:18%;right:18%;padding:12px 10px 10px;transform:rotate(1.5deg);z-index:7;background:linear-gradient(180deg,#FFF9EE,#FEF5E4);border-left:3px solid var(--sage);">
+        <div style="font-family:'DM Mono',monospace;font-size:6px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Work Order #1847</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:11px;font-weight:600;color:var(--ink);margin-bottom:5px;line-height:1.2">HVAC System<br>Maintenance</div>
+        <div class="txt-line md"></div>
+        <div class="txt-line"></div>
+        <div style="margin-top:6px">
+          <span class="badge" style="background:rgba(143,174,126,0.15);color:var(--forest)">Priority</span>
+          <span class="badge" style="background:rgba(0,0,0,0.04);color:var(--muted);margin-left:3px">Est. 2hrs</span>
+        </div>
+      </div>
+
+      <!-- Customer note card -->
+      <div class="paper customer-note" style="width:24%;padding:10px;bottom:18%;right:6%;transform:rotate(3deg);z-index:8">
+        <div style="width:14px;height:14px;border-radius:50%;background:var(--sage-light);margin-bottom:6px;opacity:0.6"></div>
+        <div class="txt-line md"></div>
+        <div class="txt-line"></div>
+        <div class="txt-line short"></div>
+        <div style="margin-top:6px;font-family:'DM Mono',monospace;font-size:5px;color:var(--muted-light)">— Sarah M.</div>
+      </div>
+
+      <!-- Phone mockup -->
+      <div class="phone" style="bottom:6%;left:6%;width:18%;transform:rotate(-4deg);z-index:12">
+        <div style="background:#1a1a1a;border-radius:10px;padding:4px;box-shadow:0 4px 12px rgba(0,0,0,0.2),0 16px 40px rgba(0,0,0,0.15);aspect-ratio:9/18">
+          <div style="background:linear-gradient(180deg,#f8f8f8,#f0f0f0);border-radius:7px;height:100%;padding:10% 8%;overflow:hidden">
+            <div style="width:40%;height:3px;background:rgba(0,0,0,0.06);border-radius:2px;margin:0 auto 8%"></div>
+            <div style="font-family:'DM Mono',monospace;font-size:4px;color:var(--ink);letter-spacing:0.08em;margin-bottom:6%;font-weight:500">TODAY'S JOBS</div>
+            <div style="background:white;border-radius:3px;padding:6%;margin-bottom:5%;box-shadow:0 1px 2px rgba(0,0,0,0.04);position:relative">
+              <div style="height:2px;width:70%;background:rgba(0,0,0,0.12);border-radius:1px;margin-bottom:3px"></div>
+              <div style="height:1.5px;width:45%;background:rgba(0,0,0,0.05);border-radius:1px"></div>
+              <div style="width:3px;height:3px;border-radius:50%;background:var(--sage);position:absolute;right:8%;top:30%"></div>
+            </div>
+            <div style="background:white;border-radius:3px;padding:6%;margin-bottom:5%;box-shadow:0 1px 2px rgba(0,0,0,0.04);position:relative">
+              <div style="height:2px;width:60%;background:rgba(0,0,0,0.1);border-radius:1px;margin-bottom:3px"></div>
+              <div style="height:1.5px;width:50%;background:rgba(0,0,0,0.04);border-radius:1px"></div>
+              <div style="width:3px;height:3px;border-radius:50%;background:#4A7B8A;position:absolute;right:8%;top:30%"></div>
+            </div>
+            <div style="background:white;border-radius:3px;padding:6%;box-shadow:0 1px 2px rgba(0,0,0,0.04);position:relative">
+              <div style="height:2px;width:65%;background:rgba(0,0,0,0.1);border-radius:1px;margin-bottom:3px"></div>
+              <div style="height:1.5px;width:40%;background:rgba(0,0,0,0.04);border-radius:1px"></div>
+              <div style="width:3px;height:3px;border-radius:50%;background:#8B6B4A;position:absolute;right:8%;top:30%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pen -->
+      <div style="position:absolute;bottom:32%;left:38%;width:2px;height:28px;background:linear-gradient(180deg,#2a2a2a,#1a1a1a);border-radius:1px 1px 0 0;transform:rotate(25deg);box-shadow:0 1px 3px rgba(0,0,0,0.15);z-index:6">
+        <div style="position:absolute;bottom:-4px;left:-1px;width:4px;height:4px;background:var(--sage);border-radius:0 0 1px 1px"></div>
+      </div>
+
+      <!-- Key -->
+      <div style="position:absolute;bottom:44%;left:33%;z-index:6;transform:rotate(-15deg)">
+        <div style="width:10px;height:7px;border:1.5px solid #B8A080;border-radius:1px"></div>
+        <div style="position:absolute;right:-7px;top:50%;transform:translateY(-50%);width:6px;height:1.5px;background:#B8A080"></div>
+        <div style="position:absolute;right:-12px;top:40%;width:3px;height:2px;background:#B8A080;border-radius:0 1px 1px 0"></div>
+      </div>
+
+      <!-- Headline overlay -->
+      <div class="hero-text">
+        <h2>Run your<br>service business<br><em>effortlessly.</em></h2>
+        <p class="tagline">Scheduling · Invoicing · Customers · Growth<br>One platform built for field service teams.</p>
+      </div>
+    </section>
+
+    <!-- ==================== 02 — SCHEDULING ==================== -->
+    <section class="cell cell-scheduling">
+      <span class="cell-label">02 — Scheduling</span>
+
+      <!-- Board frame -->
+      <div class="board-frame"></div>
+
+      <!-- Calendar header -->
+      <div class="cal-header">
+        <div class="ch-month">June 2026</div>
+        <div class="ch-days">
+          <div class="ch-day">M</div><div class="ch-day">T</div><div class="ch-day active">W</div>
+          <div class="ch-day">T</div><div class="ch-day">F</div>
+        </div>
+      </div>
+
+      <!-- Push pins -->
+      <div class="pin pin-1"></div>
+      <div class="pin pin-2"></div>
+      <div class="pin pin-3"></div>
+      <div class="pin pin-4"></div>
+      <div class="pin pin-5"></div>
+
+      <!-- Job cards -->
+      <div class="job-card jc-1">
+        <div class="jc-time">08:30 AM</div>
+        <div class="jc-name">Johnson Residence</div>
+        <div class="jc-type">Electrical · Panel Upgrade</div>
+      </div>
+      <div class="job-card jc-2">
+        <div class="jc-time">10:00 AM</div>
+        <div class="jc-name">Rivera Plumbing</div>
+        <div class="jc-type">Plumbing · Emergency Fix</div>
+      </div>
+      <div class="job-card jc-3">
+        <div class="jc-time">01:15 PM</div>
+        <div class="jc-name">Oak Park HVAC</div>
+        <div class="jc-type">HVAC · Seasonal Check</div>
+      </div>
+      <div class="job-card jc-4">
+        <div class="jc-time">03:00 PM</div>
+        <div class="jc-name">Downtown Office</div>
+        <div class="jc-type">Cleaning · Deep Clean</div>
+      </div>
+      <div class="job-card jc-5">
+        <div class="jc-time">04:30 PM</div>
+        <div class="jc-name">Martinez Home</div>
+        <div class="jc-type">Contractor · Deck Repair</div>
+      </div>
+
+      <!-- Route line SVG -->
+      <div class="route-line" style="position:absolute;top:35%;left:15%;width:70%;height:15%;z-index:3;opacity:0.2">
+        <svg viewBox="0 0 400 60" fill="none">
+          <path d="M0,30 Q50,10 100,25 Q150,40 200,20 Q250,0 300,30 Q350,50 400,25" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+          <circle cx="0" cy="30" r="4" fill="rgba(143,174,126,0.6)"/>
+          <circle cx="100" cy="25" r="3" fill="rgba(143,174,126,0.4)"/>
+          <circle cx="200" cy="20" r="3" fill="rgba(143,174,126,0.4)"/>
+          <circle cx="300" cy="30" r="3" fill="rgba(143,174,126,0.4)"/>
+          <circle cx="400" cy="25" r="4" fill="rgba(143,174,126,0.6)"/>
+        </svg>
+      </div>
+
+      <!-- Timeline strip -->
+      <div class="timeline-strip">
+        <div class="ts-bar filled"></div>
+        <div class="ts-bar filled"></div>
+        <div class="ts-bar filled"></div>
+        <div class="ts-bar filled"></div>
+        <div class="ts-bar"></div>
+        <div class="ts-bar"></div>
+        <div class="ts-bar"></div>
+        <div class="ts-bar"></div>
+        <div class="ts-bar"></div>
+        <div class="ts-bar"></div>
+        <div class="ts-bar"></div>
+        <div class="ts-bar"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 03 — CUSTOMER MANAGEMENT ==================== -->
+    <section class="cell cell-customers">
+      <span class="cell-label">03 — Customers</span>
+
+      <!-- Folder 1 -->
+      <div class="folder folder-1">
+        <div class="folder-tab"></div>
+        <div class="folder-body">
+          <div class="txt-line md"></div>
+          <div class="txt-line"></div>
+          <div class="txt-line short"></div>
+          <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">
+            <span class="badge" style="background:rgba(143,174,126,0.1);color:var(--forest);font-size:5px">Active</span>
+            <span class="badge" style="background:rgba(0,0,0,0.03);color:var(--muted);font-size:5px">Since 2023</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Folder 2 -->
+      <div class="folder folder-2">
+        <div class="folder-tab"></div>
+        <div class="folder-body">
+          <div class="txt-line md"></div>
+          <div class="txt-line short"></div>
+          <div style="margin-top:6px">
+            <span class="badge" style="background:rgba(107,138,154,0.1);color:#4A6A7A;font-size:5px">Premium</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Folder 3 -->
+      <div class="folder folder-3">
+        <div class="folder-tab"></div>
+        <div class="folder-body">
+          <div class="txt-line"></div>
+          <div class="txt-line short"></div>
+        </div>
+      </div>
+
+      <!-- Profile card -->
+      <div class="profile-card pc-1">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <div class="pc-avatar" style="background:linear-gradient(135deg,var(--sage),var(--forest))">MR</div>
+          <div>
+            <div class="pc-name">Michael Rodriguez</div>
+            <div class="pc-detail">m.rodriguez@email.com</div>
+            <div class="pc-detail">Residential · 14 service visits</div>
+          </div>
+        </div>
+        <div class="pc-stat">
+          <div class="pc-stat-item">
+            <div class="pc-stat-num">14</div>
+            <div class="pc-stat-label">Jobs</div>
+          </div>
+          <div class="pc-stat-item">
+            <div class="pc-stat-num">$4.2k</div>
+            <div class="pc-stat-label">Revenue</div>
+          </div>
+          <div class="pc-stat-item">
+            <div class="pc-stat-num">4.9</div>
+            <div class="pc-stat-label">Rating</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="timeline">
+        <div class="tl-line"></div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-date">Jun 3, 2026</div>
+            <div class="tl-text">AC maintenance completed</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-date">May 15, 2026</div>
+            <div class="tl-text">Electrical inspection</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-date">Apr 2, 2026</div>
+            <div class="tl-text">Plumbing repair — kitchen</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-date">Feb 18, 2026</div>
+            <div class="tl-text">Water heater install</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Document stack -->
+      <div class="document-stack">
+        <div class="doc"></div>
+        <div class="doc"></div>
+        <div class="doc"></div>
+      </div>
+
+      <!-- Search bar -->
+      <div class="search-bar">
+        <div class="sb-icon"></div>
+        <div class="sb-text">Search customers, addresses, jobs...</div>
+      </div>
+    </section>
+
+    <!-- ==================== 04 — INVOICES & PAYMENTS ==================== -->
+    <section class="cell cell-invoices">
+      <span class="cell-label">04 — Invoices</span>
+
+      <!-- Thermal receipt -->
+      <div class="receipt">
+        <div class="r-header">ServiceOS Invoice</div>
+        <div class="r-dots">· · · · · · · · · · · · · · ·</div>
+        <div class="r-line">
+          <span class="r-item">Panel inspection</span>
+          <span class="r-price">$185.00</span>
+        </div>
+        <div class="r-line">
+          <span class="r-item">Outlet installation (×3)</span>
+          <span class="r-price">$240.00</span>
+        </div>
+        <div class="r-line">
+          <span class="r-item">Wire & materials</span>
+          <span class="r-price">$67.50</span>
+        </div>
+        <div class="r-line">
+          <span class="r-item">Service call fee</span>
+          <span class="r-price">$45.00</span>
+        </div>
+        <div class="r-dots">· · · · · · · · · · · · · · ·</div>
+        <div class="r-total">
+          <span>Total</span>
+          <span>$537.50</span>
+        </div>
+        <div style="margin-top:8px;text-align:center">
+          <span class="badge" style="background:rgba(143,174,126,0.12);color:var(--forest);font-size:6px">PAID</span>
+        </div>
+      </div>
+
+      <!-- Payment card -->
+      <div class="payment-card pc-main">
+        <div class="pc-header">
+          <div class="pch-label">Payment Received</div>
+          <div class="pch-amount">$537.50</div>
+        </div>
+        <div class="pc-body">
+          <div class="pc-row">
+            <span class="pc-row-label">Method</span>
+            <span class="pc-row-val">Visa ····4218</span>
+          </div>
+          <div class="pc-row">
+            <span class="pc-row-label">Date</span>
+            <span class="pc-row-val">Jun 4, 2026</span>
+          </div>
+          <div class="pc-row">
+            <span class="pc-row-label">Status</span>
+            <span class="pc-row-val" style="color:var(--forest)">Completed</span>
+          </div>
+          <div class="pc-row">
+            <span class="pc-row-label">Invoice</span>
+            <span class="pc-row-val">#INV-2847</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Approved stamp -->
+      <div class="stamp stamp-1">
+        <div class="stamp-text">Approved</div>
+      </div>
+
+      <!-- Credit card -->
+      <div class="ccard ccard-1">
+        <div class="cc-chip"></div>
+        <div class="cc-number">···· ···· ···· 4218</div>
+        <div class="cc-name">Michael Rodriguez</div>
+      </div>
+
+      <!-- Signed document -->
+      <div class="signed-doc">
+        <div class="sd-title">Quote Approved</div>
+        <div class="txt-line md"></div>
+        <div class="txt-line"></div>
+        <div class="sd-sig">M. Rodriguez</div>
+        <div class="sd-date">Signed Jun 3, 2026 · 2:14 PM</div>
+      </div>
+
+      <!-- Calculator -->
+      <div class="calculator">
+        <div class="calc-body">
+          <div class="calc-screen">537.50</div>
+          <div class="calc-grid">
+            <div class="calc-btn"></div><div class="calc-btn"></div><div class="calc-btn"></div><div class="calc-btn accent"></div>
+            <div class="calc-btn"></div><div class="calc-btn"></div><div class="calc-btn"></div><div class="calc-btn accent"></div>
+            <div class="calc-btn"></div><div class="calc-btn"></div><div class="calc-btn"></div><div class="calc-btn accent"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05 — DASHBOARD (CENTER) ==================== -->
+    <section class="cell cell-dashboard">
+      <span class="cell-label">05 — Dashboard</span>
+
+      <!-- Ambient glow -->
+      <div class="glow"></div>
+
+      <!-- Floating tools (decorative, subtle) -->
+      <div class="floating-tool ft-wrench">
+        <svg viewBox="0 0 40 40" fill="none">
+          <path d="M8,32 L24,16 M24,16 L20,12 M24,16 L28,12 M20,12 C20,8 24,4 28,4 C32,4 36,8 36,12 C36,16 32,20 28,20 L24,16" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <rect x="4" y="30" width="8" height="4" rx="1" transform="rotate(-45 8 32)" fill="rgba(255,255,255,0.2)"/>
+        </svg>
+      </div>
+
+      <!-- Dashboard frame -->
+      <div class="dash-frame">
+        <!-- Sidebar -->
+        <div class="dash-sidebar">
+          <div class="dash-logo">ServiceOS</div>
+          <div class="dash-nav-item active">
+            <div class="dash-nav-icon"></div>
+            <div class="dash-nav-label">Dashboard</div>
+          </div>
+          <div class="dash-nav-item">
+            <div class="dash-nav-icon"></div>
+            <div class="dash-nav-label">Jobs</div>
+          </div>
+          <div class="dash-nav-item">
+            <div class="dash-nav-icon"></div>
+            <div class="dash-nav-label">Schedule</div>
+          </div>
+          <div class="dash-nav-item">
+            <div class="dash-nav-icon"></div>
+            <div class="dash-nav-label">Customers</div>
+          </div>
+          <div class="dash-nav-item">
+            <div class="dash-nav-icon"></div>
+            <div class="dash-nav-label">Invoices</div>
+          </div>
+          <div class="dash-nav-item">
+            <div class="dash-nav-icon"></div>
+            <div class="dash-nav-label">Inventory</div>
+          </div>
+          <div class="dash-nav-item">
+            <div class="dash-nav-icon"></div>
+            <div class="dash-nav-label">Reports</div>
+          </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="dash-main">
+          <div class="dash-topbar">
+            <div class="dash-page-title">Overview</div>
+            <div class="dash-search">⌘ Search...</div>
+          </div>
+
+          <!-- Stats row -->
+          <div class="dash-stats">
+            <div class="stat-card">
+              <div class="sc-label">Active Jobs</div>
+              <div class="sc-value">24</div>
+              <div class="sc-change">↑ 12% this week</div>
+            </div>
+            <div class="stat-card">
+              <div class="sc-label">Revenue</div>
+              <div class="sc-value">$18.4k</div>
+              <div class="sc-change">↑ 8% this month</div>
+            </div>
+            <div class="stat-card">
+              <div class="sc-label">Technicians</div>
+              <div class="sc-value">8</div>
+              <div class="sc-change">All active</div>
+            </div>
+            <div class="stat-card">
+              <div class="sc-label">Satisfaction</div>
+              <div class="sc-value">4.9</div>
+              <div class="sc-change">↑ 0.2 pts</div>
+            </div>
+          </div>
+
+          <!-- Content area -->
+          <div class="dash-content">
+            <!-- Chart -->
+            <div class="dash-chart">
+              <div class="chart-title">Weekly Revenue</div>
+              <div class="chart-bars">
+                <div class="chart-bar" style="height:45%"></div>
+                <div class="chart-bar" style="height:65%"></div>
+                <div class="chart-bar" style="height:50%"></div>
+                <div class="chart-bar" style="height:80%"></div>
+                <div class="chart-bar" style="height:70%"></div>
+                <div class="chart-bar" style="height:90%"></div>
+                <div class="chart-bar" style="height:60%"></div>
+                <div class="chart-bar" style="height:75%"></div>
+                <div class="chart-bar" style="height:55%"></div>
+                <div class="chart-bar" style="height:85%"></div>
+                <div class="chart-bar" style="height:70%"></div>
+                <div class="chart-bar" style="height:95%"></div>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="dash-table">
+              <div class="chart-title">Recent Jobs</div>
+              <div class="table-row">
+                <div class="tr-dot" style="background:var(--sage)"></div>
+                <div class="tr-text"></div>
+                <div class="tr-status">Complete</div>
+              </div>
+              <div class="table-row">
+                <div class="tr-dot" style="background:#4A7B8A"></div>
+                <div class="tr-text"></div>
+                <div class="tr-status">In Progress</div>
+              </div>
+              <div class="table-row">
+                <div class="tr-dot" style="background:#8B6B4A"></div>
+                <div class="tr-text"></div>
+                <div class="tr-status">Scheduled</div>
+              </div>
+              <div class="table-row">
+                <div class="tr-dot" style="background:var(--sage)"></div>
+                <div class="tr-text"></div>
+                <div class="tr-status">Complete</div>
+              </div>
+              <div class="table-row">
+                <div class="tr-dot" style="background:#6B5A8A"></div>
+                <div class="tr-text"></div>
+                <div class="tr-status">Pending</div>
+              </div>
+              <div class="table-row">
+                <div class="tr-dot" style="background:var(--sage)"></div>
+                <div class="tr-text"></div>
+                <div class="tr-status">Complete</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 06 — INVENTORY ==================== -->
+    <section class="cell cell-inventory">
+      <span class="cell-label">06 — Inventory</span>
+
+      <!-- Toolbox -->
+      <div class="toolbox">
+        <div class="toolbox-handle"></div>
+        <div class="tb-grid">
+          <!-- Compartment 1: Screws -->
+          <div class="compartment">
+            <div class="comp-part screw" style="top:15%;left:20%"></div>
+            <div class="comp-part screw" style="top:30%;left:50%"></div>
+            <div class="comp-part screw" style="top:50%;left:15%"></div>
+            <div class="comp-part screw" style="top:40%;left:65%"></div>
+            <div class="comp-label">Screws ×48</div>
+          </div>
+          <!-- Compartment 2: Fittings -->
+          <div class="compartment">
+            <div class="comp-part fitting" style="top:20%;left:25%"></div>
+            <div class="comp-part fitting" style="top:45%;left:50%"></div>
+            <div class="comp-part fitting" style="top:30%;left:10%"></div>
+            <div class="comp-label">Fittings ×24</div>
+          </div>
+          <!-- Compartment 3: Nuts -->
+          <div class="compartment">
+            <div class="comp-part nut" style="top:20%;left:30%"></div>
+            <div class="comp-part nut" style="top:40%;left:55%"></div>
+            <div class="comp-part nut" style="top:55%;left:20%"></div>
+            <div class="comp-label">Nuts ×36</div>
+          </div>
+          <!-- Compartment 4: Washers -->
+          <div class="compartment">
+            <div class="comp-part washer" style="top:25%;left:25%"></div>
+            <div class="comp-part washer" style="top:35%;left:55%"></div>
+            <div class="comp-part washer" style="top:55%;left:40%"></div>
+            <div class="comp-label">Washers ×60</div>
+          </div>
+          <!-- Compartment 5: Wire -->
+          <div class="compartment">
+            <div class="comp-part wire" style="top:15%;left:25%"></div>
+            <div class="comp-part wire" style="top:35%;left:55%;transform:scale(0.7)"></div>
+            <div class="comp-label">Wire 12AWG</div>
+          </div>
+          <!-- Compartment 6: Caps -->
+          <div class="compartment">
+            <div class="comp-part cap" style="top:20%;left:15%"></div>
+            <div class="comp-part cap" style="top:20%;left:40%;background:linear-gradient(180deg,#3060B0,#204890)"></div>
+            <div class="comp-part cap" style="top:20%;left:65%;background:linear-gradient(180deg,#E8C840,#C4A830)"></div>
+            <div class="comp-part cap" style="top:55%;left:25%"></div>
+            <div class="comp-part cap" style="top:55%;left:50%;background:linear-gradient(180deg,#3060B0,#204890)"></div>
+            <div class="comp-label">Wire Caps ×40</div>
+          </div>
+          <!-- Compartment 7: Tape -->
+          <div class="compartment">
+            <div class="comp-part tape" style="top:25%;left:15%"></div>
+            <div class="comp-part tape" style="top:25%;left:50%;background:linear-gradient(180deg,#E8E8E8,#C0C0C0)"></div>
+            <div class="comp-part tape" style="top:55%;left:30%;background:linear-gradient(180deg,#2a2a2a,#1a1a1a)"></div>
+            <div class="comp-label">Tape ×8</div>
+          </div>
+          <!-- Compartment 8: Empty/sparse -->
+          <div class="compartment">
+            <div class="comp-part screw" style="top:30%;left:35%"></div>
+            <div class="comp-label" style="color:rgba(232,64,64,0.3)">Low Stock</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barcode label -->
+      <div class="barcode">
+        <div class="barcode-lines">
+          <span style="height:100%"></span><span style="height:100%"></span><span style="height:100%"></span>
+          <span style="height:100%"></span><span style="height:80%"></span><span style="height:100%"></span>
+          <span style="height:100%"></span><span style="height:60%"></span><span style="height:100%"></span>
+          <span style="height:100%"></span><span style="height:100%"></span><span style="height:70%"></span>
+          <span style="height:100%"></span><span style="height:100%"></span><span style="height:100%"></span>
+          <span style="height:90%"></span><span style="height:100%"></span><span style="height:100%"></span>
+        </div>
+        <div class="barcode-text">INV-2847193</div>
+      </div>
+
+      <!-- Stock level indicator -->
+      <div class="stock-label">
+        <div class="sl-title">Stock Overview</div>
+        <div style="margin-bottom:4px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+            <span style="font-family:'DM Mono';font-size:5px;color:var(--charcoal-light)">Screws</span>
+            <span style="font-family:'DM Mono';font-size:5px;color:var(--muted)">48/50</span>
+          </div>
+          <div class="stock-bar"><div class="stock-bar-fill" style="width:96%"></div></div>
+        </div>
+        <div style="margin-bottom:4px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+            <span style="font-family:'DM Mono';font-size:5px;color:var(--charcoal-light)">Fittings</span>
+            <span style="font-family:'DM Mono';font-size:5px;color:var(--muted)">24/30</span>
+          </div>
+          <div class="stock-bar"><div class="stock-bar-fill" style="width:80%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+            <span style="font-family:'DM Mono';font-size:5px;color:var(--charcoal-light)">Wire Caps</span>
+            <span style="font-family:'DM Mono';font-size:5px;color:#E84040">4/50</span>
+          </div>
+          <div class="stock-bar"><div class="stock-bar-fill" style="width:8%;background:#E84040"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 07 — MOBILE APP ==================== -->
+    <section class="cell cell-mobile">
+      <span class="cell-label">07 — Mobile</span>
+
+      <!-- Field gradient atmosphere -->
+      <div class="field-gradient"></div>
+
+      <!-- Phone mockup -->
+      <div class="mobile-phone">
+        <div class="mp-body">
+          <div class="mp-notch"></div>
+          <div class="mp-screen">
+            <div class="mp-header">
+              <div class="mph-title">Work Order #1847</div>
+              <div class="mph-sub">Johnson Residence · Electrical</div>
+            </div>
+            <div class="mp-body-content">
+              <div class="mp-wo">
+                <div class="mpwo-title">Panel Upgrade</div>
+                <div class="mpwo-detail">200A Service Panel · Est. 2hrs</div>
+                <div class="mpwo-status">● In Progress</div>
+              </div>
+              <div class="mp-checklist">
+                <div class="mp-check">
+                  <div class="mp-check-box done"></div>
+                  <div class="mp-check-text" style="text-decoration:line-through;opacity:0.5">Arrive on site</div>
+                </div>
+                <div class="mp-check">
+                  <div class="mp-check-box done"></div>
+                  <div class="mp-check-text" style="text-decoration:line-through;opacity:0.5">Assess current panel</div>
+                </div>
+                <div class="mp-check">
+                  <div class="mp-check-box done"></div>
+                  <div class="mp-check-text" style="text-decoration:line-through;opacity:0.5">Before photos</div>
+                </div>
+                <div class="mp-check">
+                  <div class="mp-check-box"></div>
+                  <div class="mp-check-text">Install new panel</div>
+                </div>
+                <div class="mp-check">
+                  <div class="mp-check-box"></div>
+                  <div class="mp-check-text">After photos</div>
+                </div>
+              </div>
+              <div class="mp-photo-btn">📷 Capture Photo</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GPS Map -->
+      <div class="gps-map">
+        <div class="gm-title">Route · 3 stops remaining</div>
+        <div class="gm-visual">
+          <div class="gm-route">
+            <svg viewBox="0 0 300 60" fill="none">
+              <path d="M10,30 Q60,10 100,25 Q140,40 180,20 Q220,5 260,30 Q280,40 290,35" stroke="rgba(143,174,126,0.5)" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+            </svg>
+          </div>
+          <div class="gm-pin gm-pin-start"></div>
+          <div class="gm-pin gm-pin-end"></div>
+        </div>
+        <div class="gm-stops">
+          <div class="gm-stop active"></div>
+          <div class="gm-stop active"></div>
+          <div class="gm-stop active"></div>
+          <div class="gm-stop"></div>
+          <div class="gm-stop"></div>
+        </div>
+      </div>
+
+      <!-- Field badge -->
+      <div class="field-badge">
+        <div class="fb-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div class="fb-text">Completed Today</div>
+        <div class="fb-num">6</div>
+      </div>
+    </section>
+
+    <!-- ==================== 08 — TESTIMONIALS ==================== -->
+    <section class="cell cell-testimonials">
+      <span class="cell-label">08 — Trust</span>
+
+      <!-- Thumbtacks -->
+      <div class="thumbtack tt-1"></div>
+      <div class="thumbtack tt-2"></div>
+      <div class="thumbtack tt-3"></div>
+
+      <!-- Polaroid 1 -->
+      <div class="polaroid pol-1">
+        <div class="p-img">
+          <svg viewBox="0 0 200 120" width="100%" height="100%">
+            <rect width="200" height="120" fill="#D4E4CC"/>
+            <circle cx="100" cy="50" r="20" fill="#8FAE7E" opacity="0.5"/>
+            <rect x="60" y="75" width="80" height="3" rx="1.5" fill="rgba(0,0,0,0.08)"/>
+            <rect x="75" y="83" width="50" height="2" rx="1" fill="rgba(0,0,0,0.05)"/>
+          </svg>
+        </div>
+        <div class="p-name">Jake Thompson</div>
+        <div class="p-role">Thompson Electric · Owner</div>
+        <div class="p-stars">
+          <span class="p-star">★</span><span class="p-star">★</span><span class="p-star">★</span><span class="p-star">★</span><span class="p-star">★</span>
+        </div>
+        <div class="p-quote">"ServiceOS cut our scheduling time by 70%. Game changer."</div>
+      </div>
+
+      <!-- Polaroid 2 -->
+      <div class="polaroid pol-2">
+        <div class="p-img">
+          <svg viewBox="0 0 200 120" width="100%" height="100%">
+            <rect width="200" height="120" fill="#B8C8D8"/>
+            <circle cx="100" cy="50" r="20" fill="#6B8A9A" opacity="0.5"/>
+            <rect x="60" y="75" width="80" height="3" rx="1.5" fill="rgba(0,0,0,0.08)"/>
+            <rect x="75" y="83" width="50" height="2" rx="1" fill="rgba(0,0,0,0.05)"/>
+          </svg>
+        </div>
+        <div class="p-name">Maria Santos</div>
+        <div class="p-role">Santos Plumbing · Manager</div>
+        <div class="p-stars">
+          <span class="p-star">★</span><span class="p-star">★</span><span class="p-star">★</span><span class="p-star">★</span><span class="p-star">★</span>
+        </div>
+        <div class="p-quote">"Invoicing used to take hours. Now it's done before I leave the job site."</div>
+      </div>
+
+      <!-- Polaroid 3 -->
+      <div class="polaroid pol-3">
+        <div class="p-img">
+          <svg viewBox="0 0 200 120" width="100%" height="100%">
+            <rect width="200" height="120" fill="#D8C8B0"/>
+            <circle cx="100" cy="50" r="20" fill="#B8A880" opacity="0.5"/>
+            <rect x="60" y="75" width="80" height="3" rx="1.5" fill="rgba(0,0,0,0.08)"/>
+            <rect x="75" y="83" width="50" height="2" rx="1" fill="rgba(0,0,0,0.05)"/>
+          </svg>
+        </div>
+        <div class="p-name">David Kim</div>
+        <div class="p-role">CoolAir HVAC · Founder</div>
+        <div class="p-stars">
+          <span class="p-star">★</span><span class="p-star">★</span><span class="p-star">★</span><span class="p-star">★</span><span class="p-star">★</span>
+        </div>
+        <div class="p-quote">"Best investment we made. Revenue up 40% in 6 months."</div>
+      </div>
+
+      <!-- Thank you note -->
+      <div class="thank-you ty-1">
+        <div class="ty-text">"Your platform helped us grow from 3 to 12 technicians. Thank you for building this."</div>
+        <div class="ty-from">— Sarah M., CleanPro Services</div>
+      </div>
+
+      <!-- Review strip -->
+      <div class="review-strip">
+        <div class="rs-stars">
+          <span class="rs-star">★</span><span class="rs-star">★</span><span class="rs-star">★</span><span class="rs-star">★</span><span class="rs-star">★</span>
+        </div>
+        <div class="rs-num">4.9</div>
+        <div class="rs-text">from 2,400+ reviews</div>
+      </div>
+
+      <!-- Award badge -->
+      <div class="award award-1">
+        <div class="aw-icon">
+          <svg viewBox="0 0 24 24" width="100%" height="100%">
+            <polygon points="12,2 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9" fill="var(--sage)" opacity="0.6"/>
+          </svg>
+        </div>
+        <div class="aw-text">Top Rated<br>2026</div>
+      </div>
+    </section>
+
+    <!-- ==================== 09 — CTA ==================== -->
+    <section class="cell cell-cta">
+      <span class="cell-label">09 — CTA</span>
+
+      <!-- Nature glow -->
+      <div class="nature-glow"></div>
+
+      <!-- Sunlight -->
+      <div class="sunlight"></div>
+
+      <!-- Fireflies -->
+      <div class="fireflies">
+        <div class="firefly"></div>
+        <div class="firefly"></div>
+        <div class="firefly"></div>
+        <div class="firefly"></div>
+        <div class="firefly"></div>
+      </div>
+
+      <!-- Tree left -->
+      <div class="tree tree-1">
+        <svg viewBox="0 0 120 200" fill="none">
+          <rect x="55" y="120" width="10" height="80" fill="#4A3A28" rx="2"/>
+          <ellipse cx="60" cy="80" rx="50" ry="70" fill="#2D5016" opacity="0.4"/>
+          <ellipse cx="50" cy="90" rx="40" ry="55" fill="#3A6B35" opacity="0.3"/>
+          <ellipse cx="70" cy="70" rx="35" ry="50" fill="#4A7B42" opacity="0.25"/>
+          <ellipse cx="60" cy="85" rx="30" ry="40" fill="#5B8C5A" opacity="0.15"/>
+        </svg>
+      </div>
+
+      <!-- Tree right -->
+      <div class="tree tree-2">
+        <svg viewBox="0 0 100 180" fill="none">
+          <rect x="45" y="110" width="8" height="70" fill="#4A3A28" rx="2"/>
+          <ellipse cx="50" cy="70" rx="40" ry="55" fill="#2D5016" opacity="0.3"/>
+          <ellipse cx="45" cy="75" rx="30" ry="40" fill="#3A6B35" opacity="0.25"/>
+        </svg>
+      </div>
+
+      <!-- CTA content -->
+      <div class="cta-content">
+        <div class="cta-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--sage-light)" stroke-width="1.5">
+            <path d="M12 2L12 6M12 18L12 22M4.93 4.93L7.76 7.76M16.24 16.24L19.07 19.07M2 12H6M18 12H22M4.93 19.07L7.76 16.24M16.24 7.76L19.07 4.93" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="4"/>
+          </svg>
+        </div>
+        <h2>Start growing your<br>service business <em>today.</em></h2>
+        <p class="cta-sub">Join thousands of field service teams who trust ServiceOS<br>to run their operations. Free 14-day trial. No credit card required.</p>
+        <div class="cta-btn">Start Free Trial</div>
+        <div class="cta-note">Setup in 5 minutes · Cancel anytime · Personal onboarding included</div>
+      </div>
+
+      <!-- Growth metrics -->
+      <div class="growth-metric gm-1">
+        <div class="gm-label">Avg. Revenue Growth</div>
+        <div class="gm-val">+42%</div>
+        <div class="gm-change">within first year</div>
+      </div>
+      <div class="growth-metric gm-2">
+        <div class="gm-label">Time Saved Weekly</div>
+        <div class="gm-val">12hrs</div>
+        <div class="gm-change">per team member</div>
+      </div>
+    </section>
+
+  </div><!-- end .grid -->
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="board-footer">
+    <p>ServiceOS Landing Page Concept Board — Design Direction v1.0</p>
+    <div class="bf-row">
+      <span class="bf-tag">Apple-level quality</span>
+      <span class="bf-tag">Editorial layout</span>
+      <span class="bf-tag">Handcrafted design</span>
+      <span class="bf-tag">Nature-inspired</span>
+      <span class="bf-tag">Premium typography</span>
+    </div>
+  </footer>
+
+</div><!-- end .board -->
+
+</body>
+</html>

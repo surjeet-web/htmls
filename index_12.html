@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRM System - Prototype Index</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            primary: { DEFAULT: '#E11D48', 50: '#FFF1F2', 100: '#FFE4E6', 200: '#FECDD3', 300: '#FDA4AF', 400: '#FB7185', 500: '#F43F5E', 600: '#E11D48', 700: '#BE123C', 800: '#9F1239', 900: '#881337' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -12px rgba(0,0,0,0.15); }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-slate-950 min-h-screen">
+  <!-- Dark Mode Toggle -->
+  <button onclick="document.documentElement.classList.toggle('dark')" class="fixed top-4 right-4 z-50 p-3 bg-white dark:bg-slate-800 rounded-xl shadow-lg hover:shadow-xl transition-all">
+    <i class="ri-sun-line text-xl text-amber-500 dark:hidden"></i>
+    <i class="ri-moon-line text-xl text-blue-400 hidden dark:block"></i>
+  </button>
+
+  <!-- Header -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+      <div class="text-center">
+        <div class="inline-flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center">
+            <i class="ri-building-2-fill text-2xl text-white"></i>
+          </div>
+          <h1 class="text-3xl md:text-4xl font-800 text-slate-900 dark:text-white">HRM Enterprise</h1>
+        </div>
+        <p class="text-slate-500 dark:text-slate-400 text-lg max-w-2xl mx-auto">Complete Human Resource Management System — All Screen Prototypes</p>
+        <div class="flex items-center justify-center gap-4 mt-3">
+          <span class="badge bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-400 px-3 py-1 rounded-full text-sm font-600">
+            <i class="ri-palette-line mr-1"></i> 30+ Screens
+          </span>
+          <span class="badge bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 px-3 py-1 rounded-full text-sm font-600">
+            <i class="ri-responsive-line mr-1"></i> Fully Responsive
+          </span>
+          <span class="badge bg-violet-50 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400 px-3 py-1 rounded-full text-sm font-600">
+            <i class="ri-moon-line mr-1"></i> Dark Mode
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 py-8 pb-20">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" id="pageGrid">
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8 text-center text-slate-400 dark:text-slate-500 text-sm">
+    <p>HRM Enterprise Prototype — Built with Tailwind CSS</p>
+  </footer>
+
+  <script>
+    const pages = [
+      // Core
+      { title: 'Dashboard', desc: 'Main overview with stats, charts, activity feed', icon: 'ri-dashboard-3-line', color: 'rose', file: 'dashboard.html' },
+      { title: 'Employee Directory', desc: 'Browse & filter all employees in grid/list view', icon: 'ri-team-line', color: 'blue', file: 'employee-directory.html' },
+      { title: 'Employee Profile', desc: 'Detailed employee profile with all info tabs', icon: 'ri-user-star-line', color: 'blue', file: 'employee-profile.html' },
+      // Organization
+      { title: 'Departments', desc: 'Manage organizational departments', icon: 'ri-building-4-line', color: 'violet', file: 'departments.html' },
+      { title: 'Designations', desc: 'Manage job titles and designations', icon: 'ri-briefcase-4-line', color: 'violet', file: 'designations.html' },
+      { title: 'Locations', desc: 'Manage office locations & branches', icon: 'ri-map-pin-line', color: 'violet', file: 'locations.html' },
+      // Shifts & Attendance
+      { title: 'Shift Management', desc: 'Configure work shifts and schedules', icon: 'ri-time-line', color: 'amber', file: 'shifts.html' },
+      { title: 'Shift Roster', desc: 'Weekly shift roster with drag & drop', icon: 'ri-calendar-schedule-line', color: 'amber', file: 'shift-roster.html' },
+      { title: 'Attendance', desc: 'Track daily attendance, punches & stats', icon: 'ri-calendar-check-line', color: 'amber', file: 'attendance.html' },
+      { title: 'Regularization', desc: 'Attendance correction requests', icon: 'ri-edit-line', color: 'amber', file: 'regularization.html' },
+      // Leave
+      { title: 'Leave Types', desc: 'Configure leave categories & policies', icon: 'ri-leaf-line', color: 'emerald', file: 'leave-types.html' },
+      { title: 'Leave Balance', desc: 'Employee leave balances overview', icon: 'ri-pie-chart-line', color: 'emerald', file: 'leave-balance.html' },
+      { title: 'Leave Applications', desc: 'Apply for & manage leave requests', icon: 'ri-file-list-3-line', color: 'emerald', file: 'leave-applications.html' },
+      { title: 'Holiday Calendar', desc: 'Company holidays & events calendar', icon: 'ri-calendar-event-line', color: 'emerald', file: 'holiday-calendar.html' },
+      // Payroll
+      { title: 'Salary Components', desc: 'Define earnings, deductions & tax rules', icon: 'ri-money-dollar-circle-line', color: 'cyan', file: 'salary-components.html' },
+      { title: 'Salary Structures', desc: 'Build salary structure templates', icon: 'ri-stack-line', color: 'cyan', file: 'salary-structures.html' },
+      { title: 'Payroll Run', desc: 'Execute monthly payroll processing', icon: 'ri-play-circle-line', color: 'cyan', file: 'payroll-run.html' },
+      { title: 'Payslips', desc: 'View & download employee payslips', icon: 'ri-file-text-line', color: 'cyan', file: 'payslips.html' },
+      // Recruitment
+      { title: 'Job Postings', desc: 'Create & manage open positions', icon: 'ri-search-eye-line', color: 'orange', file: 'job-postings.html' },
+      { title: 'Candidate Pipeline', desc: 'Track candidates through hiring stages', icon: 'ri-user-add-line', color: 'orange', file: 'candidate-pipeline.html' },
+      { title: 'Interview Schedule', desc: 'Manage interview rounds & panels', icon: 'ri-video-chat-line', color: 'orange', file: 'interview-schedule.html' },
+      { title: 'Offer Management', desc: 'Create & track job offers', icon: 'ri-mail-send-line', color: 'orange', file: 'offer-management.html' },
+      // Performance
+      { title: 'Performance Cycles', desc: 'Manage appraisal cycles & timelines', icon: 'ri-trophy-line', color: 'purple', file: 'performance-cycles.html' },
+      { title: 'Goals & OKRs', desc: 'Set and track performance goals', icon: 'ri-target-line', color: 'purple', file: 'goals.html' },
+      { title: '360° Feedback', desc: 'Multi-rater feedback collection', icon: 'ri-chat-voice-line', color: 'purple', file: 'feedback.html' },
+      { title: 'Nine Box Grid', desc: 'Talent assessment matrix view', icon: 'ri-grid-line', color: 'purple', file: 'nine-box.html' },
+      // More
+      { title: 'Training Programs', desc: 'Manage training courses & enrollments', icon: 'ri-book-open-line', color: 'teal', file: 'training.html' },
+      { title: 'Expense Claims', desc: 'Submit & approve expense reports', icon: 'ri-receipt-line', color: 'teal', file: 'expenses.html' },
+      { title: 'Ticket System', desc: 'IT & HR support ticket management', icon: 'ri-customer-service-2-line', color: 'teal', file: 'tickets.html' },
+      { title: 'Policy Management', desc: 'Company policies & acknowledgments', icon: 'ri-shield-check-line', color: 'slate', file: 'policies.html' },
+      { title: 'Benefits', desc: 'Employee benefits & enrollment', icon: 'ri-gift-line', color: 'slate', file: 'benefits.html' },
+      { title: 'Projects & Tasks', desc: 'Project management & task tracking', icon: 'ri-kanban-view-2', color: 'indigo', file: 'projects.html' },
+      { title: 'Timesheets', desc: 'Time tracking & timesheet approval', icon: 'ri-timer-line', color: 'indigo', file: 'timesheets.html' },
+      { title: 'Surveys', desc: 'Create & manage employee surveys', icon: 'ri-survey-line', color: 'indigo', file: 'surveys.html' },
+      { title: 'Asset Management', desc: 'Track & manage company assets', icon: 'ri-computer-line', color: 'gray', file: 'assets.html' },
+      { title: 'Onboarding', desc: 'New hire onboarding workflows', icon: 'ri-user-follow-line', color: 'pink', file: 'onboarding.html' },
+      { title: 'Offboarding', desc: 'Employee exit management', icon: 'ri-user-unfollow-line', color: 'pink', file: 'offboarding.html' },
+      { title: 'Documents', desc: 'Document management & templates', icon: 'ri-folder-line', color: 'pink', file: 'documents.html' },
+      { title: 'Announcements', desc: 'Company-wide announcements & messages', icon: 'ri-megaphone-line', color: 'pink', file: 'announcements.html' },
+      { title: 'Notifications', desc: 'Notification preferences & history', icon: 'ri-notification-3-line', color: 'pink', file: 'notifications.html' },
+      { title: 'Reports', desc: 'Analytics, reports & dashboards', icon: 'ri-bar-chart-box-line', color: 'rose', file: 'reports.html' },
+      { title: 'Workforce Planning', desc: 'Shift planning & resource allocation', icon: 'ri-team-fill', color: 'amber', file: 'workforce-planning.html' },
+      { title: 'Succession Planning', desc: 'Plan leadership transitions', icon: 'ri-exchange-line', color: 'purple', file: 'succession.html' },
+      { title: 'Career Pathways', desc: 'Career development & progression', icon: 'ri-road-map-line', color: 'purple', file: 'career-pathways.html' },
+      { title: 'Attrition Risk', desc: 'AI-powered attrition prediction', icon: 'ri-alarm-warning-line', color: 'red', file: 'attrition-risk.html' },
+      { title: 'Org Chart', desc: 'Interactive organizational hierarchy', icon: 'ri-node-tree', color: 'blue', file: 'org-chart.html' },
+      { title: 'Settings', desc: 'System configuration & preferences', icon: 'ri-settings-3-line', color: 'slate', file: 'settings.html' },
+    ];
+
+    const colorMap = {
+      rose: 'from-rose-500 to-rose-600',
+      blue: 'from-blue-500 to-blue-600',
+      violet: 'from-violet-500 to-violet-600',
+      amber: 'from-amber-500 to-amber-600',
+      emerald: 'from-emerald-500 to-emerald-600',
+      cyan: 'from-cyan-500 to-cyan-600',
+      orange: 'from-orange-500 to-orange-600',
+      purple: 'from-purple-500 to-purple-600',
+      teal: 'from-teal-500 to-teal-600',
+      slate: 'from-slate-500 to-slate-600',
+      indigo: 'from-indigo-500 to-indigo-600',
+      gray: 'from-gray-500 to-gray-600',
+      pink: 'from-pink-500 to-pink-600',
+      red: 'from-red-500 to-red-600',
+    };
+
+    const grid = document.getElementById('pageGrid');
+    pages.forEach(p => {
+      grid.innerHTML += `
+        <a href="${p.file}" class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 block group">
+          <div class="w-11 h-11 bg-gradient-to-br ${colorMap[p.color]} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+            <i class="${p.icon} text-xl text-white"></i>
+          </div>
+          <h3 class="font-700 text-slate-900 dark:text-white mb-1">${p.title}</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">${p.desc}</p>
+          <div class="mt-3 flex items-center gap-1 text-primary text-sm font-600 opacity-0 group-hover:opacity-100 transition-opacity">
+            <span>Open</span>
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      `;
+    });
+  </script>
+</body>
+</html>

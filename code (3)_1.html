@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light Work - Hero Section</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-darker: #050505;
+            --card-bg: rgba(20, 20, 22, 0.8);
+            --text-primary: #f5f5f5;
+            --text-secondary: #6a6a6a;
+            --text-muted: #3a3a3a;
+            --accent: #ffffff;
+            --light-intensity: 0;
+            --glow-opacity: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-dark);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            color: var(--text-primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow: hidden;
+        }
+
+        /* Animated Background */
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .gradient-mesh {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: 
+                radial-gradient(ellipse at 30% 20%, rgba(40, 40, 45, 0.4) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 60%, rgba(30, 30, 35, 0.3) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 80%, rgba(25, 25, 30, 0.5) 0%, transparent 70%);
+            opacity: 0.6;
+            animation: meshFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes meshFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, 1%) rotate(1deg); }
+            66% { transform: translate(-1%, 2%) rotate(-1deg); }
+        }
+
+        /* Noise overlay */
+        .noise-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.015;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Volumetric Light Cone */
+        .light-cone {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 100%;
+            background: conic-gradient(
+                from 180deg at 50% 0%,
+                transparent 150deg,
+                rgba(255, 255, 255, 0.02) 165deg,
+                rgba(255, 255, 255, 0.06) 180deg,
+                rgba(255, 255, 255, 0.02) 195deg,
+                transparent 210deg
+            );
+            opacity: 0;
+            filter: blur(40px);
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .hero.active .light-cone {
+            opacity: 1;
+        }
+
+        /* Main Container */
+        .hero-container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        /* Content Side */
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 100px;
+            padding: 0.5rem 1.25rem;
+            width: fit-content;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+        }
+
+        .hero.active .hero-badge {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: all 0.4s ease;
+        }
+
+        .hero.active .badge-dot {
+            background: var(--accent);
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+        }
+
+        .badge-text {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            transition: color 0.4s ease;
+        }
+
+        .hero.active .badge-text {
+            color: var(--text-primary);
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 600;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-title span {
+            display: block;
+            transition: all 0.6s ease;
+        }
+
+        .hero.active .title-light {
+            background: linear-gradient(90deg, #ffffff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-description {
+            font-size: 1.25rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 500px;
+            transition: color 0.4s ease;
+        }
+
+        .hero.active .hero-description {
+            color: var(--text-primary);
+        }
+
+        /* Interactive Card */
+        .hero-interactive {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .glass-card {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            aspect-ratio: 4/5;
+            background: var(--card-bg);
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            padding: 3rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 
+                0 40px 80px -20px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.03),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .hero.active .glass-card {
+            box-shadow: 
+                0 40px 80px -20px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 150px rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Card Corner Accents */
+        .glass-card::before,
+        .glass-card::after {
+            content: '';
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border: 2px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.4s ease;
+        }
+
+        .glass-card::before {
+            top: 20px;
+            left: 20px;
+            border-right: none;
+            border-bottom: none;
+            border-radius: 12px 0 0 0;
+        }
+
+        .glass-card::after {
+            bottom: 20px;
+            right: 20px;
+            border-left: none;
+            border-top: none;
+            border-radius: 0 0 12px 0;
+        }
+
+        .hero.active .glass-card::before,
+        .hero.active .glass-card::after {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Icon Container */
+        .icon-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin-bottom: 2rem;
+        }
+
+        .icon-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+            opacity: 0;
+            transform: scale(0.7);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hero.active .icon-glow {
+            opacity: 1;
+            transform: scale(1.3);
+        }
+
+        .icon-badge {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(145deg, #3a3a3d 0%, #252528 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                0 8px 30px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hero.active .icon-badge {
+            background: linear-gradient(145deg, #454548 0%, #353538 100%);
+            box-shadow: 
+                0 8px 35px rgba(0, 0, 0, 0.4),
+                0 0 50px rgba(255, 255, 255, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        .icon-badge svg {
+            width: 42px;
+            height: 42px;
+            fill: none;
+            stroke: #7a7a7a;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: all 0.5s ease;
+        }
+
+        .hero.active .icon-badge svg {
+            stroke: var(--accent);
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.4));
+        }
+
+        /* Light Bar */
+        .light-container {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 200px;
+            pointer-events: none;
+        }
+
+        .light-bar {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 240px;
+            height: 4px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.15) 15%,
+                rgba(255, 255, 255, 0.9) 50%,
+                rgba(255, 255, 255, 0.15) 85%,
+                transparent 100%
+            );
+            border-radius: 2px;
+            opacity: 0.1;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 0 25px 10px rgba(255, 255, 255, 0.03),
+                0 0 50px 20px rgba(255, 255, 255, 0.02);
+        }
+
+        .hero.active .light-bar {
+            opacity: 1;
+            box-shadow: 
+                0 0 35px 15px rgba(255, 255, 255, 0.35),
+                0 0 70px 30px rgba(255, 255, 255, 0.15),
+                0 0 120px 50px rgba(255, 255, 255, 0.08);
+        }
+
+        .light-bar::before,
+        .light-bar::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            opacity: 0;
+            transition: all 0.6s ease;
+        }
+
+        .light-bar::before { left: 10%; }
+        .light-bar::after { right: 10%; }
+
+        .hero.active .light-bar::before,
+        .hero.active .light-bar::after {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.7);
+        }
+
+        /* Text Section */
+        .text-section {
+            width: 100%;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .card-title {
+            font-size: 2rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            transition: all 0.5s ease;
+        }
+
+        .hero.active .card-title {
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+        }
+
+        .card-description {
+            font-size: 0.95rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            transition: color 0.4s ease;
+        }
+
+        .hero.active .card-description {
+            color: #8a8a8a;
+        }
+
+        /* Toggle Switch */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .status-text {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: transparent;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            min-width: 120px;
+        }
+
+        .status-text.visible {
+            color: var(--text-secondary);
+        }
+
+        .toggle {
+            position: relative;
+            width: 72px;
+            height: 36px;
+            background: rgba(30, 30, 33, 0.9);
+            border-radius: 18px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 
+                inset 0 3px 8px rgba(0, 0, 0, 0.4),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+                0 2px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s ease;
+        }
+
+        .toggle:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: scale(1.03);
+        }
+
+        .toggle:active {
+            transform: scale(0.97);
+        }
+
+        .toggle-knob {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 26px;
+            height: 26px;
+            background: linear-gradient(145deg, #f5f5f5 0%, #e0e0e0 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 3px 10px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .toggle.active .toggle-knob {
+            left: 40px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f0f0 100%);
+            box-shadow: 
+                0 3px 12px rgba(0, 0, 0, 0.35),
+                0 0 25px rgba(255, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .toggle.active {
+            background: rgba(50, 50, 55, 0.9);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            opacity: 0.6;
+            transition: opacity 0.4s ease;
+            z-index: 10;
+        }
+
+        .scroll-indicator:hover {
+            opacity: 1;
+        }
+
+        .scroll-text {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .scroll-mouse {
+            width: 24px;
+            height: 36px;
+            border: 2px solid var(--text-secondary);
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .scroll-wheel {
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 8px;
+            background: var(--text-secondary);
+            border-radius: 2px;
+            animation: scrollWheel 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollWheel {
+            0%, 100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+            50% { transform: translateX(-50%) translateY(8px); opacity: 0.3; }
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 6rem 2rem;
+            background: var(--bg-darker);
+            position: relative;
+            z-index: 5;
+        }
+
+        .features-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: rgba(25, 25, 28, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            padding: 2.5rem;
+            transition: all 0.4s ease;
+        }
+
+        .feature-card:hover {
+            background: rgba(35, 35, 38, 0.7);
+            border-color: rgba(255, 255, 255, 0.08);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .feature-description {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+                text-align: center;
+            }
+
+            .hero-content {
+                align-items: center;
+            }
+
+            .hero-description {
+                max-width: 600px;
+            }
+
+            .glass-card {
+                max-width: 380px;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: clamp(2.5rem, 8vw, 3.5rem);
+            }
+
+            .hero-description {
+                font-size: 1.1rem;
+            }
+
+            .glass-card {
+                padding: 2.5rem 2rem;
+            }
+
+            .icon-container {
+                width: 100px;
+                height: 100px;
+            }
+
+            .icon-badge {
+                width: 80px;
+                height: 80px;
+            }
+
+            .icon-badge svg {
+                width: 32px;
+                height: 32px;
+            }
+
+            .light-bar {
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero {
+                padding: 1rem;
+            }
+
+            .glass-card {
+                border-radius: 24px;
+                padding: 2rem 1.5rem;
+            }
+
+            .card-title {
+                font-size: 1.75rem;
+            }
+
+            .toggle-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Entrance Animations */
+        .hero-content > * {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .hero-interactive {
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <!-- Animated Background -->
+        <div class="hero-background">
+            <div class="gradient-mesh"></div>
+            <div class="noise-overlay"></div>
+            <div class="light-cone" id="lightCone"></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="hero-container">
+            <!-- Content Side -->
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <div class="badge-dot"></div>
+                    <span class="badge-text">Productivity Redefined</span>
+                </div>
+                
+                <h1 class="hero-title">
+                    <span class="title-light">Light Work</span>
+                    <span>Simple Solutions</span>
+                </h1>
+                
+                <p class="hero-description">
+                    Transform your workflow with intuitive controls. Reduce complexity, increase clarity, and achieve more with less effort through our minimalist approach to productivity.
+                </p>
+            </div>
+
+            <!-- Interactive Card Side -->
+            <div class="hero-interactive">
+                <div class="glass-card">
+                    <!-- Icon Container -->
+                    <div class="icon-container">
+                        <div class="icon-glow"></div>
+                        <div class="icon-badge">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.5 0 3-.3 4.3-.9"/>
+                                <path d="M17 8c3 1 5 4 5 8"/>
+                                <path d="M12 6c0 0 3 2 3 6s-3 6-3 6"/>
+                                <path d="M12 6c-2.5-2-5-1-6 1s-1 5 2 7"/>
+                                <path d="M12 6c2.5-2 5-1 6 1s1 5-2 7"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Light Bar -->
+                    <div class="light-container">
+                        <div class="light-bar"></div>
+                    </div>
+
+                    <!-- Text Section -->
+                    <div class="text-section">
+                        <h2 class="card-title">Easy Mode</h2>
+                        <p class="card-description">Live Life On Easy Mode By Reducing Your Work Load</p>
+                        
+                        <div class="toggle-container">
+                            <span class="status-text" id="statusText">Easy Mode Off</span>
+                            <div class="toggle" id="toggle">
+                                <div class="toggle-knob"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="scroll-indicator">
+            <span class="scroll-text">Scroll to explore</span>
+            <div class="scroll-mouse">
+                <div class="scroll-wheel"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="features-container">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Intuitive Controls</h3>
+                <p class="feature-description">Simple, tactile interactions that feel natural and responsive, reducing cognitive load.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M2 12h4M18 12h4M12 2v4M12 18v4"/>
+                        <circle cx="12" cy="12" r="4"/>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Visual Feedback</h3>
+                <p class="feature-description">Immediate response to every action with beautiful animations and lighting effects.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Minimalist Design</h3>
+                <p class="feature-description">Clean, focused interfaces that eliminate distraction and highlight what matters most.</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Initialize GSAP
+        gsap.registerPlugin(ScrollTrigger);
+
+        // DOM Elements
+        const hero = document.getElementById('hero');
+        const toggle = document.getElementById('toggle');
+        const statusText = document.getElementById('statusText');
+        const loadingScreen = document.getElementById('loadingScreen');
+
+        // State
+        let isActive = false;
+
+        // Loading Animation
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                loadingScreen.classList.add('hidden');
+                animateEntrance();
+            }, 1500);
+        });
+
+        // Entrance Animations
+        function animateEntrance() {
+            const tl = gsap.timeline();
+            
+            tl.to('.hero-content > *', {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                stagger: 0.2,
+                ease: 'power3.out'
+            })
+            .to('.hero-interactive', {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: 1,
+                ease: 'power3.out'
+            }, '-=0.4')
+            .to('.scroll-indicator', {
+                opacity: 0.6,
+                duration: 0.6,
+                ease: 'power2.out'
+            }, '-=0.6');
+
+            // Initial light pulse
+            setTimeout(() => {
+                gsap.to({ val: 0 }, {
+                    val: 0.4,
+                    duration: 1.2,
+                    onUpdate: function() {
+                        document.documentElement.style.setProperty('--light-intensity', this.targets()[0].val);
+                        document.documentElement.style.setProperty('--glow-opacity', this.targets()[0].val);
+                    },
+                    onComplete: function() {
+                        gsap.to({ val: 0.4 }, {
+                            val: 0,
+                            duration: 0.9,
+                            onUpdate: function() {
+                                document.documentElement.style.setProperty('--light-intensity', this.targets()[0].val);
+                                document.documentElement.style.setProperty('--glow-opacity', this.targets()[0].val);
+                            }
+                        });
+                    }
+                });
+            }, 800);
+        }
+
+        // Toggle Functionality
+        function toggleState() {
+            isActive = !isActive;
+            
+            toggle.classList.toggle('active', isActive);
+            hero.classList.toggle('active', isActive);
+            
+            if (isActive) {
+                statusText.textContent = 'Easy Mode On';
+                statusText.classList.add('visible');
+                
+                // An parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--light-intensity')) || 0 }, {
+                    val: 1,
+                    duration: 0.8,
+                    ease: 'power2.out',
+                    onUpdate: function() {
+                        document.documentElement.style.setProperty('--light-intensity', this.targets()[0].val);
+                        document.documentElement.style.setProperty('--glow-opacity', this.targets()[0].val);
+                    }
+                });
+                
+                // Button click animation
+                gsap.to(toggle, {
+                    scale: 0.95,
+                    duration: 0.1,
+                    yoyo: true,
+                    repeat: 1,
+                    ease: 'power2.inOut'
+                });
+            } else {
+                statusText.textContent = 'Easy Mode Off';
+                
+                // Animate light intensity down
+                gsimate light intensity
+                gsap.to({ val:ap.to({ val: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--light-intensity')) || 1 }, {
+                    val: 0,
+                    duration: 0.6,
+                    ease: 'power2.inOut',
+                    onUpdate: function() {
+                        document.documentElement.style.setProperty('--light-intensity', this.targets()[0].val);
+                        document.documentElement.style.setProperty('--glow-opacity', this.targets()[0].val);
+                    }
+                });
+                
+                setTimeout(() => {
+                    if (!isActive) {
+                        statusText.classList.remove('visible');
+                    }
+                }, 300);
+            }
+        }
+
+        // Event Listeners
+        toggle.addEventListener('click', toggleState);
+
+        // Hover Effects
+        toggle.addEventListener('mouseenter', () => {
+            if (!isActive) {
+                gsap.to({ val: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--light-intensity')) || 0 }, {
+                    val: 0.25,
+                    duration: 0.3,
+                    ease: 'power2.out',
+                    onUpdate: function() {
+                        if (!isActive) {
+                            document.documentElement.style.setProperty('--light-intensity', this.targets()[0].val);
+                            document.documentElement.style.setProperty('--glow-opacity', this.targets()[0].val);
+                        }
+                    }
+                });
+            }
+        });
+
+        toggle.addEventListener('mouseleave', () => {
+            if (!isActive) {
+                gsap.to({ val: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--light-intensity')) || 0.25 }, {
+                    val: 0,
+                    duration: 0.3,
+                    ease: 'power2.out',
+                    onUpdate: function() {
+                        if (!isActive) {
+                            document.documentElement.style.setProperty('--light-intensity', this.targets()[0].val);
+                            document.documentElement.style.setProperty('--glow-opacity', this.targets()[0].val);
+                        }
+                    }
+                });
+            }
+        });
+
+        // Scroll Animations for Features
+        gsap.utils.toArray('.feature-card').forEach((card, i) => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: 'top 85%',
+                    toggleActions: 'play none none reverse'
+                },
+                opacity: 0,
+                y: 40,
+                duration: 0.8,
+                delay: i * 0.1,
+                ease: 'power3.out'
+            });
+        });
+
+        // Parallax effect on scroll
+        gsap.to('.gradient-mesh', {
+            scrollTrigger: {
+                trigger: '.hero',
+                start: 'top top',
+                end: 'bottom top',
+                scrub: true
+            },
+            y: 100,
+            ease: 'none'
+        });
+
+        // Smooth scroll for indicator
+        document.querySelector('.scroll-indicator').addEventListener('click', () => {
+            gsap.to(window, {
+                duration: 1.5,
+                scrollTo: { y: '.features-section', offsetY: 50 },
+                ease: 'power3.inOut'
+            });
+        });
+    </script>
+</body>
+</html>

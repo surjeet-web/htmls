@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Succession — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            primary: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--color-primary-dark:#9f1239;--color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--color-danger:#ef4444;--sidebar-bg:#ffffff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#ffffff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#ffffff;--header-border:#e2e8f0}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,0.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b}
+    *{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s ease;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}
+    .nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s ease}
+    .card-hover:hover{border-color:var(--color-primary);box-shadow:0 4px 24px rgba(225,29,72,.08);transform:translateY(-1px)}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}
+    .sidebar-overlay.active{display:block}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    .avatar-ring{border:2px solid transparent;background-image:linear-gradient(var(--header-bg),var(--header-bg)),linear-gradient(135deg,var(--color-primary),#f59e0b);background-origin:border-box;background-clip:content-box,border-box}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .animate-in{animation:fadeInUp .5s ease forwards;opacity:0}
+    .delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}.delay-5{animation-delay:.25s}.delay-6{animation-delay:.3s}.delay-7{animation-delay:.35s}.delay-8{animation-delay:.4s}.delay-9{animation-delay:.45s}.delay-10{animation-delay:.5s}
+    .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;font-size:.6875rem;font-weight:600}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;transition:all .2s ease}
+    .modal-backdrop.open{opacity:1;visibility:visible}
+    .modal-content{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;transform:scale(.95);transition:transform .2s ease}
+    .modal-backdrop.open .modal-content{transform:scale(1)}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-building-2-fill text-white text-lg"></i></div>
+      <div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span><span class="block text-[0.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div><a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">People</div><a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Directory</span></a><a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Profile</span></a>
+      <div class="nav-section-title">Organization</div><a href="departments.html" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a><a href="designations.html" class="nav-item"><i class="ri-briefcase-4-line"></i><span>Designations</span></a><a href="locations.html" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time &amp; Attendance</div><a href="shifts.html" class="nav-item"><i class="ri-time-line"></i><span>Shifts</span></a><a href="shift-roster.html" class="nav-item"><i class="ri-calendar-schedule-line"></i><span>Roster</span></a><a href="attendance.html" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a><a href="regularization.html" class="nav-item"><i class="ri-edit-line"></i><span>Regularization</span></a><a href="leave-applications.html" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Payroll</div><a href="salary-components.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary Components</span></a><a href="salary-structures.html" class="nav-item"><i class="ri-pie-chart-line"></i><span>Salary Structures</span></a><a href="payroll-run.html" class="nav-item"><i class="ri-play-circle-line"></i><span>Payroll Run</span></a><a href="payslips.html" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Recruitment</div><a href="job-postings.html" class="nav-item"><i class="ri-search-eye-line"></i><span>Job Postings</span></a><a href="candidate-pipeline.html" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a><a href="interview-schedule.html" class="nav-item"><i class="ri-video-chat-line"></i><span>Interviews</span></a><a href="offer-management.html" class="nav-item"><i class="ri-mail-send-line"></i><span>Offers</span></a>
+      <div class="nav-section-title">Performance</div><a href="performance-cycles.html" class="nav-item"><i class="ri-trophy-line"></i><span>Cycles</span></a><a href="goals.html" class="nav-item"><i class="ri-target-line"></i><span>Goals &amp; OKRs</span></a><a href="feedback.html" class="nav-item"><i class="ri-chat-voice-line"></i><span>360° Feedback</span></a><a href="nine-box.html" class="nav-item"><i class="ri-grid-line"></i><span>Nine Box Grid</span></a>
+      <div class="nav-section-title">Management</div><a href="training.html" class="nav-item"><i class="ri-book-open-line"></i><span>Training</span></a><a href="expenses.html" class="nav-item"><i class="ri-receipt-line"></i><span>Expenses</span></a><a href="tickets.html" class="nav-item"><i class="ri-customer-service-2-line"></i><span>Tickets</span></a><a href="projects.html" class="nav-item"><i class="ri-kanban-view-2"></i><span>Projects</span></a><a href="timesheets.html" class="nav-item"><i class="ri-timer-line"></i><span>Timesheets</span></a><a href="assets.html" class="nav-item"><i class="ri-computer-line"></i><span>Assets</span></a><a href="policies.html" class="nav-item"><i class="ri-shield-check-line"></i><span>Policies</span></a><a href="benefits.html" class="nav-item"><i class="ri-gift-line"></i><span>Benefits</span></a>
+      <div class="nav-section-title">Engagement</div><a href="surveys.html" class="nav-item"><i class="ri-survey-line"></i><span>Surveys</span></a><a href="onboarding.html" class="nav-item"><i class="ri-user-follow-line"></i><span>Onboarding</span></a><a href="offboarding.html" class="nav-item"><i class="ri-user-unfollow-line"></i><span>Offboarding</span></a><a href="announcements.html" class="nav-item"><i class="ri-megaphone-line"></i><span>Announcements</span></a><a href="documents.html" class="nav-item"><i class="ri-folder-line"></i><span>Documents</span></a><a href="notifications.html" class="nav-item"><i class="ri-notification-3-line"></i><span>Notifications</span></a>
+      <div class="nav-section-title">Admin</div><a href="reports.html" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a><a href="workforce-planning.html" class="nav-item"><i class="ri-team-fill"></i><span>Workforce Planning</span></a><a href="succession.html" class="nav-item active"><i class="ri-exchange-line"></i><span>Succession</span></a><a href="career-pathways.html" class="nav-item"><i class="ri-road-map-line"></i><span>Career Pathways</span></a><a href="attrition-risk.html" class="nav-item"><i class="ri-alarm-warning-line"></i><span>Attrition Risk</span></a><a href="org-chart.html" class="nav-item"><i class="ri-node-tree"></i><span>Org Chart</span></a><a href="settings.html" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i><input type="text" placeholder="Search positions, successors..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i></button>
+      <div class="relative"><button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-notification-3-line text-lg" style="color:var(--text-secondary)"></i><span class="notif-badge"></span></button></div>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="flex items-center gap-2.5 py-1 pl-1 pr-2 rounded-lg cursor-pointer"><div class="avatar-ring w-8 h-8 rounded-full overflow-hidden flex-shrink-0"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin&backgroundColor=e11d48" alt="Avatar" class="w-full h-full rounded-full"></div><div class="hidden sm:block text-left"><p class="text-xs font-semibold leading-tight" style="color:var(--text-primary)">Admin User</p><p class="text-[0.625rem] leading-tight" style="color:var(--text-muted)">HR Manager</p></div></div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="animate-in delay-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold" style="color:var(--text-primary)">Succession Planning</h1>
+        <p class="text-sm mt-1" style="color:var(--text-muted)">Identify and develop future leaders for critical positions</p>
+      </div>
+      <button onclick="openModal('successionModal')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-colors" style="background:var(--color-primary)">
+        <i class="ri-add-line"></i> Plan Succession
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
+      <div class="animate-in delay-2 card p-4">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style="background:#eff6ff"><i class="ri-vip-crown-line text-blue-600 dark:text-blue-400 text-lg"></i></div>
+        <p class="text-xl font-extrabold" style="color:var(--text-primary)">12</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted)">Key Positions</p>
+      </div>
+      <div class="animate-in delay-3 card p-4">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style="background:#f0fdf4"><i class="ri-user-star-line text-emerald-600 dark:text-emerald-400 text-lg"></i></div>
+        <p class="text-xl font-extrabold" style="color:var(--text-primary)">28</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted)">Successors Identified</p>
+      </div>
+      <div class="animate-in delay-4 card p-4">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style="background:#ecfdf5"><i class="ri-check-double-line text-emerald-600 dark:text-emerald-400 text-lg"></i></div>
+        <p class="text-xl font-extrabold text-emerald-600">8</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted)">Ready Now</p>
+      </div>
+      <div class="animate-in delay-5 card p-4">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style="background:#fffbeb"><i class="ri-time-line text-amber-600 dark:text-amber-400 text-lg"></i></div>
+        <p class="text-xl font-extrabold text-amber-600">14</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted)">Ready in 1–2 Years</p>
+      </div>
+      <div class="animate-in delay-5 card p-4">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style="background:#eff6ff"><i class="ri-seedling-line text-blue-600 dark:text-blue-400 text-lg"></i></div>
+        <p class="text-xl font-extrabold text-blue-600">6</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted)">Pipeline Candidates</p>
+      </div>
+    </div>
+
+    <!-- Succession Summary -->
+    <div class="animate-in delay-6 card p-5 mb-6">
+      <h3 class="text-sm font-bold mb-4" style="color:var(--text-primary)">Succession Summary</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="flex items-center gap-4 p-4 rounded-xl" style="background:var(--body-bg)">
+          <div class="text-center">
+            <p class="text-2xl font-extrabold" style="color:var(--text-primary)">12</p>
+            <p class="text-[0.6875rem]" style="color:var(--text-muted)">Total Positions</p>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between mb-1"><span class="text-xs" style="color:var(--text-secondary)">Coverage</span><span class="text-xs font-bold" style="color:var(--text-primary)">83%</span></div>
+            <div class="h-2 rounded-full" style="background:var(--card-border)"><div class="h-full rounded-full" style="width:83%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 p-4 rounded-xl" style="background:var(--body-bg)">
+          <div class="text-center">
+            <p class="text-2xl font-extrabold" style="color:var(--text-primary)">10</p>
+            <p class="text-[0.6875rem]" style="color:var(--text-muted)">With Successors</p>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between mb-1"><span class="text-xs" style="color:var(--text-secondary)">Identified</span><span class="text-xs font-bold text-emerald-600">83%</span></div>
+            <div class="h-2 rounded-full" style="background:var(--card-border)"><div class="h-full rounded-full" style="width:83%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 p-4 rounded-xl" style="background:var(--body-bg)">
+          <div class="text-center">
+            <p class="text-2xl font-extrabold" style="color:var(--text-primary)">5</p>
+            <p class="text-[0.6875rem]" style="color:var(--text-muted)">Ready-Now</p>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between mb-1"><span class="text-xs" style="color:var(--text-secondary)">Coverage</span><span class="text-xs font-bold text-red-500">42%</span></div>
+            <div class="h-2 rounded-full" style="background:var(--card-border)"><div class="h-full rounded-full" style="width:42%;background:linear-gradient(90deg,#ef4444,#f87171)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Critical Positions -->
+    <div class="space-y-4 mb-6">
+      <h2 class="animate-in delay-7 text-sm font-bold" style="color:var(--text-primary)">Critical Positions &amp; Successors</h2>
+
+      <!-- CTO -->
+      <div class="animate-in delay-7 card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#1e40af,#3b82f6)"><i class="ri-code-s-slash-line text-white text-lg"></i></div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold" style="color:var(--text-primary)">Chief Technology Officer</h3>
+                <span class="badge bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400">Critical</span>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=AlexCTO&backgroundColor=1e40af" class="w-5 h-5 rounded-full" alt="">
+                <span class="text-xs" style="color:var(--text-muted)">Alex Rivera</span>
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">•</span>
+                <span class="text-xs" style="color:var(--text-muted)">8 years in role</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs" style="color:var(--text-muted)">Last Review</p>
+            <p class="text-xs font-medium" style="color:var(--text-primary)">Mar 15, 2024</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=JordanLead&backgroundColor=059669" class="w-8 h-8 rounded-full" alt="">
+              <div>
+                <p class="text-xs font-bold" style="color:var(--text-primary)">Jordan Chen</p>
+                <p class="text-[0.6875rem]" style="color:var(--text-muted)">VP Engineering</p>
+              </div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 ml-auto">Ready Now</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)">
+              <span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.8 Perf</span>
+              <span><i class="ri-rocket-line text-primary-500 mr-0.5"></i> High Potential</span>
+            </div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#ecfdf5;color:#059669">✓ Dev plan active</span></div>
+          </div>
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=SamiraArch&backgroundColor=d97706" class="w-8 h-8 rounded-full" alt="">
+              <div>
+                <p class="text-xs font-bold" style="color:var(--text-primary)">Samira Patel</p>
+                <p class="text-[0.6875rem]" style="color:var(--text-muted)">Sr. Architect</p>
+              </div>
+              <span class="badge bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 ml-auto">1–2 Years</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)">
+              <span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.5 Perf</span>
+              <span><i class="ri-rocket-line text-primary-500 mr-0.5"></i> High Potential</span>
+            </div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#fffbeb;color:#d97706">⟳ Leadership program</span></div>
+          </div>
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=MarcusPM&backgroundColor=2563eb" class="w-8 h-8 rounded-full" alt="">
+              <div>
+                <p class="text-xs font-bold" style="color:var(--text-primary)">Marcus Johnson</p>
+                <p class="text-[0.6875rem]" style="color:var(--text-muted)">Dir. Product Eng</p>
+              </div>
+              <span class="badge bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 ml-auto">Developing</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)">
+              <span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.2 Perf</span>
+              <span><i class="ri-rocket-line text-amber-500 mr-0.5"></i> Med Potential</span>
+            </div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#eff6ff;color:#2563eb">→ Needs mentoring</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CFO -->
+      <div class="animate-in delay-8 card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#047857,#10b981)"><i class="ri-money-dollar-circle-line text-white text-lg"></i></div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold" style="color:var(--text-primary)">Chief Financial Officer</h3>
+                <span class="badge bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400">Critical</span>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=PatCFO&backgroundColor=047857" class="w-5 h-5 rounded-full" alt="">
+                <span class="text-xs" style="color:var(--text-muted)">Patricia Wells</span>
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">•</span>
+                <span class="text-xs" style="color:var(--text-muted)">5 years in role</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs" style="color:var(--text-muted)">Last Review</p>
+            <p class="text-xs font-medium" style="color:var(--text-primary)">Mar 10, 2024</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=DavidVPFin&backgroundColor=059669" class="w-8 h-8 rounded-full" alt="">
+              <div>
+                <p class="text-xs font-bold" style="color:var(--text-primary)">David Kim</p>
+                <p class="text-[0.6875rem]" style="color:var(--text-muted)">VP Finance</p>
+              </div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 ml-auto">Ready Now</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)">
+              <span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.7 Perf</span>
+              <span><i class="ri-rocket-line text-primary-500 mr-0.5"></i> High Potential</span>
+            </div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#ecfdf5;color:#059669">✓ Dev plan active</span></div>
+          </div>
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=LisaCtrl&backgroundColor=d97706" class="w-8 h-8 rounded-full" alt="">
+              <div>
+                <p class="text-xs font-bold" style="color:var(--text-primary)">Lisa Nakamura</p>
+                <p class="text-[0.6875rem]" style="color:var(--text-muted)">Controller</p>
+              </div>
+              <span class="badge bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 ml-auto">1–2 Years</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)">
+              <span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.4 Perf</span>
+              <span><i class="ri-rocket-line text-primary-500 mr-0.5"></i> High Potential</span>
+            </div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#fffbeb;color:#d97706">⟳ MBA program</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VP Engineering -->
+      <div class="animate-in delay-8 card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#4338ca,#6366f1)"><i class="ri-terminal-box-line text-white text-lg"></i></div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold" style="color:var(--text-primary)">VP of Engineering</h3>
+                <span class="badge bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">High</span>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=JordanLead&backgroundColor=059669" class="w-5 h-5 rounded-full" alt="">
+                <span class="text-xs" style="color:var(--text-muted)">Jordan Chen</span>
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">•</span>
+                <span class="text-xs" style="color:var(--text-muted)">3 years in role</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs" style="color:var(--text-muted)">Last Review</p>
+            <p class="text-xs font-medium" style="color:var(--text-primary)">Mar 12, 2024</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=MarcusPM&backgroundColor=2563eb" class="w-8 h-8 rounded-full" alt="">
+              <div><p class="text-xs font-bold" style="color:var(--text-primary)">Marcus Johnson</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">Dir. Product Eng</p></div>
+              <span class="badge bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 ml-auto">1–2 Years</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)"><span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.2 Perf</span><span><i class="ri-rocket-line text-primary-500 mr-0.5"></i> High Potential</span></div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#fffbeb;color:#d97706">⟳ Management training</span></div>
+          </div>
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=AishaTL&backgroundColor=d97706" class="w-8 h-8 rounded-full" alt="">
+              <div><p class="text-xs font-bold" style="color:var(--text-primary)">Aisha Okafor</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">Tech Lead</p></div>
+              <span class="badge bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 ml-auto">1–2 Years</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)"><span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.5 Perf</span><span><i class="ri-rocket-line text-primary-500 mr-0.5"></i> High Potential</span></div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#ecfdf5;color:#059669">✓ Dev plan active</span></div>
+          </div>
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=RyanSrDev&backgroundColor=2563eb" class="w-8 h-8 rounded-full" alt="">
+              <div><p class="text-xs font-bold" style="color:var(--text-primary)">Ryan Mitchell</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">Sr. Developer</p></div>
+              <span class="badge bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 ml-auto">Developing</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)"><span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.0 Perf</span><span><i class="ri-rocket-line text-amber-500 mr-0.5"></i> Med Potential</span></div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#eff6ff;color:#2563eb">→ Needs mentoring</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VP Sales -->
+      <div class="animate-in delay-9 card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#b45309,#f59e0b)"><i class="ri-shopping-cart-line text-white text-lg"></i></div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold" style="color:var(--text-primary)">VP of Sales</h3>
+                <span class="badge bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">High</span>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=MikeVPSales&backgroundColor=b45309" class="w-5 h-5 rounded-full" alt="">
+                <span class="text-xs" style="color:var(--text-muted)">Michael Torres</span>
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">•</span>
+                <span class="text-xs" style="color:var(--text-muted)">4 years in role</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right"><p class="text-xs" style="color:var(--text-muted)">Last Review</p><p class="text-xs font-medium" style="color:var(--text-primary)">Mar 8, 2024</p></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=ElenaReg&backgroundColor=059669" class="w-8 h-8 rounded-full" alt="">
+              <div><p class="text-xs font-bold" style="color:var(--text-primary)">Elena Vasquez</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">Regional Sales Dir</p></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 ml-auto">Ready Now</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)"><span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.6 Perf</span><span><i class="ri-rocket-line text-primary-500 mr-0.5"></i> High Potential</span></div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#ecfdf5;color:#059669">✓ Dev plan active</span></div>
+          </div>
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=ChrisAM&backgroundColor=d97706" class="w-8 h-8 rounded-full" alt="">
+              <div><p class="text-xs font-bold" style="color:var(--text-primary)">Chris Anderson</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">Area Manager</p></div>
+              <span class="badge bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 ml-auto">1–2 Years</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)"><span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.3 Perf</span><span><i class="ri-rocket-line text-primary-500 mr-0.5"></i> High Potential</span></div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#fffbeb;color:#d97706">⟳ Sales leadership cert</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Director of Design -->
+      <div class="animate-in delay-9 card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)"><i class="ri-palette-line text-white text-lg"></i></div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold" style="color:var(--text-primary)">Director of Design</h3>
+                <span class="badge bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">Medium</span>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=SophieDD&backgroundColor=7c3aed" class="w-5 h-5 rounded-full" alt="">
+                <span class="text-xs" style="color:var(--text-muted)">Sophie Dubois</span>
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">•</span>
+                <span class="text-xs" style="color:var(--text-muted)">2 years in role</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right"><p class="text-xs" style="color:var(--text-muted)">Last Review</p><p class="text-xs font-medium" style="color:var(--text-primary)">Mar 5, 2024</p></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=NoorLD&backgroundColor=059669" class="w-8 h-8 rounded-full" alt="">
+              <div><p class="text-xs font-bold" style="color:var(--text-primary)">Noor Ahmed</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">Lead Designer</p></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 ml-auto">Ready Now</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)"><span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.7 Perf</span><span><i class="ri-rocket-line text-primary-500 mr-0.5"></i> High Potential</span></div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#ecfdf5;color:#059669">✓ Dev plan active</span></div>
+          </div>
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=JakeUX&backgroundColor=d97706" class="w-8 h-8 rounded-full" alt="">
+              <div><p class="text-xs font-bold" style="color:var(--text-primary)">Jake Williams</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">Sr. UX Designer</p></div>
+              <span class="badge bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 ml-auto">1–2 Years</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)"><span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.3 Perf</span><span><i class="ri-rocket-line text-amber-500 mr-0.5"></i> Med Potential</span></div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#fffbeb;color:#d97706">⟳ Design leadership</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Head of HR -->
+      <div class="animate-in delay-10 card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#be123c,#e11d48)"><i class="ri-user-heart-line text-white text-lg"></i></div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold" style="color:var(--text-primary)">Head of HR</h3>
+                <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400">Low</span>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin&backgroundColor=e11d48" class="w-5 h-5 rounded-full" alt="">
+                <span class="text-xs" style="color:var(--text-muted)">Admin User</span>
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">•</span>
+                <span class="text-xs" style="color:var(--text-muted)">6 years in role</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right"><p class="text-xs" style="color:var(--text-muted)">Last Review</p><p class="text-xs font-medium" style="color:var(--text-primary)">Feb 28, 2024</p></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=KatieHRM&backgroundColor=059669" class="w-8 h-8 rounded-full" alt="">
+              <div><p class="text-xs font-bold" style="color:var(--text-primary)">Katie Foster</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">HR Business Partner</p></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 ml-auto">Ready Now</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)"><span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.5 Perf</span><span><i class="ri-rocket-line text-primary-500 mr-0.5"></i> High Potential</span></div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#ecfdf5;color:#059669">✓ Dev plan active</span></div>
+          </div>
+          <div class="p-3 rounded-xl border" style="border-color:var(--card-border);background:var(--body-bg)">
+            <div class="flex items-center gap-2 mb-2">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=TomRec&backgroundColor=2563eb" class="w-8 h-8 rounded-full" alt="">
+              <div><p class="text-xs font-bold" style="color:var(--text-primary)">Tom Bradley</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">Talent Lead</p></div>
+              <span class="badge bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 ml-auto">Developing</span>
+            </div>
+            <div class="flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-secondary)"><span><i class="ri-star-fill text-amber-400 mr-0.5"></i> 4.1 Perf</span><span><i class="ri-rocket-line text-amber-500 mr-0.5"></i> Med Potential</span></div>
+            <div class="mt-2"><span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#eff6ff;color:#2563eb">→ SHRM certification</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back link -->
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border)">
+      <a href="dashboard.html" class="inline-flex items-center gap-2 text-sm hover:text-primary transition-colors" style="color:var(--text-muted)"><i class="ri-arrow-left-line"></i> Back to Dashboard</a>
+    </div>
+  </main>
+
+  <!-- PLAN SUCCESSION MODAL -->
+  <div id="successionModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('successionModal')">
+    <div class="modal-content">
+      <div class="flex items-center justify-between p-5 border-b" style="border-color:var(--card-border)">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--color-primary-light)"><i class="ri-exchange-line text-lg" style="color:var(--color-primary)"></i></div>
+          <div><h3 class="text-sm font-bold" style="color:var(--text-primary)">Plan Succession</h3><p class="text-xs" style="color:var(--text-muted)">Define succession plan for a critical position</p></div>
+        </div>
+        <button onclick="closeModal('successionModal')" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-close-line text-lg" style="color:var(--text-muted)"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Position</label>
+          <select class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+            <option>Select position...</option>
+            <option>Chief Technology Officer</option>
+            <option>Chief Financial Officer</option>
+            <option>VP of Engineering</option>
+            <option>VP of Sales</option>
+            <option>Director of Design</option>
+            <option>Head of HR</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Current Holder</label>
+          <input type="text" placeholder="Current position holder name" class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Risk Level</label>
+          <div class="grid grid-cols-4 gap-2">
+            <label class="flex flex-col items-center gap-1 px-3 py-3 rounded-xl cursor-pointer" style="border:1px solid var(--card-border);background:var(--body-bg)">
+              <input type="radio" name="risk" value="critical" class="accent-red-600"> <span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">Critical</span>
+            </label>
+            <label class="flex flex-col items-center gap-1 px-3 py-3 rounded-xl cursor-pointer" style="border:1px solid var(--card-border);background:var(--body-bg)">
+              <input type="radio" name="risk" value="high" class="accent-amber-600"> <span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">High</span>
+            </label>
+            <label class="flex flex-col items-center gap-1 px-3 py-3 rounded-xl cursor-pointer" style="border:1px solid var(--card-border);background:var(--body-bg)">
+              <input type="radio" name="risk" value="medium" class="accent-blue-600"> <span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">Medium</span>
+            </label>
+            <label class="flex flex-col items-center gap-1 px-3 py-3 rounded-xl cursor-pointer" style="border:1px solid var(--card-border);background:var(--body-bg)">
+              <input type="radio" name="risk" value="low" class="accent-emerald-600"> <span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">Low</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Successor Candidates</label>
+          <select multiple class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+            <option>Jordan Chen — VP Engineering</option>
+            <option>Samira Patel — Sr. Architect</option>
+            <option>Marcus Johnson — Dir. Product Eng</option>
+          </select>
+          <p class="text-[0.625rem] mt-1" style="color:var(--text-muted)">Hold Ctrl/Cmd to select multiple</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Development Actions</label>
+          <textarea rows="3" placeholder="Describe development plans, mentorship, training needed..." class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30 resize-none" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 p-5 border-t" style="border-color:var(--card-border)">
+        <button onclick="closeModal('successionModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors" style="color:var(--text-secondary)">Cancel</button>
+        <button onclick="closeModal('successionModal')" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-colors" style="background:var(--color-primary)"><i class="ri-check-line mr-1"></i> Save Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active')}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'))}
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden'}
+    function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow=''}
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal-backdrop.open').forEach(m=>{m.classList.remove('open');document.body.style.overflow=''})}});
+  </script>
+</body>
+</html>

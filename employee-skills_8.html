@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skills & Certifications - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<div id="sk-content"></div>
+<script>
+const empName = HRM.getData('view_employee') || 'Sarah Johnson';
+const primarySkills = [
+  {name:'UI/UX Design',level:95},{name:'Figma',level:92},{name:'Design Systems',level:88},{name:'User Research',level:85},
+  {name:'Prototyping',level:90},{name:'Wireframing',level:93},{name:'Accessibility (WCAG)',level:78},{name:'Interaction Design',level:82}
+];
+const secondarySkills = [
+  {name:'HTML/CSS',level:75},{name:'React Basics',level:60},{name:'Illustration',level:55},{name:'Motion Design',level:65},
+  {name:'Data Visualization',level:70},{name:'Copywriting',level:50},{name:'SEO',level:45},{name:'Agile/Scrum',level:80},
+  {name:'Jira',level:72},{name:'Stakeholder Mgmt',level:68},{name:'A/B Testing',level:62},{name:'Project Mgmt',level:58}
+];
+const certs = [
+  {name:'Google UX Design Certificate',issuer:'Google / Coursera',date:'Aug 2023',expiry:'Aug 2026',status:'Active'},
+  {name:'Nielsen Norman UX Certification',issuer:'NN/g',date:'Mar 2022',expiry:'Mar 2025',status:'Active'},
+  {name:'Figma Expert Certification',issuer:'Figma',date:'Jan 2024',expiry:'No Expiry',status:'Active'},
+  {name:'WCAG 2.1 Specialist',issuer:'IAAP',date:'Jun 2021',expiry:'Jun 2024',status:'Expired'},
+];
+
+const skillColor = v => v>=90?'rose':v>=80?'blue':v>=70?'purple':v>=60?'amber':'green';
+
+document.getElementById('sk-content').innerHTML = `
+  <div class="mb-4 flex items-center gap-2 text-xs text-slate-500">
+    <button onclick="HRM.navigate('employee-profile')" class="hover:text-rose-500 transition-colors"><i class="ri-arrow-left-s-line"></i> Back to Profile</button>
+    <span class="text-slate-300">|</span><span>${empName}</span>
+  </div>
+  ${HRM.pageHeader('Skills & Certifications',`${empName}'s competencies and qualifications`)}
+
+  <!-- Primary Skills -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-5 fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white"><i class="ri-star-line mr-2 text-amber-500"></i>Primary Skills (${primarySkills.length})</h3>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+      ${primarySkills.map(s=>`<div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-sm font-600 text-slate-900 dark:text-white">${s.name}</span>
+          <span class="text-xs font-700 text-slate-500">${s.level}%</span>
+        </div>
+        <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div class="h-full rounded-full bg-gradient-to-r from-rose-400 to-rose-600 transition-all duration-1000" style="width:${s.level}%"></div>
+        </div></div>`).join('')}
+    </div>
+  </div>
+
+  <!-- Secondary Skills -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-5 fade-in">
+    <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-4"><i class="ri-lightbulb-line mr-2 text-blue-500"></i>Secondary Skills (${secondarySkills.length})</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+      ${secondarySkills.map(s=>`<div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-600 text-slate-700 dark:text-slate-200">${s.name}</span>
+          <span class="text-xs font-700 text-slate-400">${s.level}%</span>
+        </div>
+        <div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div class="h-full rounded-full bg-gradient-to-r from-blue-400 to-blue-500 transition-all duration-1000" style="width:${s.level}%"></div>
+        </div></div>`).join('')}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <!-- Certifications -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-4"><i class="ri-award-line mr-2 text-purple-500"></i>Certifications (${certs.length})</h3>
+      <div class="space-y-3">
+        ${certs.map(c=>`<div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div class="flex items-start justify-between mb-1">
+            <span class="text-sm font-600 text-slate-900 dark:text-white">${c.name}</span>
+            ${HRM.badge(c.status, c.status==='Active'?'active':'inactive')}
+          </div>
+          <p class="text-xs text-slate-500 mb-1">${c.issuer}</p>
+          <div class="flex items-center gap-3 text-xs text-slate-400">
+            <span><i class="ri-calendar-line mr-1"></i>${c.date}</span>
+            <span><i class="ri-time-line mr-1"></i>Exp: ${c.expiry}</span>
+          </div></div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Skills Gap Analysis -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-4"><i class="ri-bar-chart-grouped-line mr-2 text-emerald-500"></i>Skills Gap Analysis</h3>
+      <div class="space-y-3">
+        ${[
+          {skill:'Design Leadership',current:65,target:85,role:'Lead UX Designer'},
+          {skill:'Team Management',current:50,target:80,role:'Lead UX Designer'},
+          {skill:'Data Analysis',current:40,target:70,role:'Senior UX'},
+          {skill:'AI/ML Concepts',current:20,target:55,role:'UX + AI'},
+          {skill:'Design Ops',current:55,target:75,role:'Lead UX Designer'},
+        ].map(g=>{const gap=g.target-g.current;return `<div class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-600 text-slate-900 dark:text-white">${g.skill}</span>
+            <span class="text-xs text-slate-400">Gap: <span class="font-600 ${gap>30?'text-red-500':gap>20?'text-amber-500':'text-emerald-500'}">${gap}%</span></span>
+          </div>
+          <div class="flex items-center gap-2 text-xs mb-2">
+            <span class="text-slate-500">Current: <span class="font-700 text-slate-700 dark:text-slate-200">${g.current}%</span></span>
+            <span class="text-slate-500">Target: <span class="font-700 text-emerald-600">${g.target}%</span></span>
+            <span class="text-slate-400 ml-auto">${g.role}</span>
+          </div>
+          <div class="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden relative">
+            <div class="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full" style="width:${g.current}%"></div>
+            <div class="absolute top-0 h-full w-0.5 bg-red-400" style="left:${g.target}%"></div>
+          </div></div>`;}).join('')}
+      </div>
+    </div>
+  </div>`;
+</script>
+</div>
+</body></html>

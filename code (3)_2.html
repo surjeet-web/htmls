@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentFlow — AI Agent Orchestration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Tokens ── */
+:root {
+  --bg-app: #F5F3EF;
+  --bg-surface: #FFFFFF;
+  --bg-sidebar: #171412;
+  --bg-sidebar-hover: #252220;
+  --bg-sidebar-active: #2E2A27;
+  --agent-purple: #7C5CFC;
+  --agent-purple-soft: rgba(124,92,252,.12);
+  --agent-purple-glow: rgba(124,92,252,.25);
+  --agent-forma: #E11D48;
+  --agent-forma-soft: rgba(225,29,72,.1);
+  --status-live: #22C55E;
+  --status-live-soft: rgba(34,197,94,.12);
+  --status-pending: #EAB308;
+  --status-blue: #3B82F6;
+  --status-purple: #A855F7;
+  --status-committing: #F59E0B;
+  --status-rendering: #E11D48;
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-muted: #A8A29E;
+  --text-sidebar: #D6D3D1;
+  --text-sidebar-muted: #78716C;
+  --border: #E7E5E4;
+  --border-subtle: #F0EEEB;
+  --sidebar-w: 260px;
+  --sidebar-collapsed: 64px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+  --shadow-xs: 0 1px 2px rgba(28,25,23,.04);
+  --shadow-sm: 0 1px 3px rgba(28,25,23,.06), 0 1px 2px rgba(28,25,23,.04);
+  --shadow-md: 0 4px 6px -1px rgba(28,25,23,.06), 0 2px 4px -2px rgba(28,25,23,.04);
+  --shadow-lg: 0 10px 15px -3px rgba(28,25,23,.06), 0 4px 6px -4px rgba(28,25,23,.03);
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body { font-family: var(--font-body); font-size: 14px; color: var(--text-primary); background: var(--bg-app); overflow: hidden; height: 100vh; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; border: none; background: none; cursor: pointer; color: inherit; }
+ol, ul { list-style: none; }
+:focus-visible { outline: 2px solid var(--agent-purple); outline-offset: 2px; border-radius: 4px; }
+
+/* ── Skip Link ── */
+.skip-link { position: absolute; top: -100px; left: 16px; background: var(--agent-purple); color: #fff; padding: 8px 16px; border-radius: var(--radius-md); z-index: 10000; font-weight: 500; transition: top .2s; }
+.skip-link:focus { top: 16px; }
+
+/* ── Grain Overlay ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999; opacity: .5;
+}
+
+/* ── App Shell ── */
+.app-shell { display: flex; height: 100vh; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: var(--sidebar-w); min-width: var(--sidebar-w); height: 100vh;
+  background: var(--bg-sidebar);
+  display: flex; flex-direction: column;
+  transition: width .25s cubic-bezier(.4,0,.2,1), min-width .25s cubic-bezier(.4,0,.2,1);
+  overflow: hidden; position: relative; z-index: 100;
+}
+.sidebar.collapsed { width: var(--sidebar-collapsed); min-width: var(--sidebar-collapsed); }
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .workspace-details,
+.sidebar.collapsed .section-label,
+.sidebar.collapsed .client-name,
+.sidebar.collapsed .client-status-text,
+.sidebar.collapsed .add-client-btn span { opacity: 0; width: 0; overflow: hidden; white-space: nowrap; }
+.sidebar.collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+.sidebar.collapsed .client-item { justify-content: center; padding-left: 0; padding-right: 0; }
+.sidebar.collapsed .add-client-btn { justify-content: center; }
+.sidebar.collapsed .sidebar-header { justify-content: center; padding: 16px 8px; }
+.sidebar.collapsed .workspace-avatar { margin-right: 0; }
+.sidebar.collapsed .sidebar-toggle-icon { transform: rotate(180deg); }
+
+.sidebar-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 16px 16px; gap: 8px;
+}
+.workspace-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.workspace-avatar {
+  width: 32px; height: 32px; border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--agent-purple), #A78BFA);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #fff;
+  flex-shrink: 0;
+}
+.workspace-details { display: flex; flex-direction: column; min-width: 0; transition: opacity .2s, width .2s; }
+.workspace-name { font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--text-sidebar); white-space: nowrap; }
+.workspace-plan { font-size: 11px; color: var(--text-sidebar-muted); }
+
+.sidebar-toggle {
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-sidebar-muted); transition: background .15s, color .15s;
+  flex-shrink: 0;
+}
+.sidebar-toggle:hover { background: var(--bg-sidebar-hover); color: var(--text-sidebar); }
+.sidebar-toggle-icon { width: 16px; height: 16px; transition: transform .25s; }
+
+/* Nav */
+.sidebar-nav { padding: 4px 8px; display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--radius-md);
+  color: var(--text-sidebar-muted); font-size: 13px; font-weight: 500;
+  transition: background .15s, color .15s;
+  white-space: nowrap; position: relative;
+}
+.nav-item:hover { background: var(--bg-sidebar-hover); color: var(--text-sidebar); }
+.nav-item.active { background: var(--bg-sidebar-active); color: var(--text-sidebar); }
+.nav-item.active::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 16px; background: var(--agent-purple); border-radius: 0 2px 2px 0;
+}
+.nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+.nav-label { transition: opacity .2s; }
+
+/* Divider */
+.sidebar-divider { height: 1px; background: rgba(255,255,255,.06); margin: 8px 16px; }
+
+/* Clients */
+.sidebar-section { padding: 4px 8px; flex: 1; overflow-y: auto; }
+.section-label {
+  font-size: 11px; font-weight: 600; color: var(--text-sidebar-muted);
+  text-transform: uppercase; letter-spacing: .06em;
+  padding: 8px 10px 4px; transition: opacity .2s;
+}
+.client-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px; border-radius: var(--radius-md);
+  font-size: 13px; color: var(--text-sidebar-muted);
+  transition: background .15s, color .15s;
+  white-space: nowrap;
+}
+.client-item:hover { background: var(--bg-sidebar-hover); color: var(--text-sidebar); }
+.client-item.active { background: var(--bg-sidebar-active); color: var(--text-sidebar); }
+.client-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  position: relative;
+}
+.client-dot[data-status="active"] { background: var(--status-live); box-shadow: 0 0 6px rgba(34,197,94,.4); }
+.client-dot[data-status="pending"] { background: var(--status-pending); }
+.client-dot[data-status="active-alt"] { background: var(--status-blue); }
+.client-dot[data-status="active-alt2"] { background: var(--status-purple); }
+.client-name { transition: opacity .2s; flex: 1; min-width: 0; }
+.client-status-text {
+  font-size: 10px; padding: 2px 6px; border-radius: var(--radius-full);
+  background: rgba(255,255,255,.06); flex-shrink: 0;
+  transition: opacity .2s;
+}
+.add-client-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; margin-top: 2px;
+  font-size: 13px; color: var(--text-sidebar-muted);
+  border-radius: var(--radius-md); width: 100%;
+  transition: background .15s, color .15s;
+}
+.add-client-btn:hover { background: var(--bg-sidebar-hover); color: var(--text-sidebar); }
+.add-client-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+.add-client-btn span { transition: opacity .2s; }
+
+/* Sidebar Bottom */
+.sidebar-bottom { padding: 4px 8px 16px; margin-top: auto; }
+.bottom-action { font-size: 13px; }
+
+/* ── Main Content ── */
+.main-content {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 24px 32px 48px;
+  background: var(--bg-app);
+  background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,.03) 1px, transparent 0);
+  background-size: 32px 32px;
+}
+
+/* ── Breadcrumb ── */
+.breadcrumb-bar { margin-bottom: 28px; animation: fadeUp .5s ease both; }
+.breadcrumb { display: flex; align-items: center; gap: 6px; }
+.breadcrumb li { display: flex; align-items: center; gap: 6px; }
+.breadcrumb a {
+  font-size: 13px; color: var(--text-muted); font-weight: 500;
+  transition: color .15s;
+}
+.breadcrumb a:hover { color: var(--text-primary); }
+.breadcrumb .current { font-size: 13px; color: var(--text-primary); font-weight: 600; }
+.breadcrumb-sep { width: 14px; height: 14px; color: var(--text-muted); opacity: .5; }
+
+/* Status Badge */
+.status-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border-radius: var(--radius-full); font-size: 12px; font-weight: 600;
+}
+.status-badge.live {
+  background: var(--status-live-soft); color: #15803D;
+}
+.status-pulse {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--status-live);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* ── Currently Watching ── */
+.currently-watching { margin-bottom: 28px; }
+.section-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+  animation: fadeUp .5s ease .1s both;
+}
+.section-header svg { width: 18px; height: 18px; color: var(--text-muted); }
+.section-header h2 {
+  font-family: var(--font-display); font-size: 15px; font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Metrics */
+.metrics-row {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.metrics-row::-webkit-scrollbar { height: 4px; }
+.metrics-row::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.metric-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg); min-width: 200px;
+  box-shadow: var(--shadow-xs);
+  opacity: 0; animation: fadeUp .5s ease both;
+  transition: box-shadow .2s, transform .2s;
+  cursor: default;
+}
+.metric-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.metric-icon {
+  width: 40px; height: 40px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.metric-icon.purple { background: var(--agent-purple-soft); color: var(--agent-purple); }
+.metric-icon.green { background: rgba(34,197,94,.1); color: #16A34A; }
+.metric-icon.amber { background: rgba(245,158,11,.1); color: #D97706; }
+.metric-icon svg { width: 20px; height: 20px; }
+.metric-info { display: flex; flex-direction: column; gap: 1px; }
+.metric-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 500; }
+.metric-value { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--text-primary); line-height: 1.1; }
+.metric-sublabel { font-size: 12px; color: var(--text-muted); }
+
+/* ── Agent Panels ── */
+.agent-panels { display: flex; flex-direction: column; gap: 16px; }
+
+.agent-panel {
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl); overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  opacity: 0; animation: fadeUp .5s ease both;
+  transition: box-shadow .2s;
+}
+.agent-panel:hover { box-shadow: var(--shadow-md); }
+
+.agent-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer; user-select: none;
+}
+.agent-header:hover { background: rgba(0,0,0,.01); }
+
+.agent-icon-box {
+  width: 36px; height: 36px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 15px;
+  flex-shrink: 0;
+}
+.agent-icon-box.codex { background: linear-gradient(135deg, #7C5CFC, #A78BFA); color: #fff; }
+.agent-icon-box.forma { background: linear-gradient(135deg, #E11D48, #FB7185); color: #fff; }
+
+.agent-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.agent-name { font-family: var(--font-display); font-weight: 600; font-size: 14px; }
+.agent-role { font-size: 12px; color: var(--text-muted); }
+
+.agent-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: var(--radius-full);
+  font-size: 12px; font-weight: 500;
+  flex-shrink: 0;
+}
+.agent-status.committing { background: rgba(245,158,11,.1); color: #B45309; }
+.agent-status.rendering { background: rgba(225,29,72,.08); color: #BE123C; }
+.agent-status svg { width: 13px; height: 13px; }
+
+.status-spinner {
+  width: 12px; height: 12px;
+  border: 2px solid currentColor; border-top-color: transparent;
+  border-radius: 50%; display: inline-block;
+  animation: spin .8s linear infinite;
+  opacity: .5;
+}
+
+.panel-toggle {
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); transition: background .15s, color .15s, transform .25s;
+  flex-shrink: 0;
+}
+.panel-toggle:hover { background: var(--border-subtle); color: var(--text-secondary); }
+.panel-toggle svg { width: 16px; height: 16px; }
+.agent-panel.collapsed .panel-toggle { transform: rotate(180deg); }
+
+.agent-content {
+  max-height: 600px; overflow: hidden;
+  transition: max-height .35s cubic-bezier(.4,0,.2,1), opacity .25s;
+}
+.agent-panel.collapsed .agent-content { max-height: 0; opacity: 0; }
+
+/* ── Codex Panel: File Tree + Code Editor ── */
+.codex-workspace { display: flex; height: 340px; }
+
+.file-tree-panel {
+  width: 220px; min-width: 220px;
+  border-right: 1px solid var(--border-subtle);
+  padding: 12px 0; overflow-y: auto;
+  background: rgba(0,0,0,.01);
+}
+.file-tree-panel::-webkit-scrollbar { width: 4px; }
+.file-tree-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.tree-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 12px 4px; font-size: 12.5px; color: var(--text-secondary);
+  cursor: pointer; transition: background .12s, color .12s;
+  white-space: nowrap; user-select: none;
+}
+.tree-item:hover { background: rgba(0,0,0,.03); }
+.tree-item.active { background: var(--agent-purple-soft); color: var(--agent-purple); font-weight: 500; }
+.tree-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+.tree-item.folder svg { color: var(--status-pending); }
+.tree-item.file svg { color: var(--text-muted); }
+.tree-item.active.file svg { color: var(--agent-purple); }
+.tree-indent { display: inline-block; }
+
+.tree-children { overflow: hidden; transition: max-height .25s ease; }
+.tree-children.collapsed { max-height: 0 !important; }
+
+/* Code Editor */
+.code-editor { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.editor-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 16px; border-bottom: 1px solid var(--border-subtle);
+  background: rgba(0,0,0,.01);
+}
+.editor-filename { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.editor-badge {
+  font-size: 10px; padding: 2px 7px; border-radius: var(--radius-full);
+  background: var(--border-subtle); color: var(--text-muted); font-weight: 500;
+}
+
+.editor-content {
+  flex: 1; display: flex; overflow: auto;
+  background: #1E1E2E;
+}
+.editor-content::-webkit-scrollbar { width: 6px; height: 6px; }
+.editor-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 3px; }
+
+.line-gutter {
+  padding: 14px 0; text-align: right; min-width: 48px;
+  background: #181825; user-select: none; flex-shrink: 0;
+  border-right: 1px solid rgba(255,255,255,.04);
+}
+.line-num {
+  display: block; padding: 0 12px 0 8px;
+  font-family: var(--font-mono); font-size: 11.5px; line-height: 21px;
+  color: rgba(255,255,255,.18);
+}
+
+.code-block {
+  flex: 1; padding: 14px 16px; margin: 0;
+  font-family: var(--font-mono); font-size: 11.5px; line-height: 21px;
+  color: #CDD6F4; white-space: pre; tab-size: 2;
+}
+.code-block code { font-family: inherit; }
+
+/* Syntax Highlighting — Catppuccin-inspired */
+.hl-k { color: #CBA6F7; } /* keywords */
+.hl-s { color: #A6E3A1; } /* strings */
+.hl-f { color: #89B4FA; } /* functions */
+.hl-t { color: #F38BA8; } /* html tags */
+.hl-c { color: #F9E2AF; } /* components */
+.hl-a { color: #89DCEB; } /* attributes */
+.hl-n { color: #FAB387; } /* numbers */
+.hl-m { color: #585B70; font-style: italic; } /* comments */
+.hl-o { color: #94E2D5; } /* operators */
+
+/* ── Forma Panel: Project Grid ── */
+.project-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px; padding: 16px 20px;
+}
+.project-card {
+  border-radius: var(--radius-lg); overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  transition: transform .2s, box-shadow .2s;
+  cursor: pointer; opacity: 0; animation: fadeUp .4s ease both;
+}
+.project-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+.project-thumb {
+  height: 100px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.project-thumb-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.35); opacity: 0; transition: opacity .2s;
+}
+.project-card:hover .project-thumb-overlay { opacity: 1; }
+.project-thumb-overlay svg { width: 24px; height: 24px; color: #fff; }
+
+.project-meta { padding: 10px 12px; }
+.project-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+.project-status {
+  font-size: 11px; display: flex; align-items: center; gap: 5px;
+}
+.project-status.rendering { color: var(--status-rendering); }
+.project-status.done { color: var(--status-live); }
+.project-status-dot {
+  width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+}
+.project-status.rendering .project-status-dot { animation: pulse 1.5s ease-in-out infinite; }
+
+.project-card.more-card {
+  background: var(--border-subtle); border-style: dashed;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 142px;
+}
+.more-card-inner {
+  text-align: center; color: var(--text-muted);
+}
+.more-card-inner .count { font-family: var(--font-display); font-size: 22px; font-weight: 700; display: block; color: var(--text-secondary); }
+.more-card-inner .label { font-size: 12px; }
+
+/* ── Activity timeline (enhancement) ── */
+.activity-timeline { margin-top: 28px; }
+.timeline-items { display: flex; flex-direction: column; gap: 0; position: relative; padding-left: 20px; }
+.timeline-items::before {
+  content: ''; position: absolute; left: 5px; top: 8px; bottom: 8px;
+  width: 1px; background: var(--border);
+}
+.timeline-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 8px 0; position: relative; opacity: 0; animation: fadeUp .4s ease both;
+}
+.timeline-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  position: absolute; left: -20px; top: 12px;
+  border: 2px solid var(--bg-app); z-index: 1;
+}
+.timeline-dot.purple { background: var(--agent-purple); }
+.timeline-dot.green { background: var(--status-live); }
+.timeline-dot.amber { background: var(--status-committing); }
+.timeline-text { font-size: 13px; color: var(--text-secondary); }
+.timeline-text strong { color: var(--text-primary); font-weight: 600; }
+.timeline-time { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+/* ── Animations ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .5; transform: scale(.85); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .sidebar { width: var(--sidebar-collapsed); min-width: var(--sidebar-collapsed); }
+  .sidebar .nav-label, .sidebar .workspace-details, .sidebar .section-label,
+  .sidebar .client-name, .sidebar .client-status-text,
+  .sidebar .add-client-btn span { opacity: 0; width: 0; overflow: hidden; }
+  .sidebar .nav-item { justify-content: center; padding: 8px; }
+  .sidebar .client-item { justify-content: center; padding: 7px; }
+  .sidebar .sidebar-header { justify-content: center; padding: 16px 8px; }
+  .sidebar .workspace-avatar { margin-right: 0; }
+  .main-content { padding: 20px 20px 48px; }
+  .codex-workspace { height: auto; flex-direction: column; }
+  .file-tree-panel { width: 100%; min-width: 100%; border-right: none; border-bottom: 1px solid var(--border-subtle); max-height: 180px; }
+}
+@media (max-width: 768px) {
+  .sidebar { position: fixed; left: 0; top: 0; z-index: 200; transform: translateX(-100%); width: var(--sidebar-w); min-width: var(--sidebar-w); }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .sidebar.mobile-open .nav-label, .sidebar.mobile-open .workspace-details, .sidebar.mobile-open .section-label,
+  .sidebar.mobile-open .client-name, .sidebar.mobile-open .client-status-text,
+  .sidebar.mobile-open .add-client-btn span { opacity: 1; width: auto; }
+  .sidebar.mobile-open .nav-item { justify-content: flex-start; padding: 8px 10px; }
+  .sidebar.mobile-open .sidebar-header { justify-content: space-between; padding: 20px 16px 16px; }
+  .mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 199; }
+  .mobile-overlay.visible { display: block; }
+  .mobile-menu-btn { display: flex !important; }
+  .main-content { padding: 16px 16px 48px; }
+  .metrics-row { flex-direction: column; }
+  .metric-card { min-width: 0; }
+  .project-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.mobile-menu-btn {
+  display: none; position: fixed; top: 16px; left: 16px; z-index: 150;
+  width: 36px; height: 36px; border-radius: var(--radius-md);
+  background: var(--bg-surface); border: 1px solid var(--border);
+  align-items: center; justify-content: center;
+  box-shadow: var(--shadow-sm); color: var(--text-secondary);
+}
+.mobile-menu-btn svg { width: 18px; height: 18px; }
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation">
+  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+</button>
+
+<div class="app-shell">
+  <!-- ═══ Sidebar ═══ -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <div class="workspace-info">
+        <div class="workspace-avatar" aria-hidden="true">A</div>
+        <div class="workspace-details">
+          <span class="workspace-name">AgentFlow</span>
+          <span class="workspace-plan">Pro plan</span>
+        </div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar">
+        <svg class="sidebar-toggle-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-nav="control" aria-current="page">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span class="nav-label">Control room</span>
+      </a>
+      <a href="#" class="nav-item" data-nav="agents">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+        <span class="nav-label">Agents</span>
+      </a>
+      <a href="#" class="nav-item" data-nav="schedule">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        <span class="nav-label">Schedule</span>
+      </a>
+      <a href="#" class="nav-item" data-nav="activity">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+        <span class="nav-label">Activity</span>
+      </a>
+      <a href="#" class="nav-item" data-nav="library">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
+        <span class="nav-label">Library</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <h3 class="section-label">Clients</h3>
+      <a href="#" class="client-item active" data-client="acme">
+        <span class="client-dot" data-status="active" aria-label="Status: Active"></span>
+        <span class="client-name">Acme Industries</span>
+        <span class="client-status-text">Active</span>
+      </a>
+      <a href="#" class="client-item" data-client="northwind">
+        <span class="client-dot" data-status="pending" aria-label="Status: Pending"></span>
+        <span class="client-name">Northwind &amp; Co.</span>
+        <span class="client-status-text">Pending</span>
+      </a>
+      <a href="#" class="client-item" data-client="verdant">
+        <span class="client-dot" data-status="active-alt" aria-label="Status: Active"></span>
+        <span class="client-name">Verdant Foods</span>
+        <span class="client-status-text">Active</span>
+      </a>
+      <a href="#" class="client-item" data-client="linden">
+        <span class="client-dot" data-status="active-alt2" aria-label="Status: Active"></span>
+        <span class="client-name">Linden Press</span>
+        <span class="client-status-text">Active</span>
+      </a>
+      <button class="add-client-btn" aria-label="Add new client">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        <span>Add client</span>
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-divider"></div>
+      <a href="#" class="nav-item bottom-action">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+        <span class="nav-label">Invite teams</span>
+      </a>
+      <a href="#" class="nav-item bottom-action">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m9 10 2 2 4-4"/></svg>
+        <span class="nav-label">Knowledge base</span>
+      </a>
+      <a href="#" class="nav-item bottom-action">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="nav-label">Account setting</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ═══ Main Content ═══ -->
+  <main class="main-content" id="main-content">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-bar">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="#">Acme Industries</a></li>
+          <li aria-hidden="true"><svg class="breadcrumb-sep" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></li>
+          <li><a href="#">Spring Campaign</a></li>
+          <li aria-hidden="true"><svg class="breadcrumb-sep" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></li>
+          <li><span class="status-badge live" role="status" aria-label="Campaign status: Live"><span class="status-pulse"></span>Live</span></li>
+        </ol>
+      </nav>
+    </div>
+
+    <!-- Currently Watching -->
+    <section class="currently-watching" aria-label="Campaign metrics">
+      <div class="section-header">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <h2>Currently watching</h2>
+      </div>
+      <div class="metrics-row">
+        <div class="metric-card" style="animation-delay:.15s">
+          <div class="metric-icon purple"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <div class="metric-info">
+            <span class="metric-label">active agents</span>
+            <span class="metric-value">4</span>
+            <span class="metric-sublabel">Strategy team</span>
+          </div>
+        </div>
+        <div class="metric-card" style="animation-delay:.25s">
+          <div class="metric-icon green"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/><path d="m9 11 2 2 4-4"/></svg></div>
+          <div class="metric-info">
+            <span class="metric-label">tasks today</span>
+            <span class="metric-value">12</span>
+            <span class="metric-sublabel">in production queue</span>
+          </div>
+        </div>
+        <div class="metric-card" style="animation-delay:.35s">
+          <div class="metric-icon amber"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>
+          <div class="metric-info">
+            <span class="metric-label">completed today</span>
+            <span class="metric-value">2</span>
+            <span class="metric-sublabel">tasks finished</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agent Panels -->
+    <section class="agent-panels" aria-label="Agent monitoring">
+      <!-- Codex Panel -->
+      <div class="agent-panel" id="codexPanel" style="animation-delay:.3s">
+        <div class="agent-header" role="button" tabindex="0" aria-expanded="true" aria-controls="codexContent" onclick="togglePanel('codexPanel')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePanel('codexPanel')}">
+          <div class="agent-icon-box codex" aria-hidden="true">C</div>
+          <div class="agent-info">
+            <span class="agent-name">Codex</span>
+            <span class="agent-role">Engineering</span>
+          </div>
+          <div class="agent-status committing" role="status" aria-label="Agent status: committing">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+            <span>committing</span>
+            <span class="status-spinner" aria-hidden="true"></span>
+          </div>
+          <button class="panel-toggle" aria-label="Toggle Codex panel" onclick="event.stopPropagation();togglePanel('codexPanel')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="agent-content" id="codexContent">
+          <div class="codex-workspace">
+            <div class="file-tree-panel" id="fileTree" role="tree" aria-label="Project files"></div>
+            <div class="code-editor">
+              <div class="editor-header">
+                <span class="editor-filename" id="editorFilename">HeroSection.jsx</span>
+                <span class="editor-badge">Read-only</span>
+              </div>
+              <div class="editor-content">
+                <div class="line-gutter" id="lineGutter"></div>
+                <pre class="code-block"><code id="codeContent"></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Forma Panel -->
+      <div class="agent-panel" id="formaPanel" style="animation-delay:.4s">
+        <div class="agent-header" role="button" tabindex="0" aria-expanded="true" aria-controls="formaContent" onclick="togglePanel('formaPanel')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePanel('formaPanel')}">
+          <div class="agent-icon-box forma" aria-hidden="true">F</div>
+          <div class="agent-info">
+            <span class="agent-name">Forma</span>
+            <span class="agent-role">Design</span>
+          </div>
+          <div class="agent-status rendering" role="status" aria-label="Agent status: rendering">
+            <span class="status-spinner" aria-hidden="true"></span>
+            <span>Rendering...</span>
+          </div>
+          <button class="panel-toggle" aria-label="Toggle Forma panel" onclick="event.stopPropagation();togglePanel('formaPanel')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="agent-content" id="formaContent">
+          <div class="project-grid" id="projectGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Activity Timeline -->
+    <section class="activity-timeline" aria-label="Recent activity">
+      <div class="section-header">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <h2>Recent activity</h2>
+      </div>
+      <div class="timeline-items" id="activityTimeline"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// ── File Tree Data ──
+const fileTree = [
+  { name: 'spring-campaign', type: 'folder', expanded: true, children: [
+    { name: 'src', type: 'folder', expanded: true, children: [
+      { name: 'components', type: 'folder', expanded: true, children: [
+        { name: 'HeroSection.jsx', type: 'file-jsx', active: true },
+        { name: 'CTAButton.jsx', type: 'file-jsx' },
+        { name: 'FeatureGrid.jsx', type: 'file-jsx' }
+      ]},
+      { name: 'styles', type: 'folder', expanded: false, children: [
+        { name: 'hero.module.css', type: 'file-css' },
+        { name: 'globals.css', type: 'file-css' }
+      ]},
+      { name: 'App.jsx', type: 'file-jsx' }
+    ]},
+    { name: 'public', type: 'folder', expanded: false, children: [
+      { name: 'index.html', type: 'file-html' }
+    ]},
+    { name: 'package.json', type: 'file-json' }
+  ]}
+];
+
+// ── Code Content ──
+const codeFiles = {
+  'HeroSection.jsx': {
+    lines: [
+      '<span class="hl-k">import</span> React <span class="hl-k">from</span> <span class="hl-s">\'react\'</span>;',
+      '<span class="hl-k">import</span> { motion } <span class="hl-k">from</span> <span class="hl-s">\'framer-motion\'</span>;',
+      '',
+      '<span class="hl-k">export default function</span> <span class="hl-f">HeroSection</span>({ campaign }) {',
+      '  <span class="hl-k">return</span> (',
+      '    &lt;<span class="hl-t">section</span> <span class="hl-a">className</span>=<span class="hl-s">"hero"</span>&gt;',
+      '      &lt;<span class="hl-c">motion.h1</span>',
+      '        <span class="hl-a">initial</span>={{ opacity: <span class="hl-n">0</span>, y: <span class="hl-n">20</span> }}',
+      '        <span class="hl-a">animate</span>={{ opacity: <span class="hl-n">1</span>, y: <span class="hl-n">0</span> }}',
+      '        <span class="hl-a">transition</span>={{ duration: <span class="hl-n">0.6</span> }}',
+      '      &gt;',
+      '        {campaign.headline}',
+      '      &lt;/<span class="hl-c">motion.h1</span>&gt;',
+      '      &lt;<span class="hl-t">p</span> <span class="hl-a">className</span>=<span class="hl-s">"hero-subtitle"</span>&gt;',
+      '        {campaign.subtitle}',
+      '      &lt;/<span class="hl-t">p</span>&gt;',
+      '      &lt;<span class="hl-c">CTAButton</span> <span class="hl-a">href</span>={campaign.ctaUrl}&gt;',
+      '        {campaign.ctaText}',
+      '      &lt;/<span class="hl-c">CTAButton</span>&gt;',
+      '    &lt;/<span class="hl-t">section</span>&gt;',
+      '  );',
+      '}'
+    ]
+  },
+  'CTAButton.jsx': {
+    lines: [
+      '<span class="hl-k">import</span> React <span class="hl-k">from</span> <span class="hl-s">\'react\'</span>;',
+      '<span class="hl-k">import</span> styles <span class="hl-k">from</span> <span class="hl-s">\'./CTAButton.module.css\'</span>;',
+      '',
+      '<span class="hl-k">export function</span> <span class="hl-f">CTAButton</span>({ href, children, variant = <span class="hl-s">\'primary\'</span> }) {',
+      '  <span class="hl-k">return</span> (',
+      '    &lt;<span class="hl-t">a</span>',
+      '      <span class="hl-a">href</span>={href}',
+      '      <span class="hl-a">className</span>={`${styles.btn} ${styles[variant]}`}',
+      '      <span class="hl-a">role</span>=<span class="hl-s">"button"</span>',
+      '    &gt;',
+      '      {children}',
+      '      &lt;<span class="hl-t">span</span> <span class="hl-a">className</span>={styles.arrow}&gt;→&lt;/<span class="hl-t">span</span>&gt;',
+      '    &lt;/<span class="hl-t">a</span>&gt;',
+      '  );',
+      '}'
+    ]
+  },
+  'FeatureGrid.jsx': {
+    lines: [
+      '<span class="hl-k">import</span> React <span class="hl-k">from</span> <span class="hl-s">\'react\'</span>;',
+      '<span class="hl-k">import</span> { <span class="hl-c">FeatureCard</span> } <span class="hl-k">from</span> <span class="hl-s">\'./FeatureCard\'</span>;',
+      '',
+      '<span class="hl-k">export function</span> <span class="hl-f">FeatureGrid</span>({ features }) {',
+      '  <span class="hl-k">return</span> (',
+      '    &lt;<span class="hl-t">div</span> <span class="hl-a">className</span>=<span class="hl-s">"feature-grid"</span>&gt;',
+      '      {features.map((feature, i) =&gt; (',
+      '        &lt;<span class="hl-c">FeatureCard</span>',
+      '          <span class="hl-a">key</span>={i}',
+      '          <span class="hl-a">title</span>={feature.title}',
+      '          <span class="hl-a">description</span>={feature.description}',
+      '          <span class="hl-a">icon</span>={feature.icon}',
+      '        /&gt;',
+      '      ))}',
+      '    &lt;/<span class="hl-t">div</span>&gt;',
+      '  );',
+      '}'
+    ]
+  },
+  'App.jsx': {
+    lines: [
+      '<span class="hl-k">import</span> React <span class="hl-k">from</span> <span class="hl-s">\'react\'</span>;',
+      '<span class="hl-k">import</span> { <span class="hl-c">HeroSection</span> } <span class="hl-k">from</span> <span class="hl-s">\'./components/HeroSection\'</span>;',
+      '<span class="hl-k">import</span> { <span class="hl-c">FeatureGrid</span> } <span class="hl-k">from</span> <span class="hl-s">\'./components/FeatureGrid\'</span>;',
+      '<span class="hl-k">import</span> <span class="hl-s">\'./styles/globals.css\'</span>;',
+      '',
+      '<span class="hl-k">export default function</span> <span class="hl-f">App</span>({ campaign }) {',
+      '  <span class="hl-k">return</span> (',
+      '    &lt;<span class="hl-t">div</span> <span class="hl-a">className</span>=<span class="hl-s">"app"</span>&gt;',
+      '      &lt;<span class="hl-c">HeroSection</span> <span class="hl-a">campaign</span>={campaign} /&gt;',
+      '      &lt;<span class="hl-c">FeatureGrid</span> <span class="hl-a">features</span>={campaign.features} /&gt;',
+      '    &lt;/<span class="hl-t">div</span>&gt;',
+      '  );',
+      '}'
+    ]
+  },
+  'hero.module.css': {
+    lines: [
+      '<span class="hl-m">/* Hero section styles */</span>',
+      '.hero {',
+      '  <span class="hl-a">display</span>: flex;',
+      '  <span class="hl-a">flex-direction</span>: column;',
+      '  <span class="hl-a">align-items</span>: center;',
+      '  <span class="hl-a">padding</span>: <span class="hl-n">80</span>px <span class="hl-n">24</span>px;',
+      '  <span class="hl-a">text-align</span>: center;',
+      '}',
+      '',
+      '.hero h1 {',
+      '  <span class="hl-a">font-size</span>: <span class="hl-n">3</span>rem;',
+      '  <span class="hl-a">font-weight</span>: <span class="hl-n">700</span>;',
+      '  <span class="hl-a">line-height</span>: <span class="hl-n">1.1</span>;',
+      '  <span class="hl-a">margin-bottom</span>: <span class="hl-n">16</span>px;',
+      '}'
+    ]
+  },
+  'globals.css': {
+    lines: [
+      '<span class="hl-m">/* Global reset & tokens */</span>',
+      ':root {',
+      '  <span class="hl-a">--primary</span>: <span class="hl-s">#7C5CFC</span>;',
+      '  <span class="hl-a">--bg</span>: <span class="hl-s">#F5F3EF</span>;',
+      '  <span class="hl-a">--text</span>: <span class="hl-s">#1C1917</span>;',
+      '}',
+      '',
+      '* {',
+      '  <span class="hl-a">box-sizing</span>: border-box;',
+      '  <span class="hl-a">margin</span>: <span class="hl-n">0</span>;',
+      '}'
+    ]
+  },
+  'package.json': {
+    lines: [
+      '{',
+      '  <span class="hl-a">"name"</span>: <span class="hl-s">"spring-campaign"</span>,',
+      '  <span class="hl-a">"version"</span>: <span class="hl-s">"1.0.0"</span>,',
+      '  <span class="hl-a">"dependencies"</span>: {',
+      '    <span class="hl-a">"react"</span>: <span class="hl-s">"^18.2.0"</span>,',
+      '    <span class="hl-a">"framer-motion"</span>: <span class="hl-s">"^11.0.0"</span>',
+      '  }',
+      '}'
+    ]
+  },
+  'index.html': {
+    lines: [
+      '&lt;!DOCTYPE html&gt;',
+      '&lt;<span class="hl-t">html</span> <span class="hl-a">lang</span>=<span class="hl-s">"en"</span>&gt;',
+      '&lt;<span class="hl-t">head</span>&gt;',
+      '  &lt;<span class="hl-t">meta</span> <span class="hl-a">charset</span>=<span class="hl-s">"UTF-8"</span> /&gt;',
+      '  &lt;<span class="hl-t">title</span>&gt;Spring Campaign&lt;/<span class="hl-t">title</span>&gt;',
+      '&lt;/<span class="hl-t">head</span>&gt;',
+      '&lt;<span class="hl-t">body</span>&gt;',
+      '  &lt;<span class="hl-t">div</span> <span class="hl-a">id</span>=<span class="hl-s">"root"</span>&gt;&lt;/<span class="hl-t">div</span>&gt;',
+      '  &lt;<span class="hl-t">script</span> <span class="hl-a">src</span>=<span class="hl-s">"/index.js"</span>&gt;&lt;/<span class="hl-t">script</span>&gt;',
+      '&lt;/<span class="hl-t">body</span>&gt;',
+      '&lt;/<span class="hl-t">html</span>&gt;'
+    ]
+  }
+};
+
+// ── Project Cards Data ──
+const projects = [
+  { name: 'Hero Banner', gradient: 'linear-gradient(135deg, #FF6B6B, #FFA07A)', status: 'done', label: 'Complete' },
+  { name: 'Social Media Kit', gradient: 'linear-gradient(135deg, #4FACFE, #00F2FE)', status: 'rendering', label: 'Rendering...' },
+  { name: 'Email Template', gradient: 'linear-gradient(135deg, #43E97B, #38F9D7)', status: 'done', label: 'Complete' },
+  { name: 'Landing Page', gradient: 'linear-gradient(135deg, #A855F7, #6366F1)', status: 'rendering', label: 'Rendering...' },
+  { name: 'Brand Guidelines', gradient: 'linear-gradient(135deg, #F093FB, #F5576C)', status: 'done', label: 'Complete' },
+  { name: 'Icon Set', gradient: 'linear-gradient(135deg, #FFD89B, #19547B)', status: 'rendering', label: 'Rendering...' },
+];
+
+// ── Activity Data ──
+const activities = [
+  { color: 'purple', text: '<strong>Codex</strong> committed 3 files to <strong>spring-campaign/src/components/</strong>', time: '2 min ago' },
+  { color: 'green', text: '<strong>Forma</strong> completed rendering <strong>Hero Banner</strong>', time: '5 min ago' },
+  { color: 'amber', text: '<strong>Codex</strong> started building <strong>FeatureGrid</strong> component', time: '12 min ago' },
+  { color: 'purple', text: '<strong>Forma</strong> began rendering <strong>Landing Page</strong> mockup', time: '18 min ago' },
+  { color: 'green', text: '<strong>Codex</strong> completed <strong>CTAButton</strong> with hover states', time: '25 min ago' },
+];
+
+// ── File type icon SVGs ──
+const fileIcons = {
+  folder: (open) => open
+    ? '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>'
+    : '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+  'file-jsx': '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 13-2 0 0-2"/><path d="m14 11-2 0 0 4"/></svg>',
+  'file-css': '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 13h2"/><path d="M9 17h6"/></svg>',
+  'file-html': '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m8 16 2-2-2-2"/><path d="m14 16 2-2-2-2"/></svg>',
+  'file-json': '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>'
+};
+
+// ── Render File Tree ──
+let activeFileName = 'HeroSection.jsx';
+
+function renderFileTree(items, container, depth = 0) {
+  items.forEach(item => {
+    if (item.type === 'folder') {
+      const folderEl = document.createElement('div');
+      folderEl.className = 'tree-item folder';
+      folderEl.style.paddingLeft = (12 + depth * 16) + 'px';
+      folderEl.setAttribute('role', 'treeitem');
+      folderEl.setAttribute('aria-expanded', item.expanded);
+      folderEl.innerHTML = `${fileIcons.folder(item.expanded)}<span>${item.name}</span>`;
+      container.appendChild(folderEl);
+
+      const childContainer = document.createElement('div');
+      childContainer.className = 'tree-children' + (item.expanded ? '' : ' collapsed');
+      childContainer.setAttribute('role', 'group');
+      container.appendChild(childContainer);
+
+      folderEl.addEventListener('click', () => {
+        item.expanded = !item.expanded;
+        folderEl.setAttribute('aria-expanded', item.expanded);
+        folderEl.querySelector('svg').outerHTML = fileIcons.folder(item.expanded);
+        if (item.expanded) {
+          childContainer.classList.remove('collapsed');
+          childContainer.style.maxHeight = childContainer.scrollHeight + 'px';
+        } else {
+          childContainer.style.maxHeight = childContainer.scrollHeight + 'px';
+          requestAnimationFrame(() => {
+            childContainer.classList.add('collapsed');
+            childContainer.style.maxHeight = '0';
+          });
+        }
+      });
+
+      if (item.children) {
+        renderFileTree(item.children, childContainer, depth + 1);
+      }
+      if (item.expanded) {
+        requestAnimationFrame(() => {
+          childContainer.style.maxHeight = childContainer.scrollHeight + 'px';
+        });
+      }
+    } else {
+      const fileEl = document.createElement('div');
+      fileEl.className = 'tree-item file' + (item.name === activeFileName ? ' active' : '');
+      fileEl.style.paddingLeft = (12 + depth * 16) + 'px';
+      fileEl.setAttribute('role', 'treeitem');
+      fileEl.setAttribute('aria-selected', item.name === activeFileName);
+      fileEl.innerHTML = `${fileIcons[item.type] || fileIcons['file-jsx']}<span>${item.name}</span>`;
+      fileEl.addEventListener('click', () => selectFile(item.name));
+      container.appendChild(fileEl);
+    }
+  });
+}
+
+function selectFile(fileName) {
+  activeFileName = fileName;
+  document.querySelectorAll('.tree-item.file').forEach(el => {
+    const isActive = el.querySelector('span').textContent === fileName;
+    el.classList.toggle('active', isActive);
+    el.setAttribute('aria-selected', isActive);
+  });
+  document.getElementById('editorFilename').textContent = fileName;
+  renderCode(fileName);
+}
+
+function renderCode(fileName) {
+  const file = codeFiles[fileName];
+  if (!file) return;
+  const gutter = document.getElementById('lineGutter');
+  const code = document.getElementById('codeContent');
+  gutter.innerHTML = file.lines.map((_, i) => `<span class="line-num">${i + 1}</span>`).join('\n');
+  code.innerHTML = file.lines.join('\n');
+}
+
+// ── Render Project Grid ──
+function renderProjects() {
+  const grid = document.getElementById('projectGrid');
+  let html = '';
+  projects.forEach((p, i) => {
+    html += `
+      <div class="project-card" style="animation-delay:${i * .07}s">
+        <div class="project-thumb" style="background:${p.gradient}">
+          <div class="project-thumb-overlay">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </div>
+        </div>
+        <div class="project-meta">
+          <div class="project-title">${p.name}</div>
+          <div class="project-status ${p.status}">
+            <span class="project-status-dot"></span>
+            ${p.label}
+          </div>
+        </div>
+      </div>`;
+  });
+  html += `
+    <div class="project-card more-card" style="animation-delay:${projects.length * .07}s">
+      <div class="more-card-inner">
+        <span class="count">+8</span>
+        <span class="label">more projects</span>
+      </div>
+    </div>`;
+  grid.innerHTML = html;
+}
+
+// ── Render Activity Timeline ──
+function renderActivity() {
+  const container = document.getElementById('activityTimeline');
+  container.innerHTML = activities.map((a, i) => `
+    <div class="timeline-item" style="animation-delay:${.5 + i * .08}s">
+      <div class="timeline-dot ${a.color}"></div>
+      <div>
+        <div class="timeline-text">${a.text}</div>
+        <div class="timeline-time">${a.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Toggle Agent Panel ──
+function togglePanel(panelId) {
+  const panel = document.getElementById(panelId);
+  const isCollapsed = panel.classList.toggle('collapsed');
+  const header = panel.querySelector('.agent-header');
+  header.setAttribute('aria-expanded', !isCollapsed);
+}
+
+// ── Sidebar Toggle ──
+const sidebar = document.getElementById('sidebar');
+const sidebarToggle = document.getElementById('sidebarToggle');
+
+sidebarToggle.addEventListener('click', () => {
+  sidebar.classList.toggle('collapsed');
+  const isCollapsed = sidebar.classList.contains('collapsed');
+  sidebarToggle.setAttribute('aria-label', isCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
+});
+
+// ── Nav Item Click ──
+document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
+  item.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.sidebar-nav .nav-item').forEach(n => {
+      n.classList.remove('active');
+      n.removeAttribute('aria-current');
+    });
+    item.classList.add('active');
+    item.setAttribute('aria-current', 'page');
+  });
+});
+
+// ── Client Item Click ──
+document.querySelectorAll('.client-item').forEach(item => {
+  item.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.client-item').forEach(c => c.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+
+// ── Mobile Menu ──
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const mobileOverlay = document.getElementById('mobileOverlay');
+
+mobileBtn.addEventListener('click', () => {
+  sidebar.classList.add('mobile-open');
+  mobileOverlay.classList.add('visible');
+});
+mobileOverlay.addEventListener('click', () => {
+  sidebar.classList.remove('mobile-open');
+  mobileOverlay.classList.remove('visible');
+});
+
+// ── Init ──
+document.addEventListener('DOMContentLoaded', () => {
+  renderFileTree(fileTree, document.getElementById('fileTree'));
+  renderCode(activeFileName);
+  renderProjects();
+  renderActivity();
+});
+</script>
+
+</body>
+</html>

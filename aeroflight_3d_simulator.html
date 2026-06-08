@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroFlight 3D - Flight Simulator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { overflow: hidden; background: #000; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        #canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        /* HUD Styles */
+        #hud {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 10;
+        }
+
+        .hud-panel {
+            position: absolute; background: rgba(0, 20, 40, 0.7);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 8px; padding: 10px; color: #0ff;
+            font-family: 'Courier New', monospace; font-size: 12px;
+            backdrop-filter: blur(5px);
+        }
+
+        #flight-data {
+            top: 20px; left: 20px; width: 200px;
+        }
+
+        #engine-data {
+            top: 20px; right: 20px; width: 180px;
+        }
+
+        #navigation {
+            bottom: 20px; left: 20px; width: 250px; height: 150px;
+        }
+
+        #controls-help {
+            bottom: 20px; right: 20px; width: 220px;
+        }
+
+        .data-row {
+            display: flex; justify-content: space-between;
+            margin: 4px 0; border-bottom: 1px solid rgba(0, 255, 255, 0.1);
+        }
+
+        .data-label { color: #888; }
+        .data-value { color: #0ff; font-weight: bold; }
+
+        .warning { color: #ff6600; animation: blink 1s infinite; }
+        .critical { color: #ff0000; animation: blink 0.3s infinite; }
+
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0.3; } }
+
+        /* Artificial Horizon */
+        #horizon-container {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px; height: 300px;
+        }
+
+        #artificial-horizon {
+            width: 100%; height: 100%;
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(to bottom, 
+                rgba(0, 100, 255, 0.3) 0%, 
+                rgba(0, 100, 255, 0.3) 50%, 
+                rgba(139, 69, 19, 0.5) 50%, 
+                rgba(139, 69, 19, 0.5) 100%);
+        }
+
+        .horizon-line {
+            position: absolute; top: 50%; left: 0; width: 100%; height: 2px;
+            background: #0ff; transform: translateY(-50%);
+        }
+
+        .pitch-ladder {
+            position: absolute; width: 100%; height: 100%;
+        }
+
+        .ladder-line {
+            position: absolute; left: 50%; width: 40px; height: 1px;
+            background: rgba(0, 255, 255, 0.6); transform: translateX(-50%);
+        }
+
+        .aircraft-symbol {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px; height: 20px;
+        }
+
+        .aircraft-symbol::before,
+        .aircraft-symbol::after {
+            content: ''; position: absolute; background: #ff0;
+            height: 2px; top: 50%;
+        }
+
+        .aircraft-symbol::before { left: 0; width: 20px; }
+        .aircraft-symbol::after { right: 0; width: 20px; }
+
+        .aircraft-center {
+            position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px; height: 10px;
+            background: #ff0; border-radius: 50%;
+        }
+
+        /* Compass */
+        #compass {
+            position: absolute; bottom: 30%; left: 50%;
+            transform: translateX(-50%);
+            width: 400px; height: 40px;
+            background: rgba(0, 20, 40, 0.8);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            overflow: hidden;
+        }
+
+        .compass-scale {
+            position: absolute; top: 0; left: 50%;
+            height: 100%; display: flex;
+            transform: translateX(-50%);
+        }
+
+        .compass-tick {
+            position: absolute; top: 0; width: 1px; height: 10px;
+            background: rgba(0, 255, 255, 0.5);
+        }
+
+        .compass-label {
+            position: absolute; top: 15px;
+            transform: translateX(-50%);
+            color: #0ff; font-size: 10px;
+        }
+
+        .compass-indicator {
+            position: absolute; top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 12px solid #ff0;
+        }
+
+        /* Throttle/Flaps Visual */
+        .control-indicator {
+            position: absolute; right: 250px; top: 50%;
+            transform: translateY(-50%);
+            display: flex; flex-direction: column; gap: 20px;
+        }
+
+        .indicator-bar {
+            width: 20px; height: 150px;
+            background: rgba(0, 20, 40, 0.8);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            position: relative;
+        }
+
+        .indicator-fill {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: linear-gradient(to top, #0f0, #ff0, #f00);
+            transition: height 0.1s;
+        }
+
+        .indicator-label {
+            position: absolute; left: -60px; top: 50%;
+            transform: translateY(-50%);
+            color: #0ff; font-size: 10px; width: 50px;
+            text-align: right;
+        }
+
+        /* Start Screen */
+        #start-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #001122 0%, #003344 100%);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            z-index: 100; color: #0ff;
+        }
+
+        #start-screen h1 {
+            font-size: 4em; margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            letter-spacing: 10px;
+        }
+
+        #start-screen p {
+            font-size: 1.2em; margin: 10px 0; color: #88cccc;
+        }
+
+        #start-btn {
+            margin-top: 40px; padding: 15px 40px;
+            font-size: 1.5em; background: transparent;
+            border: 2px solid #0ff; color: #0ff;
+            cursor: pointer; border-radius: 5px;
+            transition: all 0.3s; pointer-events: auto;
+        }
+
+        #start-btn:hover {
+            background: #0ff; color: #001122;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Weather Controls */
+        #weather-panel {
+            position: absolute; top: 50%; right: 20px;
+            transform: translateY(-50%);
+            width: 200px; pointer-events: auto;
+        }
+
+        .weather-btn {
+            display: block; width: 100%; margin: 5px 0;
+            padding: 8px; background: rgba(0, 40, 80, 0.8);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            color: #0ff; cursor: pointer; border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .weather-btn:hover, .weather-btn.active {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: #0ff;
+        }
+
+        /* Speed indicator */
+        #speed-indicator {
+            position: absolute; left: 20px; top: 50%;
+            transform: translateY(-50%);
+            width: 60px; height: 300px;
+            background: rgba(0, 20, 40, 0.7);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 5px;
+        }
+
+        .speed-scale {
+            position: absolute; right: 0; top: 0; width: 30px; height: 100%;
+        }
+
+        .speed-tick {
+            position: absolute; right: 0; width: 10px; height: 1px;
+            background: rgba(0, 255, 255, 0.5);
+        }
+
+        .speed-label {
+            position: absolute; right: 15px;
+            transform: translateY(-50%);
+            color: #0ff; font-size: 9px;
+        }
+
+        .speed-current {
+            position: absolute; left: 5px; top: 50%;
+            transform: translateY(-50%);
+            color: #ff0; font-size: 14px; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+
+    <!-- Start Screen -->
+    <div id="start-screen">
+        <h1>AEROFLIGHT 3D</h1>
+        <p>Advanced Flight Simulation System</p>
+        <p>WebGL-Powered | Real-time Physics | Procedural World</p>
+        <div style="margin: 20px 0; text-align: center; max-width: 600px;">
+            <p style="font-size: 0.9em; color: #66aaaa;">
+                Experience realistic flight dynamics with 6-DOF physics, volumetric clouds,<br>
+                dynamic weather, and infinite procedural terrain generation.
+            </p>
+        </div>
+        <button id="start-btn">INITIATE FLIGHT</button>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" style="display: none;">
+        <!-- Flight Data Panel -->
+        <div id="flight-data" class="hud-panel">
+            <div style="border-bottom: 2px solid #0ff; margin-bottom: 8px; padding-bottom: 4px;">
+                <strong>FLIGHT DATA</strong>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Altitude:</span>
+                <span class="data-value" id="hud-altitude">0 ft</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Airspeed:</span>
+                <span class="data-value" id="hud-airspeed">0 kts</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Vertical Speed:</span>
+                <span class="data-value" id="hud-vspeed">0 fpm</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Heading:</span>
+                <span class="data-value" id="hud-heading">000°</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Pitch:</span>
+                <span class="data-value" id="hud-pitch">0°</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Roll:</span>
+                <span class="data-value" id="hud-roll">0°</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">G-Force:</span>
+                <span class="data-value" id="hud-gforce">1.0G</span>
+            </div>
+        </div>
+
+        <!-- Engine Data Panel -->
+        <div id="engine-data" class="hud-panel">
+            <div style="border-bottom: 2px solid #0ff; margin-bottom: 8px; padding-bottom: 4px;">
+                <strong>ENGINE</strong>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Throttle:</span>
+                <span class="data-value" id="hud-throttle">0%</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">RPM:</span>
+                <span class="data-value" id="hud-rpm">0</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Fuel:</span>
+                <span class="data-value" id="hud-fuel">100%</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Temp:</span>
+                <span class="data-value" id="hud-temp">120°C</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Flaps:</span>
+                <span class="data-value" id="hud-flaps">0°</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Gear:</span>
+                <span class="data-value" id="hud-gear">DOWN</span>
+            </div>
+        </div>
+
+        <!-- Artificial Horizon -->
+        <div id="horizon-container">
+            <div id="artificial-horizon">
+                <div class="pitch-ladder" id="pitch-ladder"></div>
+                <div class="horizon-line"></div>
+                <div class="aircraft-symbol">
+                    <div class="aircraft-center"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compass -->
+        <div id="compass">
+            <div class="compass-scale" id="compass-scale"></div>
+            <div class="compass-indicator"></div>
+        </div>
+
+        <!-- Speed Indicator -->
+        <div id="speed-indicator">
+            <div class="speed-scale" id="speed-scale"></div>
+            <div class="speed-current" id="speed-current">0</div>
+        </div>
+
+        <!-- Control Indicators -->
+        <div class="control-indicator">
+            <div class="indicator-bar">
+                <span class="indicator-label">THROTTLE</span>
+                <div class="indicator-fill" id="throttle-bar" style="height: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Navigation Map -->
+        <div id="navigation" class="hud-panel">
+            <div style="border-bottom: 2px solid #0ff; margin-bottom: 4px; padding-bottom: 4px;">
+                <strong>NAVIGATION RADAR</strong>
+            </div>
+            <canvas id="nav-canvas" width="230" height="110"></canvas>
+        </div>
+
+        <!-- Controls Help -->
+        <div id="controls-help" class="hud-panel">
+            <div style="border-bottom: 2px solid #0ff; margin-bottom: 8px; padding-bottom: 4px;">
+                <strong>CONTROLS</strong>
+            </div>
+            <div style="font-size: 10px; line-height: 1.6;">
+                <span style="color: #ff0;">W/S</span> - Throttle<br>
+                <span style="color: #ff0;">↑/↓</span> - Pitch<br>
+                <span style="color: #ff0;">←/→</span> - Roll<br>
+                <span style="color: #ff0;">A/D</span> - Yaw/Rudder<br>
+                <span style="color: #ff0;">F</span> - Toggle Flaps<br>
+                <span style="color: #ff0;">G</span> - Toggle Gear<br>
+                <span style="color: #ff0;">B</span> - Brakes<br>
+                <span style="color: #ff0;">R</span> - Engine Start<br>
+                <span style="color: #ff0;">V</span> - Change View<br>
+                <span style="color: #ff0;">C</span> - Toggle Clouds
+            </div>
+        </div>
+
+        <!-- Weather Panel -->
+        <div id="weather-panel" class="hud-panel">
+            <div style="border-bottom: 2px solid #0ff; margin-bottom: 8px; padding-bottom: 4px;">
+                <strong>WEATHER</strong>
+            </div>
+            <button class="weather-btn active" onclick="setWeather('clear')">☀ CLEAR</button>
+            <button class="weather-btn" onclick="setWeather('cloudy')">☁ CLOUDY</button>
+            <button class="weather-btn" onclick="setWeather('rain')">🌧 RAIN</button>
+            <button class="weather-btn" onclick="setWeather('storm')">⛈ STORM</button>
+            <button class="weather-btn" onclick="setWeather('fog')">🌫 FOG</button>
+            <div style="margin-top: 10px; font-size: 10px;">
+                <div class="data-row">
+                    <span class="data-label">Wind:</span>
+                    <span class="data-value" id="hud-wind">5 kts</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Visibility:</span>
+                    <span class="data-value" id="hud-visibility">10 km</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Turbulence:</span>
+                    <span class="data-value" id="hud-turbulence">None</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
+    <script>
+        // ==========================================
+        // AEROFLIGHT 3D - FLIGHT SIMULATOR
+        // Complete implementation in single file
+        // ==========================================
+
+        // Global variables
+        let scene, camera, renderer, clock;
+        let aircraft, terrain, clouds, weather;
+        let physics, input, hud;
+        let isRunning = false;
+        let currentView = 'cockpit';
+        let currentWeather = 'clear';
+
+        // Flight physics constants
+        const PHYSICS = {
+            gravity: 9.80665,
+            airDensity: 1.225,
+            maxThrust: 15000,
+            wingArea: 16.2,
+            wingSpan: 10.9,
+            mass: 1200,
+            dragCoefficient: 0.027,
+            liftCurveSlope: 5.0,
+            inducedDragFactor: 0.04
+        };
+
+        // Aircraft state
+        const aircraftState = {
+            position: new THREE.Vector3(0, 500, 0),
+            velocity: new THREE.Vector3(0, 0, 0),
+            acceleration: new THREE.Vector3(0, 0, 0),
+            orientation: new THREE.Quaternion(),
+            angularVelocity: new THREE.Vector3(0, 0, 0),
+
+            // Control surfaces
+            throttle: 0,
+            pitch: 0,
+            roll: 0,
+            yaw: 0,
+            flaps: 0,
+            gear: true,
+            brakes: false,
+
+            // Engine
+            rpm: 0,
+            engineTemp: 120,
+            fuel: 100,
+            engineOn: false,
+
+            // Flight data
+            altitude: 500,
+            airspeed: 0,
+            verticalSpeed: 0,
+            heading: 0,
+            pitchAngle: 0,
+            rollAngle: 0,
+            gForce: 1.0,
+
+            // Forces
+            lift: 0,
+            drag: 0,
+            thrust: 0,
+            weight: PHYSICS.mass * PHYSICS.gravity
+        };
+
+        // Input state
+        const inputState = {
+            throttleUp: false,
+            throttleDown: false,
+            pitchUp: false,
+            pitchDown: false,
+            rollLeft: false,
+            rollRight: false,
+            yawLeft: false,
+            yawRight: false,
+            brakes: false,
+            flaps: false,
+            gear: false,
+            engine: false
+        };
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+
+        function init() {
+            // Scene setup
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x88ccff, 0.0005);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 50000);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.0;
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            // Clock
+            clock = new THREE.Clock();
+
+            // Lighting
+            setupLighting();
+
+            // Create world
+            createAircraft();
+            createTerrain();
+            createClouds();
+            createWeather();
+
+            // Setup input
+            setupInput();
+
+            // Setup HUD
+            setupHUD();
+
+            // Start loop
+            animate();
+
+            // Handle resize
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function setupLighting() {
+            // Sun light
+            const sunLight = new THREE.DirectionalLight(0xffffff, 1.5);
+            sunLight.position.set(1000, 2000, 1000);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 2048;
+            sunLight.shadow.mapSize.height = 2048;
+            sunLight.shadow.camera.near = 0.5;
+            sunLight.shadow.camera.far = 50000;
+            sunLight.shadow.camera.left = -5000;
+            sunLight.shadow.camera.right = 5000;
+            sunLight.shadow.camera.top = 5000;
+            sunLight.shadow.camera.bottom = -5000;
+            scene.add(sunLight);
+
+            // Ambient light
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.5);
+            scene.add(ambientLight);
+
+            // Hemisphere light for sky/ground gradient
+            const hemiLight = new THREE.HemisphereLight(0x87ceeb, 0x362d1d, 0.6);
+            scene.add(hemiLight);
+        }
+
+        // ==========================================
+        // AIRCRAFT CREATION
+        // ==========================================
+
+        function createAircraft() {
+            aircraft = new THREE.Group();
+
+            // Fuselage
+            const fuselageGeom = new THREE.CylinderGeometry(0.8, 0.5, 8, 16);
+            const fuselageMat = new THREE.MeshStandardMaterial({ 
+                color: 0xe0e0e0, 
+                metalness: 0.3, 
+                roughness: 0.4 
+            });
+            const fuselage = new THREE.Mesh(fuselageGeom, fuselageMat);
+            fuselage.rotation.z = Math.PI / 2;
+            fuselage.castShadow = true;
+            aircraft.add(fuselage);
+
+            // Nose cone
+            const noseGeom = new THREE.ConeGeometry(0.8, 2, 16);
+            const nose = new THREE.Mesh(noseGeom, fuselageMat);
+            nose.rotation.z = -Math.PI / 2;
+            nose.position.x = 5;
+            nose.castShadow = true;
+            aircraft.add(nose);
+
+            // Cockpit
+            const cockpitGeom = new THREE.CapsuleGeometry(0.7, 2, 4, 8);
+            const cockpitMat = new THREE.MeshStandardMaterial({ 
+                color: 0x1a1a2e, 
+                metalness: 0.9, 
+                roughness: 0.1 
+            });
+            const cockpit = new THREE.Mesh(cockpitGeom, cockpitMat);
+            cockpit.rotation.z = Math.PI / 2;
+            cockpit.position.set(1, 0.5, 0);
+            aircraft.add(cockpit);
+
+            // Main wings
+            const wingGeom = new THREE.BoxGeometry(3, 0.15, 12);
+            const wingMat = new THREE.MeshStandardMaterial({ 
+                color: 0xf0f0f0, 
+                metalness: 0.2, 
+                roughness: 0.5 
+            });
+            const wings = new THREE.Mesh(wingGeom, wingMat);
+            wings.position.set(0, 0, 0);
+            wings.castShadow = true;
+            aircraft.add(wings);
+
+            // Wing tips
+            const wingTipGeom = new THREE.ConeGeometry(0.3, 1.5, 4);
+            const wingTip1 = new THREE.Mesh(wingTipGeom, wingMat);
+            wingTip1.position.set(0, 0, 6);
+            wingTip1.rotation.x = Math.PI / 4;
+            aircraft.add(wingTip1);
+
+            const wingTip2 = wingTip1.clone();
+            wingTip2.position.set(0, 0, -6);
+            wingTip2.rotation.x = -Math.PI / 4;
+            aircraft.add(wingTip2);
+
+            // Tail
+            const tailGeom = new THREE.BoxGeometry(2, 0.1, 4);
+            const tail = new THREE.Mesh(tailGeom, wingMat);
+            tail.position.set(-3.5, 0.2, 0);
+            tail.castShadow = true;
+            aircraft.add(tail);
+
+            // Vertical stabilizer
+            const vStabGeom = new THREE.BoxGeometry(1.5, 2, 0.1);
+            const vStab = new THREE.Mesh(vStabGeom, wingMat);
+            vStab.position.set(-3.5, 1, 0);
+            vStab.castShadow = true;
+            aircraft.add(vStab);
+
+            // Propeller
+            const propellerGroup = new THREE.Group();
+            const propGeom = new THREE.BoxGeometry(0.1, 4, 0.3);
+            const propMat = new THREE.MeshStandardMaterial({ color: 0x333333 });
+            const blade1 = new THREE.Mesh(propGeom, propMat);
+            const blade2 = blade1.clone();
+            blade2.rotation.x = Math.PI / 2;
+            propellerGroup.add(blade1);
+            propellerGroup.add(blade2);
+            propellerGroup.position.set(6, 0, 0);
+            aircraft.add(propellerGroup);
+            aircraft.propeller = propellerGroup;
+
+            // Landing gear
+            const gearLegGeom = new THREE.CylinderGeometry(0.1, 0.1, 1.5);
+            const gearMat = new THREE.MeshStandardMaterial({ color: 0x444444 });
+
+            // Nose gear
+            const noseGear = new THREE.Mesh(gearLegGeom, gearMat);
+            noseGear.position.set(3, -1.5, 0);
+            aircraft.add(noseGear);
+
+            const noseWheelGeom = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 16);
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+            const noseWheel = new THREE.Mesh(noseWheelGeom, wheelMat);
+            noseWheel.rotation.z = Math.PI / 2;
+            noseWheel.position.set(3, -2.2, 0);
+            aircraft.add(noseWheel);
+
+            // Main gear
+            const mainGear1 = new THREE.Mesh(gearLegGeom, gearMat);
+            mainGear1.position.set(-0.5, -1.5, 2);
+            aircraft.add(mainGear1);
+
+            const mainWheel1 = new THREE.Mesh(noseWheelGeom, wheelMat);
+            mainWheel1.rotation.z = Math.PI / 2;
+            mainWheel1.position.set(-0.5, -2.2, 2);
+            aircraft.add(mainWheel1);
+
+            const mainGear2 = mainGear1.clone();
+            mainGear2.position.set(-0.5, -1.5, -2);
+            aircraft.add(mainGear2);
+
+            const mainWheel2 = mainWheel1.clone();
+            mainWheel2.position.set(-0.5, -2.2, -2);
+            aircraft.add(mainWheel2);
+
+            // Navigation lights
+            const navLightGeom = new THREE.SphereGeometry(0.1, 8, 8);
+            const redLight = new THREE.PointLight(0xff0000, 1, 10);
+            const redMesh = new THREE.Mesh(navLightGeom, new THREE.MeshBasicMaterial({ color: 0xff0000 }));
+            redLight.add(redMesh);
+            redLight.position.set(0, 0, 6);
+            aircraft.add(redLight);
+
+            const greenLight = new THREE.PointLight(0x00ff00, 1, 10);
+            const greenMesh = new THREE.Mesh(navLightGeom, new THREE.MeshBasicMaterial({ color: 0x00ff00 }));
+            greenLight.add(greenMesh);
+            greenLight.position.set(0, 0, -6);
+            aircraft.add(greenLight);
+
+            scene.add(aircraft);
+        }
+
+        // ==========================================
+        // TERRAIN GENERATION
+        // ==========================================
+
+        function createTerrain() {
+            // Create infinite terrain using chunks
+            terrain = new THREE.Group();
+
+            const chunkSize = 2000;
+            const segments = 128;
+
+            // Generate initial chunks around origin
+            for (let x = -1; x <= 1; x++) {
+                for (let z = -1; z <= 1; z++) {
+                    const chunk = createTerrainChunk(x * chunkSize, z * chunkSize, chunkSize, segments);
+                    terrain.add(chunk);
+                }
+            }
+
+            scene.add(terrain);
+        }
+
+        function createTerrainChunk(offsetX, offsetZ, size, segments) {
+            const geometry = new THREE.PlaneGeometry(size, size, segments, segments);
+            geometry.rotateX(-Math.PI / 2);
+
+            // Generate height data using multi-octave noise
+            const positions = geometry.attributes.position.array;
+            for (let i = 0; i < positions.length; i += 3) {
+                const x = positions[i] + offsetX;
+                const z = positions[i + 2] + offsetZ;
+                positions[i + 1] = getTerrainHeight(x, z);
+            }
+
+            geometry.computeVertexNormals();
+
+            // Create material with vertex colors based on height
+            const material = new THREE.MeshStandardMaterial({
+                vertexColors: true,
+                roughness: 0.8,
+                metalness: 0.1,
+                flatShading: true
+            });
+
+            // Add vertex colors
+            const colors = [];
+            for (let i = 0; i < positions.length; i += 3) {
+                const height = positions[i + 1];
+                const color = getTerrainColor(height);
+                colors.push(color.r, color.g, color.b);
+            }
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.position.set(offsetX, 0, offsetZ);
+            mesh.receiveShadow = true;
+            mesh.userData = { isChunk: true, offsetX, offsetZ };
+
+            return mesh;
+        }
+
+        function getTerrainHeight(x, z) {
+            // Multi-octave noise simulation
+            let height = 0;
+            let amplitude = 200;
+            let frequency = 0.001;
+
+            for (let i = 0; i < 6; i++) {
+                height += Math.sin(x * frequency) * Math.cos(z * frequency) * amplitude;
+                height += Math.sin(x * frequency * 1.5 + z * frequency * 0.5) * amplitude * 0.5;
+                amplitude *= 0.5;
+                frequency *= 2;
+            }
+
+            // Add mountains
+            const mountainNoise = Math.sin(x * 0.0003) * Math.sin(z * 0.0003);
+            if (mountainNoise > 0.3) {
+                height += (mountainNoise - 0.3) * 1000;
+            }
+
+            // Flat areas for airports
+            if (Math.abs(x) < 500 && Math.abs(z) < 500) {
+                height *= 0.1;
+            }
+
+            return Math.max(0, height);
+        }
+
+        function getTerrainColor(height) {
+            if (height < 5) return new THREE.Color(0x1a4d66); // Water
+            if (height < 20) return new THREE.Color(0xc2b280); // Sand
+            if (height < 200) return new THREE.Color(0x228b22); // Grass
+            if (height < 500) return new THREE.Color(0x654321); // Dirt
+            if (height < 800) return new THREE.Color(0x808080); // Rock
+            return new THREE.Color(0xffffff); // Snow
+        }
+
+        // ==========================================
+        // VOLUMETRIC CLOUDS
+        // ==========================================
+
+        function createClouds() {
+            clouds = new THREE.Group();
+
+            // Create cloud layers
+            for (let i = 0; i < 50; i++) {
+                const cloud = createCloudCluster();
+                cloud.position.set(
+                    (Math.random() - 0.5) * 20000,
+                    800 + Math.random() * 1000,
+                    (Math.random() - 0.5) * 20000
+                );
+                clouds.add(cloud);
+            }
+
+            scene.add(clouds);
+        }
+
+        function createCloudCluster() {
+            const cluster = new THREE.Group();
+            const numPuffs = 5 + Math.floor(Math.random() * 10);
+
+            const cloudMat = new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.8,
+                roughness: 1,
+                metalness: 0,
+                flatShading: false
+            });
+
+            for (let i = 0; i < numPuffs; i++) {
+                const size = 50 + Math.random() * 100;
+                const puffGeom = new THREE.SphereGeometry(size, 16, 16);
+
+                // Deform the sphere for organic look
+                const positions = puffGeom.attributes.position.array;
+                for (let j = 0; j < positions.length; j += 3) {
+                    const noise = (Math.random() - 0.5) * size * 0.3;
+                    positions[j] += noise;
+                    positions[j + 1] += noise;
+                    positions[j + 2] += noise;
+                }
+                puffGeom.computeVertexNormals();
+
+                const puff = new THREE.Mesh(puffGeom, cloudMat);
+                puff.position.set(
+                    (Math.random() - 0.5) * 200,
+                    (Math.random() - 0.5) * 50,
+                    (Math.random() - 0.5) * 200
+                );
+                cluster.add(puff);
+            }
+
+            return cluster;
+        }
+
+        // ==========================================
+        // WEATHER SYSTEM
+        // ==========================================
+
+        function createWeather() {
+            weather = {
+                type: 'clear',
+                wind: new THREE.Vector3(5, 0, 0),
+                turbulence: 0,
+                visibility: 10000,
+                precipitation: 0
+            };
+        }
+
+        function setWeather(type) {
+            currentWeather = type;
+            weather.type = type;
+
+            // Update buttons
+            document.querySelectorAll('.weather-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            switch(type) {
+                case 'clear':
+                    weather.wind.set(5, 0, 0);
+                    weather.turbulence = 0;
+                    weather.visibility = 10000;
+                    scene.fog.density = 0.0005;
+                    scene.fog.color.setHex(0x88ccff);
+                    break;
+                case 'cloudy':
+                    weather.wind.set(10, 0, 5);
+                    weather.turbulence = 0.1;
+                    weather.visibility = 8000;
+                    scene.fog.density = 0.001;
+                    scene.fog.color.setHex(0xaaaaaa);
+                    break;
+                case 'rain':
+                    weather.wind.set(15, -2, 8);
+                    weather.turbulence = 0.3;
+                    weather.visibility = 5000;
+                    scene.fog.density = 0.002;
+                    scene.fog.color.setHex(0x666666);
+                    break;
+                case 'storm':
+                    weather.wind.set(25, -5, 15);
+                    weather.turbulence = 0.6;
+                    weather.visibility = 2000;
+                    scene.fog.density = 0.004;
+                    scene.fog.color.setHex(0x333333);
+                    break;
+                case 'fog':
+                    weather.wind.set(2, 0, 0);
+                    weather.turbulence = 0.05;
+                    weather.visibility = 1000;
+                    scene.fog.density = 0.01;
+                    scene.fog.color.setHex(0xcccccc);
+                    break;
+            }
+
+            updateWeatherHUD();
+        }
+
+        function updateWeatherHUD() {
+            document.getElementById('hud-wind').textContent = 
+                Math.round(weather.wind.length() * 1.944) + ' kts';
+            document.getElementById('hud-visibility').textContent = 
+                Math.round(weather.visibility / 1000) + ' km';
+
+            const turbText = weather.turbulence < 0.1 ? 'None' :
+                           weather.turbulence < 0.3 ? 'Light' :
+                           weather.turbulence < 0.5 ? 'Moderate' : 'Severe';
+            document.getElementById('hud-turbulence').textContent = turbText;
+        }
+
+        // ==========================================
+        // FLIGHT PHYSICS
+        // ==========================================
+
+        function updatePhysics(dt) {
+            if (!aircraftState.engineOn) {
+                aircraftState.rpm = Math.max(0, aircraftState.rpm - 100 * dt);
+                if (aircraftState.rpm < 100) aircraftState.thrust = 0;
+            } else {
+                // Engine spool up
+                const targetRPM = 800 + aircraftState.throttle * 1900;
+                aircraftState.rpm += (targetRPM - aircraftState.rpm) * 2 * dt;
+
+                // Calculate thrust
+                const propEfficiency = 0.8;
+                const power = (aircraftState.rpm / 2700) * 200 * 745.7; // Convert to watts
+                const velocity = aircraftState.velocity.length();
+                aircraftState.thrust = (power * propEfficiency) / Math.max(velocity, 10);
+                aircraftState.thrust = Math.min(aircraftState.thrust, PHYSICS.maxThrust);
+            }
+
+            // Calculate airspeed
+            const airVelocity = aircraftState.velocity.clone().sub(weather.wind);
+            aircraftState.airspeed = airVelocity.length() * 1.944; // Convert to knots
+
+            // Calculate angle of attack
+            const forward = new THREE.Vector3(1, 0, 0).applyQuaternion(aircraftState.orientation);
+            const up = new THREE.Vector3(0, 1, 0).applyQuaternion(aircraftState.orientation);
+
+            const velocityDir = aircraftState.velocity.clone().normalize();
+            const angleOfAttack = Math.asin(Math.max(-1, Math.min(1, up.dot(velocityDir))));
+
+            // Aerodynamic forces
+            const q = 0.5 * PHYSICS.airDensity * aircraftState.velocity.lengthSq();
+
+            // Lift coefficient with stall
+            let cl = PHYSICS.liftCurveSlope * angleOfAttack;
+            const stallAngle = 0.3; // ~17 degrees
+            if (Math.abs(angleOfAttack) > stallAngle) {
+                cl *= Math.max(0, 1 - (Math.abs(angleOfAttack) - stallAngle) * 2);
+            }
+
+            // Add flaps effect
+            cl += aircraftState.flaps * 0.5;
+
+            // Drag coefficient
+            const cd = PHYSICS.dragCoefficient + PHYSICS.inducedDragFactor * cl * cl;
+
+            // Calculate forces
+            const lift = q * PHYSICS.wingArea * cl;
+            const drag = q * PHYSICS.wingArea * cd;
+
+            // Apply forces in local frame
+            const liftDir = up.clone().multiplyScalar(lift);
+            const dragDir = velocityDir.clone().multiplyScalar(-drag);
+            const thrustDir = forward.clone().multiplyScalar(aircraftState.thrust);
+            const weightDir = new THREE.Vector3(0, -PHYSICS.mass * PHYSICS.gravity, 0);
+
+            // Total force
+            const totalForce = new THREE.Vector3()
+                .add(liftDir)
+                .add(dragDir)
+                .add(thrustDir)
+                .add(weightDir);
+
+            // Add turbulence
+            if (weather.turbulence > 0) {
+                const turbForce = new THREE.Vector3(
+                    (Math.random() - 0.5) * weather.turbulence * 5000,
+                    (Math.random() - 0.5) * weather.turbulence * 5000,
+                    (Math.random() - 0.5) * weather.turbulence * 5000
+                );
+                totalForce.add(turbForce);
+            }
+
+            // Integration (Euler for now, could use RK4)
+            aircraftState.acceleration.copy(totalForce.divideScalar(PHYSICS.mass));
+            aircraftState.velocity.add(aircraftState.acceleration.clone().multiplyScalar(dt));
+            aircraftState.position.add(aircraftState.velocity.clone().multiplyScalar(dt));
+
+            // Ground collision
+            const terrainHeight = getTerrainHeight(aircraftState.position.x, aircraftState.position.z);
+            if (aircraftState.position.y < terrainHeight + 3) {
+                aircraftState.position.y = terrainHeight + 3;
+                aircraftState.velocity.y = Math.max(0, aircraftState.velocity.y);
+
+                // Ground friction
+                if (aircraftState.brakes) {
+                    aircraftState.velocity.multiplyScalar(0.95);
+                } else {
+                    aircraftState.velocity.multiplyScalar(0.995);
+                }
+            }
+
+            // Update angular velocity based on control inputs
+            const rollRate = aircraftState.roll * 2.0;
+            const pitchRate = aircraftState.pitch * 1.5;
+            const yawRate = aircraftState.yaw * 1.0;
+
+            aircraftState.angularVelocity.set(pitchRate, yawRate, rollRate);
+
+            // Update orientation
+            const deltaRotation = new THREE.Quaternion()
+                .setFromEuler(new THREE.Euler(
+                    aircraftState.angularVelocity.x * dt,
+                    aircraftState.angularVelocity.y * dt,
+                    aircraftState.angularVelocity.z * dt,
+                    'YXZ'
+                ));
+            aircraftState.orientation.premultiply(deltaRotation);
+            aircraftState.orientation.normalize();
+
+            // Update flight data
+            aircraftState.altitude = aircraftState.position.y * 3.28084; // meters to feet
+            aircraftState.verticalSpeed = aircraftState.velocity.y * 196.85; // m/s to fpm
+
+            // Calculate Euler angles for display
+            const euler = new THREE.Euler().setFromQuaternion(aircraftState.orientation, 'YXZ');
+            aircraftState.pitchAngle = -euler.x * (180 / Math.PI);
+            aircraftState.rollAngle = -euler.z * (180 / Math.PI);
+            aircraftState.heading = ((euler.y * (180 / Math.PI)) % 360 + 360) % 360;
+
+            // Calculate G-force
+            const totalAccel = aircraftState.acceleration.length();
+            aircraftState.gForce = 1 + (totalAccel / PHYSICS.gravity);
+
+            // Fuel consumption
+            if (aircraftState.engineOn) {
+                const fuelFlow = 0.1 + (aircraftState.throttle * 0.3);
+                aircraftState.fuel = Math.max(0, aircraftState.fuel - fuelFlow * dt);
+                if (aircraftState.fuel <= 0) {
+                    aircraftState.engineOn = false;
+                }
+            }
+
+            // Engine temperature
+            const targetTemp = 120 + (aircraftState.throttle * 80);
+            aircraftState.engineTemp += (targetTemp - aircraftState.engineTemp) * 0.1 * dt;
+
+            // Update aircraft mesh
+            aircraft.position.copy(aircraftState.position);
+            aircraft.quaternion.copy(aircraftState.orientation);
+
+            // Animate propeller
+            if (aircraft.propeller) {
+                aircraft.propeller.rotation.x += aircraftState.rpm * 0.01 * dt;
+            }
+
+            // Update terrain chunks
+            updateTerrainChunks();
+        }
+
+        function updateTerrainChunks() {
+            const chunkSize = 2000;
+            const playerChunkX = Math.floor(aircraftState.position.x / chunkSize);
+            const playerChunkZ = Math.floor(aircraftState.position.z / chunkSize);
+
+            // Remove distant chunks
+            for (let i = terrain.children.length - 1; i >= 0; i--) {
+                const chunk = terrain.children[i];
+                const chunkX = Math.floor(chunk.userData.offsetX / chunkSize);
+                const chunkZ = Math.floor(chunk.userData.offsetZ / chunkSize);
+
+                if (Math.abs(chunkX - playerChunkX) > 1 || Math.abs(chunkZ - playerChunkZ) > 1) {
+                    terrain.remove(chunk);
+                    chunk.geometry.dispose();
+                }
+            }
+
+            // Add new chunks
+            for (let x = playerChunkX - 1; x <= playerChunkX + 1; x++) {
+                for (let z = playerChunkZ - 1; z <= playerChunkZ + 1; z++) {
+                    const exists = terrain.children.some(chunk => {
+                        const cx = Math.floor(chunk.userData.offsetX / chunkSize);
+                        const cz = Math.floor(chunk.userData.offsetZ / chunkSize);
+                        return cx === x && cz === z;
+                    });
+
+                    if (!exists) {
+                        const chunk = createTerrainChunk(x * chunkSize, z * chunkSize, chunkSize, 128);
+                        terrain.add(chunk);
+                    }
+                }
+            }
+        }
+
+        // ==========================================
+        // INPUT HANDLING
+        // ==========================================
+
+        function setupInput() {
+            document.addEventListener('keydown', (e) => {
+                switch(e.key.toLowerCase()) {
+                    case 'w': inputState.throttleUp = true; break;
+                    case 's': inputState.throttleDown = true; break;
+                    case 'arrowup': inputState.pitchUp = true; break;
+                    case 'arrowdown': inputState.pitchDown = true; break;
+                    case 'arrowleft': inputState.rollLeft = true; break;
+                    case 'arrowright': inputState.rollRight = true; break;
+                    case 'a': inputState.yawLeft = true; break;
+                    case 'd': inputState.yawRight = true; break;
+                    case 'b': inputState.brakes = true; break;
+                    case 'f': toggleFlaps(); break;
+                    case 'g': toggleGear(); break;
+                    case 'r': toggleEngine(); break;
+                    case 'v': changeView(); break;
+                    case 'c': toggleClouds(); break;
+                }
+            });
+
+            document.addEventListener('keyup', (e) => {
+                switch(e.key.toLowerCase()) {
+                    case 'w': inputState.throttleUp = false; break;
+                    case 's': inputState.throttleDown = false; break;
+                    case 'arrowup': inputState.pitchUp = false; break;
+                    case 'arrowdown': inputState.pitchDown = false; break;
+                    case 'arrowleft': inputState.rollLeft = false; break;
+                    case 'arrowright': inputState.rollRight = false; break;
+                    case 'a': inputState.yawLeft = false; break;
+                    case 'd': inputState.yawRight = false; break;
+                    case 'b': inputState.brakes = false; break;
+                }
+            });
+
+            // Mouse controls for camera
+            let mouseX = 0, mouseY = 0;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+            });
+        }
+
+        function processInput(dt) {
+            // Throttle
+            if (inputState.throttleUp) {
+                aircraftState.throttle = Math.min(1, aircraftState.throttle + dt * 0.5);
+            }
+            if (inputState.throttleDown) {
+                aircraftState.throttle = Math.max(0, aircraftState.throttle - dt * 0.5);
+            }
+
+            // Pitch
+            if (inputState.pitchUp) {
+                aircraftState.pitch = Math.min(1, aircraftState.pitch + dt * 2);
+            } else if (inputState.pitchDown) {
+                aircraftState.pitch = Math.max(-1, aircraftState.pitch - dt * 2);
+            } else {
+                aircraftState.pitch *= 0.95;
+            }
+
+            // Roll
+            if (inputState.rollLeft) {
+                aircraftState.roll = Math.min(1, aircraftState.roll + dt * 2);
+            } else if (inputState.rollRight) {
+                aircraftState.roll = Math.max(-1, aircraftState.roll - dt * 2);
+            } else {
+                aircraftState.roll *= 0.95;
+            }
+
+            // Yaw
+            if (inputState.yawLeft) {
+                aircraftState.yaw = Math.min(1, aircraftState.yaw + dt * 2);
+            } else if (inputState.yawRight) {
+                aircraftState.yaw = Math.max(-1, aircraftState.yaw - dt * 2);
+            } else {
+                aircraftState.yaw *= 0.95;
+            }
+
+            aircraftState.brakes = inputState.brakes;
+        }
+
+        function toggleFlaps() {
+            aircraftState.flaps = aircraftState.flaps > 0 ? 0 : 0.5;
+        }
+
+        function toggleGear() {
+            aircraftState.gear = !aircraftState.gear;
+        }
+
+        function toggleEngine() {
+            if (aircraftState.fuel > 0) {
+                aircraftState.engineOn = !aircraftState.engineOn;
+            }
+        }
+
+        function changeView() {
+            const views = ['cockpit', 'chase', 'tower', 'orbit'];
+            const currentIndex = views.indexOf(currentView);
+            currentView = views[(currentIndex + 1) % views.length];
+        }
+
+        function toggleClouds() {
+            clouds.visible = !clouds.visible;
+        }
+
+        // ==========================================
+        // CAMERA SYSTEM
+        // ==========================================
+
+        function updateCamera() {
+            const offset = new THREE.Vector3();
+
+            switch(currentView) {
+                case 'cockpit':
+                    offset.set(-2, 0.5, 0);
+                    offset.applyQuaternion(aircraftState.orientation);
+                    camera.position.copy(aircraftState.position).add(offset);
+                    camera.quaternion.copy(aircraftState.orientation);
+                    break;
+
+                case 'chase':
+                    offset.set(-15, 5, 0);
+                    offset.applyQuaternion(aircraftState.orientation);
+                    camera.position.copy(aircraftState.position).add(offset);
+                    camera.lookAt(aircraftState.position);
+                    break;
+
+                case 'tower':
+                    camera.position.set(0, 100, 0);
+                    camera.lookAt(aircraftState.position);
+                    break;
+
+                case 'orbit':
+                    const time = Date.now() * 0.0005;
+                    offset.set(
+                        Math.cos(time) * 30,
+                        10,
+                        Math.sin(time) * 30
+                    );
+                    camera.position.copy(aircraftState.position).add(offset);
+                    camera.lookAt(aircraftState.position);
+                    break;
+            }
+        }
+
+        // ==========================================
+        // HUD SYSTEM
+        // ==========================================
+
+        function setupHUD() {
+            // Create pitch ladder
+            const ladder = document.getElementById('pitch-ladder');
+            for (let i = -9; i <= 9; i++) {
+                if (i === 0) continue;
+                const line = document.createElement('div');
+                line.className = 'ladder-line';
+                line.style.top = (50 - i * 5) + '%';
+                line.textContent = (i * 10) + '°';
+                line.style.color = 'rgba(0, 255, 255, 0.6)';
+                line.style.fontSize = '10px';
+                line.style.textAlign = 'center';
+                line.style.lineHeight = '1px';
+                ladder.appendChild(line);
+            }
+
+            // Create compass scale
+            const compassScale = document.getElementById('compass-scale');
+            for (let i = 0; i < 360; i += 5) {
+                const tick = document.createElement('div');
+                tick.className = 'compass-tick';
+                tick.style.left = (i / 360 * 400) + 'px';
+                if (i % 10 === 0) {
+                    tick.style.height = '15px';
+                    const label = document.createElement('div');
+                    label.className = 'compass-label';
+                    label.style.left = (i / 360 * 400) + 'px';
+                    label.textContent = i === 0 ? 'N' : i === 90 ? 'E' : i === 180 ? 'S' : i === 270 ? 'W' : i;
+                    compassScale.appendChild(label);
+                }
+                compassScale.appendChild(tick);
+            }
+
+            // Create speed scale
+            const speedScale = document.getElementById('speed-scale');
+            for (let i = 0; i <= 200; i += 10) {
+                const tick = document.createElement('div');
+                tick.className = 'speed-tick';
+                tick.style.top = (100 - i / 200 * 100) + '%';
+                if (i % 20 === 0) {
+                    tick.style.width = '15px';
+                    const label = document.createElement('div');
+                    label.className = 'speed-label';
+                    label.style.top = (100 - i / 200 * 100) + '%';
+                    label.textContent = i;
+                    speedScale.appendChild(label);
+                }
+                speedScale.appendChild(tick);
+            }
+        }
+
+        function updateHUD() {
+            // Flight data
+            document.getElementById('hud-altitude').textContent = Math.round(aircraftState.altitude) + ' ft';
+            document.getElementById('hud-airspeed').textContent = Math.round(aircraftState.airspeed) + ' kts';
+            document.getElementById('hud-vspeed').textContent = Math.round(aircraftState.verticalSpeed) + ' fpm';
+            document.getElementById('hud-heading').textContent = Math.round(aircraftState.heading).toString().padStart(3, '0') + '°';
+            document.getElementById('hud-pitch').textContent = Math.round(aircraftState.pitchAngle) + '°';
+            document.getElementById('hud-roll').textContent = Math.round(aircraftState.rollAngle) + '°';
+            document.getElementById('hud-gforce').textContent = aircraftState.gForce.toFixed(1) + 'G';
+
+            // Engine data
+            document.getElementById('hud-throttle').textContent = Math.round(aircraftState.throttle * 100) + '%';
+            document.getElementById('hud-rpm').textContent = Math.round(aircraftState.rpm);
+            document.getElementById('hud-fuel').textContent = Math.round(aircraftState.fuel) + '%';
+            document.getElementById('hud-temp').textContent = Math.round(aircraftState.engineTemp) + '°C';
+            document.getElementById('hud-flaps').textContent = Math.round(aircraftState.flaps * 100) + '%';
+            document.getElementById('hud-gear').textContent = aircraftState.gear ? 'DOWN' : 'UP';
+
+            // Visual indicators
+            document.getElementById('throttle-bar').style.height = (aircraftState.throttle * 100) + '%';
+
+            // Speed indicator position
+            const speedPercent = Math.min(100, aircraftState.airspeed / 200 * 100);
+            document.getElementById('speed-current').style.top = (100 - speedPercent) + '%';
+            document.getElementById('speed-current').textContent = Math.round(aircraftState.airspeed);
+
+            // Artificial horizon rotation
+            const horizon = document.getElementById('artificial-horizon');
+            const ladder = document.getElementById('pitch-ladder');
+
+            horizon.style.transform = `rotate(${-aircraftState.rollAngle}deg)`;
+            ladder.style.transform = `translateY(${aircraftState.pitchAngle * 2}px)`;
+
+            // Compass
+            const compassScale = document.getElementById('compass-scale');
+            compassScale.style.transform = `translateX(calc(-50% - ${aircraftState.heading / 360 * 400}px))`;
+
+            // Update navigation radar
+            updateNavRadar();
+
+            // Warnings
+            const gForceEl = document.getElementById('hud-gforce');
+            if (aircraftState.gForce > 4 || aircraftState.gForce < 0.5) {
+                gForceEl.className = 'data-value critical';
+            } else if (aircraftState.gForce > 3 || aircraftState.gForce < 0.8) {
+                gForceEl.className = 'data-value warning';
+            } else {
+                gForceEl.className = 'data-value';
+            }
+
+            // Stall warning
+            if (aircraftState.airspeed < 40 && aircraftState.altitude > 100) {
+                document.getElementById('hud-airspeed').className = 'data-value critical';
+            } else {
+                document.getElementById('hud-airspeed').className = 'data-value';
+            }
+        }
+
+        function updateNavRadar() {
+            const canvas = document.getElementById('nav-canvas');
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = 'rgba(0, 20, 40, 0.8)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.2)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+
+            // Draw aircraft (center)
+            ctx.fillStyle = '#ff0';
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw heading line
+            ctx.strokeStyle = '#ff0';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, canvas.height / 2);
+            ctx.lineTo(canvas.width / 2, canvas.height / 2 - 15);
+            ctx.stroke();
+
+            // Draw terrain features (simplified)
+            ctx.fillStyle = 'rgba(0, 255, 0, 0.5)';
+            for (let i = 0; i < 5; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 20 + Math.random() * 80;
+                const x = canvas.width / 2 + Math.cos(angle) * dist;
+                const y = canvas.height / 2 + Math.sin(angle) * dist;
+                ctx.beginPath();
+                ctx.arc(x, y, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // ==========================================
+        // MAIN LOOP
+        // ==========================================
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (!isRunning) return;
+
+            const dt = Math.min(clock.getDelta(), 0.1);
+
+            processInput(dt);
+            updatePhysics(dt);
+            updateCamera();
+            updateHUD();
+
+            // Rotate clouds slowly
+            clouds.children.forEach((cloud, i) => {
+                cloud.rotation.y += 0.001 * (i % 2 === 0 ? 1 : -1);
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // Start button
+        document.getElementById('start-btn').addEventListener('click', () => {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('hud').style.display = 'block';
+            isRunning = true;
+
+            // Initialize with engine running
+            aircraftState.engineOn = true;
+            aircraftState.throttle = 0.3;
+            aircraftState.rpm = 1500;
+
+            init();
+        });
+
+        // Make setWeather globally accessible
+        window.setWeather = setWeather;
+    </script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Separation Analysis - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const a=document.getElementById('app');
+const reasons=[['Better Offer',35,'#E11D48'],['Career Growth',25,'#3B82F6'],['Personal',20,'#F59E0B'],['Relocation',10,'#8B5CF6'],['Other',10,'#6B7280']];
+const reasonStyle=reasons.reduce((s,[,p,c],i)=>{const start=i===0?0:reasons.slice(0,i).reduce((a,r)=>a+r[1],0);return s+`${c} ${start}% ${start+p}%`},',').substring(1);
+a.innerHTML=`
+${HRM.pageHeader('Separation Analysis','Exit analytics & retention insights · FY 2024',`
+<button onclick="HRM.toast('Report exported','success')" class="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"><i class="ri-download-line"></i>Export</button>
+`)}
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+${HRM.statCard('ri-user-unfollow-fill-line','Total Exits','45','+8 vs last year','rose')}
+${HRM.statCard('ri-logout-box-line','Voluntary','32','71% of exits','amber')}
+${HRM.statCard('ri-admin-line','Involuntary','13','29% of exits','red')}
+${HRM.statCard('ri-time-line','Avg Tenure','2.3 yrs','-0.2 vs last year','blue')}
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Exit Trend (12 Months)</h3>
+<div class="flex items-end gap-2 h-44">
+${[['Jan',3],['Feb',2],['Mar',4],['Apr',5],['May',3],['Jun',6],['Jul',4],['Aug',3],['Sep',5],['Oct',4],['Nov',3],['Dec',3]].map(([m,v])=>`
+<div class="flex-1 flex flex-col items-center gap-2"><div class="w-full bg-gradient-to-t from-rose-500 to-rose-400 rounded-t-lg" style="height:${v*20}px"></div>
+<span class="text-[10px] text-slate-500 dark:text-slate-400">${m}</span></div>`).join('')}
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Reason Breakdown</h3>
+<div class="flex items-center gap-8">
+<div class="w-36 h-36 rounded-full flex-shrink-0" style="background:conic-gradient(${reasonStyle})"></div>
+<div class="space-y-2 flex-1">
+${reasons.map(([n,p,c])=>`<div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full flex-shrink-0" style="background:${c}"></div><span class="text-sm text-slate-700 dark:text-slate-300 flex-1">${n}</span><span class="text-sm font-700 text-slate-900 dark:text-white">${p}%</span></div>`).join('')}
+</div>
+</div>
+</div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Department Attrition</h3>
+<div class="space-y-3">
+${[['Engineering',12,120,'blue'],['Marketing',8,65,'green'],['Sales',10,80,'amber'],['Operations',7,55,'purple'],['Finance',4,50,'cyan'],['HR',4,35,'rose']].map(([d,v,t,c])=>`
+<div class="flex items-center gap-4"><span class="text-sm font-500 text-slate-700 dark:text-slate-300 w-28">${d}</span>
+<div class="flex-1"><div class="progress-bar"><div class="progress-fill bg-${c}-500" style="width:${(v/t*100*2.5).toFixed(0)}%"></div></div></div>
+<span class="text-sm font-700 text-slate-900 dark:text-white">${v}/${t} (${(v/t*100).toFixed(1)}%)</span></div>`).join('')}
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Top Reasons by Tenure</h3>
+<div class="space-y-4">
+${[['0-1 Year','Career Growth (40%), Better Offer (35%)','ri-seedling-line','amber'],['1-3 Years','Better Offer (45%), Compensation (25%)','ri-user-line','blue'],['3-5 Years','Leadership Issues (30%), Growth (30%)','ri-building-line','purple'],['5+ Years','Personal (35%), Relocation (25%)','ri-vip-crown-line','rose']].map(([t,r,ic,c])=>`
+<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+<div class="flex items-center gap-2 mb-1"><i class="${ic} text-${c}-500"></i><span class="text-sm font-600 text-slate-900 dark:text-white">${t}</span></div>
+<p class="text-xs text-slate-500 dark:text-slate-400">${r}</p></div>`).join('')}
+</div>
+</div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Exit Interview Insights</h3>
+<div class="grid grid-cols-2 gap-3">
+${[['"Compensation not competitive with market"','mentioned 18 times','ri-money-dollar-circle-line'],['"Limited growth opportunities"','mentioned 15 times','ri-line-chart-line'],['"Better work-life balance elsewhere"','mentioned 12 times','ri-rest-time-line'],['"Manager relationship issues"','mentioned 9 times','ri-user-settings-line'],['"Lack of recognition"','mentioned 8 times','ri-award-line'],['"Commute / relocation"','mentioned 7 times','ri-map-pin-line']].map(([q,cnt,ic])=>`
+<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50"><i class="${ic} text-rose-500 text-lg mb-2 block"></i><p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${q}</p><p class="text-[10px] text-rose-500 font-600 mt-1">${cnt}</p></div>`).join('')}
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Retention Recommendations</h3>
+<div class="space-y-3">
+${[['Market salary review','Conduct benchmarking for all roles','High','ri-money-dollar-circle-line'],['Career framework','Define clear promotion paths','High','ri-road-map-line'],['Stay interviews','Quarterly check-ins with top performers','High','ri-chat-heart-line'],['Manager training','Leadership & empathy development','Medium','ri-team-line'],['Recognition program','Monthly peer recognition awards','Medium','ri-award-line'],['Flexible policies','Remote/hybrid work expansion','Low','ri-home-line']].map(([t,d,p,ic])=>`
+<div class="flex items-start gap-3"><div class="w-8 h-8 rounded-lg ${p==='High'?'bg-red-50 dark:bg-red-500/10':'bg-amber-50 dark:bg-amber-500/10'} flex items-center justify-center mt-0.5 flex-shrink-0"><i class="${ic} ${p==='High'?'text-red-500':'text-amber-500'} text-sm"></i></div>
+<div class="flex-1 min-w-0"><p class="text-sm font-600 text-slate-900 dark:text-white">${t}</p><p class="text-xs text-slate-500 dark:text-slate-400">${d}</p></div>
+${HRM.badge(p,p==='High'?'inactive':'pending')}</div>`).join('')}
+</div>
+</div>
+</div>
+`;
+});
+</script>
+</div></body></html>

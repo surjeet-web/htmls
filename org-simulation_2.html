@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Org Simulation - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const a=document.getElementById('app');
+a.innerHTML=`
+${HRM.pageHeader('Organization Simulation','Restructuring simulator & what-if analysis',`
+<button onclick="HRM.toast('Scenario loaded','info')" class="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"><i class="ri-folder-open-line"></i>Load Scenario</button>
+<button onclick="HRM.toast('Scenario saved','success')" class="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"><i class="ri-save-line"></i>Save</button>
+<button onclick="HRM.openModal('scenario-modal')" class="px-4 py-2 bg-rose-600 text-white rounded-xl text-sm font-600 hover:bg-rose-700 flex items-center gap-2"><i class="ri-add-line"></i>New Scenario</button>
+`)}
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+${HRM.statCard('ri-team-fill','Total Employees','847','Current headcount','blue')}
+${HRM.statCard('ri-building-4-line','Departments','8','Active units','green')}
+${HRM.statCard('ri-money-dollar-circle-line','Annual Cost','$64.2M','Payroll + benefits','amber')}
+${HRM.statCard('ri-node-tree','Reporting Levels','6','Avg span: 7.2','purple')}
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Current Structure</h3>
+<div class="space-y-3">
+${[['Engineering',185,'ri-code-line','blue'],['Marketing',92,'ri-megaphone-line','green'],['Sales',118,'ri-shopping-bag-line','amber'],['HR',68,'ri-user-heart-line','rose'],['Finance',75,'ri-money-dollar-circle-line','cyan'],['Operations',102,'ri-settings-3-line','purple'],['Product',89,'ri-lightbulb-line','blue'],['Design',48,'ri-palette-line','green'],['Legal',35,'ri-scales-3-line','amber'],['Admin',35,'ri-building-line','rose']].map(([d,c,ic,cl])=>`
+<div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+<div class="w-9 h-9 rounded-lg bg-${cl}-50 dark:bg-${cl}-500/10 flex items-center justify-center"><i class="${ic} text-${cl}-500"></i></div>
+<div class="flex-1"><p class="text-sm font-600 text-slate-900 dark:text-white">${d}</p><p class="text-xs text-slate-500 dark:text-slate-400">${c} employees</p></div>
+</div>`).join('')}
+</div>
+</div>
+<div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Org Tree (Simplified)</h3>
+<div class="flex flex-col items-center gap-3 overflow-x-auto pb-4">
+<div class="px-4 py-2 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 text-center">CEO<br><span class="text-xs opacity-80">Sarah Chen</span></div>
+<div class="w-px h-6 bg-slate-300 dark:bg-slate-600"></div>
+<div class="flex gap-4 flex-wrap justify-center">
+${[['CTO','Engineering · Product','blue'],['CMO','Marketing · Design','green'],['CFO','Finance · Legal','amber'],['COO','Operations · Sales','purple'],['CHRO','HR · Admin','rose']].map(([t,d,c])=>`
+<div class="flex flex-col items-center gap-2">
+<div class="px-3 py-2 bg-${c}-50 dark:bg-${c}-500/10 border border-${c}-200 dark:border-${c}-500/20 rounded-xl text-center min-w-[110px]">
+<p class="text-xs font-700 text-${c}-600 dark:text-${c}-400">${t}</p><p class="text-[10px] text-slate-500 dark:text-slate-400">${d}</p>
+</div>
+</div>`).join('')}
+</div>
+<div class="w-px h-4 bg-slate-300 dark:bg-slate-600"></div>
+<div class="flex gap-2 flex-wrap justify-center">
+${['VP Eng','VP Product','VP Marketing','Head Design','VP Finance','Legal Head','VP Ops','VP Sales','HR Head','Admin Head'].map(t=>`
+<div class="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-[10px] font-500 text-slate-600 dark:text-slate-400 text-center">${t}</div>`).join('')}
+</div>
+</div>
+</div>
+</div>
+
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">What-If Scenario Builder</h3>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+<div class="p-4 rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-rose-400 dark:hover:border-rose-500 cursor-pointer transition-colors text-center" onclick="HRM.openModal('scenario-modal')">
+<i class="ri-add-circle-line text-2xl text-slate-400 dark:text-slate-500"></i><p class="text-sm font-600 text-slate-600 dark:text-slate-400 mt-1">Add Department</p></div>
+<div class="p-4 rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 cursor-pointer transition-colors text-center" onclick="HRM.toast('Select departments to merge','info')">
+<i class="ri-merge-cells-horizontal text-2xl text-slate-400 dark:text-slate-500"></i><p class="text-sm font-600 text-slate-600 dark:text-slate-400 mt-1">Merge Departments</p></div>
+<div class="p-4 rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500 cursor-pointer transition-colors text-center" onclick="HRM.toast('Select employees to move','info')">
+<i class="ri-drag-move-line text-2xl text-slate-400 dark:text-slate-500"></i><p class="text-sm font-600 text-slate-600 dark:text-slate-400 mt-1">Move Employees</p></div>
+</div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-2">Before</h3>
+<div class="grid grid-cols-3 gap-3">
+<div class="text-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800"><p class="text-xl font-800 text-slate-900 dark:text-white">847</p><p class="text-xs text-slate-500 dark:text-slate-400">Headcount</p></div>
+<div class="text-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800"><p class="text-xl font-800 text-slate-900 dark:text-white">$64.2M</p><p class="text-xs text-slate-500 dark:text-slate-400">Annual Cost</p></div>
+<div class="text-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800"><p class="text-xl font-800 text-slate-900 dark:text-white">8</p><p class="text-xs text-slate-500 dark:text-slate-400">Departments</p></div>
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-200 dark:border-rose-500/30 p-5 fade-in">
+<h3 class="text-lg font-700 text-rose-600 dark:text-rose-400 mb-2">After (Preview)</h3>
+<div class="grid grid-cols-3 gap-3">
+<div class="text-center p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10"><p class="text-xl font-800 text-rose-600 dark:text-rose-400">820</p><p class="text-xs text-slate-500 dark:text-slate-400">Headcount</p><p class="text-[10px] text-red-500 font-600">-27</p></div>
+<div class="text-center p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10"><p class="text-xl font-800 text-rose-600 dark:text-rose-400">$61.8M</p><p class="text-xs text-slate-500 dark:text-slate-400">Annual Cost</p><p class="text-[10px] text-red-500 font-600">-$2.4M</p></div>
+<div class="text-center p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10"><p class="text-xl font-800 text-rose-600 dark:text-rose-400">7</p><p class="text-xs text-slate-500 dark:text-slate-400">Departments</p><p class="text-[10px] text-red-500 font-600">-1</p></div>
+</div>
+</div>
+</div>
+
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Impact Analysis</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+${[['Headcount Change','-27 (3.2% reduction)','ri-team-line','red'],['Cost Impact','-$2.4M annual savings','ri-money-dollar-circle-line','green'],['Reporting Lines','Simplified by 2 levels','ri-node-tree','blue'],['Risk Level','Medium - reorg fatigue','ri-alarm-warning-line','amber']].map(([t,d,ic,c])=>`
+<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50"><div class="flex items-center gap-2 mb-2"><i class="${ic} text-${c}-500"></i><span class="text-sm font-600 text-slate-900 dark:text-white">${t}</span></div><p class="text-xs text-slate-500 dark:text-slate-400">${d}</p></div>`).join('')}
+</div>
+</div>
+
+${HRM.modalTemplate('scenario-modal','New Scenario',`
+<div class="space-y-4">
+<div><label class="text-sm font-600 text-slate-700 dark:text-slate-300 block mb-1">Scenario Name</label><input type="text" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white" placeholder="e.g., Q1 Reorganization"></div>
+<div><label class="text-sm font-600 text-slate-700 dark:text-slate-300 block mb-1">Action Type</label>
+<select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>Add Department</option><option>Remove Department</option><option>Merge Departments</option><option>Move Employees</option><option>Change Reporting</option></select></div>
+<div><label class="text-sm font-600 text-slate-700 dark:text-slate-300 block mb-1">Description</label><textarea class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white" rows="3" placeholder="Describe the changes..."></textarea></div>
+<button onclick="HRM.closeModal('scenario-modal');HRM.toast('Scenario created','success')" class="w-full py-2.5 bg-rose-600 text-white rounded-xl text-sm font-600 hover:bg-rose-700">Create Scenario</button>
+</div>`)}
+`;
+});
+</script>
+</div></body></html>

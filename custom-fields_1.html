@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom Fields - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const fields=[
+  ['Employee ID','Employee','Text',true,true,1],
+  ['Blood Group','Employee','Dropdown',false,true,2],
+  ['PAN Number','Employee','Text',true,true,3],
+  ['Aadhaar Number','Employee','Text',true,true,4],
+  ['Personal Email','Employee','Text',false,true,5],
+  ['Team Lead','Department','Dropdown',false,true,6],
+  ['Budget Code','Department','Text',false,true,7],
+  ['Category','Leave Type','Dropdown',true,true,8],
+  ['Location Type','Location','Dropdown',false,true,9],
+  ['Custom Rating','Employee','Number',false,false,10],
+];
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Custom Fields','Configure custom data fields',`
+    <button onclick="HRM.openModal('field-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-add-line"></i>Add Field</button>
+  `)}
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    ${HRM.statCard('ri-database-2-line','Total Fields','10','3 required','blue')}
+    ${HRM.statCard('ri-user-line','Employee Fields','7','Most used','rose')}
+    ${HRM.statCard('ri-building-line','Other Entities','3','Department, Leave, Location','amber')}
+    ${HRM.statCard('ri-eye-line','Visible Fields','9','1 hidden','green')}
+  </div>
+  <div id="fields-tab">
+    ${HRM.tableHTML(['Field Name','Entity','Type','Required','Visible','Order','Actions'],
+      fields.map(f=>`
+        <td class="px-4 py-3 text-sm font-600 text-slate-900 dark:text-white">${f[0]}</td>
+        <td class="px-4 py-3 text-sm">${HRM.badge(f[1],'info')}</td>
+        <td class="px-4 py-3 text-sm"><span class="flex items-center gap-1.5"><i class="ri-${f[2]==='Text'?'text':f[2]==='Number'?'hashtag':f[2]==='Date'?'calendar':f[2]==='Dropdown'?'list':'checkbox'}-line text-slate-400"></i>${f[2]}</span></td>
+        <td class="px-4 py-3 text-sm">${f[3]?'<i class="ri-checkbox-circle-fill text-emerald-500"></i>':'<i class="ri-checkbox-blank-circle-line text-slate-300"></i>'}</td>
+        <td class="px-4 py-3 text-sm">${f[4]?'<i class="ri-eye-line text-emerald-500"></i>':'<i class="ri-eye-off-line text-slate-400"></i>'}</td>
+        <td class="px-4 py-3 text-sm text-slate-500">${f[5]}</td>
+        <td class="px-4 py-3 text-sm">
+          <button onclick="HRM.toast('Editing ${f[0]}','info')" class="text-rose-600 hover:underline mr-2">Edit</button>
+          <button onclick="HRM.toast('${f[0]} deleted','warning')" class="text-red-500 hover:underline">Delete</button>
+        </td>
+      `).join(''))
+    }
+  </div>
+  ${HRM.modalTemplate('field-modal','Add Custom Field',`
+    <div class="space-y-4">
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Field Name</label><input type="text" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" placeholder="e.g., LinkedIn Profile"></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Entity</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>Employee</option><option>Department</option><option>Designation</option><option>Location</option><option>Leave Type</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Field Type</label>
+        <div class="grid grid-cols-5 gap-2">
+          ${['Text|ri-text','Number|ri-hashtag','Date|ri-calendar','Dropdown|ri-list','Checkbox|ri-checkbox'].map(t=>{
+            const[n,ic]=t.split('|');return`<label class="cursor-pointer"><input type="radio" name="ftype" value="${n}" ${n==='Text'?'checked':''} class="hidden peer"><div class="peer-checked:border-rose-500 peer-checked:bg-rose-50 dark:peer-checked:bg-rose-500/10 border-2 border-slate-200 dark:border-slate-700 rounded-xl p-3 text-center"><i class="${ic}-line text-lg text-slate-500"></i><p class="text-[10px] font-600 mt-1">${n}</p></div></label>`;
+          }).join('')}
+        </div>
+      </div>
+      <div id="dropdown-options" class="hidden"><label class="text-xs font-600 text-slate-500 block mb-1">Options (one per line)</label><textarea rows="3" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" placeholder="Option 1&#10;Option 2&#10;Option 3"></textarea></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Display Order</label><input type="number" value="11" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"></div>
+      <div class="space-y-2">
+        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-rose-600"><span class="text-sm text-slate-700 dark:text-slate-300">Required field</span></label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked class="accent-rose-600"><span class="text-sm text-slate-700 dark:text-slate-300">Visible to employees</span></label>
+      </div>
+      <button onclick="HRM.closeModal('field-modal');HRM.toast('Field created!')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Create Field</button>
+    </div>
+  `)}
+`;
+// Show/hide dropdown options based on type selection
+document.querySelectorAll('input[name="ftype"]').forEach(r=>{r.addEventListener('change',()=>{document.getElementById('dropdown-options').classList.toggle('hidden',r.value!=='Dropdown');});});
+});
+</script>
+</div></body></html>

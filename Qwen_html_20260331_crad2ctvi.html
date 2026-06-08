@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowReactor - Node-Based Animation System</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        canvas: '#f5f5f5',
+                        panel: '#ffffff',
+                        border: '#e5e5e5',
+                        'text-primary': '#1a1a1a',
+                        'text-secondary': '#666666',
+                        'text-muted': '#999999',
+                    },
+                    fontSize: {
+                        '2xs': ['10px', { lineHeight: '14px' }],
+                        'xs': ['11px', { lineHeight: '16px' }],
+                        'sm': ['12px', { lineHeight: '18px' }],
+                    },
+                    boxShadow: {
+                        'panel': '0 0 0 1px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.1)',
+                        'card': '0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06)',
+                        'node': '0 4px 12px rgba(0,0,0,0.15)',
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'slide-in': 'slideIn 0.2s ease-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        slideIn: {
+                            '0%': { opacity: '0', transform: 'translateX(10px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #6366f1;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+        
+        // SVG Icons
+        const Icons = {
+            menu: <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>,
+            chevronDown: <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>,
+            layers: <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>,
+            hand: <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" /></svg>,
+            zoom: <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" /></svg>,
+            grid: <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>,
+            chatgpt: <svg className="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.2157-2.104 5.9847 5.9847 0 0 0-3.3577-3.6877 5.9847 5.9847 0 0 0-4.1202-.1836L12 4.5l-2.6185-1.4547a5.9847 5.9847 0 0 0-4.1202.1836 5.9847 5.9847 0 0 0-3.3577 3.6877 5.9847 5.9847 0 0 0-.2157 2.104L4.5 12l-2.6185 2.1789a5.9847 5.9847 0 0 0.2157 2.104 5.9847 5.9847 0 0 0 3.3577 3.6877 5.9847 5.9847 0 0 0 4.1202.1836L12 19.5l2.6185 1.4547a5.9847 5.9847 0 0 0 4.1202-.1836 5.9847 5.9847 0 0 0 3.3577-3.6877 5.9847 5.9847 0 0 0.2157-2.104L19.5 12l2.6185-2.1789z"/></svg>
+        };
+        
+        // Left Sidebar Component
+        const LeftSidebar = ({ isOpen }) => {
+            const [activeTab, setActiveTab] = useState('Layers');
+            const tabs = ['Pages', 'Layers', 'Assets'];
+            
+            if (!isOpen) return null;
+            
+            return (
+                <aside className="w-56 bg-white border-r border-border flex flex-col animate-slide-in">
+                    <div className="flex border-b border-border">
+                        {tabs.map(tab => (
+                            <button
+                                key={tab}
+                                onClick={() => setActiveTab(tab)}
+                                className={`flex-1 py-3 text-xs font-medium transition-colors relative ${
+                                    activeTab === tab ? 'text-text-primary' : 'text-text-muted hover:text-text-secondary'
+                                }`}
+                            >
+                                {tab}
+                                {activeTab === tab && (
+                                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600" />
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                    
+                    <div className="flex-1 overflow-y-auto p-3">
+                        {activeTab === 'Layers' && <LayersPanel />}
+                        {activeTab === 'Pages' && <PagesPanel />}
+                        {activeTab === 'Assets' && <AssetsPanel />}
+                    </div>
+                </aside>
+            );
+        };
+        
+        const LayersPanel = () => (
+            <div className="space-y-1">
+                <LayerItem icon="🎨" name="Design" hasChildren />
+                <LayerItem icon="⚡" name="FlowReactor" hasChildren indent={1} />
+                <LayerItem icon="📐" name="Viewport" indent={1} />
+                <LayerItem icon="🖼️" name="Image" indent={2} />
+                <LayerItem icon="📝" name="Text" indent={2} />
+                <LayerItem icon="📦" name="Stack" indent={2} />
+            </div>
+        );
+        
+        const LayerItem = ({ icon, name, hasChildren, indent = 0 }) => (
+            <div 
+                className="flex items-center gap-2 py-1.5 px-2 rounded-md hover:bg-gray-100 cursor-pointer transition-colors text-sm"
+                style={{ paddingLeft: `${12 + indent * 16}px` }}
+            >
+                {hasChildren && (
+                    <svg className="w-3 h-3 text-text-muted" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+                    </svg>
+                )}
+                <span>{icon}</span>
+                <span className="text-text-secondary">{name}</span>
+            </div>
+        );
+        
+        const PagesPanel = () => (
+            <div className="space-y-1">
+                <div className="flex items-center gap-2 py-2 px-2 bg-indigo-50 rounded-md text-indigo-700 text-sm">
+                    <span>📄</span>
+                    <span>Home</span>
+                </div>
+                <div className="flex items-center gap-2 py-2 px-2 hover:bg-gray-100 rounded-md cursor-pointer text-sm">
+                    <span>📄</span>
+                    <span className="text-text-secondary">About</span>
+                </div>
+            </div>
+        );
+        
+        const AssetsPanel = () => (
+            <div className="text-center py-8 text-text-muted text-sm">
+                <p>No assets yet</p>
+            </div>
+        );
+        
+        // Floating Node Component
+        const FloatingNode = ({ node, position, onDrag, isSelected, onClick }) => {
+            const [isDragging, setIsDragging] = useState(false);
+            
+            const handleMouseDown = (e) => {
+                e.stopPropagation();
+                setIsDragging(true);
+                const startX = e.clientX - position.x;
+                const startY = e.clientY - position.y;
+                
+                const handleMouseMove = (e) => {
+                    onDrag(node.id, e.clientX - startX, e.clientY - startY);
+                };
+                
+                const handleMouseUp = () => {
+                    setIsDragging(false);
+                    document.removeEventListener('mousemove', handleMouseMove);
+                    document.removeEventListener('mouseup', handleMouseUp);
+                };
+                
+                document.addEventListener('mousemove', handleMouseMove);
+                document.addEventListener('mouseup', handleMouseUp);
+            };
+            
+            return (
+                <div
+                    className={`absolute cursor-grab active:cursor-grabbing transition-all duration-200 ${
+                        isDragging ? 'scale-110 z-50' : 'hover:scale-105'
+                    } ${isSelected ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}
+                    style={{ left: position.x, top: position.y }}
+                    onMouseDown={handleMouseDown}
+                    onClick={onClick}
+                >
+                    <div className={`w-12 h-12 ${node.color} rounded-xl shadow-node flex items-center justify-center font-bold text-lg text-white`}>
+                        {node.icon}
+                    </div>
+                </div>
+            );
+        };
+        
+        // Task Card Component
+        const TaskCard = ({ task, index }) => (
+            <div 
+                className="bg-white rounded-xl p-4 shadow-card hover:shadow-lg transition-all duration-300 animate-slide-in"
+                style={{ animationDelay: `${index * 100}ms` }}
+            >
+                <h3 className="font-semibold text-sm text-text-primary mb-2 leading-snug">
+                    {task.title}
+                </h3>
+                <p className="text-xs text-text-muted mb-3 line-clamp-2">
+                    {task.description}
+                </p>
+                <div className="flex items-center gap-2 flex-wrap">
+                    {task.tags.map((tag, i) => (
+                        <span 
+                            key={i}
+                            className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-md text-xs text-text-secondary"
+                        >
+                            <span className="w-2 h-2 rounded-full bg-gray-300"></span>
+                            {tag}
+                        </span>
+                    ))}
+                    <span className={`px-2 py-1 rounded-md text-xs font-medium ${task.priorityColor}`}>
+                        ▸ {task.priority}
+                    </span>
+                </div>
+            </div>
+        );
+        
+        // Connection Line Component
+        const ConnectionLine = ({ x1, y1, x2, y2 }) => {
+            const midX = (x1 + x2) / 2;
+            const controlOffset = Math.abs(x2 - x1) * 0.5;
+            const path = `M ${x1} ${y1} C ${x1 + controlOffset} ${y1}, ${x2 - controlOffset} ${y2}, ${x2} ${y2}`;
+            
+            return (
+                <path
+                    d={path}
+                    fill="none"
+                    stroke="#6366f1"
+                    strokeWidth="2"
+                    strokeOpacity="0.3"
+                    strokeDasharray="5,5"
+                />
+            );
+        };
+        
+        // Node Canvas Component
+        const NodeCanvas = ({ selectedNode, setSelectedNode, zoom, setZoom }) => {
+            const canvasRef = useRef(null);
+            const [positions, setPositions] = useState({});
+            const centralNode = { x: 500, y: 200 };
+            
+            const nodeData = [
+                { id: 'gmail', icon: 'M', label: 'Gmail', color: 'bg-red-500', x: 50, y: 150 },
+                { id: 'appstore', icon: 'A', label: 'App Store', color: 'bg-blue-500', x: 150, y: 200 },
+                { id: 'youtube', icon: '▶', label: 'YouTube', color: 'bg-red-600', x: 250, y: 120 },
+                { id: 'x', icon: '𝕏', label: 'X', color: 'bg-black', x: 350, y: 180 },
+                { id: 'playstore', icon: '▶', label: 'Play Store', color: 'bg-green-500', x: 450, y: 220 },
+            ];
+            
+            const taskData = [
+                {
+                    id: 1,
+                    title: 'Devide milking group for better health monitoring',
+                    description: 'One dog with a massive xylitol ingestion. Patient presented within 1 hour of ingestion with full recovery.',
+                    tags: ['Design', 'Debug'],
+                    priority: 'Zero Priority',
+                    priorityColor: 'text-green-600 bg-green-50',
+                },
+                {
+                    id: 2,
+                    title: 'Stabilize feeding pattern',
+                    description: 'Suspect colostrum pooling? Follow this step-by-step guide to identify common lookalikes.',
+                    tags: ['CS', 'Debug'],
+                    priority: 'Low Priority',
+                    priorityColor: 'text-gray-600 bg-gray-100',
+                },
+                {
+                    id: 3,
+                    title: 'Change bedding for all cows',
+                    description: 'Dogs and cats may require enema to resolve constipation in some cases.',
+                    tags: ['Dev', 'Marketing'],
+                    priority: 'Med Priority',
+                    priorityColor: 'text-orange-600 bg-orange-50',
+                },
+                {
+                    id: 4,
+                    title: 'Adjust concentrates to behaviour and stage',
+                    description: 'Concentrates, year-round prevention of flea, parasites continued to be a struggle.',
+                    tags: ['Dev', 'Marketing'],
+                    priority: 'Low Priority',
+                    priorityColor: 'text-gray-600 bg-gray-100',
+                },
+            ];
+            
+            const labelData = [
+                { id: 'l1', text: 'Clean design', x: 100, y: 80 },
+                { id: 'l2', text: 'Clean design', x: 200, y: 280 },
+                { id: 'l3', text: 'Need an option to export data', x: 80, y: 320 },
+                { id: 'l4', text: 'Too slow on mobile', x: 180, y: 380 },
+            ];
+            
+            useEffect(() => {
+                const initial = {};
+                nodeData.forEach(node => {
+                    initial[node.id] = { x: node.x, y: node.y };
+                });
+                setPositions(initial);
+            }, []);
+            
+            const handleDrag = (id, x, y) => {
+                setPositions(prev => ({ ...prev, [id]: { x, y } }));
+            };
+            
+            return (
+                <main 
+                    ref={canvasRef}
+                    className="flex-1 relative overflow-hidden bg-canvas"
+                    style={{ backgroundImage: 'radial-gradient(circle, #ddd 1px, transparent 1px)', backgroundSize: '20px 20px' }}
+                >
+                    <div 
+                        className="absolute inset-0 transition-transform duration-200"
+                        style={{ transform: `scale(${zoom / 100})`, transformOrigin: 'center center' }}
+                    >
+                        <svg className="absolute inset-0 w-full h-full pointer-events-none">
+                            {nodeData.map(node => {
+                                const pos = positions[node.id] || { x: node.x, y: node.y };
+                                return (
+                                    <ConnectionLine
+                                        key={node.id}
+                                        x1={pos.x + 24}
+                                        y1={pos.y + 24}
+                                        x2={centralNode.x}
+                                        y2={centralNode.y + 40}
+                                    />
+                                );
+                            })}
+                        </svg>
+                        
+                        {labelData.map(label => (
+                            <div
+                                key={label.id}
+                                className="absolute bg-white px-3 py-1.5 rounded-full text-xs text-text-secondary shadow-card"
+                                style={{ left: label.x, top: label.y }}
+                            >
+                                {label.text}
+                            </div>
+                        ))}
+                        
+                        {nodeData.map(node => {
+                            const pos = positions[node.id] || { x: node.x, y: node.y };
+                            return (
+                                <FloatingNode
+                                    key={node.id}
+                                    node={node}
+                                    position={pos}
+                                    onDrag={handleDrag}
+                                    isSelected={selectedNode === node.id}
+                                    onClick={() => setSelectedNode(node.id)}
+                                />
+                            );
+                        })}
+                        
+                        <div 
+                            className="absolute bg-white p-4 rounded-2xl shadow-node cursor-pointer hover:scale-105 transition-transform"
+                            style={{ left: centralNode.x - 40, top: centralNode.y }}
+                        >
+                            <div className="w-12 h-12 bg-gradient-to-br from-teal-400 to-emerald-500 rounded-xl flex items-center justify-center text-white">
+                                {Icons.chatgpt}
+                            </div>
+                        </div>
+                        
+                        <div className="absolute right-8 top-4 w-80 space-y-4">
+                            {taskData.map((task, index) => (
+                                <TaskCard key={task.id} task={task} index={index} />
+                            ))}
+                        </div>
+                    </div>
+                    
+                    <button className="absolute top-4 left-4 px-4 py-2 bg-white rounded-lg shadow-card text-sm font-medium hover:bg-gray-50 transition-colors">
+                        Show UI
+                    </button>
+                </main>
+            );
+        };
+        
+        // Panel Section Component
+        const PanelSection = ({ title, children, defaultOpen = false }) => {
+            const [isOpen, setIsOpen] = useState(defaultOpen);
+            
+            return (
+                <div className="border-b border-border">
+                    <button
+                        className="w-full flex items-center justify-between px-4 py-3 text-xs font-semibold text-text-primary hover:bg-gray-50 transition-colors"
+                        onClick={() => setIsOpen(!isOpen)}
+                    >
+                        <span>{title}</span>
+                        <svg
+                            className={`w-4 h-4 text-text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    {isOpen && (
+                        <div className="px-4 pb-4">
+                            {children}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+        
+        // Property Row Component
+        const PropertyRow = ({ label, value, type = 'input', options = [] }) => {
+            const renderControl = () => {
+                switch (type) {
+                    case 'select':
+                        return (
+                            <select className="w-full px-2 py-1 text-xs bg-gray-100 rounded-md border-0 focus:ring-2 focus:ring-indigo-500">
+                                <option>{value}</option>
+                            </select>
+                        );
+                    case 'button':
+                        return (
+                            <button className="w-full px-2 py-1 text-xs bg-gray-100 rounded-md hover:bg-gray-200 transition-colors">
+                                {value}
+                            </button>
+                        );
+                    case 'toggle':
+                        return (
+                            <div className="flex gap-1">
+                                <button className={`px-3 py-1 text-xs rounded-md ${value === 'Yes' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-text-secondary'}`}>
+                                    Yes
+                                </button>
+                                <button className={`px-3 py-1 text-xs rounded-md ${value === 'No' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-text-secondary'}`}>
+                                    No
+                                </button>
+                            </div>
+                        );
+                    case 'toggle-group':
+                        return (
+                            <div className="flex gap-1">
+                                {options.map(opt => (
+                                    <button 
+                                        key={opt}
+                                        className={`px-3 py-1 text-xs rounded-md ${value === opt ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-text-secondary'}`}
+                                    >
+                                        {opt}
+                                    </button>
+                                ))}
+                            </div>
+                        );
+                    case 'slider':
+                        return (
+                            <div className="flex items-center gap-2">
+                                <input 
+                                    type="range" 
+                                    min="0" 
+                                    max="1" 
+                                    step="0.1" 
+                                    defaultValue={value}
+                                    className="flex-1 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                                />
+                                <span className="text-xs text-text-secondary w-8 text-right">{value}</span>
+                            </div>
+                        );
+                    default:
+                        return (
+                            <input
+                                type="text"
+                                defaultValue={value}
+                                className="w-full px-2 py-1 text-xs bg-gray-100 rounded-md border-0 focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
+                            />
+                        );
+                }
+            };
+            
+            return (
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-text-muted flex-shrink-0">{label}</span>
+                    <div className="flex-1">{renderControl()}</div>
+                </div>
+            );
+        };
+        
+        // FlowReactor Settings Component
+        const FlowReactorSettings = () => {
+            const [inputs] = useState(['gmail', 'playstore', 'appstore', 'Stack', 'YT', 'Stack', 'X', 'Stack']);
+            const [outputs] = useState(['Pending Tasks', 'Pending Task', 'Pending Task Title', 'In Progress Tasks', 'In Progress Task', 'Blocked Tasks']);
+            const [showInputs, setShowInputs] = useState(false);
+            const [showOutputs, setShowOutputs] = useState(false);
+            const [showLeftAnim, setShowLeftAnim] = useState(false);
+            const [showRightAnim, setShowRightAnim] = useState(false);
+            const [showCoreAnim, setShowCoreAnim] = useState(false);
+            
+            return (
+                <div className="border-b border-border">
+                    <div className="px-4 py-3 bg-gray-50">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-text-primary">FlowReactor</span>
+                            <span className="text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">Component</span>
+                        </div>
+                    </div>
+                    
+                    <div className="p-4 space-y-4">
+                        <div>
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="text-xs text-text-muted">Inputs</span>
+                                <button 
+                                    onClick={() => setShowInputs(!showInputs)}
+                                    className="flex items-center gap-1 px-2 py-1 text-xs bg-indigo-100 text-indigo-700 rounded-md hover:bg-indigo-200 transition-colors"
+                                >
+                                    <span>{inputs.length}</span>
+                                    <span>Items</span>
+                                </button>
+                            </div>
+                            {showInputs && (
+                                <div className="bg-white border border-border rounded-lg p-2 space-y-1 max-h-48 overflow-y-auto">
+                                    {inputs.map((input, i) => (
+                                        <div key={i} className="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded">
+                                            <span className="text-text-muted cursor-grab">⋮</span>
+                                            <input type="text" defaultValue={input} className="flex-1 text-xs bg-transparent border-0 focus:ring-0" />
+                                        </div>
+                                    ))}
+                                    <button className="w-full py-1.5 text-xs text-text-secondary hover:bg-gray-50 rounded transition-colors">
+                                        + Add...
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                        
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs text-text-muted">Core Instance</span>
+                            <select className="px-2 py-1 text-xs bg-gray-100 rounded-md border-0">
+                                <option>Image</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="text-xs text-text-muted">Outputs</span>
+                                <button 
+                                    onClick={() => setShowOutputs(!showOutputs)}
+                                    className="flex items-center gap-1 px-2 py-1 text-xs bg-indigo-100 text-indigo-700 rounded-md hover:bg-indigo-200 transition-colors"
+                                >
+                                    <span>{outputs.length}</span>
+                                    <span>Items</span>
+                                </button>
+                            </div>
+                            {showOutputs && (
+                                <div className="bg-white border border-border rounded-lg p-2 space-y-1 max-h-48 overflow-y-auto">
+                                    {outputs.map((output, i) => (
+                                        <div key={i} className="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded">
+                                            <span className="text-text-muted cursor-grab">⋮⋮</span>
+                                            <input type="text" defaultValue={output} className="flex-1 text-xs bg-transparent border-0 focus:ring-0" />
+                                        </div>
+                                    ))}
+                                    <button className="w-full py-1.5 text-xs text-text-secondary hover:bg-gray-50 rounded transition-colors">
+                                        + Add...
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                        
+                        <AnimationSection 
+                            title="Left Animation"
+                            isOpen={showLeftAnim}
+                            onToggle={() => setShowLeftAnim(!showLeftAnim)}
+                            values="2, 0.2, 0, easeIn..."
+                        >
+                            <div className="space-y-3">
+                                <NumberInput label="Travel" value={2} />
+                                <NumberInput label="Emit Delay" value={0.2} step={0.1} />
+                                <NumberInput label="Initial Delay" value={0} />
+                                <SelectInput label="Travel Ease" value="easeIn" options={['easeIn', 'easeOut', 'easeInOut', 'linear']} />
+                            </div>
+                        </AnimationSection>
+                        
+                        <AnimationSection 
+                            title="Right Animation"
+                            isOpen={showRightAnim}
+                            onToggle={() => setShowRightAnim(!showRightAnim)}
+                            values="2.5, 1.8, 4, 0, 0..."
+                        />
+                        
+                        <AnimationSection 
+                            title="Core Animation"
+                            isOpen={showCoreAnim}
+                            onToggle={() => setShowCoreAnim(!showCoreAnim)}
+                            values="0.2, 1.2"
+                        >
+                            <div className="space-y-3">
+                                <NumberInput label="Pop Duration" value={0.2} step={0.1} />
+                                <NumberInput label="Pop Scale" value={1.2} step={0.1} />
+                            </div>
+                        </AnimationSection>
+                        
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs text-text-muted">Show Debug</span>
+                            <div className="flex gap-1">
+                                <button className="px-3 py-1 text-xs bg-gray-100 text-text-secondary rounded-md">Yes</button>
+                                <button className="px-3 py-1 text-xs bg-indigo-100 text-indigo-700 rounded-md font-medium">No</button>
+                            </div>
+                        </div>
+                        
+                        <div className="text-xs text-text-muted pt-2 border-t border-border">
+                            v1.0 via <span className="text-indigo-600">SegmentUI</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        const AnimationSection = ({ title, isOpen, onToggle, values, children }) => (
+            <div>
+                <button 
+                    onClick={onToggle}
+                    className="w-full flex items-center justify-between p-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                >
+                    <span className="text-xs font-medium text-text-primary">{title}</span>
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs text-text-muted max-w-24 truncate">{values}</span>
+                        <svg className={`w-4 h-4 text-text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                </button>
+                {isOpen && children && (
+                    <div className="mt-2 p-3 bg-gray-50 rounded-lg">
+                        {children}
+                    </div>
+                )}
+            </div>
+        );
+        
+        const NumberInput = ({ label, value, step = 1 }) => (
+            <div className="flex items-center justify-between">
+                <span className="text-xs text-text-muted">{label}</span>
+                <input 
+                    type="number" 
+                    defaultValue={value}
+                    step={step}
+                    className="w-16 px-2 py-1 text-xs bg-white border border-border rounded-md text-right focus:ring-2 focus:ring-indigo-500"
+                />
+            </div>
+        );
+        
+        const SelectInput = ({ label, value, options }) => (
+            <div className="flex items-center justify-between">
+                <span className="text-xs text-text-muted">{label}</span>
+                <select className="px-2 py-1 text-xs bg-white border border-border rounded-md focus:ring-2 focus:ring-indigo-500">
+                    {options.map(opt => (
+                        <option key={opt} selected={opt === value}>{opt}</option>
+                    ))}
+                </select>
+            </div>
+        );
+        
+        // Right Panel Component
+        const RightPanel = ({ isOpen, selectedNode }) => {
+            if (!isOpen) return null;
+            
+            return (
+                <aside className="w-72 bg-white border-l border-border flex flex-col overflow-hidden animate-slide-in">
+                    <div className="flex-1 overflow-y-auto">
+                        <PanelSection title="Position" defaultOpen>
+                            <div className="grid grid-cols-2 gap-2">
+                                <PropertyRow label="Type" value="Relative" type="select" />
+                            </div>
+                        </PanelSection>
+                        
+                        <PanelSection title="Size" defaultOpen>
+                            <div className="grid grid-cols-2 gap-2">
+                                <PropertyRow label="Width" value="1fr" type="input" />
+                                <PropertyRow label="Fill" type="button" />
+                                <PropertyRow label="Height" value="372" type="input" />
+                                <PropertyRow label="Fixed" type="button" />
+                                <PropertyRow label="Min Width" value="800" type="input" />
+                                <PropertyRow label="Fixed" type="button" />
+                            </div>
+                            <button className="mt-2 w-full py-2 text-xs text-text-secondary border border-dashed border-border rounded-lg hover:bg-gray-50 transition-colors">
+                                + Add
+                            </button>
+                            <button className="mt-2 w-full py-2 text-xs bg-gray-100 text-text-secondary rounded-lg hover:bg-gray-200 transition-colors">
+                                Fit Content
+                            </button>
+                        </PanelSection>
+                        
+                        <PanelSection title="Layout" defaultOpen>
+                            <div className="space-y-3">
+                                <div className="flex gap-2">
+                                    <button className="flex-1 py-1.5 text-xs bg-indigo-100 text-indigo-700 rounded-md font-medium">Stack</button>
+                                    <button className="flex-1 py-1.5 text-xs bg-gray-100 text-text-secondary rounded-md">Grid</button>
+                                </div>
+                                <PropertyRow label="Direction" value="→" type="toggle-group" options={['→', '↓']} />
+                                <PropertyRow label="Distribute" value="Center" type="select" />
+                                <PropertyRow label="Align" value="Middle" type="toggle-group" options={['↑', '↔', '↓']} />
+                                <PropertyRow label="Wrap" value="No" type="toggle" />
+                                <PropertyRow label="Gap" value="34" type="input" />
+                                <PropertyRow label="Padding" value="0" type="input" />
+                            </div>
+                        </PanelSection>
+                        
+                        <PanelSection title="Effects">
+                            <button className="w-full py-2 text-xs text-text-secondary border border-dashed border-border rounded-lg hover:bg-gray-50 transition-colors">
+                                + Add
+                            </button>
+                        </PanelSection>
+                        
+                        <PanelSection title="Styles" defaultOpen>
+                            <div className="space-y-3">
+                                <PropertyRow label="Opacity" value="1" type="slider" />
+                                <div className="flex items-center justify-between">
+                                    <span className="text-xs text-text-muted">Visible</span>
+                                    <div className="flex gap-1">
+                                        <button className="px-3 py-1 text-xs bg-indigo-100 text-indigo-700 rounded-md font-medium">Yes</button>
+                                        <button className="px-3 py-1 text-xs bg-gray-100 text-text-secondary rounded-md">No</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </PanelSection>
+                        
+                        <PanelSection title="Transforms">
+                            <button className="w-full py-2 text-xs text-text-secondary border border-dashed border-border rounded-lg hover:bg-gray-50 transition-colors">
+                                + Add
+                            </button>
+                        </PanelSection>
+                        
+                        <FlowReactorSettings />
+                    </div>
+                </aside>
+            );
+        };
+        
+        // Bottom Bar Component
+        const BottomBar = ({ zoom, setZoom }) => (
+            <footer className="h-12 bg-white border-t border-border flex items-center justify-between px-4">
+                <div className="flex items-center gap-2">
+                    <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Layers">
+                        {Icons.layers}
+                    </button>
+                    <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Hand tool">
+                        {Icons.hand}
+                    </button>
+                    <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Zoom">
+                        {Icons.zoom}
+                    </button>
+                    <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Grid">
+                        {Icons.grid}
+                    </button>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                    <button 
+                        onClick={() => setZoom(Math.max(10, zoom - 10))}
+                        className="w-6 h-6 flex items-center justify-center hover:bg-gray-100 rounded transition-colors text-text-secondary"
+                    >
+                        −
+                    </button>
+                    <div className="flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-md">
+                        <span className="text-xs font-medium text-text-primary">{zoom}%</span>
+                        {Icons.chevronDown}
+                    </div>
+                    <button 
+                        onClick={() => setZoom(Math.min(200, zoom + 10))}
+                        className="w-6 h-6 flex items-center justify-center hover:bg-gray-100 rounded transition-colors text-text-secondary"
+                    >
+                        +
+                    </button>
+                </div>
+                
+                <button className="px-4 py-1.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+                    Upgrade Now
+                </button>
+            </footer>
+        );
+        
+        // Main Layout Component
+        const MainLayout = () => {
+            const [leftPanelOpen, setLeftPanelOpen] = useState(true);
+            const [rightPanelOpen, setRightPanelOpen] = useState(true);
+            const [selectedNode, setSelectedNode] = useState(null);
+            const [zoom, setZoom] = useState(38);
+            
+            return (
+                <div className="h-screen w-screen flex flex-col bg-canvas overflow-hidden">
+                    <header className="h-12 bg-white border-b border-border flex items-center justify-between px-4">
+                        <div className="flex items-center gap-4">
+                            <button 
+                                onClick={() => setLeftPanelOpen(!leftPanelOpen)}
+                                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                            >
+                                {Icons.menu}
+                            </button>
+                            <div className="flex items-center gap-2">
+                                <div className="w-6 h-6 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-md"></div>
+                                <span className="font-semibold text-sm">Flow Purification 3</span>
+                                <span className="text-xs text-text-muted bg-gray-100 px-2 py-0.5 rounded">FREE</span>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-2">
+                            <button className="px-3 py-1.5 text-sm font-medium hover:bg-gray-100 rounded-lg transition-colors">
+                                Invite
+                            </button>
+                            <button className="px-4 py-1.5 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                                Publish
+                            </button>
+                            <div className="w-8 h-8 bg-gradient-to-br from-orange-400 to-pink-500 rounded-full ml-2"></div>
+                        </div>
+                    </header>
+                    
+                    <div className="flex-1 flex overflow-hidden">
+                        <LeftSidebar isOpen={leftPanelOpen} />
+                        <NodeCanvas 
+                            selectedNode={selectedNode}
+                            setSelectedNode={setSelectedNode}
+                            zoom={zoom}
+                            setZoom={setZoom}
+                        />
+                        <RightPanel isOpen={rightPanelOpen} selectedNode={selectedNode} />
+                    </div>
+                    
+                    <BottomBar zoom={zoom} setZoom={setZoom} />
+                </div>
+            );
+        };
+        
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<MainLayout />);
+    </script>
+</body>
+</html>

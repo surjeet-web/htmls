@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse Survey - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+<style>.progress-bar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden}.dark .progress-bar{background:#334155}.progress-fill{height:100%;border-radius:999px;transition:width .6s ease}.emoji-btn{transition:all .15s;cursor:pointer}.emoji-btn:hover,.emoji-btn.selected{transform:scale(1.2);background:#FFF1F2}.dark .emoji-btn:hover,.dark .emoji-btn.selected{background:rgba(225,29,72,0.1)}</style>
+</head><body><div id="page-content">
+<script>
+const emojis = [{e:'😫',label:'Very Bad',v:1,c:'text-red-500'},{e:'😕',label:'Bad',v:2,c:'text-orange-500'},{e:'😐',label:'Okay',v:3,c:'text-amber-500'},{e:'🙂',label:'Good',v:4,c:'text-blue-500'},{e:'😍',label:'Great',v:5,c:'text-emerald-500'}];
+const dist = [{l:'😍 Great',p:42,c:'bg-emerald-500'},{l:'🙂 Good',p:28,c:'bg-blue-500'},{l:'😐 Okay',p:18,c:'bg-amber-500'},{l:'😕 Bad',p:8,c:'bg-orange-500'},{l:'😫 Very Bad',p:4,c:'bg-red-500'}];
+const trend = [{w:'Week 1',s:3.8},{w:'Week 2',s:4.0},{w:'Week 3',s:3.9},{w:'Week 4',s:4.2},{w:'Week 5',s:4.1},{w:'Week 6',s:4.3},{w:'Week 7',s:4.2},{w:'Week 8',s:4.4}];
+const quickQs = [
+  {q:'How are you feeling today?',score:4.2},
+  {q:'Is your workload manageable?',score:3.8},
+  {q:'Do you feel supported by your team?',score:4.5}
+];
+const deptBreakdown = [{d:'Engineering',s:4.5,n:45},{d:'Sales',s:4.0,n:32},{d:'Marketing',s:4.3,n:28},{d:'HR',s:4.6,n:15},{d:'Finance',s:3.9,n:20},{d:'Operations',s:4.1,n:18}];
+let html = HRM.pageHeader('Pulse Survey','Weekly employee mood and engagement tracker',
+  `<select class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-300"><option>This Week</option><option>Last Week</option><option>This Month</option></select>`);
+html += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">';
+html += HRM.statCard('ri-heart-pulse-line','Current Score','4.2 / 5','+0.2 vs last week','emerald');
+html += HRM.statCard('ri-user-line','Participation','85%','158 responses','blue');
+html += HRM.statCard('ri-arrow-up-line','Trend','Improving','3 weeks straight','green');
+html += HRM.statCard('ri-group-line','Active Dept.','6','All departments','purple');
+html += '</div>';
+html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in text-center">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-2">How are you feeling today?</h3>
+  <p class="text-sm text-slate-500 mb-6">Your response is anonymous</p>
+  <div class="flex items-center justify-center gap-4 mb-4" id="emoji-group">
+    ${emojis.map((em,i)=>`<button onclick="selectEmoji(this,${em.v})" class="emoji-btn flex flex-col items-center gap-2 p-4 rounded-2xl ${i===4?'selected':''}" data-emoji="${em.v}">
+      <span class="text-4xl">${em.e}</span>
+      <span class="text-xs font-600 ${em.c}">${em.label}</span>
+    </button>`).join('')}
+  </div>
+  <button onclick="HRM.toast('Response submitted! Thank you.','success')" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 mt-2">Submit Response</button>
+</div>`;
+html += '<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">';
+html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-4">Response Distribution</h3>
+  <div class="space-y-3 mt-6">${dist.map(d=>`<div class="flex items-center gap-3"><span class="w-24 text-sm text-slate-600 dark:text-slate-400 flex-shrink-0">${d.l}</span><div class="flex-1 progress-bar" style="height:12px;border-radius:6px"><div class="progress-fill ${d.c}" style="width:${d.p}%;border-radius:6px"></div></div><span class="w-10 text-sm font-700 text-slate-900 dark:text-white">${d.p}%</span></div>`).join('')}</div>
+</div>`;
+html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-4">Trend (Last 8 Weeks)</h3>
+  <div class="flex items-end justify-between gap-3 h-40 mt-6">
+    ${trend.map(t=>{
+      const h = ((t.s-3)/2.5)*100;
+      const c = t.s>=4.3?'bg-emerald-500':t.s>=4.0?'bg-blue-500':'bg-amber-500';
+      return `<div class="flex-1 flex flex-col items-center gap-1"><span class="text-xs font-700 text-slate-900 dark:text-white">${t.s}</span><div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg relative" style="height:120px"><div class="absolute bottom-0 w-full ${c} rounded-t-lg" style="height:${h}%"></div></div><span class="text-[10px] text-slate-500">${t.w.replace('Week ','W')}</span></div>`;
+    }).join('')}
+  </div>
+</div></div>`;
+html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-4">Quick Questions</h3>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${quickQs.map(q=>`<div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 text-center">
+    <p class="text-sm text-slate-600 dark:text-slate-400 mb-3">${q.q}</p>
+    <p class="text-3xl font-800 text-slate-900 dark:text-white">${q.score}</p>
+    <p class="text-xs text-slate-500 mt-1">out of 5</p>
+    <div class="flex justify-center gap-1 mt-3">${[1,2,3,4,5].map(s=>`<i class="${s<=Math.round(q.score)?'ri-star-fill text-amber-400':'ri-star-line text-slate-300'} text-lg"></i>`).join('')}</div>
+  </div>`).join('')}</div>
+</div>`;
+html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-4">Department Breakdown</h3>
+  <div class="flex items-end justify-between gap-4 h-48 mt-6">
+    ${deptBreakdown.map(d=>{
+      const h = (d.s/5)*100;
+      const c = d.s>=4.3?'bg-emerald-500':d.s>=4.0?'bg-blue-500':'bg-amber-500';
+      return `<div class="flex-1 flex flex-col items-center gap-2">
+        <span class="text-sm font-700 text-slate-900 dark:text-white">${d.s}</span>
+        <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg relative" style="height:140px"><div class="absolute bottom-0 w-full ${c} rounded-t-lg" style="height:${h}%"></div></div>
+        <span class="text-xs text-slate-500 text-center">${d.d}</span>
+        <span class="text-[10px] text-slate-400">${d.n} people</span>
+      </div>`;
+    }).join('')}
+  </div>
+</div>`;
+function selectEmoji(btn,val){document.querySelectorAll('.emoji-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');}
+document.getElementById('page-content').innerHTML = html;
+</script>
+</div></body></html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>hyper-realistic lava lamp | fluid metaball simulation</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #030308;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 55%, rgba(255, 140, 40, 0.18) 0%, rgba(20, 8, 5, 0.5) 70%, #04040c 100%);
+    }
+    /* Glass overlay (CSS layer on top of canvas) for reflections & thickness */
+    .glass-overlay {
+      position: absolute;
+      width: 260px;
+      height: 600px;
+      pointer-events: none;
+      border-radius: 130px 130px 8px 8px;
+      background: linear-gradient(90deg, 
+        rgba(255,255,255,0.15) 0%, 
+        rgba(255,255,255,0.03) 15%, 
+        rgba(0,0,0,0.01) 30%, 
+        rgba(0,0,0,0.02) 70%, 
+        rgba(255,255,255,0.04) 90%, 
+        rgba(255,255,255,0.08) 100%);
+      box-shadow: 
+        inset 0 0 60px rgba(0,0,0,0.3),
+        inset 0 0 20px rgba(0,0,0,0.5),
+        0 0 50px rgba(255, 100, 20, 0.3);
+      border: 2px solid rgba(200, 180, 150, 0.25);
+      z-index: 15;
+      mix-blend-mode: overlay;
+    }
+    .glass-highlight {
+      position: absolute;
+      width: 6px;
+      height: 70%;
+      top: 15%;
+      left: calc(50% - 125px);
+      background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 60%, rgba(255,255,255,0) 100%);
+      border-radius: 4px;
+      filter: blur(2px);
+      z-index: 16;
+      opacity: 0.8;
+    }
+    .base {
+      position: absolute;
+      bottom: calc(50% - 330px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 280px;
+      height: 55px;
+      background: linear-gradient(180deg, #5a5a68 0%, #3a3a46 20%, #1f1f2b 45%, #2e2e3c 60%, #1a1a25 85%, #252532 100%);
+      border-radius: 8px 8px 18px 18px;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.15);
+      z-index: 20;
+      border-top: 1px solid #6e6e7a;
+    }
+    .cap {
+      position: absolute;
+      top: calc(50% - 320px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 240px;
+      height: 45px;
+      background: radial-gradient(ellipse at 50% 25%, #70707d 0%, #3e3e4c 50%, #252532 90%);
+      border-radius: 50% 50% 6px 6px / 70% 70% 10px 10px;
+      box-shadow: 0 -3px 8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2);
+      z-index: 20;
+    }
+    canvas {
+      display: block;
+      position: absolute;
+      width: 260px;
+      height: 600px;
+      z-index: 10;
+      border-radius: 130px 130px 10px 10px;
+      filter: drop-shadow(0 0 15px rgba(255, 80, 20, 0.4));
+    }
+    .floor-reflection {
+      position: absolute;
+      bottom: calc(50% - 390px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 35px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(255, 90, 30, 0.12) 0%, transparent 70%);
+      border-radius: 50%;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="floor-reflection"></div>
+  <div class="cap"></div>
+  <canvas id="lavaCanvas" width="520" height="1200"></canvas>
+  <div class="glass-overlay"></div>
+  <div class="glass-highlight"></div>
+  <div class="base"></div>
+</div>
+
+<!-- simplex-noise for organic turbulence -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/simplex-noise/2.4.0/simplex-noise.min.js"></script>
+
+<script type="module">
+  // ---------- GLOBAL SETUP ----------
+  const canvas = document.getElementById('lavaCanvas');
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
+  
+  if (!gl) {
+    document.body.innerHTML = '<p style="color:white;text-align:center;margin-top:40vh;">WebGL2 not supported. Please use a modern browser.</p>';
+    throw new Error('WebGL2 not available');
+  }
+
+  const LAMP_WIDTH = 220;       // inner glass width (pixels in logical coords)
+  const LAMP_HEIGHT = 560;
+  const CANVAS_W = 520;        // physical canvas pixels (2x for retina)
+  const CANVAS_H = 1200;
+  
+  // Lamp glass inner boundaries (in logical coordinates, used by particles)
+  const GLASS_CENTER_X = 260;
+  const GLASS_BOTTOM_Y = 1120;
+  const GLASS_TOP_Y = 80;
+  const GLASS_RADIUS = 110;    // half width for flat sides
+  const TOP_CAP_RADIUS = 110;  // rounded top
+  
+  // Particle simulation parameters
+  const PARTICLE_COUNT = 16;
+  const MAX_BLOB_UNIFORMS = 25; // includes main blobs + possible droplets + bottom pool
+  
+  // ---------- WEBGL SHADERS (Metaball SDF rendering) ----------
+  const vertexShaderSource = `#version 300 es
+    in vec2 a_position;
+    out vec2 v_uv;
+    void main() {
+      v_uv = a_position * 0.5 + 0.5;  // map to 0..1
+      gl_Position = vec4(a_position, 0.0, 1.0);
+    }`;
+
+  const fragmentShaderSource = `#version 300 es
+    precision highp float;
+    
+    uniform vec2 u_blobPositions[${MAX_BLOB_UNIFORMS}];
+    uniform float u_blobRadii[${MAX_BLOB_UNIFORMS}];
+    uniform int u_blobCount;
+    uniform float u_time;
+    uniform vec2 u_resolution;   // physical canvas size
+    uniform vec2 u_lampCenter;   // center of glass in pixels (260, 600)
+    uniform float u_lampRadius;  // 110.0
+    uniform float u_lampTopY;    // 80.0
+    uniform float u_lampBottomY; // 1120.0
+    
+    in vec2 v_uv;
+    out vec4 fragColor;
+    
+    // Simple SDF for capsule (glass interior)
+    float capsuleSDF(vec2 p, vec2 center, float radius, float top, float bottom) {
+      // p relative to center
+      vec2 rel = p - center;
+      float halfLen = (bottom - top) * 0.5;
+      float midY = (top + bottom) * 0.5;
+      float dy = p.y - midY;
+      
+      // vertical distance to line segment
+      float vertDist = abs(dy) - halfLen;
+      float horizDist = length(rel.x);
+      
+      if (vertDist > 0.0) {
+        // outside the straight segment, distance to corner circle
+        return length(vec2(horizDist - radius, vertDist)) - radius;
+      } else {
+        return horizDist - radius;
+      }
+    }
+    
+    void main() {
+      vec2 uv = v_uv;
+      vec2 pixelCoord = uv * u_resolution;
+      
+      // Check if inside glass shape
+      float glassDist = capsuleSDF(pixelCoord, u_lampCenter, u_lampRadius, u_lampTopY, u_lampBottomY);
+      
+      // Outside glass -> discard or show background
+      if (glassDist > 2.5) {
+        discard;
+      }
+      
+      // Metaball field computation
+      float field = 0.0;
+      vec2 nearestPos = vec2(0.0);
+      float nearestDist = 1e10;
+      int nearestIdx = 0;
+      
+      for (int i = 0; i < ${MAX_BLOB_UNIFORMS}; i++) {
+        if (i >= u_blobCount) break;
+        vec2 blobPos = u_blobPositions[i];
+        float r = u_blobRadii[i];
+        if (r < 0.5) continue;
+        
+        vec2 delta = pixelCoord - blobPos;
+        float distSq = dot(delta, delta) + 0.5;
+        float contribution = (r * r) / distSq;
+        field += contribution;
+        
+        float d = length(delta);
+        if (d < nearestDist) {
+          nearestDist = d;
+          nearestPos = blobPos;
+          nearestIdx = i;
+        }
+      }
+      
+      float threshold = 1.15;
+      
+      // Additional string effect: small metaballs between close blobs
+      for (int i = 0; i < ${MAX_BLOB_UNIFORMS}; i++) {
+        if (i >= u_blobCount) break;
+        for (int j = i + 1; j < ${MAX_BLOB_UNIFORMS}; j++) {
+          if (j >= u_blobCount) break;
+          vec2 pi = u_blobPositions[i];
+          vec2 pj = u_blobPositions[j];
+          float ri = u_blobRadii[i];
+          float rj = u_blobRadii[j];
+          if (ri < 1.0 || rj < 1.0) continue;
+          
+          float distBlobs = distance(pi, pj);
+          if (distBlobs < (ri + rj) * 1.4 && distBlobs > 5.0) {
+            // add intermediate points
+            for (float t = 0.15; t < 0.9; t += 0.2) {
+              vec2 mid = mix(pi, pj, t);
+              float midR = mix(ri, rj, t) * 0.45 * (1.0 - abs(t - 0.5) * 1.8);
+              float d = distance(pixelCoord, mid);
+              field += (midR * midR) / (d * d + 0.5);
+            }
+          }
+        }
+      }
+      
+      if (field > threshold) {
+        // ---- LAVA SURFACE ----
+        vec2 normal = normalize(pixelCoord - nearestPos);
+        // Light from bottom center
+        vec2 lightPos = vec2(u_lampCenter.x, u_lampBottomY - 15.0);
+        vec2 lightDir = normalize(lightPos - pixelCoord);
+        float diffuse = max(dot(normal, lightDir), 0.0);
+        diffuse = diffuse * 0.7 + 0.3;
+        
+        // Specular (glossy wax)
+        vec2 viewDir = vec2(0.0, 1.0);
+        vec2 halfVec = normalize(lightDir + viewDir);
+        float specular = pow(max(dot(normal, halfVec), 0.0), 72.0);
+        
+        // Temperature gradient (vertical)
+        float normY = (pixelCoord.y - u_lampTopY) / (u_lampBottomY - u_lampTopY);
+        normY = clamp(normY, 0.0, 1.0);
+        vec3 hotColor = vec3(1.0, 0.5, 0.08);
+        vec3 coolColor = vec3(0.5, 0.06, 0.02);
+        vec3 baseColor = mix(coolColor, hotColor, pow(normY, 0.9));
+        
+        // Edge darkening
+        float edgeFade = smoothstep(threshold, threshold * 1.9, field);
+        baseColor *= (0.7 + edgeFade * 0.3);
+        
+        // Subsurface glow (thick parts brighter inside)
+        float thickness = smoothstep(threshold, threshold * 3.2, field);
+        baseColor += vec3(0.18, 0.06, 0.01) * thickness;
+        
+        vec3 finalColor = baseColor * diffuse;
+        finalColor += vec3(1.0, 0.85, 0.6) * specular * 0.75;
+        
+        // Per-pixel noise (organic)
+        float noiseVal = fract(sin(dot(pixelCoord, vec2(12.9898, 78.233))) * 43758.5453);
+        finalColor += (noiseVal - 0.5) * 0.035;
+        
+        // Bottom heat glow
+        if (normY > 0.78) {
+          float heatGlow = (normY - 0.78) / 0.22;
+          finalColor += vec3(0.35, 0.18, 0.04) * heatGlow;
+        }
+        
+        // near glass edge refraction fake (darken slightly)
+        if (glassDist > -8.0) {
+          finalColor *= 0.85;
+        }
+        
+        fragColor = vec4(finalColor, 1.0);
+      } else {
+        // Liquid tint (warm amber)
+        float normY = (pixelCoord.y - u_lampTopY) / (u_lampBottomY - u_lampTopY);
+        vec3 liquid = vec3(0.06, 0.025, 0.01);
+        liquid += vec3(0.03, 0.015, 0.005) * normY;
+        fragColor = vec4(liquid, 0.45);
+      }
+    }`;
+
+  function createShader(gl, type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      console.error('Shader compile error:', gl.getShaderInfoLog(shader));
+      gl.deleteShader(shader);
+      return null;
+    }
+    return shader;
+  }
+
+  const vertexShader = createShader(gl, gl.VERTEX_SHADER, vertexShaderSource);
+  const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fragmentShaderSource);
+  
+  const program = gl.createProgram();
+  gl.attachShader(program, vertexShader);
+  gl.attachShader(program, fragmentShader);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.error('Program link error:', gl.getProgramInfoLog(program));
+  }
+  gl.useProgram(program);
+
+  // Fullscreen quad
+  const positions = new Float32Array([
+    -1, -1,  1, -1, -1,  1,
+    -1,  1,  1, -1,  1,  1,
+  ]);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const posBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
+  const aPosLoc = gl.getAttribLocation(program, 'a_position');
+  gl.enableVertexAttribArray(aPosLoc);
+  gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
+  
+  // Uniform locations
+  const uBlobPositions = gl.getUniformLocation(program, 'u_blobPositions');
+  const uBlobRadii = gl.getUniformLocation(program, 'u_blobRadii');
+  const uBlobCount = gl.getUniformLocation(program, 'u_blobCount');
+  const uTime = gl.getUniformLocation(program, 'u_time');
+  const uResolution = gl.getUniformLocation(program, 'u_resolution');
+  const uLampCenter = gl.getUniformLocation(program, 'u_lampCenter');
+  const uLampRadius = gl.getUniformLocation(program, 'u_lampRadius');
+  const uLampTopY = gl.getUniformLocation(program, 'u_lampTopY');
+  const uLampBottomY = gl.getUniformLocation(program, 'u_lampBottomY');
+  
+  gl.uniform2f(uResolution, CANVAS_W, CANVAS_H);
+  gl.uniform2f(uLampCenter, GLASS_CENTER_X, 600.0); // center Y approx
+  gl.uniform1f(uLampRadius, GLASS_RADIUS);
+  gl.uniform1f(uLampTopY, GLASS_TOP_Y);
+  gl.uniform1f(uLampBottomY, GLASS_BOTTOM_Y);
+  
+  // ---------- PARTICLE SYSTEM ----------
+  const simplex = new SimplexNoise();
+  
+  class WaxParticle {
+    constructor(id) {
+      this.id = id;
+      this.radius = 28 + Math.random() * 65; // 28-93 logical pixels
+      this.mass = this.radius * this.radius;
+      // Start distributed vertically
+      const yRange = GLASS_BOTTOM_Y - GLASS_TOP_Y - 40;
+      this.y = GLASS_TOP_Y + 50 + Math.random() * (yRange - 100);
+      this.x = GLASS_CENTER_X + (Math.random() - 0.5) * 130;
+      this.vx = (Math.random() - 0.5) * 0.2;
+      this.vy = (Math.random() - 0.5) * 0.2;
+      this.temperature = 0.4 + Math.random() * 0.5;
+      this.phase = Math.random() * Math.PI * 2;
+      this.colorShift = Math.random() * 0.2;
+    }
+    
+    update(dt, particles, time) {
+      const normY = (this.y - GLASS_TOP_Y) / (GLASS_BOTTOM_Y - GLASS_TOP_Y);
+      
+      // Heat dynamics
+      if (this.y > GLASS_BOTTOM_Y - 100) {
+        this.temperature += (1.0 - this.temperature) * 0.008 * dt;
+      } else if (this.y < GLASS_TOP_Y + 130) {
+        this.temperature += (0.15 - this.temperature) * 0.006 * dt;
+      } else {
+        // gradual cooling mid-lamp
+        this.temperature += (0.55 - this.temperature) * 0.002 * dt;
+      }
+      this.temperature = Math.max(0.05, Math.min(1.0, this.temperature));
+      
+      // Buoyancy: hot rises (negative vy), cold sinks
+      const buoyancy = (this.temperature - 0.5) * -0.022 * dt;
+      this.vy += buoyancy;
+      
+      // Convection current (horizontal drift)
+      const currentStrength = 0.0035 * dt;
+      if (normY > 0.45) {
+        this.vx += currentStrength;
+      } else {
+        this.vx -= currentStrength;
+      }
+      
+      // Organic turbulence using simplex noise
+      const noiseX = simplex.noise3D(this.x * 0.018, this.y * 0.018, time * 0.4) * 0.07 * dt;
+      const noiseY = simplex.noise3D(this.x * 0.019 + 5.0, this.y * 0.019, time * 0.35) * 0.055 * dt;
+      this.vx += noiseX;
+      this.vy += noiseY;
+      
+      // Heavy viscosity damping (molasses-like)
+      this.vx *= Math.pow(0.965, dt);
+      this.vy *= Math.pow(0.965, dt);
+      
+      // Wall repulsion (glass inner wall)
+      const wallDistLeft = this.x - (GLASS_CENTER_X - GLASS_RADIUS + this.radius * 0.9);
+      const wallDistRight = (GLASS_CENTER_X + GLASS_RADIUS - this.radius * 0.9) - this.x;
+      if (wallDistLeft < 0) this.vx += Math.abs(wallDistLeft) * 0.06 * dt;
+      if (wallDistRight < 0) this.vx -= Math.abs(wallDistRight) * 0.06 * dt;
+      
+      // Top/bottom constraint with curved top
+      if (this.y - this.radius < GLASS_TOP_Y + 25) {
+        this.vy += 0.08 * dt;
+      }
+      if (this.y + this.radius > GLASS_BOTTOM_Y - 15) {
+        this.vy -= 0.09 * dt;
+      }
+      
+      // Integrate
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      
+      // Hard clamp inside glass (including rounded top)
+      const dx = this.x - GLASS_CENTER_X;
+      const maxHorizontal = GLASS_RADIUS - this.radius * 0.7;
+      if (Math.abs(dx) > maxHorizontal) {
+        this.x = GLASS_CENTER_X + Math.sign(dx) * maxHorizontal;
+        this.vx *= -0.2;
+      }
+      if (this.y < GLASS_TOP_Y + this.radius + 15) {
+        this.y = GLASS_TOP_Y + this.radius + 15;
+        this.vy *= -0.2;
+      }
+      if (this.y > GLASS_BOTTOM_Y - this.radius - 10) {
+        this.y = GLASS_BOTTOM_Y - this.radius - 10;
+        this.vy *= -0.2;
+      }
+      
+      // Soft collision between particles
+      for (let other of particles) {
+        if (other === this) continue;
+        const dxp = other.x - this.x;
+        const dyp = other.y - this.y;
+        const dist = Math.sqrt(dxp*dxp + dyp*dyp);
+        const minDist = (this.radius + other.radius) * 0.78;
+        if (dist < minDist && dist > 0.1) {
+          const overlap = minDist - dist;
+          const nx = dxp / dist;
+          const ny = dyp / dist;
+          const push = overlap * 0.018 * dt;
+          this.vx -= nx * push;
+          this.vy -= ny * push;
+          other.vx += nx * push;
+          other.vy += ny * push;
+        }
+      }
+    }
+  }
+
+  // Initialize particles + bottom pool blobs
+  let particles = [];
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    particles.push(new WaxParticle(i));
+  }
+  
+  // Bottom pool particles (wide, flat, anchored near bottom)
+  const poolBlobs = [
+    { x: GLASS_CENTER_X - 45, y: GLASS_BOTTOM_Y - 35, radius: 52, vx: 0, vy: 0 },
+    { x: GLASS_CENTER_X + 50, y: GLASS_BOTTOM_Y - 40, radius: 48, vx: 0, vy: 0 },
+    { x: GLASS_CENTER_X + 5, y: GLASS_BOTTOM_Y - 55, radius: 58, vx: 0, vy: 0 },
+  ];
+  
+  // Tiny ambient specks
+  const specks = [];
+  for (let i=0; i<8; i++) {
+    specks.push({
+      x: GLASS_CENTER_X + (Math.random()-0.5)*170,
+      y: GLASS_TOP_Y + 40 + Math.random()*(GLASS_BOTTOM_Y-GLASS_TOP_Y-100),
+      r: 1.2+Math.random()*2.5,
+      opacity: 0.08+Math.random()*0.14,
+    });
+  }
+  
+  // Droplet pinch-off logic
+  function handleDroplets(particlesList, time) {
+    const newParticles = [];
+    for (let p of particlesList) {
+      if (p.radius > 50 && p.vy < -0.35 && Math.random() < 0.002 && p.y > GLASS_TOP_Y + 100) {
+        const droplet = new WaxParticle(particlesList.length + newParticles.length);
+        droplet.x = p.x + (Math.random()-0.5)*18;
+        droplet.y = p.y - p.radius * 0.8;
+        droplet.radius = 9 + Math.random() * 15;
+        droplet.vy = p.vy * 1.4;
+        droplet.vx = p.vx + (Math.random()-0.5)*0.4;
+        droplet.temperature = p.temperature;
+        newParticles.push(droplet);
+        p.radius *= 0.82;
+      }
+    }
+    return newParticles;
+  }
+
+  // ---------- RENDER LOOP ----------
+  let lastTimestamp = performance.now();
+  
+  function animate(timestamp) {
+    let dt = (timestamp - lastTimestamp) / 16.67; // normalize to ~60fps
+    if (dt > 2.5) dt = 2.5;
+    lastTimestamp = timestamp;
+    
+    const time = timestamp * 0.001;
+    
+    // Update physics
+    for (let p of particles) {
+      p.update(dt, particles, time);
+    }
+    
+    // Pool blobs gentle wobble
+    for (let b of poolBlobs) {
+      b.x += (Math.sin(time * 1.7 + b.x*0.1) * 0.18 + Math.cos(time*2.1)*0.12) * dt;
+      b.y += Math.cos(time * 1.3 + b.y*0.05) * 0.14 * dt;
+      b.x = Math.max(GLASS_CENTER_X-95, Math.min(GLASS_CENTER_X+95, b.x));
+      b.y = Math.max(GLASS_BOTTOM_Y-75, Math.min(GLASS_BOTTOM_Y-20, b.y));
+    }
+    
+    // Droplet creation & culling
+    const droplets = handleDroplets(particles, time);
+    for (let d of droplets) particles.push(d);
+    
+    // Remove tiny droplets that fade or exit
+    particles = particles.filter(p => p.radius > 5 && p.y > GLASS_TOP_Y-10 && p.y < GLASS_BOTTOM_Y+20);
+    
+    // Prepare uniform arrays (limit to MAX_BLOB_UNIFORMS)
+    const allBlobs = [];
+    // Add main particles
+    for (let p of particles) {
+      allBlobs.push({x: p.x, y: p.y, r: p.radius});
+    }
+    // Add pool blobs
+    for (let b of poolBlobs) {
+      allBlobs.push({x: b.x, y: b.y, r: b.radius});
+    }
+    
+    const blobCount = Math.min(allBlobs.length, MAX_BLOB_UNIFORMS);
+    const posArray = new Float32Array(MAX_BLOB_UNIFORMS * 2);
+    const radArray = new Float32Array(MAX_BLOB_UNIFORMS);
+    
+    for (let i = 0; i < blobCount; i++) {
+      posArray[i*2] = allBlobs[i].x;
+      posArray[i*2+1] = allBlobs[i].y;
+      radArray[i] = allBlobs[i].r;
+    }
+    
+    // Upload to shader
+    gl.uniform2fv(uBlobPositions, posArray);
+    gl.uniform1fv(uBlobRadii, radArray);
+    gl.uniform1i(uBlobCount, blobCount);
+    gl.uniform1f(uTime, time);
+    
+    // Draw fullscreen quad
+    gl.viewport(0, 0, CANVAS_W, CANVAS_H);
+    gl.clearColor(0.02, 0.01, 0.02, 0.0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindVertexArray(vao);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+  
+  console.log('🔥 Hyper-realistic lava lamp running — metaball fluid simulation active.');
+</script>
+</body>
+</html>

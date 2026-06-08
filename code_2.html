@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08081a;--card-bg:rgba(14,14,36,.82);--pri:#6C5CE7;--pri-l:#a29bfe;--glow:rgba(108,92,231,.4);--t1:#e8e8f0;--t2:#8888a0;--t3:#555570;--grn:#10b981;--ylw:#f59e0b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t1);display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden;background-image:radial-gradient(ellipse at 15% 50%,rgba(108,92,231,.07) 0%,transparent 50%),radial-gradient(ellipse at 85% 20%,rgba(0,180,255,.04) 0%,transparent 50%),radial-gradient(ellipse at 50% 90%,rgba(108,92,231,.03) 0%,transparent 50%)}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(108,92,231,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(108,92,231,.02) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+.blob{position:fixed;border-radius:50%;pointer-events:none;animation:blobDrift 25s ease-in-out infinite}
+.blob:nth-child(1){width:700px;height:700px;background:radial-gradient(circle,rgba(108,92,231,.05) 0%,transparent 70%);top:-100px;left:-200px}
+.blob:nth-child(2){width:500px;height:500px;background:radial-gradient(circle,rgba(0,180,255,.03) 0%,transparent 70%);bottom:-100px;right:-100px;animation-delay:-8s;animation-duration:30s}
+@keyframes blobDrift{0%,100%{transform:translate(0,0)}33%{transform:translate(60px,-40px)}66%{transform:translate(-40px,60px)}}
+.container{display:flex;align-items:center;gap:56px;max-width:1020px;padding:40px;position:relative;z-index:1}
+.scene{position:relative;width:550px;height:460px;flex-shrink:0;opacity:0;animation:sceneIn 1s ease .1s forwards}
+@keyframes sceneIn{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.track-svg{width:100%;height:100%;position:absolute;top:0;left:0}
+.particle{position:absolute;border-radius:50%;pointer-events:none;background:rgba(108,92,231,.5);animation:pFloat linear infinite}
+@keyframes pFloat{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.7}88%{opacity:.7}100%{transform:translateY(-140px) translateX(25px);opacity:0}}
+.glass-card{position:absolute;left:176px;top:8px;width:198px;background:var(--card-bg);backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);border:1px solid rgba(108,92,231,.18);border-radius:16px;padding:17px;box-shadow:0 28px 70px rgba(0,0,0,.45),0 0 60px rgba(108,92,231,.07),inset 0 1px 0 rgba(255,255,255,.04);z-index:5;transform:perspective(800px) rotateX(-8deg) skewY(-2deg);transform-origin:bottom center;overflow:hidden;opacity:0;animation:cardIn .9s cubic-bezier(.23,1,.32,1) .35s forwards}
+@keyframes cardIn{from{opacity:0;transform:perspective(800px) rotateX(-22deg) skewY(-5deg) translateY(24px)}to{opacity:1;transform:perspective(800px) rotateX(-8deg) skewY(-2deg) translateY(0)}}
+.card-shimmer{position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(108,92,231,.07),transparent);animation:shimmer 5s ease-in-out 1.5s infinite;pointer-events:none}
+@keyframes shimmer{0%,100%{left:-120%}50%{left:170%}}
+.cc{transition:opacity .2s ease}.cc.out{opacity:0}
+.ch{display:flex;align-items:center;gap:8px;font-family:'Syne',sans-serif;font-size:12.5px;font-weight:700;color:var(--t1);margin-bottom:14px;letter-spacing:-.01em}
+.dot{width:6px;height:6px;background:var(--pri);border-radius:50%;flex-shrink:0;animation:dotPulse 2.5s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{opacity:.4;box-shadow:0 0 0 0 var(--glow)}50%{opacity:1;box-shadow:0 0 10px 3px var(--glow)}}
+.sr{display:flex;justify-content:space-between;font-size:10px;color:var(--t2);margin-bottom:5px}
+.sv{font-weight:700;color:var(--t1)}
+.pb{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.pf{height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri-l));border-radius:2px;transition:width 1.2s cubic-bezier(.23,1,.32,1)}
+.tr{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--t2);margin-bottom:9px;padding-bottom:9px;border-bottom:1px solid rgba(255,255,255,.04)}
+.tr:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.tg{width:30px;height:16px;background:var(--pri);border-radius:8px;position:relative;flex-shrink:0;box-shadow:0 0 10px rgba(108,92,231,.3)}
+.tg::after{content:'';position:absolute;top:2px;right:2px;width:12px;height:12px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.mr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ml{font-size:10px;color:var(--t2);font-weight:500}
+.mv{font-size:13px;font-weight:700}.mv.g{color:var(--grn)}.mv.w{color:var(--ylw)}
+.perf{height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-top:4px}
+.perf-f{height:100%;width:0;background:linear-gradient(90deg,var(--grn),#34d399);border-radius:3px;transition:width 1.2s cubic-bezier(.23,1,.32,1)}
+.fr{display:flex;justify-content:space-between;font-size:10px;color:var(--t2);margin-bottom:10px}
+.fv{font-weight:700;color:var(--t1)}.fv.a{color:var(--pri-l)}
+.cl{font-size:9.5px;color:var(--t3);margin-top:8px;margin-bottom:5px}
+.cb{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.cfi{height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri-l));border-radius:2px;transition:width 1.2s cubic-bezier(.23,1,.32,1)}
+.cfw{border-top:1px solid rgba(255,255,255,.05);padding-top:11px;margin-top:10px}
+.ct{font-size:10px;font-weight:600;color:var(--t1);margin-bottom:3px}
+.cd{font-size:8.5px;color:var(--t3);line-height:1.55}
+.icon{position:absolute;width:38px;height:38px;background:rgba(14,14,36,.9);border:1px solid rgba(255,255,255,.06);border-radius:10px;display:flex;justify-content:center;align-items:center;cursor:pointer;transition:all .4s cubic-bezier(.23,1,.32,1);z-index:10;opacity:0;animation:iconIn .6s cubic-bezier(.23,1,.32,1) forwards}
+@keyframes iconIn{from{opacity:0;transform:translateY(12px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+.icon:nth-child(4){animation-delay:.12s}.icon:nth-child(5){animation-delay:.2s}.icon:nth-child(6){animation-delay:.28s}.icon:nth-child(7){animation-delay:.36s}
+.icon:hover{transform:translateY(-5px);border-color:rgba(108,92,231,.3);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 20px rgba(108,92,231,.1)}
+.icon.active{background:rgba(108,92,231,.22);border-color:rgba(108,92,231,.55);box-shadow:0 0 28px rgba(108,92,231,.3),0 12px 28px rgba(0,0,0,.3)}
+.icon.active::after{content:'';position:absolute;inset:-5px;border-radius:15px;border:1.5px solid rgba(108,92,231,.25);animation:iPulse 2.5s ease-in-out infinite;pointer-events:none}
+@keyframes iPulse{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:.6;transform:scale(1.08)}}
+.icon svg{width:17px;height:17px;fill:var(--t3);transition:fill .3s ease,filter .3s ease}
+.icon.active svg{fill:var(--pri-l);filter:drop-shadow(0 0 4px var(--glow))}
+.ripple{position:absolute;border-radius:50%;background:rgba(108,92,231,.35);transform:scale(0);animation:rippleOut .5s ease forwards;pointer-events:none}
+@keyframes rippleOut{to{transform:scale(2.5);opacity:0}}
+.text-content{max-width:360px;opacity:0;animation:textIn .9s cubic-bezier(.23,1,.32,1) .2s forwards}
+@keyframes textIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:700;letter-spacing:.16em;color:var(--pri);background:rgba(108,92,231,.08);border:1px solid rgba(108,92,231,.18);border-radius:20px;padding:5px 14px;margin-bottom:18px}
+.badge::before{content:'';width:5px;height:5px;background:var(--pri);border-radius:50%;animation:dotPulse 2.5s ease-in-out infinite}
+.text-content h2{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;background:linear-gradient(135deg,var(--t1) 30%,var(--pri-l));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:14px;letter-spacing:-.025em;line-height:1.12;transition:opacity .3s ease}
+.text-content p{font-size:14px;line-height:1.75;color:var(--t2);transition:opacity .3s ease}
+.learn-more{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-size:12.5px;font-weight:600;color:var(--pri);cursor:pointer;transition:all .3s ease;user-select:none}
+.learn-more:hover{color:var(--pri-l);gap:12px}
+.learn-more svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s ease}
+.learn-more:hover svg{transform:translateX(3px)}
+@media(max-width:1000px){.container{flex-direction:column;gap:28px}.scene{width:100%;max-width:550px;height:auto;aspect-ratio:550/460}.text-content{max-width:100%;text-align:center}.learn-more{justify-content:center}}
+</style>
+</head>
+<body>
+<div class="blob"></div><div class="blob"></div>
+<div class="container">
+  <div class="scene">
+    <svg class="track-svg" viewBox="0 0 550 460" fill="none">
+      <defs>
+        <!-- Top face gradient -->
+        <linearGradient id="tg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1c1c3e"><animate attributeName="stop-color" values="#1c1c3e;#261c44;#1c1c3e" dur="8s" repeatCount="indefinite"/></stop>
+          <stop offset="50%" stop-color="#1f1f40"><animate attributeName="stop-color" values="#1f1f40;#2a1f4a;#1f1f40" dur="8s" repeatCount="indefinite"/></stop>
+          <stop offset="100%" stop-color="#1a1a38"><animate attributeName="stop-color" values="#1a1a38;#1e1a42;#1a1a38" dur="8s" repeatCount="indefinite"/></stop>
+        </linearGradient>
+
+        <!-- Top face specular highlight -->
+        <radialGradient id="hl" cx="30%" cy="20%" r="55%" fx="25%" fy="15%">
+          <stop offset="0%" stop-color="rgba(255,255,255,.08)"/>
+          <stop offset="40%" stop-color="rgba(255,255,255,.03)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+        </radialGradient>
+
+        <!-- Top face secondary highlight (rim light) -->
+        <radialGradient id="hl2" cx="75%" cy="30%" r="40%">
+          <stop offset="0%" stop-color="rgba(108,92,231,.06)"/>
+          <stop offset="100%" stop-color="rgba(108,92,231,0)"/>
+        </radialGradient>
+
+        <!-- Top face edge light sweep -->
+        <linearGradient id="sw" x1="0%" y1="50%" x2="100%" y2="50%">
+          <stop offset="0%" stop-color="rgba(108,92,231,.04)"/>
+          <stop offset="30%" stop-color="rgba(108,92,231,0)"/>
+          <stop offset="70%" stop-color="rgba(255,255,255,.02)"/>
+          <stop offset="100%" stop-color="rgba(108,92,231,.04)"/>
+        </linearGradient>
+
+        <!-- Outer side gradient -->
+        <linearGradient id="sg" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#16163a"/>
+          <stop offset="40%" stop-color="#12122e"/>
+          <stop offset="100%" stop-color="#0e0e22"/>
+        </linearGradient>
+
+        <!-- Outer side ambient occlusion -->
+        <linearGradient id="ao" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="rgba(0,0,0,0)"/>
+          <stop offset="60%" stop-color="rgba(0,0,0,.15)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,.35)"/>
+        </linearGradient>
+
+        <!-- Inner side gradient -->
+        <linearGradient id="ig" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#181836"/>
+          <stop offset="100%" stop-color="#121230"/>
+        </linearGradient>
+
+        <!-- Inner side AO -->
+        <linearGradient id="iao" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="rgba(0,0,0,0)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,.2)"/>
+        </linearGradient>
+
+        <!-- End cap gradient -->
+        <linearGradient id="ec" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#0f0f28"/>
+          <stop offset="100%" stop-color="#0a0a1c"/>
+        </linearGradient>
+
+        <!-- Surface noise texture -->
+        <filter id="noise" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" seed="3" stitchTiles="stitch" result="n"/>
+          <feColorMatrix type="saturate" values="0" in="n" result="gs"/>
+          <feComponentTransfer in="gs" result="mapped"><feFuncA type="linear" slope=".03"/></feComponentTransfer>
+          <feBlend in="SourceGraphic" in2="mapped" mode="overlay"/>
+        </filter>
+
+        <!-- Edge glow filter -->
+        <filter id="ef" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="3.5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+
+        <!-- Soft shadow filter -->
+        <filter id="sf" x="-25%" y="-10%" width="150%" height="140%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="20"/>
+          <feOffset dx="0" dy="14"/>
+          <feComponentTransfer><feFuncA type="linear" slope=".2"/></feComponentTransfer>
+          <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+
+        <!-- Card shadow filter -->
+        <filter id="cf" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="12"/>
+        </filter>
+
+        <!-- Bevel highlight filter -->
+        <filter id="bev" x="-5%" y="-5%" width="110%" height="110%">
+          <feMorphology operator="dilate" radius=".5" in="SourceAlpha" result="expand"/>
+          <feGaussianBlur in="expand" stdDeviation="1" result="blur"/>
+          <feOffset dx="-1" dy="-1" result="offset"/>
+          <feComposite in="offset" in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="edge"/>
+          <feFlood flood-color="rgba(255,255,255,.06)" result="color"/>
+          <feComposite in="color" in2="edge" operator="in" result="bevhl"/>
+          <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="bevhl"/></feMerge>
+        </filter>
+
+        <!-- Reflection strip gradient -->
+        <linearGradient id="ref" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
+          <stop offset="45%" stop-color="rgba(255,255,255,.015)"/>
+          <stop offset="55%" stop-color="rgba(255,255,255,.04)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+        </linearGradient>
+
+        <!-- Bottom rim light -->
+        <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(108,92,231,0)"/>
+          <stop offset="30%" stop-color="rgba(108,92,231,.15)"/>
+          <stop offset="70%" stop-color="rgba(108,92,231,.15)"/>
+          <stop offset="100%" stop-color="rgba(108,92,231,0)"/>
+        </linearGradient>
+
+        <!-- Animated glow for edges -->
+        <filter id="egl" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="6" result="g"/>
+          <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+
+        <!-- Inner shadow for depth -->
+        <filter id="is" x="-5%" y="-5%" width="110%" height="110%">
+          <feComponentTransfer in="SourceAlpha"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
+          <feGaussianBlur stdDeviation="3"/>
+          <feOffset dx="2" dy="3"/>
+          <feFlood flood-color="rgba(0,0,0,.4)" result="color"/>
+          <feComposite in="color" in2="A" operator="in" result="shadow"/>
+          <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shadow"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- === LAYER 1: Ground shadow === -->
+      <g filter="url(#sf)">
+        <path d="M115,180 A160,160 0 0,1 435,180 L390,180 A115,115 0 0,0 160,180Z" fill="#6C5CE7" opacity=".12"/>
+      </g>
+
+      <!-- === LAYER 2: Outer side face base === -->
+      <path d="M115,180 A160,160 0 0,1 435,180 L445,204 A160,160 0 0,0 125,204Z" fill="url(#sg)"/>
+
+      <!-- === LAYER 3: Outer side AO overlay === -->
+      <path d="M115,180 A160,160 0 0,1 435,180 L445,204 A160,160 0 0,0 125,204Z" fill="url(#ao)"/>
+
+      <!-- === LAYER 4: Outer side top edge highlight === -->
+      <path d="M115,180 A160,160 0 0,1 435,180" stroke="rgba(255,255,255,.08)" stroke-width=".5" fill="none"/>
+
+      <!-- === LAYER 5: Inner side face base === -->
+      <path d="M160,180 A115,115 0 0,1 390,180 L400,204 A115,115 0 0,0 170,204Z" fill="url(#ig)"/>
+
+      <!-- === LAYER 6: Inner side AO overlay === -->
+      <path d="M160,180 A115,115 0 0,1 390,180 L400,204 A115,115 0 0,0 170,204Z" fill="url(#iao)"/>
+
+      <!-- === LAYER 7: Inner side bottom edge highlight === -->
+      <path d="M170,204 A115,115 0 0,1 400,204" stroke="rgba(255,255,255,.03)" stroke-width=".5" fill="none"/>
+
+      <!-- === LAYER 8: Left end cap === -->
+      <path d="M115,180 L125,204 L170,204 L160,180Z" fill="url(#ec)"/>
+
+      <!-- === LAYER 9: Left end cap inner highlight === -->
+      <path d="M115,180 L125,204 L170,204 L160,180Z" fill="rgba(108,92,231,.04)"/>
+
+      <!-- === LAYER 10: Left end cap top edge === -->
+      <path d="M115,180 L160,180" stroke="rgba(255,255,255,.06)" stroke-width=".5" fill="none"/>
+
+      <!-- === LAYER 11: Right end cap === -->
+      <path d="M435,180 L445,204 L400,204 L390,180Z" fill="url(#ec)"/>
+
+      <!-- === LAYER 12: Right end cap inner highlight === -->
+      <path d="M435,180 L445,204 L400,204 L390,180Z" fill="rgba(108,92,231,.04)"/>
+
+      <!-- === LAYER 13: Right end cap top edge === -->
+      <path d="M435,180 L390,180" stroke="rgba(255,255,255,.06)" stroke-width=".5" fill="none"/>
+
+      <!-- === LAYER 14: Top face base fill === -->
+      <path d="M115,180 A160,160 0 0,1 435,180 L390,180 A115,115 0 0,0 160,180Z" fill="url(#tg)"/>
+
+      <!-- === LAYER 15: Top face surface noise === -->
+      <path d="M115,180 A160,160 0 0,1 435,180 L390,180 A115,115 0 0,0 160,180Z" fill="url(#tg)" filter="url(#noise)" opacity=".6"/>
+
+      <!-- === LAYER 16: Top face specular highlight === -->
+      <path d="M115,180 A160,160 0 0,1 435,180 L390,180 A115,115 0 0,0 160,180Z" fill="url(#hl)"/>
+
+      <!-- === LAYER 17: Top face secondary color highlight === -->
+      <path d="M115,180 A160,160 0 0,1 435,180 L390,180 A115,115 0 0,0 160,180Z" fill="url(#hl2)"/>
+
+      <!-- === LAYER 18: Top face edge light sweep === -->
+      <path d="M115,180 A160,160 0 0,1 435,180 L390,180 A115,115 0 0,0 160,180Z" fill="url(#sw)"/>
+
+      <!-- === LAYER 19: Top face reflection strip === -->
+      <path d="M180,195 A130,130 0 0,1 370,195 L350,195 A110,110 0 0,0 200,195Z" fill="url(#ref)" opacity=".7"/>
+
+      <!-- === LAYER 20: Top face bevel highlight === -->
+      <path d="M115,180 A160,160 0 0,1 435,180 L390,180 A115,115 0 0,0 160,180Z" fill="none" filter="url(#bev)"/>
+
+      <!-- === LAYER 21: Outer edge glow (animated) === -->
+      <path d="M115,180 A160,160 0 0,1 435,180" stroke="#6C5CE7" stroke-width="1.2" fill="none" filter="url(#ef)" opacity=".45">
+        <animate attributeName="opacity" values=".3;.55;.3" dur="4s" repeatCount="indefinite"/>
+      </path>
+
+      <!-- === LAYER 22: Outer edge glow secondary === -->
+      <path d="M115,180 A160,160 0 0,1 435,180" stroke="rgba(162,155,254,.2)" stroke-width="3" fill="none" filter="url(#egl)" opacity=".3">
+        <animate attributeName="opacity" values=".15;.35;.15" dur="4s" repeatCount="indefinite"/>
+      </path>
+
+      <!-- === LAYER 23: Inner edge glow === -->
+      <path d="M160,180 A115,115 0 0,1 390,180" stroke="#6C5CE7" stroke-width=".8" fill="none" filter="url(#ef)" opacity=".25">
+        <animate attributeName="opacity" values=".15;.3;.15" dur="4s" repeatCount="indefinite" begin=".5s"/>
+      </path>
+
+      <!-- === LAYER 24: Inner edge subtle glow wide === -->
+      <path d="M160,180 A115,115 0 0,1 390,180" stroke="rgba(162,155,254,.12)" stroke-width="2.5" fill="none" filter="url(#egl)" opacity=".2">
+        <animate attributeName="opacity" values=".1;.25;.1" dur="4s" repeatCount="indefinite" begin=".5s"/>
+      </path>
+
+      <!-- === LAYER 25: Bottom rim glow === -->
+      <path d="M125,204 A160,160 0 0,0 445,204" stroke="url(#rim)" stroke-width="1" fill="none" opacity=".5"/>
+
+      <!-- === LAYER 26: Top face border stroke === -->
+      <path d="M115,180 A160,160 0 0,1 435,180 L390,180 A115,115 0 0,0 160,180Z" stroke="rgba(255,255,255,.04)" stroke-width=".5" fill="none"/>
+
+      <!-- === LAYER 27: Card shadow on track === -->
+      <ellipse cx="275" cy="318" rx="48" ry="12" fill="rgba(108,92,231,.08)" filter="url(#cf)">
+        <animate attributeName="rx" values="48;52;48" dur="4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="1;.7;1" dur="4s" repeatCount="indefinite"/>
+      </ellipse>
+
+      <!-- === LAYER 28: Ambient light spots on track === -->
+      <ellipse cx="200" cy="290" rx="30" ry="8" fill="rgba(108,92,231,.025)" transform="rotate(-8 200 290)"/>
+      <ellipse cx="350" cy="290" rx="25" ry="7" fill="rgba(108,92,231,.02)" transform="rotate(8 350 290)"/>
+    </svg>
+
+    <div class="glass-card">
+      <div class="card-shimmer"></div>
+      <div class="cc" id="cc"></div>
+    </div>
+
+    <div class="icon active" data-i="0" style="left:133px;top:223px"><svg viewBox="0 0 24 24"><path d="M12 3C7.58 3 4 4.79 4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7c0-2.21-3.58-4-8-4zm0 2c3.87 0 6 1.5 6 2s-2.13 2-6 2-6-1.5-6-2 2.13-2 6-2zM6 17v-1.29C7.24 16.47 9.34 17 12 17s4.76-.53 6-1.29V17c0 .5-2.13 2-6 2s-6-1.5-6-2zm0-4v-1.29C7.24 12.47 9.34 13 12 13s4.76-.53 6-1.29V13c0 .5-2.13 2-6 2s-6-1.5-6-2zm0-4V7.71C7.24 8.47 9.34 9 12 9s4.76-.53 6-1.29V9c0 .5-2.13 2-6 2s-6-1.5-6-2z"/></svg></div>
+    <div class="icon" data-i="1" style="left:205px;top:289px"><svg viewBox="0 0 24 24"><path d="M20.38 8.57l-1.23 1.85a8 8 0 01-.22 7.58H5.07A8 8 0 0115.58 6.85l1.85-1.23A10 10 0 003.35 19a2 2 0 001.72 1h13.85a2 2 0 001.74-1 10 10 0 00-.27-10.44zm-9.79 6.84a2 2 0 002.83 0l5.66-8.49-8.49 5.66a2 2 0 000 2.83z"/></svg></div>
+    <div class="icon" data-i="2" style="left:307px;top:289px"><svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg></div>
+    <div class="icon" data-i="3" style="left:379px;top:223px"><svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>
+  </div>
+
+  <div class="text-content">
+    <div class="badge">FEATURE</div>
+    <h2 id="ttl">Page Caching</h2>
+    <p id="dsc">Deliver pages instantly with smart cache preloading, intelligent purging, and CDN-level caching for consistently fast performance.</p>
+    <div class="learn-more">Learn more<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+  </div>
+</div>
+
+<script>
+const S=[
+{t:'Page Caching',d:'Deliver pages instantly with smart cache preloading, intelligent purging, and CDN-level caching for consistently fast performance.',
+c:`<div class="ch"><span class="dot"></span>Cache Status</div><div class="sr"><span>Pages Cached</span><span class="sv">37</span></div><div class="pb"><div class="pf" data-w="75"></div></div><div class="sr"><span>URLs in Queue</span><span class="sv">8</span></div><div class="pb"><div class="pf" data-w="20"></div></div><div class="cfw"><div class="ct">Preload Cache</div><div class="cd">Regenerate cache without clearing existing cached pages.</div></div>`},
+{t:'Page Optimization',d:'Automatically optimize CSS, JavaScript, and third-party scripts to reduce page load times and improve Core Web Vitals scores.',
+c:`<div class="ch"><span class="dot"></span>Optimization</div><div class="tr"><span>Remove Unused CSS</span><div class="tg"></div></div><div class="tr"><span>Delay 3rd Party Scripts</span><div class="tg"></div></div><div class="tr"><span>Delay all JavaScript</span><div class="tg"></div></div><div class="tr"><span>Lazy load images</span><div class="tg"></div></div>`},
+{t:'Core Web Vitals',d:'Monitor and improve your Core Web Vitals scores with real-time analytics and actionable insights for better search rankings.',
+c:`<div class="ch"><span class="dot"></span>Core Web Vitals</div><div class="mr"><span class="ml">FCP</span><span class="mv g">1.2s</span></div><div class="mr"><span class="ml">LCP</span><span class="mv w">2.4s</span></div><div class="mr"><span class="ml">CLS</span><span class="mv g">0.02</span></div><div class="perf"><div class="perf-f" data-w="90"></div></div><div class="cfw"><div class="ct">Performance Score</div><div class="cd">Your site scores higher than 90% of tested pages.</div></div>`},
+{t:'Image Optimization',d:'Automatically convert and compress images to modern formats like WebP and AVIF for faster loading without sacrificing quality.',
+c:`<div class="ch"><span class="dot"></span>Image Optimization</div><div class="fr"><span>Original Formats</span><span class="fv">PNG, JPG</span></div><div class="fr"><span>Optimized Formats</span><span class="fv a">WebP, AVIF</span></div><div class="cl">Compression Level</div><div class="cb"><div class="cfi" data-w="85"></div></div><div class="sr" style="margin-top:5px"><span></span><span class="sv">85%</span></div><div class="cfw"><div class="ct">Smart Compression</div><div class="cd">Balances quality and file size automatically.</div></div>`}
+];
+let cur=0,busy=false;
+const cc=document.getElementById('cc'),ttl=document.getElementById('ttl'),dsc=document.getElementById('dsc'),icons=document.querySelectorAll('.icon');
+cc.innerHTML=S[0].c;
+requestAnimationFrame(()=>{cc.querySelectorAll('[data-w]').forEach(b=>{b.style.width=b.dataset.w+'%'})});
+
+function go(i){
+  if(i===cur||busy)return;busy=true;cur=i;
+  icons.forEach((e,j)=>e.classList.toggle('active',j===i));
+  cc.classList.add('out');ttl.style.opacity='0';dsc.style.opacity='0';
+  setTimeout(()=>{
+    cc.innerHTML=S[i].c;ttl.textContent=S[i].t;dsc.textContent=S[i].d;
+    cc.classList.remove('out');ttl.style.opacity='1';dsc.style.opacity='1';
+    requestAnimationFrame(()=>{cc.querySelectorAll('[data-w]').forEach(b=>{b.style.width=b.dataset.w+'%'})});
+    busy=false;
+  },280);
+}
+icons.forEach(e=>e.addEventListener('click',function(ev){
+  const r=this.getBoundingClientRect(),rip=document.createElement('span');
+  rip.className='ripple';const sz=Math.max(r.width,r.height);
+  rip.style.width=rip.style.height=sz+'px';
+  rip.style.left=(ev.clientX-r.left-sz/2)+'px';rip.style.top=(ev.clientY-r.top-sz/2)+'px';
+  this.appendChild(rip);setTimeout(()=>rip.remove(),500);
+  go(+this.dataset.i);
+}));
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go((cur+1)%4);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go((cur-1+4)%4);
+});
+
+(function particles(){
+  const sc=document.querySelector('.scene');
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.style.left=(8+Math.random()*84)+'%';p.style.top=(15+Math.random()*65)+'%';
+    p.style.animationDelay=(Math.random()*7)+'s';p.style.animationDuration=(4+Math.random()*5)+'s';
+    const s=1.5+Math.random()*2.5;p.style.width=p.style.height=s+'px';
+    if(Math.random()>.6)p.style.background='rgba(162,155,254,.4)';
+    sc.appendChild(p);
+  }
+})();
+</script>
+</body>
+</html>

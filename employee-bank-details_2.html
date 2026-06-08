@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank Details - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<div id="bank-content"></div>
+<div id="bank-modals"></div>
+<script>
+const empName = HRM.getData('view_employee') || 'Sarah Johnson';
+const disbursements = [
+  {month:'Mar 2025',date:'Mar 31',amount:'$7,666.67',type:'Salary',status:'Completed',ref:'SAL-2025-031'},
+  {month:'Feb 2025',date:'Feb 28',amount:'$7,666.67',type:'Salary',status:'Completed',ref:'SAL-2025-028'},
+  {month:'Jan 2025',date:'Jan 31',amount:'$7,666.67',type:'Salary',status:'Completed',ref:'SAL-2025-025'},
+  {month:'Dec 2024',date:'Dec 31',amount:'$7,666.67',type:'Salary + Bonus',status:'Completed',ref:'SAL-2024-036'},
+  {month:'Nov 2024',date:'Nov 30',amount:'$7,666.67',type:'Salary',status:'Completed',ref:'SAL-2024-033'},
+  {month:'Oct 2024',date:'Oct 31',amount:'$7,500.00',type:'Salary',status:'Completed',ref:'SAL-2024-030'},
+  {month:'Sep 2024',date:'Sep 30',amount:'$7,500.00',type:'Salary',status:'Completed',ref:'SAL-2024-027'},
+  {month:'Aug 2024',date:'Aug 31',amount:'$7,500.00',type:'Salary',status:'Completed',ref:'SAL-2024-024'},
+];
+
+document.getElementById('bank-content').innerHTML = `
+  <div class="mb-4 flex items-center gap-2 text-xs text-slate-500">
+    <button onclick="HRM.navigate('employee-profile')" class="hover:text-rose-500 transition-colors"><i class="ri-arrow-left-s-line"></i> Back to Profile</button>
+    <span class="text-slate-300">|</span><span>${empName}</span>
+  </div>
+  ${HRM.pageHeader('Bank Details','Manage salary accounts and disbursements',
+    `<button onclick="HRM.openModal('add-acct-modal')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 hover:shadow-lg hover:shadow-rose-500/25 transition-all">
+      <i class="ri-bank-line"></i> Add Account</button>`)}
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+    <!-- Primary Account -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-hover fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center"><i class="ri-bank-line text-white text-xl"></i></div>
+          <div><p class="text-sm font-700 text-slate-900 dark:text-white">Chase Bank</p><p class="text-xs text-slate-500">**** **** **** 4521</p></div>
+        </div>
+        ${HRM.badge('Primary','active')}
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <div><p class="text-xs text-slate-500 mb-0.5">Account Type</p><p class="font-600 text-slate-900 dark:text-white">Checking</p></div>
+        <div><p class="text-xs text-slate-500 mb-0.5">Routing Number</p><p class="font-600 text-slate-900 dark:text-white">021000021</p></div>
+        <div><p class="text-xs text-slate-500 mb-0.5">Account Holder</p><p class="font-600 text-slate-900 dark:text-white">${empName}</p></div>
+        <div><p class="text-xs text-slate-500 mb-0.5">IFSC/Swift</p><p class="font-600 text-slate-900 dark:text-white">CHASUS33</p></div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex gap-2">
+        <button class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-600 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"><i class="ri-edit-line mr-1"></i>Edit</button>
+        <button class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-600 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"><i class="ri-eye-line mr-1"></i>Verify</button>
+      </div>
+    </div>
+    <!-- Secondary Account -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-hover fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center"><i class="ri-bank-line text-white text-xl"></i></div>
+          <div><p class="text-sm font-700 text-slate-900 dark:text-white">Wells Fargo</p><p class="text-xs text-slate-500">**** **** **** 8837</p></div>
+        </div>
+        ${HRM.badge('Secondary','gray')}
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <div><p class="text-xs text-slate-500 mb-0.5">Account Type</p><p class="font-600 text-slate-900 dark:text-white">Savings</p></div>
+        <div><p class="text-xs text-slate-500 mb-0.5">Routing Number</p><p class="font-600 text-slate-900 dark:text-white">121000248</p></div>
+        <div><p class="text-xs text-slate-500 mb-0.5">Account Holder</p><p class="font-600 text-slate-900 dark:text-white">${empName}</p></div>
+        <div><p class="text-xs text-slate-500 mb-0.5">IFSC/Swift</p><p class="font-600 text-slate-900 dark:text-white">WFBIUS6S</p></div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex gap-2">
+        <button class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-600 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"><i class="ri-edit-line mr-1"></i>Edit</button>
+        <button class="px-3 py-1.5 bg-red-50 dark:bg-red-500/10 rounded-lg text-xs font-600 text-red-500 hover:bg-red-100"><i class="ri-delete-bin-line mr-1"></i>Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tax Documents -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+    <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-4"><i class="ri-government-line mr-2 text-slate-400"></i>Tax Documents</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      ${[{name:'W-4 Form',date:'Updated Jan 2025',icon:'ri-file-text-line'},{name:'W-2 (2024)',date:'Generated Feb 2025',icon:'ri-file-text-line'},{name:'1099-INT',date:'Generated Feb 2025',icon:'ri-file-text-line'}]
+        .map(d=>`<div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div class="w-10 h-10 bg-white dark:bg-slate-700 rounded-lg flex items-center justify-center"><i class="${d.icon} text-slate-500"></i></div>
+          <div class="flex-1"><p class="text-sm font-600 text-slate-900 dark:text-white">${d.name}</p><p class="text-xs text-slate-400">${d.date}</p></div>
+          <button class="text-slate-400 hover:text-rose-500"><i class="ri-download-line"></i></button></div>`).join('')}
+    </div>
+  </div>
+
+  <!-- Disbursement History -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white">Salary Disbursement History</h3>
+      <select class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-600 border-0 text-slate-600 dark:text-slate-300"><option>2025</option><option>2024</option></select>
+    </div>
+    ${HRM.tableHTML(['Month','Date','Amount','Type','Reference','Status'],
+      disbursements.map(d=>`<td class="px-4 py-3 text-xs font-600 text-slate-900 dark:text-white">${d.month}</td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${d.date}</td>
+        <td class="px-4 py-3 text-xs font-700 text-emerald-600">${d.amount}</td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${d.type}</td>
+        <td class="px-4 py-3 text-xs text-slate-400 font-mono">${d.ref}</td>
+        <td class="px-4 py-3">${HRM.badge(d.status,'active')}</td>`))}
+  </div>`;
+
+document.getElementById('bank-modals').innerHTML = HRM.modalTemplate('add-acct-modal','Add Bank Account',`
+  <div class="space-y-4">
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Bank Name</label>
+      <input type="text" placeholder="Enter bank name" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Account Number</label>
+        <input type="text" placeholder="**** **** ****" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Routing Number</label>
+        <input type="text" placeholder="000000000" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+    </div>
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Account Type</label>
+      <select class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white">
+        <option>Checking</option><option>Savings</option></select></div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('add-acct-modal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('add-acct-modal');HRM.toast('Account added!')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-gradient-to-r from-rose-500 to-rose-600 text-white">Add Account</button>
+    </div>
+  </div>`);
+</script>
+</div>
+</body></html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflow Templates - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const templates=[
+  {name:'Leave Approval',cat:'HR',steps:4,usage:342,status:'Active',icon:'ri-leaf-line',desc:'Multi-level leave request approval'},
+  {name:'Expense Claim',cat:'Finance',steps:6,usage:256,status:'Active',icon:'ri-receipt-line',desc:'Employee expense reimbursement'},
+  {name:'Purchase Request',cat:'Finance',steps:5,usage:128,status:'Active',icon:'ri-shopping-cart-line',desc:'Department purchase approvals'},
+  {name:'Onboarding',cat:'HR',steps:8,usage:67,status:'Active',icon:'ri-user-follow-line',desc:'New employee onboarding flow'},
+  {name:'Offboarding',cat:'HR',steps:6,usage:34,status:'Active',icon:'ri-user-unfollow-line',desc:'Employee exit process'},
+  {name:'Salary Change',cat:'HR',steps:4,usage:89,status:'Active',icon:'ri-money-dollar-circle-line',desc:'Salary revision approval'},
+  {name:'Travel Request',cat:'Finance',steps:5,usage:156,status:'Active',icon:'ri-flight-takeoff-line',desc:'Business travel authorization'},
+  {name:'Asset Request',cat:'IT',steps:3,usage:203,status:'Active',icon:'ri-computer-line',desc:'IT asset provisioning'},
+  {name:'Training Approval',cat:'HR',steps:3,usage:45,status:'Draft',icon:'ri-book-open-line',desc:'Training request workflow'},
+  {name:'Performance Review',cat:'HR',steps:7,usage:0,status:'Draft',icon:'ri-trophy-line',desc:'Annual review cycle'},
+];
+const catColors={HR:'rose',Finance:'blue',IT:'purple'};
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Workflow Templates','Pre-built workflow templates for quick setup',`
+    <select class="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-300" onchange="filterCat(this.value)"><option value="">All Categories</option><option value="HR">HR</option><option value="Finance">Finance</option><option value="IT">IT</option></select>
+    <button onclick="HRM.openModal('create-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-add-line"></i>Create Template</button>
+  `)}
+  <div id="templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    ${templates.map(t=>`
+      <div class="template-card card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5" data-cat="${t.cat}">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-11 h-11 bg-${catColors[t.cat]}-50 dark:bg-${catColors[t.cat]}-500/10 rounded-xl flex items-center justify-center"><i class="${t.icon} text-xl text-${catColors[t.cat]}-500"></i></div>
+          <div class="flex items-center gap-2">${HRM.badge(t.cat,'info')}${HRM.badge(t.status,t.status==='Active'?'active':'pending')}</div>
+        </div>
+        <h3 class="font-700 text-slate-900 dark:text-white">${t.name}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">${t.desc}</p>
+        <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <span><i class="ri-git-branch-line mr-1"></i>${t.steps} steps</span>
+          <span><i class="ri-bar-chart-line mr-1"></i>${t.usage} uses</span>
+        </div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <button onclick="HRM.navigate('workflow-builder',{template:'${t.name}'})" class="flex-1 py-2 text-xs font-600 text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-500/20">Edit</button>
+          <button onclick="HRM.toast('Cloned ${t.name}','info')" class="flex-1 py-2 text-xs font-600 text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">Clone</button>
+          ${t.status==='Draft'?`<button onclick="HRM.toast('Template activated')" class="py-2 px-3 text-xs font-600 text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 rounded-lg hover:bg-emerald-100">Activate</button>`:''}
+        </div>
+      </div>
+    `).join('')}
+  </div>
+  ${HRM.modalTemplate('create-modal','Create Workflow Template',`
+    <div class="space-y-4">
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Template Name</label><input type="text" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" placeholder="e.g., Performance Review"></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Category</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>HR</option><option>Finance</option><option>IT</option><option>Operations</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Clone From</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>Start from Scratch</option><option>Leave Approval</option><option>Expense Claim</option><option>Onboarding</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Description</label><textarea rows="2" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" placeholder="Template description..."></textarea></div>
+      <div class="flex gap-3">
+        <button onclick="HRM.closeModal('create-modal');HRM.toast('Template created!')" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Create Template</button>
+        <button onclick="HRM.closeModal('create-modal')" class="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600">Cancel</button>
+      </div>
+    </div>
+  `)}
+`;
+});
+function filterCat(c){document.querySelectorAll('.template-card').forEach(el=>{el.style.display=(!c||el.dataset.cat===c)?'':'none';});}
+</script>
+</div></body></html>

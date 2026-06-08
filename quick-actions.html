@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick Actions - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const groups=[
+  {name:'People',color:'rose',items:[
+    {icon:'ri-user-add-line',label:'Add Employee',page:'employee-directory'},
+    {icon:'ri-team-line',label:'My Team',page:'my-team'},
+    {icon:'ri-search-line',label:'Search People',page:'employee-directory'},
+    {icon:'ri-user-settings-line',label:'Self Service',page:'employee-self-service'},
+  ]},
+  {name:'Time & Leave',color:'blue',items:[
+    {icon:'ri-calendar-check-line',label:'Attendance',page:'attendance'},
+    {icon:'ri-leaf-line',label:'Apply Leave',page:'leave-applications'},
+    {icon:'ri-calendar-event-line',label:'Holidays',page:'holiday-calendar'},
+    {icon:'ri-timer-flash-line',label:'Punch Clock',page:'punch-clock'},
+  ]},
+  {name:'Payroll',color:'emerald',items:[
+    {icon:'ri-file-text-line',label:'View Payslip',page:'payslips'},
+    {icon:'ri-refund-2-line',label:'Expenses',page:'expenses'},
+    {icon:'ri-government-line',label:'Tax Declaration',page:'tax-declarations'},
+    {icon:'ri-bank-line',label:'Loans',page:'loan-management'},
+  ]},
+  {name:'Recruit',color:'amber',items:[
+    {icon:'ri-search-eye-line',label:'Job Postings',page:'job-postings'},
+    {icon:'ri-user-add-line',label:'Candidates',page:'candidate-pipeline'},
+    {icon:'ri-mail-send-line',label:'Offers',page:'offer-management'},
+    {icon:'ri-bar-chart-box-line',label:'Hiring Analytics',page:'hiring-analytics'},
+  ]},
+  {name:'Performance',color:'purple',items:[
+    {icon:'ri-target-line',label:'Goals & OKRs',page:'goals'},
+    {icon:'ri-trophy-line',label:'Cycles',page:'performance-cycles'},
+    {icon:'ri-chat-voice-line',label:'360 Feedback',page:'feedback'},
+    {icon:'ri-grid-line',label:'Nine Box',page:'nine-box'},
+  ]},
+  {name:'System',color:'cyan',items:[
+    {icon:'ri-tools-line',label:'Workflow Builder',page:'workflow-builder'},
+    {icon:'ri-download-cloud-line',label:'Import/Export',page:'data-import-export'},
+    {icon:'ri-palette-line',label:'Branding',page:'branding'},
+    {icon:'ri-robot-line',label:'AI Assistant',page:'ai-chatbot'},
+  ]},
+  {name:'Engagement',color:'pink',items:[
+    {icon:'ri-megaphone-line',label:'Announcements',page:'announcements'},
+    {icon:'ri-heart-3-line',label:'Recognition',page:'recognition-wall'},
+    {icon:'ri-survey-line',label:'Surveys',page:'surveys'},
+    {icon:'ri-heart-pulse-line',label:'Pulse Check',page:'survey-pulse'},
+  ]},
+  {name:'Management',color:'indigo',items:[
+    {icon:'ri-kanban-view-2',label:'Projects',page:'projects'},
+    {icon:'ri-computer-line',label:'Assets',page:'assets'},
+    {icon:'ri-book-open-line',label:'Training',page:'training'},
+    {icon:'ri-question-line',label:'Help Center',page:'help-center'},
+  ]},
+];
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Quick Actions','Fast access to frequently used features','')}
+  <!-- Search -->
+  <div class="relative mb-6"><i class="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-xl text-slate-400"></i><input type="text" placeholder="Search actions..." class="w-full pl-12 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50" oninput="filterActions(this.value)"></div>
+  <div class="space-y-6" id="actions-grid">
+    ${groups.map(g=>`
+      <div>
+        <h2 class="text-sm font-700 text-${g.color}-600 dark:text-${g.color}-400 uppercase tracking-wider mb-3 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-${g.color}-500"></span>${g.name}</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          ${g.items.map(item=>`
+            <button onclick="HRM.navigate('${item.page}')" class="action-btn card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-left group" data-label="${item.label}">
+              <div class="w-11 h-11 bg-${g.color}-50 dark:bg-${g.color}-500/10 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                <i class="${item.icon} text-xl text-${g.color}-500"></i>
+              </div>
+              <span class="text-sm font-600 text-slate-700 dark:text-slate-300 group-hover:text-${g.color}-600 transition-colors">${item.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('')}
+  </div>
+`;
+});
+function filterActions(q){
+  const lq=q.toLowerCase();
+  document.querySelectorAll('.action-btn').forEach(btn=>{
+    const match=btn.dataset.label.toLowerCase().includes(lq);
+    btn.style.display=match?'':'none';
+  });
+  document.querySelectorAll('#actions-grid > div').forEach(g=>{
+    const visible=g.querySelectorAll('.action-btn[style=""], .action-btn:not([style])').length;
+    g.style.display=visible?'':'none';
+  });
+}
+</script>
+</div></body></html>

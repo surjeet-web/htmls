@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIRZ MASALA — Full Send</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+        /* ============================================
+           RESET
+           ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============================================
+           CUSTOM PROPERTIES
+           ============================================ */
+        :root {
+            --bg: #0a0a0a;
+            --cream: #f0ebe3;
+            --acid: #b8ff00;
+            --hot: #ff2d55;
+            --cyan: #00f0ff;
+            --purple: #a855f7;
+            --muted: #3a3a3a;
+        }
+
+        /* ============================================
+           BASE
+           ============================================ */
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg);
+            color: var(--cream);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            cursor: none;
+        }
+
+        img { display: block; max-width: 100%; }
+        a { color: inherit; }
+
+        /* ============================================
+           CUSTOM CURSOR
+           ============================================ */
+        .cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border: 1.5px solid var(--acid);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100000;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            transition: width 0.3s ease, height 0.3s ease, border-radius 0.3s ease;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 4px;
+            background: var(--acid);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100001;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor-trail {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 8px;
+            color: var(--acid);
+            opacity: 0;
+            mix-blend-mode: difference;
+        }
+
+        /* ============================================
+           NOISE + SCANLINES + FLICKER
+           ============================================ */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 1px,
+                rgba(0, 0, 0, 0.03) 1px,
+                rgba(0, 0, 0, 0.03) 2px
+            );
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+            animation: flicker 0.15s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 0.035; }
+            50% { opacity: 0.025; }
+        }
+
+        /* ============================================
+           MARQUEE — top
+           ============================================ */
+        .marquee-top {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+            background: var(--acid);
+            color: var(--bg);
+            padding: 0.4rem 0;
+            overflow: hidden;
+            border-bottom: 1px solid var(--bg);
+        }
+
+        .marquee-top-track {
+            display: flex;
+            gap: 3rem;
+            animation: marquee 20s linear infinite;
+            white-space: nowrap;
+        }
+
+        .marquee-top-item {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .marquee-top-item span {
+            color: var(--hot);
+        }
+
+        @keyframes marquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* ============================================
+           MARQUEE — bottom
+           ============================================ */
+        .marquee-bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+            background: var(--hot);
+            color: var(--bg);
+            padding: 0.4rem 0;
+            overflow: hidden;
+            border-top: 1px solid var(--bg);
+        }
+
+        .marquee-bottom-track {
+            display: flex;
+            gap: 3rem;
+            animation: marquee-reverse 15s linear infinite;
+            white-space: nowrap;
+        }
+
+        .marquee-bottom-item {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        @keyframes marquee-reverse {
+            from { transform: translateX(-50%); }
+            to { transform: translateX(0); }
+        }
+
+        /* ============================================
+           SIDE TEXT — vertical
+           ============================================ */
+        .side-text {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1001;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.5rem;
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            color: var(--muted);
+            mix-blend-mode: difference;
+        }
+
+        .side-text--left {
+            left: 1rem;
+        }
+
+        .side-text--right {
+            right: 1rem;
+            text-orientation: mixed;
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        /* ============================================
+           HERO
+           ============================================ */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--muted) 1px, transparent 1px),
+                linear-gradient(90deg, var(--muted) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.08;
+        }
+
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(8rem, 25vw, 20rem);
+            font-weight: 400;
+            color: var(--cream);
+            opacity: 0.04;
+            letter-spacing: -0.02em;
+            line-height: 0.85;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-label {
+            position: absolute;
+            bottom: 8rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 300;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--acid);
+            z-index: 3;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .hero-year {
+            position: absolute;
+            top: 50%;
+            right: 6vw;
+            transform: translateY(-50%);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 10vw, 8rem);
+            color: var(--cream);
+            opacity: 0.03;
+            writing-mode: vertical-rl;
+            z-index: 1;
+        }
+
+        /* Floating elements */
+        .hero-float {
+            position: absolute;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.5rem;
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            color: var(--cyan);
+            opacity: 0.3;
+            z-index: 3;
+        }
+
+        .hero-float--1 { top: 25%; left: 15%; }
+        .hero-float--2 { top: 35%; right: 20%; }
+        .hero-float--3 { bottom: 30%; left: 20%; }
+        .hero-float--4 { bottom: 25%; right: 15%; }
+
+        /* ============================================
+           TOGGLE — chunky
+           ============================================ */
+        .toggle-wrap {
+            position: fixed;
+            top: 2.5rem;
+            right: 2rem;
+            z-index: 10002;
+            cursor: none;
+        }
+
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            user-select: none;
+        }
+
+        .toggle-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--cream);
+            transition: color 0.3s ease;
+        }
+
+        .toggle:hover .toggle-text {
+            color: var(--acid);
+        }
+
+        .toggle-icon {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--cream);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .toggle:hover .toggle-icon {
+            border-color: var(--acid);
+            transform: rotate(90deg);
+        }
+
+        .toggle-icon span {
+            display: block;
+            width: 16px;
+            height: 2px;
+            background: var(--cream);
+            transition: background 0.3s ease, width 0.3s ease;
+        }
+
+        .toggle:hover .toggle-icon span {
+            background: var(--acid);
+        }
+
+        .toggle:hover .toggle-icon span:nth-child(2) {
+            width: 10px;
+        }
+
+        /* ============================================
+           MENU OVERLAY — CHAOS MODE
+           ============================================ */
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: var(--bg);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr;
+            pointer-events: none;
+            clip-path: inset(100% 0 0 0);
+        }
+
+        .menu-overlay.is-open {
+            pointer-events: auto;
+        }
+
+        /* Left panel */
+        .menu-left {
+            grid-column: 1;
+            grid-row: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 6rem 3rem 4rem 4rem;
+            border-right: 1px solid rgba(255,255,255,0.04);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-left::before {
+            content: 'LINKS';
+            position: absolute;
+            top: 4.5rem;
+            left: 4rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.5rem;
+            font-weight: 600;
+            letter-spacing: 0.3em;
+            color: var(--acid);
+            opacity: 0.5;
+        }
+
+        /* Right panel */
+        .menu-right {
+            grid-column: 2;
+            grid-row: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 6rem 4rem 4rem 3rem;
+            position: relative;
+        }
+
+        .menu-right::before {
+            content: 'INFO';
+            position: absolute;
+            top: 4.5rem;
+            right: 4rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.5rem;
+            font-weight: 600;
+            letter-spacing: 0.3em;
+            color: var(--hot);
+            opacity: 0.5;
+        }
+
+        /* ============================================
+           NAV LINKS — BIG ENERGY
+           ============================================ */
+        .menu-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .menu-link-item {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .menu-link {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 8vw, 7rem);
+            color: var(--cream);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 0.2rem 0;
+            position: relative;
+            transition: color 0.3s ease;
+            letter-spacing: 0.02em;
+            cursor: none;
+        }
+
+        .menu-link:hover {
+            color: var(--acid);
+        }
+
+        .menu-link-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 300;
+            color: var(--muted);
+            opacity: 0.4;
+            min-width: 2rem;
+        }
+
+        .menu-link-text {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Underline that slides from left */
+        .menu-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: var(--acid);
+            transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .menu-link:hover::after {
+            width: 100%;
+        }
+
+        /* Tag on hover */
+        .menu-link-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.5rem;
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            color: var(--hot);
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .menu-link:hover .menu-link-tag {
+            opacity: 0.7;
+            transform: translateX(0);
+        }
+
+        /* ============================================
+           RIGHT SIDE INFO
+           ============================================ */
+        .info-block {
+            margin-bottom: 2rem;
+        }
+
+        .info-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.5rem;
+            font-weight: 600;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .info-text {
+            font-size: 0.75rem;
+            font-weight: 300;
+            line-height: 2;
+            color: var(--cream);
+            opacity: 0.5;
+        }
+
+        .info-divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--acid), var(--hot), var(--cyan));
+            margin: 1.5rem 0;
+            opacity: 0.5;
+        }
+
+        .info-link {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 400;
+            letter-spacing: 0.15em;
+            color: var(--cream);
+            opacity: 0.3;
+            text-decoration: none;
+            display: block;
+            padding: 0.4rem 0;
+            transition: opacity 0.3s ease, color 0.3s ease, padding-left 0.3s ease;
+            cursor: none;
+        }
+
+        .info-link:hover {
+            opacity: 1;
+            color: var(--acid);
+            padding-left: 0.5rem;
+        }
+
+        .info-link::before {
+            content: '→ ';
+            color: var(--hot);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .info-link:hover::before {
+            opacity: 1;
+        }
+
+        /* ============================================
+           BOTTOM STATUS
+           ============================================ */
+        .menu-status {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 1.2rem 4rem;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.5rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            color: var(--muted);
+            z-index: 5;
+        }
+
+        .menu-status span:first-child {
+            color: var(--acid);
+            opacity: 0.6;
+        }
+
+        .menu-status .blink {
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ============================================
+           CLOSE BUTTON — floating
+           ============================================ */
+        .menu-close {
+            position: absolute;
+            top: 4.5rem;
+            right: 12rem;
+            z-index: 10;
+            cursor: none;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            user-select: none;
+        }
+
+        .menu-close-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--muted);
+            transition: color 0.3s ease;
+        }
+
+        .menu-close:hover .menu-close-text {
+            color: var(--hot);
+        }
+
+        .menu-close-x {
+            width: 30px;
+            height: 30px;
+            border: 1.5px solid var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: var(--cream);
+            transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .menu-close:hover .menu-close-x {
+            border-color: var(--hot);
+            transform: rotate(90deg);
+        }
+
+        /* ============================================
+           DECORATIVE — corner brackets
+           ============================================ */
+        .corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            z-index: 6;
+        }
+
+        .corner::before,
+        .corner::after {
+            content: '';
+            position: absolute;
+            background: var(--acid);
+            opacity: 0.15;
+        }
+
+        .corner--tl { top: 4rem; left: 2rem; }
+        .corner--tl::before { top: 0; left: 0; width: 100%; height: 1px; }
+        .corner--tl::after  { top: 0; left: 0; width: 1px; height: 100%; }
+
+        .corner--tr { top: 4rem; right: 2rem; }
+        .corner--tr::before { top: 0; right: 0; width: 100%; height: 1px; }
+        .corner--tr::after  { top: 0; right: 0; width: 1px; height: 100%; }
+
+        .corner--bl { bottom: 3rem; left: 2rem; }
+        .corner--bl::before { bottom: 0; left: 0; width: 100%; height: 1px; }
+        .corner--bl::after  { bottom: 0; left: 0; width: 1px; height: 100%; }
+
+        .corner--br { bottom: 3rem; right: 2rem; }
+        .corner--br::before { bottom: 0; right: 0; width: 100%; height: 1px; }
+        .corner--br::after  { bottom: 0; right: 0; width: 1px; height: 100%; }
+
+        /* ============================================
+           GLITCH BARS
+           ============================================ */
+        .glitch-bar {
+            position: fixed;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            z-index: 99997;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .glitch-bar--1 { background: var(--acid); }
+        .glitch-bar--2 { background: var(--hot); }
+        .glitch-bar--3 { background: var(--cyan); }
+
+        /* ============================================
+           BIG NUMBER — decorative
+           ============================================ */
+        .deco-number {
+            position: absolute;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(10rem, 20vw, 18rem);
+            color: var(--cream);
+            opacity: 0.02;
+            z-index: 1;
+            line-height: 1;
+        }
+
+        .deco-number--1 { top: 10%; left: -5%; }
+        .deco-number--2 { bottom: 5%; right: -3%; }
+
+        /* ============================================
+           WAVEFORM — decorative
+           ============================================ */
+        .waveform {
+            position: absolute;
+            bottom: 6rem;
+            left: 4rem;
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            opacity: 0.15;
+        }
+
+        .waveform-bar {
+            width: 2px;
+            background: var(--acid);
+            animation: wave 1.2s ease-in-out infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { height: 4px; }
+            50% { height: 20px; }
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 900px) {
+            .menu-overlay {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr auto;
+            }
+
+            .menu-left {
+                border-right: none;
+                border-bottom: 1px solid rgba(255,255,255,0.04);
+                padding: 5rem 2rem 2rem;
+            }
+
+            .menu-left::before {
+                left: 2rem;
+            }
+
+            .menu-right {
+                padding: 2rem;
+            }
+
+            .menu-right::before {
+                right: 2rem;
+            }
+
+            .menu-close {
+                right: 2rem;
+                top: 4rem;
+            }
+
+            .menu-link {
+                font-size: clamp(2.5rem, 10vw, 4rem);
+            }
+
+            .side-text {
+                display: none;
+            }
+
+            .menu-status {
+                padding: 1rem 2rem;
+            }
+
+            .corner {
+                display: none;
+            }
+
+            .deco-number {
+                display: none;
+            }
+
+            .waveform {
+                display: none;
+            }
+
+            .hero-float {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-dot"></div>
+
+    <!-- Glitch Bars -->
+    <div class="glitch-bar glitch-bar--1"></div>
+    <div class="glitch-bar glitch-bar--2"></div>
+    <div class="glitch-bar glitch-bar--3"></div>
+
+    <!-- Marquee Top -->
+    <div class="marquee-top">
+        <div class="marquee-top-track">
+            <span class="marquee-top-item">DESIGN <span>●</span> DEVELOPMENT <span>●</span> DIRECTION <span>●</span> DIGITAL <span>●</span></span>
+            <span class="marquee-top-item">DESIGN <span>●</span> DEVELOPMENT <span>●</span> DIRECTION <span>●</span> DIGITAL <span>●</span></span>
+            <span class="marquee-top-item">DESIGN <span>●</span> DEVELOPMENT <span>●</span> DIRECTION <span>●</span> DIGITAL <span>●</span></span>
+            <span class="marquee-top-item">DESIGN <span>●</span> DEVELOPMENT <span>●</span> DIRECTION <span>●</span> DIGITAL <span>●</span></span>
+        </div>
+    </div>
+
+    <!-- Marquee Bottom -->
+    <div class="marquee-bottom">
+        <div class="marquee-bottom-track">
+            <span class="marquee-bottom-item">★ NOW ACCEPTING PROJECTS ★ BASED IN BERLIN ★ REMOTE OK ★ LET'S GO ★</span>
+            <span class="marquee-bottom-item">★ NOW ACCEPTING PROJECTS ★ BASED IN BERLIN ★ REMOTE OK ★ LET'S GO ★</span>
+            <span class="marquee-bottom-item">★ NOW ACCEPTING PROJECTS ★ BASED IN BERLIN ★ REMOTE OK ★ LET'S GO ★</span>
+            <span class="marquee-bottom-item">★ NOW ACCEPTING PROJECTS ★ BASED IN BERLIN ★ REMOTE OK ★ LET'S GO ★</span>
+        </div>
+    </div>
+
+    <!-- Side Text -->
+    <div class="side-text side-text--left">SYS.MENU.v3.2.1 — ACTIVE</div>
+    <div class="side-text side-text--right">LAT 52.5200° — LON 13.4050°</div>
+
+    <!-- ==========================================
+         HERO
+         ========================================== -->
+    <section class="hero">
+        <div class="hero-bg-grid"></div>
+        <div class="deco-number deco-number--1">01</div>
+        <div class="deco-number deco-number--2">06</div>
+        <h1 class="hero-title">BRUT</h1>
+        <div class="hero-year">2025</div>
+        <div class="hero-float hero-float--1">[SCROLL]</div>
+        <div class="hero-float hero-float--2">X: 487px</div>
+        <div class="hero-float hero-float--3">Y: 234px</div>
+        <div class="hero-float hero-float--4">v3.2.1</div>
+        <div class="hero-label">↓ CLICK MENU TO ENTER ↓</div>
+    </section>
+
+    <!-- ==========================================
+         TOGGLE
+         ========================================== -->
+    <div class="toggle-wrap">
+        <div class="toggle">
+            <span class="toggle-text">Menu</span>
+            <div class="toggle-icon">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MENU OVERLAY
+         ========================================== -->
+    <div class="menu-overlay">
+
+        <!-- Corners -->
+        <div class="corner corner--tl"></div>
+        <div class="corner corner--tr"></div>
+        <div class="corner corner--bl"></div>
+        <div class="corner corner--br"></div>
+
+        <!-- Close -->
+        <div class="menu-close">
+            <span class="menu-close-text">ESC</span>
+            <div class="menu-close-x">×</div>
+        </div>
+
+        <!-- LEFT: Links -->
+        <div class="menu-left">
+            <ul class="menu-links">
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-num">01</span>
+                        <span class="menu-link-text">HOME</span>
+                        <span class="menu-link-tag">[START]</span>
+                    </a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-num">02</span>
+                        <span class="menu-link-text">WORK</span>
+                        <span class="menu-link-tag">[14 PROJECTS]</span>
+                    </a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-num">03</span>
+                        <span class="menu-link-text">STUDIO</span>
+                        <span class="menu-link-tag">[WHO WE ARE]</span>
+                    </a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-num">04</span>
+                        <span class="menu-link-text">PROCESS</span>
+                        <span class="menu-link-tag">[HOW WE WORK]</span>
+                    </a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-num">05</span>
+                        <span class="menu-link-text">JOURNAL</span>
+                        <span class="menu-link-tag">[07 ENTRIES]</span>
+                    </a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-num">06</span>
+                        <span class="menu-link-text">CONTACT</span>
+                        <span class="menu-link-tag">[SAY HELLO]</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Waveform decoration -->
+            <div class="waveform">
+                <div class="waveform-bar" style="animation-delay: 0s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.1s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.2s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.3s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.4s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.5s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.6s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.7s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.8s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.9s;"></div>
+                <div class="waveform-bar" style="animation-delay: 1.0s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.1s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.3s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.5s;"></div>
+                <div class="waveform-bar" style="animation-delay: 0.7s;"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Info -->
+        <div class="menu-right">
+            <div class="info-block">
+                <p class="info-label">Status</p>
+                <p class="info-text">
+                    Accepting new projects<br>
+                    for Q3–Q4 2025.<br>
+                    Let's build something<br>
+                    that matters.
+                </p>
+            </div>
+
+            <div class="info-divider"></div>
+
+            <div class="info-block">
+                <p class="info-label">Location</p>
+                <p class="info-text">
+                    Berlin, Germany<br>
+                    Remote / Hybrid / On-site
+                </p>
+            </div>
+
+            <div class="info-divider"></div>
+
+            <div class="info-block">
+                <p class="info-label">Connect</p>
+                <a class="info-link" href="#">INSTAGRAM</a>
+                <a class="info-link" href="#">TWITTER / X</a>
+                <a class="info-link" href="#">DRIBBBLE</a>
+                <a class="info-link" href="#">GITHUB</a>
+                <a class="info-link" href="#">EMAIL</a>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="menu-status">
+            <span>SYS.MENU.ACTIVE <span class="blink">●</span></span>
+            <span>PAGE 01/06</span>
+            <span>© 2025 BRUT STUDIO</span>
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT
+         ========================================== -->
+    <script>
+        // ==========================================
+        // DOM
+        // ==========================================
+        const cursor      = document.querySelector('.cursor');
+        const cursorDot   = document.querySelector('.cursor-dot');
+        const toggleWrap  = document.querySelector('.toggle-wrap');
+        const toggle      = document.querySelector('.toggle');
+        const menuOverlay = document.querySelector('.menu-overlay');
+        const menuClose   = document.querySelector('.menu-close');
+        const linkItems   = document.querySelectorAll('.menu-link-item');
+        const links       = document.querySelectorAll('.menu-link');
+        const infoBlocks  = document.querySelectorAll('.info-block');
+        const infoDivider = document.querySelectorAll('.info-divider');
+        const glitchBars  = document.querySelectorAll('.glitch-bar');
+        const heroFloats  = document.querySelectorAll('.hero-float');
+
+        // ==========================================
+        // STATE
+        // ==========================================
+        let isOpen      = false;
+        let isAnimating = false;
+        let mouseX      = 0;
+        let mouseY      = 0;
+
+        // ==========================================
+        // CUSTOM CURSOR
+        // ==========================================
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            gsap.to(cursor, {
+                x: mouseX,
+                y: mouseY,
+                duration: 0.15,
+                ease: 'power2.out'
+            });
+
+            gsap.to(cursorDot, {
+                x: mouseX,
+                y: mouseY,
+                duration: 0.05
+            });
+        });
+
+        // Cursor hover states
+        const hoverElements = document.querySelectorAll('a, .toggle, .menu-close, .toggle-wrap');
+        hoverElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                gsap.to(cursor, { width: 50, height: 50, duration: 0.3, ease: 'power2.out' });
+            });
+            el.addEventListener('mouseleave', () => {
+                gsap.to(cursor, { width: 20, height: 20, duration: 0.3, ease: 'power2.out' });
+            });
+        });
+
+        // ==========================================
+        // HERO FLOAT TRACKING
+        // ==========================================
+        document.addEventListener('mousemove', (e) => {
+            const cx = (e.clientX / window.innerWidth - 0.5) * 2;
+            const cy = (e.clientY / window.innerHeight - 0.5) * 2;
+
+            heroFloats.forEach((el, i) => {
+                const factor = (i + 1) * 8;
+                gsap.to(el, {
+                    x: cx * factor,
+                    y: cy * factor,
+                    duration: 0.8,
+                    ease: 'power2.out'
+                });
+            });
+        });
+
+        // ==========================================
+        // GLITCH FLASH
+        // ==========================================
+        function glitchFlash() {
+            const tl = gsap.timeline();
+
+            glitchBars.forEach((bar, i) => {
+                const yPos = Math.random() * 100;
+                gsap.set(bar, { top: yPos + '%', scaleX: 0, opacity: 0.9 });
+            });
+
+            tl.to(glitchBars[0], { scaleX: 1, duration: 0.04, ease: 'none' })
+              .to(glitchBars[0], { opacity: 0, duration: 0.04 }, '+=0.02')
+              .to(glitchBars[1], { scaleX: 1, duration: 0.03, ease: 'none' }, '-=0.05')
+              .to(glitchBars[1], { opacity: 0, duration: 0.03 }, '+=0.01')
+              .to(glitchBars[2], { scaleX: 1, duration: 0.05, ease: 'none' }, '-=0.04')
+              .to(glitchBars[2], { opacity: 0, duration: 0.04 }, '+=0.02');
+
+            return tl;
+        }
+
+        // ==========================================
+        // INITIAL STATES
+        // ==========================================
+        gsap.set(links,      { y: 150, opacity: 0, skewX: -8 });
+        gsap.set(infoBlocks, { opacity: 0, x: 40 });
+        gsap.set(infoDivider,{ scaleX: 0, transformOrigin: 'left' });
+        gsap.set(menuOverlay,{ clipPath: 'inset(100% 0 0 0)' });
+
+        // ==========================================
+        // OPEN
+        // ==========================================
+        function openMenu() {
+            menuOverlay.classList.add('is-open');
+
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    isAnimating = false;
+                    // Clear inline for CSS hover
+                    linkItems.forEach(el => el.style.cssText = '');
+                    infoBlocks.forEach(el => el.style.cssText = '');
+                    infoDivider.forEach(el => el.style.cssText = '');
+                    glitchBars.forEach(el => el.style.cssText = '');
+                }
+            });
+
+            // Clip-path reveal — slides up from bottom
+            tl.to(menuOverlay, {
+                clipPath: 'inset(0% 0 0 0)',
+                duration: 0.8,
+                ease: 'power4.inOut'
+            });
+
+            // Glitch on transition
+            tl.add(glitchFlash(), 0.1);
+
+            // Links — slide up with skew
+            tl.to(links, {
+                y: 0,
+                opacity: 1,
+                skewX: 0,
+                duration: 0.9,
+                ease: 'power3.out',
+                stagger: 0.06
+            }, 0.3);
+
+            // Info dividers
+            tl.to(infoDivider, {
+                scaleX: 1,
+                duration: 0.5,
+                ease: 'power2.out',
+                stagger: 0.08
+            }, 0.5);
+
+            // Info blocks
+            tl.to(infoBlocks, {
+                opacity: 1,
+                x: 0,
+                duration: 0.6,
+                ease: 'power3.out',
+                stagger: 0.08
+            }, 0.55);
+
+            return tl;
+        }
+
+        // ==========================================
+        // CLOSE
+        // ==========================================
+        function closeMenu() {
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    menuOverlay.classList.remove('is-open');
+                    isAnimating = false;
+                    // Reset everything
+                    linkItems.forEach(el => el.style.cssText = '');
+                    infoBlocks.forEach(el => el.style.cssText = '');
+                    infoDivider.forEach(el => el.style.cssText = '');
+                    glitchBars.forEach(el => el.style.cssText = '');
+                    gsap.set(links,       { y: 150, opacity: 0, skewX: -8 });
+                    gsap.set(infoBlocks,  { opacity: 0, x: 40 });
+                    gsap.set(infoDivider, { scaleX: 0 });
+                    gsap.set(menuOverlay, { clipPath: 'inset(100% 0 0 0)' });
+                }
+            });
+
+            // Content exits
+            tl.to(links, {
+                y: -80,
+                opacity: 0,
+                skewX: 5,
+                duration: 0.4,
+                ease: 'power2.in',
+                stagger: 0.02
+            }, 0);
+
+            tl.to(infoBlocks, {
+                opacity: 0,
+                x: 30,
+                duration: 0.3,
+                ease: 'power2.in',
+                stagger: 0.02
+            }, 0);
+
+            // Glitch
+            tl.add(glitchFlash(), 0.05);
+
+            // Clip-path collapse
+            tl.to(menuOverlay, {
+                clipPath: 'inset(100% 0 0 0)',
+                duration: 0.6,
+                ease: 'power3.inOut'
+            }, 0.1);
+
+            return tl;
+        }
+
+        // ==========================================
+        // HANDLERS
+        // ==========================================
+        toggleWrap.addEventListener('click', () => {
+            if (isAnimating) return;
+            isAnimating = true;
+            isOpen = true;
+            openMenu();
+        });
+
+        menuClose.addEventListener('click', () => {
+            if (isAnimating || !isOpen) return;
+            isAnimating = true;
+            isOpen = false;
+            closeMenu();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOpen && !isAnimating) {
+                isAnimating = true;
+                isOpen = false;
+                closeMenu();
+            }
+        });
+
+        links.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (isAnimating || !isOpen) return;
+                isAnimating = true;
+                isOpen = false;
+                closeMenu();
+            });
+        });
+
+        // ==========================================
+        // HOVER DIM — non-active links
+        // ==========================================
+        linkItems.forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                if (item.style.cssText === '') {
+                    linkItems.forEach(other => {
+                        if (other !== item) {
+                            gsap.to(other, { opacity: 0.08, duration: 0.3, ease: 'power2.out' });
+                        }
+                    });
+                }
+            });
+
+            item.addEventListener('mouseleave', () => {
+                if (item.style.cssText === '') {
+                    linkItems.forEach(other => {
+                        gsap.to(other, { opacity: 1, duration: 0.4, ease: 'power2.out' });
+                    });
+                }
+            });
+        });
+
+        // ==========================================
+        // RANDOM GLITCH — ambient
+        // ==========================================
+        function randomGlitch() {
+            if (!isOpen) {
+                const bar = glitchBars[Math.floor(Math.random() * glitchBars.length)];
+                const yPos = Math.random() * 100;
+                gsap.set(bar, { top: yPos + '%', scaleX: 0, opacity: 0.6 });
+                gsap.to(bar, { scaleX: 1, duration: 0.03, ease: 'none' });
+                gsap.to(bar, { opacity: 0, duration: 0.05, delay: 0.03 });
+            }
+            setTimeout(randomGlitch, 3000 + Math.random() * 8000);
+        }
+        randomGlitch();
+
+        // ==========================================
+        // CURSOR TEXT TRAIL
+        // ==========================================
+        const trailChars = ['●', '◆', '▲', '■', '×', '○', '◇'];
+        let trailIndex = 0;
+
+        document.addEventListener('click', (e) => {
+            const trail = document.createElement('div');
+            trail.className = 'cursor-trail';
+            trail.textContent = trailChars[trailIndex % trailChars.length];
+            trail.style.left = e.clientX + 'px';
+            trail.style.top = e.clientY + 'px';
+            document.body.appendChild(trail);
+
+            gsap.to(trail, {
+                y: -40,
+                opacity: 0.8,
+                duration: 0.15,
+                ease: 'power2.out',
+                onComplete: () => {
+                    gsap.to(trail, {
+                        y: -80,
+                        opacity: 0,
+                        duration: 0.6,
+                        ease: 'power2.in',
+                        onComplete: () => trail.remove()
+                    });
+                }
+            });
+
+            trailIndex++;
+        });
+    </script>
+
+</body>
+</html>

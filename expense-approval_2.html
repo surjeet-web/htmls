@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Approval - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+<style>.progress-bar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden}.dark .progress-bar{background:#334155}.progress-fill{height:100%;border-radius:999px;transition:width .6s ease}</style>
+</head><body><div id="page-content">
+<script>
+const claims = [
+  {id:'EXP-2401',emp:'Sarah Johnson',dept:'Engineering',cat:'Travel',amount:1250,date:'2024-01-15',desc:'Client visit - San Francisco',receipts:3,compliance:'pass'},
+  {id:'EXP-2402',emp:'Michael Chen',dept:'Sales',cat:'Meals',amount:285,date:'2024-01-14',desc:'Team lunch meeting',receipts:1,compliance:'pass'},
+  {id:'EXP-2403',emp:'Emily Davis',dept:'Marketing',cat:'Office Supplies',amount:420,date:'2024-01-14',desc:'Marketing collateral print',receipts:2,compliance:'warn'},
+  {id:'EXP-2404',emp:'James Wilson',dept:'Engineering',cat:'Software',amount:899,date:'2024-01-13',desc:'IDE license renewal',receipts:1,compliance:'pass'},
+  {id:'EXP-2405',emp:'Lisa Anderson',dept:'Sales',cat:'Travel',amount:2100,date:'2024-01-13',desc:'Conference attendance - NYC',receipts:5,compliance:'fail'},
+  {id:'EXP-2406',emp:'Robert Taylor',dept:'HR',cat:'Training',amount:750,date:'2024-01-12',desc:'Leadership workshop',receipts:1,compliance:'pass'},
+  {id:'EXP-2407',emp:'Amanda White',dept:'Finance',cat:'Communication',amount:180,date:'2024-01-12',desc:'Team phone reimbursement',receipts:1,compliance:'warn'},
+  {id:'EXP-2408',emp:'David Brown',dept:'Engineering',cat:'Transport',amount:340,date:'2024-01-11',desc:'Monthly parking pass',receipts:1,compliance:'pass'}
+];
+const complianceMap = {pass:{b:'Compliant',t:'active'},warn:{b:'Review Needed',t:'pending'},fail:{b:'Policy Violation',t:'inactive'}};
+let html = HRM.pageHeader('Expense Approval','Review and process pending expense claims',
+  `<button onclick="bulkApprove()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-check-double-line"></i>Bulk Approve</button>
+  <button onclick="bulkReject()" class="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-close-line"></i>Bulk Reject</button>`);
+html += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">';
+html += HRM.statCard('ri-file-list-3-line','Pending Approval',claims.length,'Requires action','amber');
+html += HRM.statCard('ri-check-line','Approved Today','5','+$2,400','green');
+html += HRM.statCard('ri-close-line','Rejected Today','1','-$180','rose');
+html += HRM.statCard('ri-alarm-warning-line','Policy Violations','3','Needs attention','rose');
+html += '</div>';
+html += `<div class="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-2xl p-4 mb-6 fade-in">
+  <div class="flex items-start gap-3">
+    <div class="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center flex-shrink-0"><i class="ri-alarm-warning-line text-white text-lg"></i></div>
+    <div><h4 class="font-700 text-red-800 dark:text-red-400">3 Policy Violations Detected</h4>
+    <p class="text-sm text-red-600 dark:text-red-400 mt-1">EXP-2405 exceeds travel limit by $600. EXP-2403 missing manager approval. EXP-2407 has partial documentation.</p></div>
+  </div>
+</div>`;
+html += '<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">';
+claims.forEach(c => {
+  const comp = complianceMap[c.compliance];
+  html += `<div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <div class="flex items-start justify-between mb-3">
+      <div class="flex items-center gap-3">${HRM.avatar(c.emp)}<div><p class="font-700 text-slate-900 dark:text-white">${c.emp}</p><p class="text-xs text-slate-500">${c.dept} &middot; ${c.id}</p></div></div>
+      ${HRM.badge(comp.b, comp.t)}
+    </div>
+    <p class="text-sm text-slate-600 dark:text-slate-400 mb-3">${c.desc}</p>
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-4 text-sm">
+        <span class="text-slate-500"><i class="ri-price-tag-3-line mr-1"></i>${c.cat}</span>
+        <span class="text-slate-500"><i class="ri-calendar-line mr-1"></i>${c.date}</span>
+        <span class="text-slate-500"><i class="ri-attachment-line mr-1"></i>${c.receipts}</span>
+      </div>
+      <span class="text-lg font-800 text-slate-900 dark:text-white">$${c.amount.toLocaleString()}</span>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="approveClaim('${c.id}')" class="flex-1 px-3 py-2 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 rounded-xl text-sm font-600 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors"><i class="ri-check-line mr-1"></i>Approve</button>
+      <button onclick="rejectClaim('${c.id}')" class="flex-1 px-3 py-2 bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 rounded-xl text-sm font-600 hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors"><i class="ri-close-line mr-1"></i>Reject</button>
+      <button class="px-3 py-2 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"><i class="ri-eye-line"></i></button>
+    </div>
+  </div>`;
+});
+html += '</div>';
+function approveClaim(id){HRM.toast(`Claim ${id} approved successfully`,'success');}
+function rejectClaim(id){HRM.toast(`Claim ${id} rejected`,'error');}
+function bulkApprove(){HRM.toast('All selected claims approved','success');}
+function bulkReject(){HRM.toast('All selected claims rejected','error');}
+document.getElementById('page-content').innerHTML = html;
+</script>
+</div></body></html>

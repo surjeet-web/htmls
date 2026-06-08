@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Templates - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+const templates=[
+  {name:'Welcome Email',cat:'Onboarding',subject:'Welcome to {{company_name}}!',status:'Active',vars:['employee_name','company_name','start_date','manager_name']},
+  {name:'Leave Approval',cat:'Leave',subject:'Your Leave Request Has Been {{status}}',status:'Active',vars:['employee_name','leave_type','start_date','end_date','status','reason']},
+  {name:'Payslip Notification',cat:'Payroll',subject:'Your Payslip for {{month}} is Ready',status:'Active',vars:['employee_name','month','year','net_salary']},
+  {name:'Interview Invite',cat:'Recruitment',subject:'Interview Invitation: {{job_title}} at {{company_name}}',status:'Active',vars:['candidate_name','job_title','interview_date','interview_time','interviewer','location']},
+  {name:'Offer Letter',cat:'Recruitment',subject:'Offer Letter - {{job_title}}',status:'Active',vars:['candidate_name','job_title','department','start_date','salary','manager_name']},
+  {name:'Birthday Greeting',cat:'Engagement',subject:'Happy Birthday, {{employee_name}}! 🎂',status:'Active',vars:['employee_name','department']},
+  {name:'Performance Review',cat:'Performance',subject:'Performance Review Cycle: {{review_period}}',status:'Draft',vars:['employee_name','manager_name','review_period','review_date']},
+  {name:'Password Reset',cat:'System',subject:'Reset Your HRM Password',status:'Active',vars:['employee_name','reset_link','expiry_hours']},
+  {name:'Expense Rejection',cat:'Finance',subject:'Expense Claim {{claim_id}} Rejected',status:'Active',vars:['employee_name','claim_id','amount','rejection_reason']},
+  {name:'Probation Completion',cat:'Lifecycle',subject:'Congratulations on Completing Probation!',status:'Draft',vars:['employee_name','department','probation_end_date','manager_name']}
+];
+const catColors={Onboarding:'blue',Leave:'emerald',Payroll:'amber',Recruitment:'purple',Engagement:'rose',Performance:'cyan',System:'slate',Finance:'indigo',Lifecycle:'pink'};
+function editTemplate(idx){
+  const t=templates[idx];
+  document.getElementById('editor-panel').classList.remove('hidden');
+  document.getElementById('editor-name').textContent=t.name;
+  document.getElementById('editor-subject').value=t.subject;
+  document.getElementById('editor-body').value=`Dear {{employee_name}},\n\nThis is a sample email body for "${t.name}" template.\n\nYou can use the following variables in your email:\n${t.vars.map(v=>'{{'+v+'}}').join(', ')}\n\nBest regards,\n{{company_name}} HR Team`;
+  document.getElementById('editor-vars').innerHTML=t.vars.map(v=>`<span class="px-2 py-1 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-lg text-xs font-mono cursor-pointer hover:bg-rose-100 dark:hover:bg-rose-500/20" onclick="document.getElementById('editor-body').value+='{{${v}}}';HRM.toast('Variable inserted','info')">{{${v}}}</span>`).join('');
+}
+document.getElementById('app').innerHTML=`
+${HRM.pageHeader('Email Templates','Manage notification and communication templates',`
+<button onclick="HRM.openModal('tpl-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2 transition-colors"><i class="ri-add-line"></i>Create Template</button>`)}
+<div class="flex flex-col lg:flex-row gap-6">
+  <div class="lg:w-80 flex-shrink-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 fade-in max-h-[75vh] overflow-y-auto">
+    <div class="mb-3"><input type="text" placeholder="Search templates..." class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div class="space-y-2">
+      ${templates.map((t,i)=>`<button onclick="editTemplate(${i})" class="w-full text-left p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-sm font-600 text-slate-900 dark:text-white">${t.name}</span>
+          ${HRM.badge(t.status,t.status==='Active'?'active':'pending')}
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${t.subject}</p>
+        <span class="inline-block mt-1 text-[10px] font-600 px-2 py-0.5 rounded bg-${catColors[t.cat]}-50 dark:bg-${catColors[t.cat]}-500/10 text-${catColors[t.cat]}-600 dark:text-${catColors[t.cat]}-400">${t.cat}</span>
+      </button>`).join('')}
+    </div>
+  </div>
+  <div class="flex-1 space-y-4">
+    <div id="editor-panel" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 fade-in">
+      <div class="flex items-center justify-between p-5 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="editor-name" class="font-700 text-slate-900 dark:text-white"></h3>
+        <div class="flex items-center gap-2">
+          <button onclick="HRM.toast('Preview opened','info')" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-xs font-600 text-slate-700 dark:text-slate-300 transition-colors"><i class="ri-eye-line mr-1"></i>Preview</button>
+          <button onclick="HRM.toast('Template saved!','success')" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-600 transition-colors">Save</button>
+        </div>
+      </div>
+      <div class="p-5 space-y-4">
+        <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Subject Line</label>
+        <input id="editor-subject" type="text" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+        <div>
+          <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-2">Variables</label>
+          <div id="editor-vars" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Email Body</label>
+        <textarea id="editor-body" rows="12" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white font-mono leading-relaxed"></textarea></div>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-3">Template Statistics</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        ${HRM.statCard('ri-mail-line','Total Templates','10','8 active','rose')}
+        ${HRM.statCard('ri-send-plane-line','Sent This Month','2,847','+12% vs last month','blue')}
+        ${HRM.statCard('ri-check-double-line','Open Rate','68.4%','+2.1% improvement','emerald')}
+        ${HRM.statCard('ri-reply-line','Reply Rate','12.3%','-0.5% vs last month','amber')}
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-3">Templates by Category</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        ${Object.entries(templates.reduce((a,t)=>{a[t.cat]=(a[t.cat]||0)+1;return a},{})).map(([c,n])=>`
+        <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl text-center">
+          <p class="text-lg font-800 text-slate-900 dark:text-white">${n}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${c}</p>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+</div>
+${HRM.modalTemplate('tpl-modal','Create Template',`
+<div class="space-y-4">
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Template Name</label>
+  <input type="text" placeholder="Template name..." class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Category</label>
+  <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>Onboarding</option><option>Leave</option><option>Payroll</option><option>Recruitment</option><option>Engagement</option><option>Performance</option><option>System</option><option>Finance</option></select></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Subject Line</label>
+  <input type="text" placeholder="Email subject with {{variables}}..." class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Body</label>
+  <textarea rows="6" placeholder="Email body content..." class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></textarea></div>
+  <button onclick="HRM.closeModal('tpl-modal');HRM.toast('Template created!','success')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors">Create Template</button>
+</div>`)}
+`;
+</script>
+</div></body></html>

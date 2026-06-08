@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Fair - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Career Fair','Manage campus and virtual career fairs',`
+  <button onclick="HRM.openModal('register-fair-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors"><i class="ri-add-line mr-1"></i>Register for Fair</button>
+`)}
+
+<!-- Upcoming Fairs -->
+<h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Upcoming Career Fairs</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+  ${[
+    {name:'TechCareer Expo 2025',date:'Jul 20-21, 2025',loc:'Convention Center, SF',type:'In-Person',booth:'A-15',budget:'$5,000',positions:12,reg:48,icon:'ri-building-line',c:'rose'},
+    {name:'Virtual Hiring Summit',date:'Aug 5, 2025',loc:'Online (Zoom)',type:'Virtual',booth:'Virtual',budget:'$2,500',positions:8,reg:120,icon:'ri-video-line',c:'blue'},
+    {name:'University Career Day',date:'Aug 15, 2025',loc:'MIT Campus, Boston',type:'Campus',booth:'Hall B',budget:'$3,000',positions:15,reg:200,icon:'ri-graduation-cap-line',c:'emerald'}
+  ].map(f=>`
+    <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+      <div class="h-24 bg-gradient-to-br from-${f.c}-500 to-${f.c}-600 flex items-center justify-center">
+        <i class="${f.icon} text-4xl text-white/30"></i>
+      </div>
+      <div class="p-4">
+        <div class="flex items-center gap-2 mb-2">${HRM.badge(f.type,f.c==='rose'?'active':f.c==='blue'?'info':'purple')}<span class="text-xs text-slate-500">${f.date}</span></div>
+        <h3 class="text-sm font-700 text-slate-900 dark:text-white">${f.name}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="ri-map-pin-line mr-1"></i>${f.loc}</p>
+        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-3 gap-2 text-center">
+          <div><p class="text-xs text-slate-500">Positions</p><p class="text-sm font-700 text-slate-900 dark:text-white">${f.positions}</p></div>
+          <div><p class="text-xs text-slate-500">Registrations</p><p class="text-sm font-700 text-slate-900 dark:text-white">${f.reg}</p></div>
+          <div><p class="text-xs text-slate-500">Budget</p><p class="text-sm font-700 text-slate-900 dark:text-white">${f.budget}</p></div>
+        </div>
+      </div>
+    </div>`).join('')}
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+  <!-- Past Fairs -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Past Fairs & ROI</h2>
+    ${HRM.tableHTML(['Fair','Date','Apps','Hired','ROI'],[
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Spring Tech Fair</td><td class="px-4 py-3 text-slate-500">Mar 2025</td><td class="px-4 py-3 font-600">85</td><td class="px-4 py-3 font-600 text-emerald-600">12</td><td class="px-4 py-3 font-600 text-emerald-600">340%</td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Campus Drive - IIT</td><td class="px-4 py-3 text-slate-500">Jan 2025</td><td class="px-4 py-3 font-600">120</td><td class="px-4 py-3 font-600 text-emerald-600">18</td><td class="px-4 py-3 font-600 text-emerald-600">520%</td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Virtual Job Fest</td><td class="px-4 py-3 text-slate-500">Nov 2024</td><td class="px-4 py-3 font-600">200</td><td class="px-4 py-3 font-600 text-emerald-600">8</td><td class="px-4 py-3 font-600 text-amber-600">180%</td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Women in Tech</td><td class="px-4 py-3 text-slate-500">Sep 2024</td><td class="px-4 py-3 font-600">65</td><td class="px-4 py-3 font-600 text-emerald-600">10</td><td class="px-4 py-3 font-600 text-emerald-600">290%</td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Startup Meetup</td><td class="px-4 py-3 text-slate-500">Jul 2024</td><td class="px-4 py-3 font-600">40</td><td class="px-4 py-3 font-600 text-emerald-600">5</td><td class="px-4 py-3 font-600 text-amber-600">150%</td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">AI Conference</td><td class="px-4 py-3 text-slate-500">May 2024</td><td class="px-4 py-3 font-600">55</td><td class="px-4 py-3 font-600 text-emerald-600">7</td><td class="px-4 py-3 font-600 text-emerald-600">220%</td>`
+    ])}
+  </div>
+
+  <!-- Task Checklist -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Preparation Checklist</h2>
+    <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">TechCareer Expo 2025 - Jul 20</p>
+    <div class="space-y-2">
+      ${[
+        {t:'Book booth space',done:true},{t:'Prepare marketing collateral',done:true},
+        {t:'Confirm participating team members',done:true},{t:'Set up job descriptions',done:true},
+        {t:'Arrange travel & accommodation',done:false},{t:'Print banners and standees',done:false},
+        {t:'Prepare swag/merchandise',done:false},{t:'Test registration QR codes',done:false},
+        {t:'Brief team on interview process',done:false},{t:'Send confirmation email',done:false}
+      ].map((t,i)=>`
+        <label class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors">
+          <input type="checkbox" ${t.done?'checked':''} class="w-4 h-4 text-rose-500 rounded border-slate-300 focus:ring-rose-500">
+          <span class="text-sm ${t.done?'line-through text-slate-400':'text-slate-700 dark:text-slate-300 font-500'}">${t.t}</span>
+        </label>`).join('')}
+    </div>
+    <div class="mt-4">
+      <div class="flex justify-between text-xs text-slate-500 mb-1"><span>Progress</span><span>40%</span></div>
+      <div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-rose-500 rounded-full" style="width:40%"></div></div>
+    </div>
+  </div>
+</div>
+
+${HRM.modalTemplate('register-fair-modal','Register for Career Fair',`
+  <div class="space-y-4">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Fair Name</label>
+    <input type="text" placeholder="Enter fair name" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Type</label>
+      <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>In-Person</option><option>Virtual</option><option>Campus</option></select></div>
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Date</label>
+      <input type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    </div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Location / Platform</label>
+    <input type="text" placeholder="Venue or online platform" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Budget ($)</label>
+      <input type="number" placeholder="0" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Positions</label>
+      <input type="number" placeholder="0" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    </div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('register-fair-modal')" class="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('register-fair-modal');HRM.toast('Registration submitted')" class="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 rounded-xl text-sm font-600 text-white">Register</button>
+    </div>
+  </div>
+`)}
+`;
+</script>
+</div>
+</body></html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visa & Immigration - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+const visas=[
+  {name:'Priya Sharma',type:'H1B',status:'Active',issue:'Jan 15, 2024',expiry:'Jan 14, 2027',petition:'WAC-2024-001234',country:'India',alert:false},
+  {name:'Carlos Mendez',type:'H1B',status:'Renewal Due',issue:'Jun 01, 2022',expiry:'Jul 15, 2025',petition:'WAC-2022-005678',country:'Mexico',alert:true},
+  {name:'Yuki Tanaka',type:'L1A',status:'Active',issue:'Mar 10, 2023',expiry:'Mar 09, 2026',petition:'LIN-2023-003456',country:'Japan',alert:false},
+  {name:'Aisha Rahman',type:'H1B',status:'Active',issue:'Sep 20, 2023',expiry:'Sep 19, 2026',petition:'WAC-2023-007890',country:'Bangladesh',alert:false},
+  {name:'Elena Volkov',type:'O1',status:'Active',issue:'Feb 01, 2024',expiry:'Jan 31, 2027',petition:'WAC-2024-002345',country:'Russia',alert:false},
+  {name:'Hassan Ali',type:'H1B',status:'Pending',issue:'Oct 15, 2023',expiry:'Oct 14, 2026',petition:'NSC-2023-004567',country:'Pakistan',alert:false},
+  {name:'Sophie Martin',type:'EAD',status:'Active',issue:'Apr 01, 2024',expiry:'Mar 31, 2027',petition:'MSC-2024-006789',country:'France',alert:false},
+  {name:'Raj Patel',type:'H1B',status:'Renewal Due',issue:'Aug 01, 2022',expiry:'Aug 20, 2025',petition:'WAC-2022-001122',country:'India',alert:true},
+  {name:'Lee Wei',type:'L1B',status:'Renewal Due',issue:'Nov 10, 2022',expiry:'Jul 01, 2025',petition:'LIN-2022-003344',country:'China',alert:true},
+  {name:'Maria Santos',type:'B1',status:'Active',issue:'May 15, 2024',expiry:'May 14, 2027',petition:'WAC-2024-005566',country:'Brazil',alert:false},
+  {name:'Tom Baker',type:'H1B',status:'Expired',issue:'Jun 01, 2021',expiry:'Jun 01, 2024',petition:'WAC-2021-007788',country:'UK',alert:false},
+  {name:'Nina Patel',type:'EAD',status:'Active',issue:'Dec 01, 2023',expiry:'Nov 30, 2026',petition:'MSC-2023-009900',country:'India',alert:false}
+];
+const typeColors={H1B:'blue',L1A:'purple',L1B:'purple',O1:'amber',EAD:'emerald',B1:'cyan'};
+const statMap={Active:'active','Renewal Due':'pending',Pending:'info',Expired:'inactive'};
+const docs=['Passport (valid 6+ months)','I-94 Arrival Record','I-797 Approval Notice','H1B/LCA Copy','Marriage Certificate (if applicable)','Birth Certificate','Education Evaluation','Experience Letters','Medical Examination','Tax Returns (last 2 years)'];
+document.getElementById('app').innerHTML=`
+${HRM.pageHeader('Visa & Immigration','Track visa status and compliance',`
+<button onclick="HRM.openModal('visa-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2 transition-colors"><i class="ri-add-line"></i>Add Record</button>`)}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-passport-line','Total Records','12','2 departments','rose')}
+  ${HRM.statCard('ri-checkbox-circle-line','Active','8','Compliant','emerald')}
+  ${HRM.statCard('ri-alarm-warning-line','Renewal Due','4','Within 90 days','amber')}
+  ${HRM.statCard('ri-loader-line','Pending','1','In processing','blue')}
+</div>
+${visas.filter(v=>v.alert).length?`
+<div class="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-2xl p-4 mb-6 fade-in">
+  <div class="flex items-center gap-2 mb-2"><i class="ri-alarm-warning-line text-amber-600 dark:text-amber-400"></i><span class="font-600 text-amber-800 dark:text-amber-300 text-sm">Renewal Alerts</span></div>
+  <p class="text-sm text-amber-700 dark:text-amber-400">${visas.filter(v=>v.alert).map(v=>`${v.name} - ${v.type} expires ${v.expiry}`).join(' · ')}</p>
+</div>`:''}
+${HRM.tableHTML(
+  ['Employee','Visa Type','Status','Issue Date','Expiry','Petition #','Country',''],
+  visas.map(v=>`<td class="px-4 py-3 whitespace-nowrap"><div class="flex items-center gap-2">${HRM.avatar(v.name,'w-7 h-7')}<span class="text-sm font-500 text-slate-900 dark:text-white">${v.name}</span></div></td>
+  <td class="px-4 py-3"><span class="px-2 py-0.5 bg-${typeColors[v.type]}-50 dark:bg-${typeColors[v.type]}-500/10 text-${typeColors[v.type]}-600 dark:text-${typeColors[v.type]}-400 rounded-lg text-xs font-600">${v.type}</span></td>
+  <td class="px-4 py-3">${HRM.badge(v.status,statMap[v.status])}</td>
+  <td class="px-4 py-3 text-sm text-slate-500">${v.issue}</td>
+  <td class="px-4 py-3 text-sm font-600 ${v.alert?'text-amber-600 dark:text-amber-400':'text-slate-900 dark:text-white'}">${v.expiry}</td>
+  <td class="px-4 py-3 text-xs text-slate-400 font-mono">${v.petition}</td>
+  <td class="px-4 py-3 text-sm text-slate-500">${v.country}</td>
+  <td class="px-4 py-3"><button onclick="HRM.toast('Viewing details for ${v.name}','info')" class="text-rose-500 hover:text-rose-600"><i class="ri-eye-line"></i></button></td>`)
+)}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h3 class="font-700 text-slate-900 dark:text-white mb-4"><i class="ri-file-shield-line mr-2 text-rose-500"></i>Document Checklist</h3>
+    <div class="space-y-2">
+      ${docs.map(d=>`<div class="flex items-center gap-3 py-2 px-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <input type="checkbox" class="w-4 h-4 rounded accent-rose-600" onchange="HRM.toast('Updated','success')">
+        <span class="text-sm text-slate-700 dark:text-slate-300">${d}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h3 class="font-700 text-slate-900 dark:text-white mb-4"><i class="ri-pie-chart-line mr-2 text-rose-500"></i>Visa Type Distribution</h3>
+    <div class="space-y-3">
+      ${Object.entries(visas.reduce((a,v)=>{a[v.type]=(a[v.type]||0)+1;return a},{})).map(([t,c])=>`
+      <div class="flex items-center gap-3">
+        <span class="w-10 text-xs font-600 text-slate-500">${t}</span>
+        <div class="flex-1">${HRM.progressBar(c,12,typeColors[t])}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>
+${HRM.modalTemplate('visa-modal','Add Visa Record',`
+<div class="space-y-4">
+  <div class="grid grid-cols-2 gap-3">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Employee</label>
+    <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>Select employee...</option></select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Visa Type</label>
+    <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>H1B</option><option>L1A</option><option>L1B</option><option>O1</option><option>EAD</option><option>B1</option></select></div>
+  </div>
+  <div class="grid grid-cols-2 gap-3">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Issue Date</label>
+    <input type="date" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Expiry Date</label>
+    <input type="date" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  </div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Petition Number</label>
+  <input type="text" placeholder="e.g., WAC-2024-001234" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Country of Citizenship</label>
+  <input type="text" placeholder="Country" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  <button onclick="HRM.closeModal('visa-modal');HRM.toast('Record added!','success')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors">Add Record</button>
+</div>`)}
+`;
+</script>
+</div></body></html>

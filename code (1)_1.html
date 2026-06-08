@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light Work</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0a;
+            --card-bg: rgba(28, 28, 30, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --light-intensity: 0;
+            --glow-opacity: 0;
+            --text-primary: #f5f5f5;
+            --text-secondary: #6b6b6b;
+            --toggle-bg: rgba(40, 40, 42, 0.9);
+            --toggle-knob: #e8e8e8;
+            --toggle-active-bg: rgba(255, 255, 255, 0.25);
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-dark);
+            background-image: 
+                radial-gradient(ellipse at 50% 0%, rgba(60, 60, 65, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 100%, rgba(20, 20, 25, 0.5) 0%, transparent 50%);
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+        }
+
+        /* Subtle noise texture */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.02;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .card {
+            position: relative;
+            width: 340px;
+            height: 460px;
+            background: var(--card-bg);
+            border-radius: 36px;
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 48px 32px 36px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.03),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: box-shadow 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card.active {
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08),
+                0 0 80px rgba(255, 255, 255, 0.03);
+        }
+
+        /* Corner accent */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 24px;
+            height: 24px;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            border-right: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0 8px 0 0;
+            transition: border-color 0.4s ease;
+        }
+
+        .card.active::before {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Icon container */
+        .icon-container {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            margin-bottom: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .icon-badge {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(145deg, #3a3a3c 0%, #2a2a2c 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                0 4px 12px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card.active .icon-badge {
+            background: linear-gradient(145deg, #4a4a4c 0%, #3a3a3c 100%);
+            box-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.3),
+                0 0 30px rgba(255, 255, 255, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .icon-badge svg {
+            width: 28px;
+            height: 28px;
+            fill: none;
+            stroke: #9a9a9a;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.4s ease;
+        }
+
+        .card.active .icon-badge svg {
+            stroke: #d0d0d0;
+        }
+
+        /* Light bar container */
+        .light-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            border-radius: 36px;
+        }
+
+        /* Volumetric light cone */
+        .light-cone {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            height: 300px;
+            background: radial-gradient(
+                ellipse at 50% 0%,
+                rgba(255, 255, 255, calc(0.12 * var(--glow-opacity))) 0%,
+                rgba(255, 255, 255, calc(0.05 * var(--glow-opacity))) 30%,
+                transparent 70%
+            );
+            opacity: var(--glow-opacity);
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+        }
+
+        /* Light bar */
+        .light-bar {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, calc(0.3 * var(--light-intensity))) 20%,
+                rgba(255, 255, 255, calc(0.9 * var(--light-intensity))) 50%,
+                rgba(255, 255, 255, calc(0.3 * var(--light-intensity))) 80%,
+                transparent 100%
+            );
+            border-radius: 2px;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 0 calc(20px * var(--light-intensity)) calc(8px * var(--light-intensity)) rgba(255, 255, 255, calc(0.4 * var(--light-intensity))),
+                0 0 calc(40px * var(--light-intensity)) calc(15px * var(--light-intensity)) rgba(255, 255, 255, calc(0.2 * var(--light-intensity)));
+        }
+
+        .light-bar::before,
+        .light-bar::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            background: rgba(255, 255, 255, calc(0.5 * var(--light-intensity)));
+            border-radius: 50%;
+            box-shadow: 0 0 calc(10px * var(--light-intensity)) rgba(255, 255, 255, calc(0.5 * var(--light-intensity)));
+            transition: all 0.5s ease;
+        }
+
+        .light-bar::before { left: 15%; }
+        .light-bar::after { right: 15%; }
+
+        /* Ambient reflection on card */
+        .ambient-reflection {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 100px;
+            background: radial-gradient(
+                ellipse at 50% 100%,
+                rgba(255, 255, 255, calc(0.04 * var(--glow-opacity))) 0%,
+                transparent 70%
+            );
+            opacity: var(--glow-opacity);
+            transition: opacity 0.5s ease;
+        }
+
+        /* Text section */
+        .text-section {
+            width: 100%;
+            margin-top: auto;
+            z-index: 2;
+        }
+
+        .title {
+            font-size: 26px;
+            font-weight: 500;
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+            margin-bottom: 8px;
+            transition: text-shadow 0.5s ease;
+        }
+
+        .card.active .title {
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+        }
+
+        .subtitle {
+            font-size: 12px;
+            font-weight: 300;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            letter-spacing: 0.03em;
+            max-width: 200px;
+            margin-bottom: 24px;
+            transition: color 0.4s ease;
+        }
+
+        .card.active .subtitle {
+            color: #888888;
+        }
+
+        /* Bottom row */
+        .bottom-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        /* Status text */
+        .status-text {
+            font-size: 11px;
+            font-weight: 400;
+            color: transparent;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+            height: 16px;
+        }
+
+        .status-text.visible {
+            color: var(--text-secondary);
+        }
+
+        /* Toggle switch */
+        .toggle {
+            position: relative;
+            width: 56px;
+            height: 28px;
+            background: var(--toggle-bg);
+            border-radius: 14px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 
+                inset 0 2px 4px rgba(0, 0, 0, 0.3),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+                0 1px 3px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .toggle:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .toggle-knob {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(145deg, #f0f0f0 0%, #d8d8d8 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 2px 6px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .toggle.active .toggle-knob {
+            left: 31px;
+            background: linear-gradient(145deg, #ffffff 0%, #e8e8e8 100%);
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.25),
+                0 0 12px rgba(255, 255, 255, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .toggle.active {
+            background: var(--toggle-active-bg);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Initial animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: fadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        /* Light activation animation on load */
+        @keyframes lightPulse {
+            0% {
+                --light-intensity: 0;
+                --glow-opacity: 0;
+            }
+            50% {
+                --light-intensity: 0.3;
+                --glow-opacity: 0.3;
+            }
+            100% {
+                --light-intensity: 0;
+                --glow-opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card" id="card">
+        <!-- Ambient light effects -->
+        <div class="light-container">
+            <div class="light-cone" id="lightCone"></div>
+            <div class="ambient-reflection" id="ambientReflection"></div>
+        </div>
+
+        <!-- Icon -->
+        <div class="icon-container">
+            <div class="icon-badge">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.5 0 3-.3 4.3-.9"/>
+                    <path d="M17 8c3 1 5 4 5 8"/>
+                    <path d="M12 6c0 0 3 2 3 6s-3 6-3 6"/>
+                    <path d="M12 6c-2.5-2-5-1-6 1s-1 5 2 7"/>
+                    <path d="M12 6c2.5-2 5-1 6 1s1 5-2 7"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Light bar -->
+        <div class="light-bar" id="lightBar"></div>
+
+        <!-- Text section -->
+        <div class="text-section">
+            <h1 class="title">Light Work</h1>
+            <p class="subtitle">Live Life On Easy Mode By Reducing Your Work Load</p>
+            
+            <div class="bottom-row">
+                <span class="status-text" id="statusText">Easy Mode Off</span>
+                <div class="toggle" id="toggle">
+                    <div class="toggle-knob"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const toggle = document.getElementById('toggle');
+        const statusText = document.getElementById('statusText');
+        const lightBar = document.getElementById('lightBar');
+        const lightCone = document.getElementById('lightCone');
+        const ambientReflection = document.getElementById('ambientReflection');
+
+        let isActive = false;
+
+        // Initial ambient animation
+        setTimeout(() => {
+            setLightIntensity(0.3);
+            setTimeout(() => {
+                setLightIntensity(0);
+            }, 800);
+        }, 500);
+
+        function setLightIntensity(value) {
+            document.documentElement.style.setProperty('--light-intensity', value);
+            document.documentElement.style.setProperty('--glow-opacity', value);
+        }
+
+        function toggleState() {
+            isActive = !isActive;
+            
+            toggle.classList.toggle('active', isActive);
+            card.classList.toggle('active', isActive);
+            
+            if (isActive) {
+                statusText.textContent = 'Easy Mode On';
+                statusText.classList.add('visible');
+                setLightIntensity(1);
+            } else {
+                statusText.textContent = 'Easy Mode Off';
+                setLightIntensity(0);
+                setTimeout(() => {
+                    if (!isActive) {
+                        statusText.classList.remove('visible');
+                    }
+                }, 300);
+            }
+        }
+
+        toggle.addEventListener('click', toggleState);
+
+        // Hover effect on toggle
+        toggle.addEventListener('mouseenter', () => {
+            if (!isActive) {
+                setLightIntensity(0.15);
+            }
+        });
+
+        toggle.addEventListener('mouseleave', () => {
+            if (!isActive) {
+                setLightIntensity(0);
+            }
+        });
+    </script>
+</body>
+</html>

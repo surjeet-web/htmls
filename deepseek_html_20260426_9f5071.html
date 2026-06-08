@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASCII Image Reveal</title>
+  <style>
+    /* ---------- Reset & base ---------- */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0e0e0e;
+      color: #fff;
+      font-family: monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    /* ---------- Gallery grid ---------- */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 1rem;
+      width: 100%;
+      max-width: 1400px;
+      height: 90vh;
+    }
+
+    /* ---------- Image wrapper ---------- */
+    .image {
+      position: relative;
+      overflow: hidden;
+      background: #1a1a1a;
+    }
+
+    /* Specific placements for a scattered editorial look */
+    .image:nth-child(1) {
+      grid-column: 1 / 3;
+      grid-row: 1 / 3;
+    }
+    .image:nth-child(2) {
+      grid-column: 3 / 5;
+      grid-row: 1 / 2;
+    }
+    .image:nth-child(3) {
+      grid-column: 5 / 7;
+      grid-row: 1 / 3;
+    }
+    .image:nth-child(4) {
+      grid-column: 7 / 9;
+      grid-row: 1 / 2;
+    }
+    .image:nth-child(5) {
+      grid-column: 1 / 3;
+      grid-row: 3 / 5;
+    }
+    .image:nth-child(6) {
+      grid-column: 3 / 5;
+      grid-row: 2 / 5;
+    }
+    .image:nth-child(7) {
+      grid-column: 5 / 7;
+      grid-row: 3 / 5;
+    }
+    .image:nth-child(8) {
+      grid-column: 7 / 9;
+      grid-row: 2 / 5;
+    }
+
+    /* ---------- Image & canvas ---------- */
+    .image img,
+    .image canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* The real image is hidden while the ASCII canvas is shown */
+    .image img {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    /* When the reveal class is added, hide canvas, show image */
+    .image.reveal canvas {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .image.reveal img {
+      opacity: 1;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 768px) {
+      .gallery {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: auto;
+        height: auto;
+      }
+      .image {
+        grid-column: auto !important;
+        grid-row: auto !important;
+        aspect-ratio: 3/4;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="gallery">
+    <!-- Images from picsum.photos (CDN) -->
+    <div class="image"><img class="ascii-reveal" src="https://picsum.photos/id/1/400/600" alt=""></div>
+    <div class="image"><img class="ascii-reveal" src="https://picsum.photos/id/2/400/600" alt=""></div>
+    <div class="image"><img class="ascii-reveal" src="https://picsum.photos/id/3/400/600" alt=""></div>
+    <div class="image"><img class="ascii-reveal" src="https://picsum.photos/id/4/400/600" alt=""></div>
+    <div class="image"><img class="ascii-reveal" src="https://picsum.photos/id/5/400/600" alt=""></div>
+    <div class="image"><img class="ascii-reveal" src="https://picsum.photos/id/6/400/600" alt=""></div>
+    <div class="image"><img class="ascii-reveal" src="https://picsum.photos/id/7/400/600" alt=""></div>
+    <div class="image"><img class="ascii-reveal" src="https://picsum.photos/id/8/400/600" alt=""></div>
+  </div>
+
+  <script>
+    (function() {
+      /* ========== CONFIGURATION ========== */
+      const CONFIG = {
+        // Character gradient (from light to dark)
+        characters: " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
+        // Index where "dense" (heavy) characters start – everything from here will scramble
+        denseStart: 40,
+        fontSize: 14,          // px
+        columns: 60,           // grid columns (affects ASCII resolution)
+        aspectRatio: 3 / 4,    // width / height of the ASCII grid
+        staggerDelay: 80,      // ms between image start times
+        cellAppearDelay: 15,   // ms delay between each cell appearing
+        scrambleSpeed: 50,     // ms interval for the scramble loop
+        scrambleCount: 8,      // how many scramble ticks before a dark cell locks
+        revealDelay: 400,      // ms after all cells settled before revealing the real image
+        bgColor: '#111111',
+        textColor: '#dddddd',
+      };
+
+      // Extract dense characters for scrambling
+      const denseChars = CONFIG.characters.slice(CONFIG.denseStart);
+
+      /* ========== HELPER: measure character dimensions ========== */
+      function getCharSize() {
+        const tempCanvas = document.createElement('canvas');
+        const ctx = tempCanvas.getContext('2d');
+        ctx.font = `${CONFIG.fontSize}px monospace`;
+        const width = ctx.measureText('.').width;  // monospace width
+        const height = CONFIG.fontSize;
+        return { width, height };
+      }
+      const CHAR = getCharSize();
+      const ROWS = Math.round((CONFIG.columns * CONFIG.aspectRatio) * (CHAR.width / CHAR.height));
+      const TOTAL_CELLS = CONFIG.columns * ROWS;
+
+      /* ========== SHUFFLE UTILITY (Fisher‑Yates) ========== */
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      /* ========== MAIN SETUP ========== */
+      const images = document.querySelectorAll('.ascii-reveal');
+
+      images.forEach((img, index) => {
+        const wrapper = img.parentElement;               // .image div
+        const canvas = document.createElement('canvas');
+        wrapper.appendChild(canvas);
+
+        const stagger = index * CONFIG.staggerDelay;      // offset start of each image
+
+        if (img.complete) {
+          startEffect(img, canvas, wrapper, stagger);
+        } else {
+          img.addEventListener('load', () => startEffect(img, canvas, wrapper, stagger));
+        }
+      });
+
+      /* ========== EFFECT PIPELINE ========== */
+      function startEffect(img, mainCanvas, wrapper, stagger) {
+        const { asciiChars, asciiIndices } = imageToAsciiGrid(img);
+        prepareCanvas(mainCanvas);
+        // Delay the animation start to create staggered reveals across images
+        setTimeout(() => {
+          animateCells(mainCanvas, asciiChars, asciiIndices, wrapper);
+        }, stagger);
+      }
+
+      /* ========== 1. CONVERT IMAGE TO ASCII GRID ========== */
+      function imageToAsciiGrid(img) {
+        // Create an off‑screen canvas at the grid resolution
+        const gridCanvas = document.createElement('canvas');
+        gridCanvas.width = CONFIG.columns;
+        gridCanvas.height = ROWS;
+        const ctx = gridCanvas.getContext('2d');
+
+        // Crop the image to the target aspect ratio (centered)
+        const imgAspect = img.naturalWidth / img.naturalHeight;
+        const targetAspect = CONFIG.columns / ROWS;
+
+        let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+
+        if (imgAspect > targetAspect) {
+          // image is wider – crop sides
+          sw = img.naturalHeight * targetAspect;
+          sx = (img.naturalWidth - sw) / 2;
+        } else {
+          // image is taller – crop top/bottom
+          sh = img.naturalWidth / targetAspect;
+          sy = (img.naturalHeight - sh) / 2;
+        }
+
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, CONFIG.columns, ROWS);
+        const imageData = ctx.getImageData(0, 0, CONFIG.columns, ROWS).data;
+
+        const asciiChars = new Array(TOTAL_CELLS);
+        const asciiIndices = new Array(TOTAL_CELLS);   // 0 = lightest
+
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          const r = imageData[i * 4];
+          const g = imageData[i * 4 + 1];
+          const b = imageData[i * 4 + 2];
+          // Standard luminance
+          const brightness = 0.299 * r + 0.587 * g + 0.114 * b;
+          const charIndex = Math.round((brightness / 255) * (CONFIG.characters.length - 1));
+          asciiChars[i] = CONFIG.characters[charIndex];
+          asciiIndices[i] = charIndex;
+        }
+
+        return { asciiChars, asciiIndices };
+      }
+
+      /* ========== 2. PREPARE THE MAIN CANVAS (retina ready) ========== */
+      function prepareCanvas(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const w = CONFIG.columns * CHAR.width;
+        const h = ROWS * CHAR.height;
+
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = CONFIG.bgColor;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      /* ========== 3. ANIMATE THE CELLS ========== */
+      function animateCells(canvas, asciiChars, asciiIndices, wrapper) {
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+
+        // Reset transform (prepareCanvas already set scale, but we re-apply for safety)
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.font = `${CONFIG.fontSize}px monospace`;
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = CONFIG.textColor;
+
+        let settledCount = 0;
+        // scrambleState: null = not appeared yet, number = remaining scramble ticks
+        const scrambleState = new Array(TOTAL_CELLS).fill(null);
+
+        // Determine if a cell is "dense" (needs scrambling)
+        function isDense(index) {
+          return asciiIndices[index] >= CONFIG.denseStart;
+        }
+
+        // Draw a single cell: clear background then draw character
+        function drawCell(index, char) {
+          const col = index % CONFIG.columns;
+          const row = Math.floor(index / CONFIG.columns);
+          const x = col * CHAR.width;
+          const y = row * CHAR.height;
+
+          // Clear the cell
+          ctx.fillStyle = CONFIG.bgColor;
+          ctx.fillRect(x, y, CHAR.width, CHAR.height);
+          // Draw character
+          ctx.fillStyle = CONFIG.textColor;
+          ctx.fillText(char, x, y);
+        }
+
+        // Shuffle the order in which cells appear
+        const order = shuffle([...Array(TOTAL_CELLS).keys()]);
+
+        // Staggered appearance
+        order.forEach((cellIndex, i) => {
+          setTimeout(() => {
+            if (isDense(cellIndex)) {
+              // Dark cell → draw random dense char & start scrambling
+              const randomDense = denseChars[Math.floor(Math.random() * denseChars.length)];
+              drawCell(cellIndex, randomDense);
+              scrambleState[cellIndex] = CONFIG.scrambleCount;
+            } else {
+              // Light cell → lock immediately
+              drawCell(cellIndex, asciiChars[cellIndex]);
+              scrambleState[cellIndex] = 0;   // settled (0 means done)
+              settledCount++;
+            }
+          }, i * CONFIG.cellAppearDelay);
+        });
+
+        // Scramble loop
+        const interval = setInterval(() => {
+          for (let i = 0; i < TOTAL_CELLS; i++) {
+            const state = scrambleState[i];
+            if (state === null || state === 0) continue; // not appeared or already settled
+
+            if (state > 1) {
+              // Keep flickering
+              const randomDense = denseChars[Math.floor(Math.random() * denseChars.length)];
+              drawCell(i, randomDense);
+              scrambleState[i]--;
+            } else if (state === 1) {
+              // Final tick → lock to correct character
+              drawCell(i, asciiChars[i]);
+              scrambleState[i] = 0;
+              settledCount++;
+            }
+          }
+
+          // All cells settled?
+          if (settledCount === TOTAL_CELLS) {
+            clearInterval(interval);
+            setTimeout(() => {
+              wrapper.classList.add('reveal');
+            }, CONFIG.revealDelay);
+          }
+        }, CONFIG.scrambleSpeed);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payroll Settings - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Payroll Settings','Configure payroll processing preferences','')}
+
+<div id="payroll-settings-tabs" class="mb-6">
+  <div class="flex gap-1 border-b border-slate-200 dark:border-slate-800 mb-6 overflow-x-auto">
+    <button data-tab="settings-general" class="px-4 py-2.5 text-sm font-600 border-b-2 border-rose-500 text-rose-600 dark:text-rose-400 whitespace-nowrap">General</button>
+    <button data-tab="settings-processing" class="px-4 py-2.5 text-sm font-500 border-b-2 border-transparent text-slate-500 whitespace-nowrap">Processing</button>
+    <button data-tab="settings-tax" class="px-4 py-2.5 text-sm font-500 border-b-2 border-transparent text-slate-500 whitespace-nowrap">Tax</button>
+    <button data-tab="settings-bank" class="px-4 py-2.5 text-sm font-500 border-b-2 border-transparent text-slate-500 whitespace-nowrap">Bank</button>
+    <button data-tab="settings-comm" class="px-4 py-2.5 text-sm font-500 border-b-2 border-transparent text-slate-500 whitespace-nowrap">Communication</button>
+  </div>
+
+  <!-- General -->
+  <div id="settings-general" data-tab-content>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-4 fade-in">
+      <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">General Settings</h3>
+      <div class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Company Name</label>
+          <input type="text" value="Acme Corporation" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+          <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Company ID</label>
+          <input type="text" value="ACME-2024-001" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Financial Year Start</label>
+          <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>January</option><option>April</option><option>July</option><option>October</option></select></div>
+          <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Currency</label>
+          <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>USD ($)</option><option>EUR (€)</option><option>GBP (£)</option><option>INR (₹)</option></select></div>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div><p class="text-sm font-600 text-slate-900 dark:text-white">Auto-numbering</p><p class="text-xs text-slate-500 dark:text-slate-400">Auto-generate payslip numbers</p></div>
+          <div class="w-11 h-6 bg-rose-500 rounded-full relative cursor-pointer"><div class="w-5 h-5 bg-white rounded-full absolute right-0.5 top-0.5 shadow"></div></div>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div><p class="text-sm font-600 text-slate-900 dark:text-white">Decimal Places</p><p class="text-xs text-slate-500 dark:text-slate-400">Set decimal precision for amounts</p></div>
+          <select class="px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm"><option>2</option><option>3</option></select>
+        </div>
+      </div>
+      <div class="flex justify-end mt-5"><button onclick="HRM.toast('General settings saved')" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Save Changes</button></div>
+    </div>
+  </div>
+
+  <!-- Processing -->
+  <div id="settings-processing" data-tab-content class="hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-4 fade-in">
+      <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Processing Settings</h3>
+      <div class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Payroll Frequency</label>
+          <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>Monthly</option><option>Bi-weekly</option><option>Weekly</option><option>Semi-monthly</option></select></div>
+          <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Pay Day</label>
+          <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>Last day of month</option><option>1st of month</option><option>15th of month</option></select></div>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div><p class="text-sm font-600 text-slate-900 dark:text-white">Include Overtime</p><p class="text-xs text-slate-500">Calculate OT in payroll run</p></div>
+          <div class="w-11 h-6 bg-rose-500 rounded-full relative cursor-pointer"><div class="w-5 h-5 bg-white rounded-full absolute right-0.5 top-0.5 shadow"></div></div>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div><p class="text-sm font-600 text-slate-900 dark:text-white">Arrear Calculation</p><p class="text-xs text-slate-500">Include arrears in current payroll</p></div>
+          <div class="w-11 h-6 bg-rose-500 rounded-full relative cursor-pointer"><div class="w-5 h-5 bg-white rounded-full absolute right-0.5 top-0.5 shadow"></div></div>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div><p class="text-sm font-600 text-slate-900 dark:text-white">Lop Deduction</p><p class="text-xs text-slate-500">Auto-deduct for loss of pay</p></div>
+          <div class="w-11 h-6 bg-slate-300 dark:bg-slate-600 rounded-full relative cursor-pointer"><div class="w-5 h-5 bg-white rounded-full absolute left-0.5 top-0.5 shadow"></div></div>
+        </div>
+      </div>
+      <div class="flex justify-end mt-5"><button onclick="HRM.toast('Processing settings saved')" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Save Changes</button></div>
+    </div>
+  </div>
+
+  <!-- Tax -->
+  <div id="settings-tax" data-tab-content class="hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-4 fade-in">
+      <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Tax Configuration</h3>
+      <div class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Tax Regime</label>
+          <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>New Regime (Default)</option><option>Old Regime</option><option>Employee Choice</option></select></div>
+          <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">TDS Circle</label>
+          <input type="text" value="WARD-1-BANGALORE" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div><p class="text-sm font-600 text-slate-900 dark:text-white">Professional Tax</p><p class="text-xs text-slate-500">Deduct professional tax</p></div>
+          <div class="w-11 h-6 bg-rose-500 rounded-full relative cursor-pointer"><div class="w-5 h-5 bg-white rounded-full absolute right-0.5 top-0.5 shadow"></div></div>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div><p class="text-sm font-600 text-slate-900 dark:text-white">Allow Tax Exemptions</p><p class="text-xs text-slate-500">Allow 80C, HRA declarations</p></div>
+          <div class="w-11 h-6 bg-rose-500 rounded-full relative cursor-pointer"><div class="w-5 h-5 bg-white rounded-full absolute right-0.5 top-0.5 shadow"></div></div>
+        </div>
+      </div>
+      <div class="flex justify-end mt-5"><button onclick="HRM.toast('Tax settings saved')" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Save Changes</button></div>
+    </div>
+  </div>
+
+  <!-- Bank -->
+  <div id="settings-bank" data-tab-content class="hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-4 fade-in">
+      <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Bank Integration</h3>
+      <div class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Bank Name</label>
+          <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>Chase Bank</option><option>Bank of America</option><option>Wells Fargo</option><option>Citi Bank</option></select></div>
+          <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Account Number</label>
+          <input type="text" value="****4521" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Routing Number</label>
+          <input type="text" value="****7890" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+          <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Payment Method</label>
+          <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>Direct Deposit</option><option>Wire Transfer</option><option>Check</option></select></div>
+        </div>
+        <div class="p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl flex items-center gap-2">
+          <i class="ri-shield-check-line text-emerald-500"></i>
+          <p class="text-sm text-emerald-700 dark:text-emerald-400">Bank connection verified and active</p>
+        </div>
+      </div>
+      <div class="flex justify-end mt-5"><button onclick="HRM.toast('Bank settings saved')" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Save Changes</button></div>
+    </div>
+  </div>
+
+  <!-- Communication -->
+  <div id="settings-comm" data-tab-content class="hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-4 fade-in">
+      <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Email Notifications</h3>
+      <div class="space-y-3">
+        ${[
+          {t:'Payslip Generated',d:'Email payslip to employees',on:true},
+          {t:'Payroll Processing',d:'Notify on payroll run start/complete',on:true},
+          {t:'Tax Documents',d:'Send tax forms annually',on:true},
+          {t:'Reimbursement Status',d:'Update on claim status change',on:true},
+          {t:'Salary Revision',d:'Notify salary changes',on:false}
+        ].map(n=>`
+          <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+            <div><p class="text-sm font-600 text-slate-900 dark:text-white">${n.t}</p><p class="text-xs text-slate-500 dark:text-slate-400">${n.d}</p></div>
+            <div class="w-11 h-6 ${n.on?'bg-rose-500':'bg-slate-300 dark:bg-slate-600'} rounded-full relative cursor-pointer"><div class="w-5 h-5 bg-white rounded-full absolute ${n.on?'right-0.5':'left-0.5'} top-0.5 shadow"></div></div>
+          </div>`).join('')}
+      </div>
+      <div class="flex justify-end mt-5"><button onclick="HRM.toast('Notification settings saved')" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Save Changes</button></div>
+    </div>
+  </div>
+</div>
+
+<script>HRM.initTabs('payroll-settings-tabs');</script>
+`;
+</script>
+</div>
+</body></html>

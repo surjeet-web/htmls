@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRUT — Studio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+        /* ============================================
+           RESET
+           ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============================================
+           CUSTOM PROPERTIES
+           ============================================ */
+        :root {
+            --bg: #e8e4de;
+            --surface: #d4cfc7;
+            --black: #0a0a0a;
+            --white: #f5f2ed;
+            --accent: #00ff6a;
+            --accent-dim: #00cc54;
+            --rust: #8b4513;
+            --muted: #6b6560;
+            --danger: #ff2d2d;
+        }
+
+        /* ============================================
+           BASE
+           ============================================ */
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg);
+            color: var(--black);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            cursor: crosshair;
+        }
+
+        img { display: block; max-width: 100%; }
+        a { color: inherit; }
+
+        /* ============================================
+           SCANLINES
+           ============================================ */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 0, 0, 0.015) 2px,
+                rgba(0, 0, 0, 0.015) 4px
+            );
+        }
+
+        /* ============================================
+           NOISE TEXTURE
+           ============================================ */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+        }
+
+        /* ============================================
+           HERO
+           ============================================ */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: var(--bg);
+        }
+
+        .hero::before {
+            content: '001';
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            color: var(--muted);
+            opacity: 0.4;
+        }
+
+        .hero::after {
+            content: 'SYS.OK';
+            position: absolute;
+            bottom: 2rem;
+            right: 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            color: var(--accent-dim);
+        }
+
+        .hero-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(4rem, 15vw, 12rem);
+            font-weight: 700;
+            color: var(--black);
+            opacity: 0.06;
+            letter-spacing: -0.04em;
+            line-height: 0.9;
+            text-align: center;
+        }
+
+        .hero-cross {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+        }
+
+        .hero-cross::before,
+        .hero-cross::after {
+            content: '';
+            position: absolute;
+            background: var(--muted);
+            opacity: 0.2;
+        }
+
+        .hero-cross::before {
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 1px;
+        }
+
+        .hero-cross::after {
+            left: 50%;
+            top: 0;
+            width: 1px;
+            height: 100%;
+        }
+
+        .hero-cross--tl { top: 4rem; left: 4rem; }
+        .hero-cross--tr { top: 4rem; right: 4rem; }
+        .hero-cross--bl { bottom: 4rem; left: 4rem; }
+        .hero-cross--br { bottom: 4rem; right: 4rem; }
+
+        /* ============================================
+           CORNER MARKS
+           ============================================ */
+        .corner-mark {
+            position: fixed;
+            z-index: 1001;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            color: var(--muted);
+            opacity: 0.5;
+        }
+
+        .corner-mark--tl { top: 2rem; left: 2rem; }
+        .corner-mark--tr { top: 2rem; right: 2rem; }
+        .corner-mark--bl { bottom: 2rem; left: 2rem; }
+        .corner-mark--br { bottom: 2rem; right: 2rem; }
+
+        /* ============================================
+           TOGGLE
+           ============================================ */
+        .toggle {
+            position: fixed;
+            top: 2rem;
+            right: 6rem;
+            z-index: 1002;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            user-select: none;
+        }
+
+        .toggle-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 500;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        .toggle:hover .toggle-label {
+            color: var(--accent-dim);
+        }
+
+        .toggle-box {
+            width: 36px;
+            height: 36px;
+            border: 1.5px solid var(--black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: border-color 0.3s ease;
+        }
+
+        .toggle:hover .toggle-box {
+            border-color: var(--accent-dim);
+        }
+
+        .toggle-dot {
+            width: 4px;
+            height: 4px;
+            background: var(--black);
+            border-radius: 50%;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        .toggle:hover .toggle-dot {
+            background: var(--accent);
+            transform: scale(1.5);
+        }
+
+        /* ============================================
+           FULL MENU OVERLAY
+           ============================================ */
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: var(--black);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transform: translateY(100%);
+            pointer-events: none;
+        }
+
+        .menu-overlay.is-open {
+            pointer-events: auto;
+        }
+
+        /* ============================================
+           GRID LINES — decorative
+           ============================================ */
+        .grid-line {
+            position: absolute;
+            background: var(--white);
+            opacity: 0.04;
+        }
+
+        .grid-line--v1 { top: 0; bottom: 0; left: 20%; width: 1px; }
+        .grid-line--v2 { top: 0; bottom: 0; left: 50%; width: 1px; }
+        .grid-line--v3 { top: 0; bottom: 0; left: 80%; width: 1px; }
+        .grid-line--h1 { left: 0; right: 0; top: 30%; height: 1px; }
+        .grid-line--h2 { left: 0; right: 0; top: 70%; height: 1px; }
+
+        /* ============================================
+           STATUS BAR
+           ============================================ */
+        .status-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.55rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            color: var(--muted);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .status-bar span {
+            opacity: 0.5;
+        }
+
+        .status-bar .blink {
+            color: var(--accent);
+            opacity: 1;
+            animation: blink 1.2s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ============================================
+           MENU CLOSE
+           ============================================ */
+        .menu-close {
+            position: absolute;
+            top: 1.2rem;
+            right: 2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            z-index: 10;
+            user-select: none;
+        }
+
+        .menu-close-label {
+            font-size: 0.55rem;
+            font-weight: 300;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--muted);
+            transition: color 0.3s ease;
+        }
+
+        .menu-close:hover .menu-close-label {
+            color: var(--danger);
+        }
+
+        .menu-close-x {
+            font-size: 1.2rem;
+            font-weight: 300;
+            color: var(--white);
+            opacity: 0.4;
+            transition: opacity 0.3s ease, color 0.3s ease;
+        }
+
+        .menu-close:hover .menu-close-x {
+            opacity: 1;
+            color: var(--danger);
+        }
+
+        /* ============================================
+           MENU BODY
+           ============================================ */
+        .menu-body {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 4vw;
+            padding: 6rem 4rem 4rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ============================================
+           NAV LINKS
+           ============================================ */
+        .menu-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .menu-link-item {
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            position: relative;
+        }
+
+        .menu-link-item:first-child {
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .menu-link {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(3rem, 7vw, 6.5rem);
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+            display: flex;
+            align-items: baseline;
+            padding: 0.6rem 0;
+            position: relative;
+            transition: color 0.3s ease, letter-spacing 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            letter-spacing: -0.02em;
+        }
+
+        .menu-link:hover {
+            color: var(--accent);
+            letter-spacing: 0.04em;
+        }
+
+        .menu-link-index {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            color: var(--muted);
+            margin-right: 2.5rem;
+            opacity: 0.3;
+            min-width: 2rem;
+        }
+
+        .menu-link-text {
+            position: relative;
+        }
+
+        .menu-link-text::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .menu-link:hover .menu-link-text::after {
+            width: 100%;
+        }
+
+        .menu-link-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.5rem;
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            color: var(--accent);
+            opacity: 0;
+            margin-left: 1.5rem;
+            transform: translateX(-10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .menu-link:hover .menu-link-tag {
+            opacity: 0.5;
+            transform: translateX(0);
+        }
+
+        /* ============================================
+           SIDE PANEL
+           ============================================ */
+        .menu-side {
+            width: 260px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding-bottom: 1rem;
+        }
+
+        .menu-side-block {
+            margin-bottom: 2rem;
+        }
+
+        .menu-side-label {
+            font-size: 0.5rem;
+            font-weight: 500;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .menu-side-text {
+            font-size: 0.7rem;
+            font-weight: 300;
+            line-height: 2;
+            color: var(--white);
+            opacity: 0.4;
+        }
+
+        .menu-side-divider {
+            width: 100%;
+            height: 1px;
+            background: var(--white);
+            opacity: 0.06;
+            margin: 1.5rem 0;
+        }
+
+        .menu-side-link {
+            font-size: 0.6rem;
+            font-weight: 400;
+            letter-spacing: 0.15em;
+            color: var(--white);
+            opacity: 0.3;
+            text-decoration: none;
+            display: block;
+            padding: 0.3rem 0;
+            transition: opacity 0.3s ease, color 0.3s ease;
+        }
+
+        .menu-side-link:hover {
+            opacity: 1;
+            color: var(--accent);
+        }
+
+        /* ============================================
+           BOTTOM STATUS
+           ============================================ */
+        .menu-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.5rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            color: var(--muted);
+            opacity: 0.4;
+            z-index: 2;
+        }
+
+        .menu-footer-ascii {
+            color: var(--accent);
+            opacity: 0.6;
+            letter-spacing: 0.3em;
+        }
+
+        /* ============================================
+           GLITCH ACCENT
+           ============================================ */
+        .glitch-bar {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent);
+            opacity: 0;
+            z-index: 3;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 800px) {
+            .menu-body {
+                grid-template-columns: 1fr;
+                padding: 5rem 2rem 4rem;
+                gap: 3rem;
+            }
+
+            .menu-side {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 2rem;
+            }
+
+            .menu-side-block {
+                flex: 1;
+                min-width: 140px;
+            }
+
+            .menu-link {
+                font-size: clamp(2.2rem, 10vw, 3.5rem);
+            }
+
+            .menu-link-index {
+                margin-right: 1.2rem;
+                font-size: 0.5rem;
+            }
+
+            .toggle {
+                right: 5rem;
+            }
+
+            .corner-mark {
+                display: none;
+            }
+
+            .hero-cross {
+                display: none;
+            }
+
+            .menu-footer {
+                padding: 1.2rem 2rem;
+            }
+
+            .status-bar {
+                padding: 1.2rem 1.5rem;
+            }
+
+            .menu-close {
+                right: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==========================================
+         PAGE CONTENT
+         ========================================== -->
+    <section class="hero">
+        <div class="hero-cross hero-cross--tl"></div>
+        <div class="hero-cross hero-cross--tr"></div>
+        <div class="hero-cross hero-cross--bl"></div>
+        <div class="hero-cross hero-cross--br"></div>
+        <h1 class="hero-title">BRUT</h1>
+    </section>
+
+    <!-- ==========================================
+         CORNER MARKS
+         ========================================== -->
+    <span class="corner-mark corner-mark--tl">v.2.4.1</span>
+    <span class="corner-mark corner-mark--tr">2025</span>
+    <span class="corner-mark corner-mark--bl">48.8566°N</span>
+    <span class="corner-mark corner-mark--br">2.3522°E</span>
+
+    <!-- ==========================================
+         TOGGLE
+         ========================================== -->
+    <div class="toggle">
+        <span class="toggle-label">Open</span>
+        <div class="toggle-box">
+            <span class="toggle-dot"></span>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MENU OVERLAY
+         ========================================== -->
+    <div class="menu-overlay">
+
+        <!-- Grid lines -->
+        <div class="grid-line grid-line--v1"></div>
+        <div class="grid-line grid-line--v2"></div>
+        <div class="grid-line grid-line--v3"></div>
+        <div class="grid-line grid-line--h1"></div>
+        <div class="grid-line grid-line--h2"></div>
+
+        <!-- Glitch bars -->
+        <div class="glitch-bar glitch-bar--1"></div>
+        <div class="glitch-bar glitch-bar--2"></div>
+        <div class="glitch-bar glitch-bar--3"></div>
+
+        <!-- Status bar -->
+        <div class="status-bar">
+            <span>SYS.MENU.ACTIVE</span>
+            <span><span class="blink">●</span> REC</span>
+            <span>PAGE_001/006</span>
+        </div>
+
+        <!-- Close -->
+        <div class="menu-close">
+            <span class="menu-close-label">ESC</span>
+            <span class="menu-close-x">×</span>
+        </div>
+
+        <!-- Body -->
+        <div class="menu-body">
+
+            <ul class="menu-links">
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-index">01</span>
+                        <span class="menu-link-text">HOME</span>
+                        <span class="menu-link-tag">[DEFAULT]</span>
+                    </a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-index">02</span>
+                        <span class="menu-link-text">WORK</span>
+                        <span class="menu-link-tag">[12 PROJECTS]</span>
+                    </a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-index">03</span>
+                        <span class="menu-link-text">STUDIO</span>
+                        <span class="menu-link-tag">[ABOUT]</span>
+                    </a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-index">04</span>
+                        <span class="menu-link-text">PROCESS</span>
+                        <span class="menu-link-tag">[METHODOLOGY]</span>
+                    </a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-index">05</span>
+                        <span class="menu-link-text">JOURNAL</span>
+                        <span class="menu-link-tag">[04 ENTRIES]</span>
+                    </a>
+                </li>
+                <li class="menu-link-item">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-index">06</span>
+                        <span class="menu-link-text">CONTACT</span>
+                        <span class="menu-link-tag">[GET IN TOUCH]</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="menu-side">
+                <div class="menu-side-block">
+                    <p class="menu-side-label">Status</p>
+                    <p class="menu-side-text">
+                        Accepting new<br>
+                        projects for<br>
+                        Q3 2025
+                    </p>
+                </div>
+
+                <div class="menu-side-divider"></div>
+
+                <div class="menu-side-block">
+                    <p class="menu-side-label">Location</p>
+                    <p class="menu-side-text">
+                        Berlin, DE<br>
+                        Remote / Hybrid
+                    </p>
+                </div>
+
+                <div class="menu-side-divider"></div>
+
+                <div class="menu-side-block">
+                    <a class="menu-side-link" href="#">→ INSTAGRAM</a>
+                    <a class="menu-side-link" href="#">→ DRIBBBLE</a>
+                    <a class="menu-side-link" href="#">→ GITHUB</a>
+                    <a class="menu-side-link" href="#">→ EMAIL</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="menu-footer">
+            <span>© 2025 BRUT STUDIO</span>
+            <span class="menu-footer-ascii">████████████</span>
+            <span>ALL RIGHTS RESERVED</span>
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT
+         ========================================== -->
+    <script>
+        // ==========================================
+        // DOM
+        // ==========================================
+        const toggle        = document.querySelector('.toggle');
+        const menuOverlay   = document.querySelector('.menu-overlay');
+        const menuClose     = document.querySelector('.menu-close');
+        const linkItems     = document.querySelectorAll('.menu-link-item');
+        const links         = document.querySelectorAll('.menu-link');
+        const sideBlocks    = document.querySelectorAll('.menu-side-block');
+        const sideDivider   = document.querySelectorAll('.menu-side-divider');
+        const glitchBars    = document.querySelectorAll('.glitch-bar');
+        const statusBar     = document.querySelector('.status-bar');
+        const menuFooter    = document.querySelector('.menu-footer');
+        const gridLines     = document.querySelectorAll('.grid-line');
+
+        // ==========================================
+        // STATE
+        // ==========================================
+        let isOpen      = false;
+        let isAnimating = false;
+
+        // ==========================================
+        // INITIAL STATES
+        // ==========================================
+        gsap.set(links,        { y: 120, opacity: 0, skewY: 3 });
+        gsap.set(sideBlocks,   { opacity: 0, x: -20 });
+        gsap.set(sideDivider,  { scaleX: 0, transformOrigin: 'left' });
+        gsap.set(glitchBars,   { opacity: 0, scaleX: 0 });
+        gsap.set(statusBar,    { opacity: 0 });
+        gsap.set(menuFooter,   { opacity: 0 });
+        gsap.set(gridLines,    { opacity: 0 });
+
+        // ==========================================
+        // GLITCH FLASH
+        // ==========================================
+        function glitchFlash() {
+            const bars = glitchBars;
+            const tl = gsap.timeline();
+
+            bars.forEach((bar, i) => {
+                const yPos = 15 + Math.random() * 70;
+                gsap.set(bar, { top: yPos + '%', scaleX: 0, opacity: 0.8 });
+            });
+
+            tl.to(bars[0], { scaleX: 1, duration: 0.05, ease: 'none' })
+              .to(bars[0], { opacity: 0, duration: 0.05 }, '+=0.03')
+              .to(bars[1], { scaleX: 1, duration: 0.04, ease: 'none' }, '-=0.06')
+              .to(bars[1], { opacity: 0, duration: 0.04 }, '+=0.02')
+              .to(bars[2], { scaleX: 1, duration: 0.06, ease: 'none' }, '-=0.05')
+              .to(bars[2], { opacity: 0, duration: 0.05 }, '+=0.02');
+
+            return tl;
+        }
+
+        // ==========================================
+        // OPEN
+        // ==========================================
+        function openMenu() {
+            menuOverlay.classList.add('is-open');
+
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    isAnimating = false;
+                    // Clear inline styles for CSS hover
+                    linkItems.forEach(el => el.style.cssText = '');
+                    sideBlocks.forEach(el => el.style.cssText = '');
+                    sideDivider.forEach(el => el.style.cssText = '');
+                    glitchBars.forEach(el => el.style.cssText = '');
+                }
+            });
+
+            // Slide up reveal
+            tl.to(menuOverlay, {
+                y: '0%',
+                duration: 0.7,
+                ease: 'power4.out'
+            });
+
+            // Glitch flash on transition
+            tl.add(glitchFlash(), 0.15);
+
+            // Grid lines fade in
+            tl.to(gridLines, {
+                opacity: 1,
+                duration: 0.5,
+                stagger: 0.05
+            }, 0.3);
+
+            // Status bar
+            tl.to(statusBar, {
+                opacity: 1,
+                duration: 0.4
+            }, 0.4);
+
+            // Links — staggered with skew correction
+            tl.to(links, {
+                y: 0,
+                opacity: 1,
+                skewY: 0,
+                duration: 0.8,
+                ease: 'power3.out',
+                stagger: 0.07
+            }, 0.35);
+
+            // Side dividers scale in
+            tl.to(sideDivider, {
+                scaleX: 1,
+                duration: 0.6,
+                ease: 'power2.out',
+                stagger: 0.08
+            }, 0.6);
+
+            // Side blocks
+            tl.to(sideBlocks, {
+                opacity: 1,
+                x: 0,
+                duration: 0.6,
+                ease: 'power3.out',
+                stagger: 0.08
+            }, 0.65);
+
+            // Footer
+            tl.to(menuFooter, {
+                opacity: 1,
+                duration: 0.5
+            }, 0.8);
+
+            return tl;
+        }
+
+        // ==========================================
+        // CLOSE
+        // ==========================================
+        function closeMenu() {
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    menuOverlay.classList.remove('is-open');
+                    isAnimating = false;
+                    // Reset all
+                    linkItems.forEach(el => el.style.cssText = '');
+                    sideBlocks.forEach(el => el.style.cssText = '');
+                    sideDivider.forEach(el => el.style.cssText = '');
+                    glitchBars.forEach(el => el.style.cssText = '');
+                    gsap.set(links,        { y: 120, opacity: 0, skewY: 3 });
+                    gsap.set(sideBlocks,   { opacity: 0, x: -20 });
+                    gsap.set(sideDivider,  { scaleX: 0 });
+                    gsap.set(glitchBars,   { opacity: 0, scaleX: 0 });
+                    gsap.set(statusBar,    { opacity: 0 });
+                    gsap.set(menuFooter,   { opacity: 0 });
+                    gsap.set(gridLines,    { opacity: 0 });
+                    gsap.set(menuOverlay,  { y: '100%' });
+                }
+            });
+
+            // Content exits
+            tl.to(links, {
+                y: -60,
+                opacity: 0,
+                skewY: -2,
+                duration: 0.4,
+                ease: 'power2.in',
+                stagger: 0.02
+            }, 0);
+
+            tl.to(sideBlocks, {
+                opacity: 0,
+                x: -15,
+                duration: 0.3,
+                ease: 'power2.in',
+                stagger: 0.02
+            }, 0);
+
+            tl.to(sideDivider, {
+                scaleX: 0,
+                duration: 0.3,
+                ease: 'power2.in'
+            }, 0);
+
+            // Glitch on exit
+            tl.add(glitchFlash(), 0.05);
+
+            // Slide down
+            tl.to(menuOverlay, {
+                y: '100%',
+                duration: 0.55,
+                ease: 'power3.in'
+            }, 0.15);
+
+            return tl;
+        }
+
+        // ==========================================
+        // HANDLERS
+        // ==========================================
+        toggle.addEventListener('click', () => {
+            if (isAnimating) return;
+            isAnimating = true;
+            isOpen = true;
+            openMenu();
+        });
+
+        menuClose.addEventListener('click', () => {
+            if (isAnimating || !isOpen) return;
+            isAnimating = true;
+            isOpen = false;
+            closeMenu();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOpen && !isAnimating) {
+                isAnimating = true;
+                isOpen = false;
+                closeMenu();
+            }
+        });
+
+        links.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (isAnimating || !isOpen) return;
+                isAnimating = true;
+                isOpen = false;
+                closeMenu();
+            });
+        });
+
+        // ==========================================
+        // HOVER — dim non-active links
+        // ==========================================
+        linkItems.forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                if (item.style.cssText === '') {
+                    linkItems.forEach(other => {
+                        if (other !== item) {
+                            gsap.to(other, { opacity: 0.1, duration: 0.3, ease: 'power2.out' });
+                        }
+                    });
+                }
+            });
+
+            item.addEventListener('mouseleave', () => {
+                if (item.style.cssText === '') {
+                    linkItems.forEach(other => {
+                        gsap.to(other, { opacity: 1, duration: 0.4, ease: 'power2.out' });
+                    });
+                }
+            });
+        });
+
+        // ==========================================
+        // CURSOR TRAIL (subtle)
+        // ==========================================
+        let mouseTrails = [];
+        const maxTrails = 3;
+
+        for (let i = 0; i < maxTrails; i++) {
+            const dot = document.createElement('div');
+            dot.style.cssText = `
+                position: fixed;
+                width: ${4 - i}px;
+                height: ${4 - i}px;
+                background: var(--accent);
+                border-radius: 50%;
+                pointer-events: none;
+                z-index: 9997;
+                opacity: ${0.3 - i * 0.08};
+                transition: transform ${0.1 + i * 0.05}s ease;
+                mix-blend-mode: difference;
+            `;
+            document.body.appendChild(dot);
+            mouseTrails.push(dot);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            mouseTrails.forEach((dot, i) => {
+                setTimeout(() => {
+                    dot.style.transform = `translate(${e.clientX - 2}px, ${e.clientY - 2}px)`;
+                }, i * 40);
+            });
+        });
+    </script>
+
+</body>
+</html>

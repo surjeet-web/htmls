@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEROFLIGHT 3D - Comprehensive Single File</title>
+<style>
+:root { --hud-green: #00ff88; --hud-bg: rgba(0,15,5,0.75); --panel-border: 1px solid rgba(0,255,136,0.4); }
+* { box-sizing: border-box; user-select: none; }
+body { margin:0; overflow:hidden; background:#000; font-family:'Courier New',monospace; color:var(--hud-green); }
+canvas { display:block; }
+#ui-layer { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:10; }
+.hud-panel { position:absolute; background:var(--hud-bg); border:var(--panel-border); padding:12px; border-radius:6px; backdrop-filter:blur(4px); box-shadow:0 0 15px rgba(0,255,136,0.15); }
+#pfd { bottom:20px; left:20px; width:240px; }
+#engine { bottom:20px; right:20px; width:220px; }
+#nav { top:20px; left:20px; width:200px; }
+#weather { top:20px; right:20px; width:180px; }
+#controls-hint { top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; background:rgba(0,0,0,0.8); padding:20px; border-radius:10px; pointer-events:auto; transition:opacity 0.5s; }
+.label { font-size:11px; opacity:0.7; text-transform:uppercase; letter-spacing:1px; }
+.value { font-size:16px; font-weight:bold; margin-left:8px; }
+.row { display:flex; justify-content:space-between; margin:4px 0; }
+.bar { height:6px; background:#003311; border-radius:3px; margin-top:4px; overflow:hidden; }
+.bar-fill { height:100%; background:var(--hud-green); width:0%; transition:width 0.2s; }
+#menu { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:100; pointer-events:auto; }
+.menu-box { background:#0a150a; border:2px solid var(--hud-green); padding:30px; border-radius:10px; width:400px; text-align:center; }
+.btn { background:transparent; border:1px solid var(--hud-green); color:var(--hud-green); padding:10px 20px; margin:10px; cursor:pointer; font-family:inherit; font-size:14px; transition:all 0.2s; }
+.btn:hover { background:var(--hud-green); color:#000; }
+select, input[type=range] { background:#001105; color:var(--hud-green); border:1px solid var(--hud-green); padding:5px; margin:5px 0; width:100%; }
+#crosshair { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:20px; height:20px; border:2px solid rgba(0,255,136,0.5); border-radius:50%; pointer-events:none; }
+#crosshair::before, #crosshair::after { content:''; position:absolute; background:rgba(0,255,136,0.5); }
+#crosshair::before { width:2px; height:10px; top:5px; left:9px; }
+#crosshair::after { width:10px; height:2px; top:9px; left:5px; }
+#loading { position:absolute; top:0; left:0; width:100%; height:100%; background:#000; display:flex; align-items:center; justify-content:center; z-index:200; font-size:24px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="loading">INITIALIZING AEROFLIGHT 3D...</div>
+<div id="menu">
+  <div class="menu-box">
+    <h2>AEROFLIGHT 3D</h2>
+    <p>Browser-Based Flight Simulation</p>
+    <div class="row"><span class="label">Aircraft</span><select id="sel-aircraft"><option value="cessna">Cessna 172</option><option value="jet">F-16 Falcon</option></select></div>
+    <div class="row"><span class="label">Weather</span><select id="sel-weather"><option value="clear">Clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="storm">Storm</option></select></div>
+    <div class="row"><span class="label">Time</span><input type="range" id="sel-time" min="0" max="24" step="0.5" value="10"></div>
+    <div class="row"><span class="label">Sensitivity</span><input type="range" id="sel-sens" min="0.1" max="2" step="0.1" value="1"></div>
+    <button class="btn" id="btn-start">START FLIGHT</button>
+    <button class="btn" id="btn-controls">CONTROLS</button>
+  </div>
+</div>
+<div id="controls-hint" style="display:none;">
+  <h3>CONTROLS</h3>
+  <p>W/S or ↑/↓ : Pitch | A/D or ←/→ : Roll | Q/E : Yaw</p>
+  <p>Shift/Ctrl : Throttle | F : Flaps | G : Gear | B : Brakes</p>
+  <p>C : Camera | P : Pause | R : Reset</p>
+  <button class="btn" id="btn-close-hint">CLOSE</button>
+</div>
+<div id="ui-layer">
+  <div id="crosshair"></div>
+  <div id="nav" class="hud-panel">
+    <div class="row"><span class="label">LAT</span><span class="value" id="hud-lat">0.000</span></div>
+    <div class="row"><span class="label">LON</span><span class="value" id="hud-lon">0.000</span></div>
+    <div class="row"><span class="label">GS</span><span class="value" id="hud-gs">0</span> kts</div>
+    <div class="row"><span class="label">TAS</span><span class="value" id="hud-tas">0</span> kts</div>
+    <div class="row"><span class="label">WIND</span><span class="value" id="hud-wind">000/00</span></div>
+  </div>
+  <div id="weather" class="hud-panel">
+    <div class="row"><span class="label">VIS</span><span class="value" id="hud-vis">10</span> km</div>
+    <div class="row"><span class="label">TEMP</span><span class="value" id="hud-temp">15</span> °C</div>
+    <div class="row"><span class="label">PRES</span><span class="value" id="hud-pres">1013</span> hPa</div>
+    <div class="row"><span class="label">TURB</span><span class="value" id="hud-turb">0.0</span></div>
+  </div>
+  <div id="pfd" class="hud-panel">
+    <div class="row"><span class="label">SPD</span><span class="value" id="hud-spd">0</span></div>
+    <div class="row"><span class="label">ALT</span><span class="value" id="hud-alt">0</span></div>
+    <div class="row"><span class="label">HDG</span><span class="value" id="hud-hdg">000</span></div>
+    <div class="row"><span class="label">VSI</span><span class="value" id="hud-vsi">0</span></div>
+    <div class="row"><span class="label">AOA</span><span class="value" id="hud-aoa">0.0</span>°</div>
+    <div class="bar"><div class="bar-fill" id="bar-flaps"></div></div>
+    <div class="row"><span class="label">FLAPS</span><span class="value" id="hud-flaps">0</span>%</div>
+    <div class="row"><span class="label">GEAR</span><span class="value" id="hud-gear">UP</span></div>
+  </div>
+  <div id="engine" class="hud-panel">
+    <div class="row"><span class="label">THR</span><span class="value" id="hud-thr">0</span>%</div>
+    <div class="bar"><div class="bar-fill" id="bar-thr"></div></div>
+    <div class="row"><span class="label">RPM</span><span class="value" id="hud-rpm">0</span></div>
+    <div class="row"><span class="label">EGT</span><span class="value" id="hud-egt">0</span>°C</div>
+    <div class="row"><span class="label">FUEL</span><span class="value" id="hud-fuel">100</span>%</div>
+    <div class="bar"><div class="bar-fill" id="bar-fuel"></div></div>
+    <div class="row"><span class="label">OIL</span><span class="value" id="hud-oil">OK</span></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
+
+// --- UTILITIES ---
+const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+const lerp = (a, b, t) => a + (b - a) * t;
+const deg2rad = d => d * Math.PI / 180;
+const rad2deg = r => r * 180 / Math.PI;
+const rand = (min, max) => Math.random() * (max - min) + min;
+
+// --- INPUT MANAGER ---
+class InputManager {
+  constructor() {
+    this.keys = {};
+    this.mouse = { x:0, y:0, dx:0, dy:0, down:false };
+    this.gamepad = null;
+    this.sensitivity = 1.0;
+    this.setup();
+  }
+  setup() {
+    window.addEventListener('keydown', e => this.keys[e.code] = true);
+    window.addEventListener('keyup', e => this.keys[e.code] = false);
+    window.addEventListener('mousemove', e => {
+      this.mouse.dx = e.movementX;
+      this.mouse.dy = e.movementY;
+      this.mouse.x = e.clientX;
+      this.mouse.y = e.clientY;
+    });
+    window.addEventListener('mousedown', () => this.mouse.down = true);
+    window.addEventListener('mouseup', () => this.mouse.down = false);
+    window.addEventListener('gamepadconnected', e => this.gamepad = e.gamepad);
+    window.addEventListener('resize', () => this.gamepad = null);
+  }
+  update() {
+    if (this.gamepad) {
+      const gp = navigator.getGamepads()[this.gamepad.index];
+      if (gp) this.gamepad = gp;
+    }
+    this.mouse.dx = 0; this.mouse.dy = 0;
+  }
+  getAxis(neg, pos) {
+    let v = 0;
+    if (this.keys[neg]) v -= 1;
+    if (this.keys[pos]) v += 1;
+    return v * this.sensitivity;
+  }
+  getFlightInput() {
+    let pitch = this.getAxis('ArrowUp','ArrowDown') || this.getAxis('KeyW','KeyS');
+    let roll = this.getAxis('ArrowLeft','ArrowRight') || this.getAxis('KeyA','KeyD');
+    let yaw = this.getAxis('KeyQ','KeyE');
+    let thrUp = this.keys['ShiftLeft'] || this.keys['ShiftRight'];
+    let thrDown = this.keys['ControlLeft'] || this.keys['ControlRight'];
+    if (this.gamepad) {
+      pitch += this.gamepad.axes[1] * this.sensitivity;
+      roll += this.gamepad.axes[0] * this.sensitivity;
+      yaw += this.gamepad.axes[2] * this.sensitivity;
+      thrUp = thrUp || this.gamepad.buttons[7].value > 0.5;
+      thrDown = thrDown || this.gamepad.buttons[6].value > 0.5;
+    }
+    return { pitch, roll, yaw, thrUp, thrDown, flaps: this.keys['KeyF'], gear: this.keys['KeyG'], brake: this.keys['KeyB'], cam: this.keys['KeyC'], pause: this.keys['KeyP'], reset: this.keys['KeyR'] };
+  }
+}
+
+// --- AUDIO MANAGER (Web Audio API) ---
+class AudioManager {
+  constructor() {
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = 0.3;
+    this.master.connect(this.ctx.destination);
+    this.engineOsc = this.ctx.createOscillator();
+    this.engineGain = this.ctx.createGain();
+    this.engineOsc.type = 'sawtooth';
+    this.engineOsc.frequency.value = 80;
+    this.engineOsc.connect(this.engineGain);
+    this.engineGain.connect(this.master);
+    this.engineOsc.start();
+    this.windNode = this.ctx.createBufferSource();
+    this.windGain = this.ctx.createGain();
+    this.windGain.gain.value = 0;
+    const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i=0;i<data.length;i++) data[i] = Math.random()*2-1;
+    this.windNode.buffer = buf;
+    this.windNode.loop = true;
+    this.windNode.connect(this.windGain);
+    this.windGain.connect(this.master);
+    this.windNode.start();
+  }
+  update(throttle, speed) {
+    if(this.ctx.state === 'suspended') this.ctx.resume();
+    this.engineOsc.frequency.value = 60 + throttle * 180;
+    this.engineGain.gain.value = 0.05 + throttle * 0.15;
+    this.windGain.gain.value = clamp(speed / 150, 0, 0.2);
+  }
+  playWarning() {
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.frequency.value = 800;
+    osc.type = 'square';
+    gain.gain.value = 0.1;
+    osc.connect(gain); gain.connect(this.master);
+    osc.start(); gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.5);
+    osc.stop(this.ctx.currentTime + 0.5);
+  }
+}
+
+// --- TERRAIN ENGINE ---
+class TerrainEngine {
+  constructor(scene) {
+    this.scene = scene;
+    this.chunkSize = 1000;
+    this.chunks = new Map();
+    this.noise = new SimplexNoise();
+    this.material = new THREE.MeshStandardMaterial({ color: 0x3a5f3a, roughness: 0.8, metalness: 0.1 });
+    this.treeGeo = new THREE.ConeGeometry(2, 8, 5);
+    this.treeMat = new THREE.MeshStandardMaterial({ color: 0x1a331a });
+    this.trees = new THREE.InstancedMesh(this.treeGeo, this.treeMat, 5000);
+    this.trees.castShadow = true;
+    this.scene.add(this.trees);
+    this.treeMatrix = new THREE.Matrix4();
+    this.treeCount = 0;
+  }
+  getHeight(x, z) {
+    let h = 0, amp = 80, freq = 0.002;
+    for(let i=0;i<4;i++) {
+      h += this.noise.noise(x*freq, z*freq) * amp;
+      amp *= 0.5; freq *= 2;
+    }
+    return Math.max(-10, h);
+  }
+  update(playerPos) {
+    const cx = Math.floor(playerPos.x / this.chunkSize);
+    const cz = Math.floor(playerPos.z / this.chunkSize);
+    for(let dx=-2;dx<=2;dx++) {
+      for(let dz=-2;dz<=2;dz++) {
+        const key = `${cx+dx},${cz+dz}`;
+        if(!this.chunks.has(key)) this.generateChunk(cx+dx, cz+dz, key);
+      }
+    }
+    this.chunks.forEach((mesh, key) => {
+      const [kx, kz] = key.split(',').map(Number);
+      if(Math.abs(kx-cx)>3 || Math.abs(kz-cz)>3) {
+        this.scene.remove(mesh);
+        this.chunks.delete(key);
+      }
+    });
+  }
+  generateChunk(cx, cz, key) {
+    const geo = new THREE.PlaneGeometry(this.chunkSize, this.chunkSize, 32, 32);
+    geo.rotateX(-Math.PI/2);
+    const pos = geo.attributes.position;
+    for(let i=0;i<pos.count;i++) {
+      const x = pos.getX(i) + cx*this.chunkSize;
+      const z = pos.getZ(i) + cz*this.chunkSize;
+      pos.setY(i, this.getHeight(x, z));
+    }
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, this.material);
+    mesh.position.set(cx*this.chunkSize, 0, cz*this.chunkSize);
+    mesh.receiveShadow = true;
+    this.scene.add(mesh);
+    this.chunks.set(key, mesh);
+    this.plantTrees(cx, cz);
+  }
+  plantTrees(cx, cz) {
+    for(let i=0;i<200;i++) {
+      if(this.treeCount >= 5000) break;
+      const x = cx*this.chunkSize + rand(-500, 500);
+      const z = cz*this.chunkSize + rand(-500, 500);
+      const y = this.getHeight(x, z);
+      if(y > 5 && y < 60) {
+        this.treeMatrix.makeScale(rand(0.8,1.2), rand(0.8,1.2), rand(0.8,1.2));
+        this.treeMatrix.setPosition(x, y, z);
+        this.trees.setMatrixAt(this.treeCount, this.treeMatrix);
+        this.treeCount++;
+      }
+    }
+    this.trees.instanceMatrix.needsUpdate = true;
+  }
+}
+
+// --- WEATHER & SKY ---
+class WeatherSystem {
+  constructor(scene) {
+    this.scene = scene;
+    this.sun = new THREE.DirectionalLight(0xffffff, 1.5);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.camera.near = 10;
+    this.sun.shadow.camera.far = 5000;
+    this.sun.shadow.camera.left = -1000;
+    this.sun.shadow.camera.right = 1000;
+    this.sun.shadow.camera.top = 1000;
+    this.sun.shadow.camera.bottom = -1000;
+    this.scene.add(this.sun);
+    this.ambient = new THREE.AmbientLight(0x404060, 0.5);
+    this.scene.add(this.ambient);
+    this.skyGeo = new THREE.SphereGeometry(15000, 32, 32);
+    this.skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, color: 0x87CEEB });
+    this.sky = new THREE.Mesh(this.skyGeo, this.skyMat);
+    this.scene.add(this.sky);
+    this.clouds = new THREE.Points(
+      new THREE.BufferGeometry().setFromPoints(Array.from({length:2000}, ()=>new THREE.Vector3(rand(-5000,5000), rand(200,800), rand(-5000,5000)))),
+      new THREE.PointsMaterial({ color: 0xffffff, size: 80, transparent: true, opacity: 0.6 })
+    );
+    this.scene.add(this.clouds);
+    this.rainGeo = new THREE.BufferGeometry().setFromPoints(Array.from({length:5000}, ()=>new THREE.Vector3(rand(-1000,1000), rand(0,2000), rand(-1000,1000))));
+    this.rainMat = new THREE.PointsMaterial({ color: 0xaaaaaa, size: 2, transparent: true, opacity: 0 });
+    this.rain = new THREE.Points(this.rainGeo, this.rainMat);
+    this.scene.add(this.rain);
+    this.time = 10;
+    this.weather = 'clear';
+    this.wind = new THREE.Vector3(5, 0, 2);
+    this.turbulence = 0;
+  }
+  setTime(t) { this.time = t; }
+  setWeather(w) { this.weather = w; }
+  update(dt, playerPos) {
+    const angle = (this.time / 24) * Math.PI * 2 - Math.PI/2;
+    this.sun.position.set(Math.cos(angle)*5000, Math.sin(angle)*5000, 2000);
+    const dayFactor = clamp(Math.sin(angle), 0, 1);
+    this.sun.intensity = dayFactor * 1.5;
+    this.ambient.intensity = 0.2 + dayFactor * 0.4;
+    const skyColor = new THREE.Color().setHSL(0.6, 0.5, 0.1 + dayFactor * 0.5);
+    this.skyMat.color.copy(skyColor);
+    this.scene.fog.color.copy(skyColor);
+    this.clouds.position.x = playerPos.x;
+    this.clouds.position.z = playerPos.z;
+    this.clouds.rotation.y += dt * 0.01;
+    if(this.weather === 'rain' || this.weather === 'storm') {
+      this.rainMat.opacity = this.weather === 'storm' ? 0.6 : 0.3;
+      const pos = this.rainGeo.attributes.position;
+      for(let i=0;i<pos.count;i++) {
+        let y = pos.getY(i) - dt * (this.weather==='storm'?150:80);
+        if(y < 0) y = 2000;
+        pos.setY(i, y);
+        pos.setX(i, pos.getX(i) + this.wind.x * dt);
+        pos.setZ(i, pos.getZ(i) + this.wind.z * dt);
+      }
+      pos.needsUpdate = true;
+      this.rain.position.copy(playerPos);
+    } else {
+      this.rainMat.opacity = 0;
+    }
+    this.turbulence = this.weather === 'storm' ? 0.8 : this.weather === 'rain' ? 0.3 : 0.05;
+  }
+}
+
+// --- FLIGHT DYNAMICS ---
+class FlightDynamics {
+  constructor(config) {
+    this.mass = config.mass;
+    this.wingArea = config.wingArea;
+    this.clAlpha = config.clAlpha;
+    this.cd0 = config.cd0;
+    this.k = config.k;
+    this.maxThrust = config.maxThrust;
+    this.pos = new THREE.Vector3(0, 100, 0);
+    this.vel = new THREE.Vector3(0, 0, 40);
+    this.quat = new THREE.Quaternion();
+    this.angVel = new THREE.Vector3();
+    this.throttle = 0.5;
+    this.flaps = 0;
+    this.gear = false;
+    this.fuel = 100;
+    this.stalled = false;
+    this.groundEffect = 1;
+  }
+  update(dt, input, weather) {
+    if(this.fuel <= 0) this.throttle = Math.max(0, this.throttle - dt);
+    if(input.thrUp) this.throttle = Math.min(1, this.throttle + dt*0.4);
+    if(input.thrDown) this.throttle = Math.max(0, this.throttle - dt*0.4);
+    if(input.flaps) this.flaps = clamp(this.flaps + dt*0.5, 0, 1);
+    else this.flaps = clamp(this.flaps - dt*0.5, 0, 1);
+    if(input.gear) this.gear = !this.gear;
+    const speed = this.vel.length();
+    const forward = new THREE.Vector3(0,0,1).applyQuaternion(this.quat);
+    const up = new THREE.Vector3(0,1,0).applyQuaternion(this.quat);
+    const right = new THREE.Vector3(1,0,0).applyQuaternion(this.quat);
+    const aoa = Math.asin(clamp(this.vel.dot(up)/speed, -1, 1));
+    const cl = this.clAlpha * aoa * (1 + this.flaps*0.5);
+    const cd = this.cd0 + this.k*cl*cl + (this.gear?0.05:0) + this.flaps*0.03;
+    const q = 0.5 * 1.225 * speed*speed;
+    const lift = q * this.wingArea * cl;
+    const drag = q * this.wingArea * cd;
+    const thrust = this.throttle * this.maxThrust * (this.fuel>0?1:0);
+    this.stalled = Math.abs(aoa) > 0.25;
+    const altitude = this.pos.y;
+    this.groundEffect = altitude < 20 ? 1 + (20-altitude)/20 * 0.3 : 1;
+    const force = new THREE.Vector3();
+    force.addScaledVector(forward, thrust - drag);
+    force.addScaledVector(up, lift * this.groundEffect);
+    force.y -= this.mass * 9.81;
+    const turb = weather.turbulence * 5;
+    force.x += (Math.random()-0.5)*turb;
+    force.y += (Math.random()-0.5)*turb;
+    force.z += (Math.random()-0.5)*turb;
+    const acc = force.divideScalar(this.mass);
+    this.vel.addScaledVector(acc, dt);
+    this.pos.addScaledVector(this.vel, dt);
+    if(this.pos.y < 2) { this.pos.y = 2; this.vel.y = Math.max(0, this.vel.y); this.vel.multiplyScalar(0.98); }
+    const pitchRate = input.pitch * 1.5;
+    const rollRate = input.roll * 2.0;
+    const yawRate = input.yaw * 0.8 + input.roll * 0.3;
+    const dq = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitchRate*dt, yawRate*dt, -rollRate*dt, 'YXZ'));
+    this.quat.multiply(dq).normalize();
+    this.fuel -= this.throttle * dt * 0.05;
+    return { speed, aoa: rad2deg(aoa), altitude, stalled: this.stalled, throttle: this.throttle, flaps: this.flaps, gear: this.gear, fuel: this.fuel };
+  }
+}
+
+// --- MAIN SIMULATOR ---
+class Simulator {
+  constructor() {
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.5, 50000);
+    this.renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    document.body.appendChild(this.renderer.domElement);
+    this.scene.fog = new THREE.Fog(0x87CEEB, 500, 8000);
+    this.input = new InputManager();
+    this.audio = new AudioManager();
+    this.terrain = new TerrainEngine(this.scene);
+    this.weather = new WeatherSystem(this.scene);
+    this.fdm = new FlightDynamics({ mass:1200, wingArea:16, clAlpha:5.5, cd0:0.03, k:0.04, maxThrust:8000 });
+    this.aircraftMesh = this.createAircraft();
+    this.scene.add(this.aircraftMesh);
+    this.camMode = 0;
+    this.camModes = ['chase','cockpit','orbit','tower'];
+    this.clock = new THREE.Clock();
+    this.running = false;
+    this.paused = false;
+    this.setupUI();
+    window.addEventListener('resize', ()=>this.onResize());
+    document.getElementById('loading').style.display = 'none';
+  }
+  createAircraft() {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.ConeGeometry(0.6, 5, 8), new THREE.MeshStandardMaterial({color:0xdddddd, roughness:0.3}));
+    body.rotation.x = Math.PI/2; body.castShadow = true;
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(8, 0.15, 2), new THREE.MeshStandardMaterial({color:0x999999}));
+    wing.position.z = 0.5; wing.castShadow = true;
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(3, 0.1, 1.2), new THREE.MeshStandardMaterial({color:0x999999}));
+    tail.position.z = -2; tail.position.y = 0.3; tail.castShadow = true;
+    const vstab = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.8, 1.2), new THREE.MeshStandardMaterial({color:0x999999}));
+    vstab.position.z = -2; vstab.position.y = 1.2; vstab.castShadow = true;
+    g.add(body, wing, tail, vstab);
+    return g;
+  }
+  setupUI() {
+    document.getElementById('btn-start').onclick = ()=>{
+      document.getElementById('menu').style.display = 'none';
+      this.running = true;
+      this.audio.ctx.resume();
+      this.loop();
+    };
+    document.getElementById('btn-controls').onclick = ()=>{
+      document.getElementById('controls-hint').style.display = 'block';
+    };
+    document.getElementById('btn-close-hint').onclick = ()=>{
+      document.getElementById('controls-hint').style.display = 'none';
+    };
+    document.getElementById('sel-weather').onchange = e => this.weather.setWeather(e.target.value);
+    document.getElementById('sel-time').oninput = e => this.weather.setTime(parseFloat(e.target.value));
+    document.getElementById('sel-sens').oninput = e => this.input.sensitivity = parseFloat(e.target.value);
+  }
+  updateHUD(state) {
+    const spd = Math.round(state.speed * 1.944);
+    const alt = Math.round(state.altitude * 3.281);
+    const hdg = Math.round((Math.atan2(this.fdm.vel.x, this.fdm.vel.z) * 180 / Math.PI + 360) % 360);
+    const vsi = Math.round(this.fdm.vel.y * 196.85);
+    document.getElementById('hud-spd').innerText = spd;
+    document.getElementById('hud-alt').innerText = alt;
+    document.getElementById('hud-hdg').innerText = hdg.toString().padStart(3,'0');
+    document.getElementById('hud-vsi').innerText = vsi;
+    document.getElementById('hud-aoa').innerText = state.aoa.toFixed(1);
+    document.getElementById('hud-thr').innerText = Math.round(state.throttle*100);
+    document.getElementById('hud-rpm').innerText = Math.round(state.throttle*2400);
+    document.getElementById('hud-egt').innerText = Math.round(400 + state.throttle*350);
+    document.getElementById('hud-fuel').innerText = Math.round(state.fuel);
+    document.getElementById('hud-flaps').innerText = Math.round(state.flaps*100);
+    document.getElementById('hud-gear').innerText = state.gear ? 'DOWN' : 'UP';
+    document.getElementById('bar-thr').style.width = `${state.throttle*100}%`;
+    document.getElementById('bar-fuel').style.width = `${state.fuel}%`;
+    document.getElementById('bar-flaps').style.width = `${state.flaps*100}%`;
+    document.getElementById('hud-gs').innerText = spd;
+    document.getElementById('hud-tas').innerText = spd;
+    document.getElementById('hud-wind').innerText = `0${Math.round(Math.atan2(this.weather.wind.x,this.weather.wind.z)*180/Math.PI+360)%360}/${Math.round(this.weather.wind.length()*1.944)}`;
+    document.getElementById('hud-vis').innerText = this.weather.weather==='storm'?2:this.weather.weather==='rain'?5:10;
+    document.getElementById('hud-temp').innerText = Math.round(15 - state.altitude*0.0065);
+    document.getElementById('hud-turb').innerText = this.weather.turbulence.toFixed(1);
+    if(state.stalled) document.getElementById('hud-aoa').style.color = '#ff3333';
+    else document.getElementById('hud-aoa').style.color = 'var(--hud-green)';
+  }
+  updateCamera(dt) {
+    const pos = this.fdm.pos;
+    const quat = this.fdm.quat;
+    if(this.input.cam) {
+      this.camMode = (this.camMode + 1) % this.camModes.length;
+      this.input.keys['KeyC'] = false;
+    }
+    const mode = this.camModes[this.camMode];
+    if(mode === 'chase') {
+      const offset = new THREE.Vector3(0, 4, -12).applyQuaternion(quat);
+      const target = pos.clone().add(offset);
+      this.camera.position.lerp(target, 0.08);
+      this.camera.lookAt(pos);
+    } else if(mode === 'cockpit') {
+      const offset = new THREE.Vector3(0, 0.8, 1.5).applyQuaternion(quat);
+      this.camera.position.copy(pos).add(offset);
+      this.camera.quaternion.copy(quat);
+    } else if(mode === 'orbit') {
+      const t = performance.now()*0.0005;
+      this.camera.position.set(pos.x + Math.cos(t)*20, pos.y + 8, pos.z + Math.sin(t)*20);
+      this.camera.lookAt(pos);
+    } else {
+      this.camera.position.set(pos.x, pos.y + 50, pos.z - 100);
+      this.camera.lookAt(pos);
+    }
+  }
+  loop() {
+    if(!this.running) return;
+    requestAnimationFrame(()=>this.loop());
+    if(this.paused) return;
+    const dt = Math.min(this.clock.getDelta(), 0.05);
+    this.input.update();
+    const inp = this.input.getFlightInput();
+    if(inp.pause) { this.paused = !this.paused; this.input.keys['KeyP'] = false; }
+    if(inp.reset) {
+      this.fdm.pos.set(0,100,0);
+      this.fdm.vel.set(0,0,40);
+      this.fdm.quat.identity();
+      this.fdm.throttle = 0.5;
+      this.fdm.fuel = 100;
+    }
+    this.weather.update(dt, this.fdm.pos);
+    this.terrain.update(this.fdm.pos);
+    const state = this.fdm.update(dt, inp, this.weather);
+    this.aircraftMesh.position.copy(this.fdm.pos);
+    this.aircraftMesh.quaternion.copy(this.fdm.quat);
+    this.updateCamera(dt);
+    this.updateHUD(state);
+    this.audio.update(state.throttle, state.speed);
+    if(state.stalled && Math.random()<0.05) this.audio.playWarning();
+    this.renderer.render(this.scene, this.camera);
+  }
+  onResize() {
+    this.camera.aspect = window.innerWidth/window.innerHeight;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+}
+window.addEventListener('DOMContentLoaded', ()=>new Simulator());
+</script>
+</body>
+</html>

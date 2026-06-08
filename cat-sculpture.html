@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Feline · Interactive Sculpture</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #07060f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    cursor: none;
+    font-family: 'Georgia', serif;
+  }
+
+  #canvas-container {
+    position: fixed;
+    inset: 0;
+  }
+
+  canvas { display: block; }
+
+  .custom-cursor {
+    position: fixed;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff8e0 30%, #ffd700 100%);
+    pointer-events: none;
+    z-index: 999;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 18px 4px #ffd700aa, 0 0 40px 8px #ff950055;
+    transition: transform 0.08s ease;
+    mix-blend-mode: screen;
+  }
+
+  .ui-title {
+    position: fixed;
+    top: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255, 210, 100, 0.55);
+    font-size: 10px;
+    letter-spacing: 9px;
+    text-transform: uppercase;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .ui-label {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.22);
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .ui-corner {
+    position: fixed;
+    bottom: 28px;
+    right: 32px;
+    color: rgba(255,255,255,0.12);
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="custom-cursor" id="cursor"></div>
+<div id="canvas-container"></div>
+<div class="ui-title">Digital Feline · Interactive Sculpture</div>
+<div class="ui-label">Move cursor to interact</div>
+<div class="ui-corner">Three.js · GLSL</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ─── SCENE ────────────────────────────────────────────────────────────────────
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x07060f, 0.055);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0.5, 5.8);
+camera.lookAt(0, 0.2, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+// ─── MOUSE ────────────────────────────────────────────────────────────────────
+const mouse = { x: 0, y: 0 };
+const cursor = document.getElementById('cursor');
+window.addEventListener('mousemove', e => {
+  mouse.x = (e.clientX / innerWidth)  *  2 - 1;
+  mouse.y = (e.clientY / innerHeight) * -2 + 1;
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top  = e.clientY + 'px';
+});
+
+// ─── SHADERS ──────────────────────────────────────────────────────────────────
+const furVert = `
+  varying vec3 vNormal;
+  varying vec3 vPosition;
+  varying vec2 vUv;
+  uniform float uTime;
+  uniform float uBreathe;
+  void main(){
+    vNormal   = normalize(normalMatrix * normal);
+    vPosition = position;
+    vUv       = uv;
+    vec3 pos  = position + normal * sin(uTime*2.0 + position.y*3.0) * 0.0025 * uBreathe;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos,1.0);
+  }
+`;
+
+const furFrag = `
+  varying vec3 vNormal;
+  varying vec3 vPosition;
+  varying vec2 vUv;
+  uniform float uTime;
+  uniform vec3  uBase;
+  uniform vec3  uAccent;
+  uniform vec3  uLightDir;
+
+  float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+  float sn(vec2 p){
+    vec2 i=floor(p), f=fract(p);
+    f=f*f*(3.0-2.0*f);
+    return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+               mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+  }
+  float fbm(vec2 p){
+    return sn(p)*0.5 + sn(p*2.0)*0.28 + sn(p*4.0)*0.14 + sn(p*8.0)*0.08;
+  }
+
+  void main(){
+    vec3 N = normalize(vNormal);
+    vec3 L = normalize(uLightDir);
+    vec3 V = vec3(0,0,1);
+
+    // fur texture
+    float fur  = fbm(vUv * 10.0 + uTime*0.02);
+    float stripe = smoothstep(0.42,0.58, sin(vPosition.y*7.0+vPosition.x*3.5)*0.5+0.5)*0.28;
+    vec3 col = mix(uBase, uAccent, clamp(fur*0.7+stripe,0.0,1.0));
+
+    // lighting
+    float diff = max(dot(N,L),0.0)*0.7 + 0.3;
+
+    // rim
+    float rim = pow(1.0-max(dot(V,N),0.0), 2.8);
+    vec3  rimA = vec3(0.35,0.75,1.0)*rim*0.9;
+    vec3  rimB = vec3(0.7,0.3,1.0)*pow(max(dot(N,vec3(0,-1,0)),0.0),1.8)*0.35;
+
+    // spec
+    vec3  H    = normalize(L+V);
+    float spec = pow(max(dot(N,H),0.0),40.0)*0.45;
+
+    // subsurface warmth at thin edges
+    vec3  warm = vec3(1.0,0.45,0.15)*pow(rim,3.5)*0.4;
+
+    col = col*diff + rimA + rimB + spec + warm;
+    gl_FragColor = vec4(col,1.0);
+  }
+`;
+
+const eyeVert = `
+  varying vec2 vUv;
+  void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }
+`;
+
+const eyeFrag = `
+  varying vec2 vUv;
+  uniform float   uTime;
+  uniform vec2    uPupil;
+
+  float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+
+  void main(){
+    vec2 uv   = vUv-0.5;
+    float r   = length(uv);
+
+    // sclera fade
+    float scl = smoothstep(0.5,0.42,r);
+    if(scl < 0.01) discard;
+
+    // iris
+    vec3 iOut = vec3(0.04,0.32,0.14);
+    vec3 iIn  = vec3(0.28,0.82,0.22);
+    vec3 iris = mix(iIn,iOut,smoothstep(0.0,0.44,r));
+
+    // radial iris lines
+    float ang  = atan(uv.y,uv.x);
+    float lines= sin(ang*22.0)*0.5+0.5;
+    iris = mix(iris, iris*1.35, lines*0.18*smoothstep(0.14,0.42,r));
+
+    // pupil
+    vec2  puv   = uv - uPupil*0.13;
+    float pupil = smoothstep(0.19,0.14,length(puv));
+    iris = mix(iris, vec3(0.0), pupil);
+
+    // sclera colour
+    vec3 scleraCol = vec3(0.88,0.93,0.83);
+    vec3 col = mix(scleraCol, iris, scl);
+
+    // specular shine
+    col += smoothstep(0.09,0.0,length(uv-vec2(-0.14,0.14)))*0.95;
+    col += smoothstep(0.05,0.0,length(uv-vec2(-0.06,0.05)))*0.4;
+
+    // bioluminescent pulse
+    col += vec3(0.15,1.0,0.4)*smoothstep(0.5,0.0,r)*0.18*(sin(uTime*2.3)*0.12+0.88);
+
+    gl_FragColor = vec4(col, scl);
+  }
+`;
+
+const bgVert = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
+const bgFrag = `
+  varying vec2 vUv;
+  uniform float uTime;
+  void main(){
+    vec2  uv = vUv-0.5;
+    float d  = length(uv);
+    vec3  a  = vec3(0.025,0.015,0.07);
+    vec3  b  = vec3(0.06, 0.03, 0.14);
+    vec3  c  = vec3(0.015,0.05, 0.10);
+    float t  = sin(uTime*0.25)*0.5+0.5;
+    vec3  col= mix(mix(a,b,smoothstep(0.0,0.8,d+t*0.2)),c,vUv.y);
+    gl_FragColor=vec4(col,1.0);
+  }
+`;
+
+// ─── MATERIAL FACTORY ─────────────────────────────────────────────────────────
+function furMat(base, accent){
+  return new THREE.ShaderMaterial({
+    vertexShader: furVert, fragmentShader: furFrag,
+    uniforms:{
+      uTime:    {value:0}, uBreathe:{value:1},
+      uBase:    {value:new THREE.Color(...base)},
+      uAccent:  {value:new THREE.Color(...accent)},
+      uLightDir:{value:new THREE.Vector3(1,1.5,2).normalize()}
+    }
+  });
+}
+
+const mOrange  = furMat([0.88,0.55,0.22],[0.58,0.32,0.10]);
+const mDark    = furMat([0.13,0.07,0.04],[0.28,0.13,0.06]);
+const mCream   = furMat([0.96,0.88,0.74],[0.89,0.80,0.68]);
+const mMuzzle  = furMat([0.93,0.84,0.72],[0.86,0.76,0.66]);
+const mNose    = new THREE.MeshPhongMaterial({color:0xdd5566,emissive:0x441122,shininess:90});
+const mInnerEar= new THREE.MeshPhongMaterial({color:0xff88aa,emissive:0x660022,shininess:30});
+
+function eyeMat(){
+  return new THREE.ShaderMaterial({
+    vertexShader:eyeVert, fragmentShader:eyeFrag, transparent:true,
+    uniforms:{uTime:{value:0}, uPupil:{value:new THREE.Vector2()}}
+  });
+}
+
+// ─── CAT ──────────────────────────────────────────────────────────────────────
+const catGroup  = new THREE.Group();
+catGroup.position.y = -0.4;
+scene.add(catGroup);
+
+// BODY
+const bodyG = new THREE.SphereGeometry(0.92,40,40);
+bodyG.scale(1,1.12,0.88);
+const body  = new THREE.Mesh(bodyG, mOrange);
+body.position.y = -0.52;
+body.castShadow = true;
+catGroup.add(body);
+
+// BELLY
+const bellyG = new THREE.SphereGeometry(0.56,28,28);
+bellyG.scale(1,1.18,0.52);
+const belly  = new THREE.Mesh(bellyG, mCream);
+belly.position.set(0,-0.46,0.48);
+catGroup.add(belly);
+
+// HEAD GROUP
+const headGroup = new THREE.Group();
+headGroup.position.y = 0.5;
+catGroup.add(headGroup);
+
+const headG = new THREE.SphereGeometry(0.74,40,40);
+headG.scale(1.0,0.94,0.97);
+const head  = new THREE.Mesh(headG, mOrange);
+head.castShadow = true;
+headGroup.add(head);
+
+// MUZZLE
+const muzzG = new THREE.SphereGeometry(0.3,24,24);
+muzzG.scale(1.1,0.68,0.82);
+const muzzle= new THREE.Mesh(muzzG, mMuzzle);
+muzzle.position.set(0,-0.1,0.65);
+headGroup.add(muzzle);
+
+// NOSE
+const noseG = new THREE.SphereGeometry(0.072,16,16);
+noseG.scale(1.3,0.68,0.8);
+const noseM = new THREE.Mesh(noseG, mNose);
+noseM.position.set(0,-0.02,0.95);
+headGroup.add(noseM);
+
+// EARS
+function makeEar(s){
+  const g  = new THREE.Group();
+  const og = new THREE.ConeGeometry(0.29,0.44,3);
+  const oe = new THREE.Mesh(og, mOrange);
+  oe.rotation.z = s*0.22; oe.rotation.x = -0.12;
+  g.add(oe);
+  const ig = new THREE.ConeGeometry(0.16,0.29,3);
+  const ie = new THREE.Mesh(ig, mInnerEar);
+  ie.rotation.z = s*0.22; ie.rotation.x = -0.12;
+  ie.position.z = 0.055;
+  g.add(ie);
+  g.position.set(s*0.49, 0.57, -0.1);
+  g.rotation.z = s*0.18;
+  return g;
+}
+headGroup.add(makeEar(-1));
+headGroup.add(makeEar( 1));
+
+// EYES
+const leftEyeMat  = eyeMat();
+const rightEyeMat = eyeMat();
+
+const eyeG = new THREE.CircleGeometry(0.225,40);
+
+const lEye = new THREE.Mesh(eyeG, leftEyeMat);
+lEye.position.set(-0.265, 0.13, 0.68);
+lEye.rotation.y =  0.26;
+headGroup.add(lEye);
+
+const rEye = new THREE.Mesh(eyeG, rightEyeMat);
+rEye.position.set( 0.265, 0.13, 0.68);
+rEye.rotation.y = -0.26;
+headGroup.add(rEye);
+
+// Eye glow backlight
+const glowG = new THREE.SphereGeometry(0.14,12,12);
+const glowM = new THREE.MeshBasicMaterial({color:0x44ff88,transparent:true,opacity:0.13});
+const lGlow = new THREE.Mesh(glowG, glowM);
+lGlow.position.set(-0.265, 0.13, 0.59);
+headGroup.add(lGlow);
+const rGlow = new THREE.Mesh(glowG, glowM.clone());
+rGlow.position.set( 0.265, 0.13, 0.59);
+headGroup.add(rGlow);
+
+// WHISKERS
+function makeWhisker(sx, dy, lean){
+  const pts = [
+    new THREE.Vector3(0,0,0),
+    new THREE.Vector3(sx*0.38, dy*0.06, 0.08),
+    new THREE.Vector3(sx*0.78, dy*0.14, 0.06)
+  ];
+  const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),8,0.0075,4,false);
+  const mat = new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.65});
+  const w   = new THREE.Mesh(geo,mat);
+  w.position.set(sx*0.14,-0.1,0.93);
+  headGroup.add(w);
+}
+makeWhisker(-1,  0.4, 0);
+makeWhisker(-1,  0,   0);
+makeWhisker(-1, -0.4, 0);
+makeWhisker( 1,  0.4, 0);
+makeWhisker( 1,  0,   0);
+makeWhisker( 1, -0.4, 0);
+
+// TAIL
+const tailPts = [
+  new THREE.Vector3( 0.52,-1.18,-0.52),
+  new THREE.Vector3( 1.22,-0.82,-0.22),
+  new THREE.Vector3( 1.58,-0.18, 0.22),
+  new THREE.Vector3( 1.28, 0.42, 0.52),
+  new THREE.Vector3( 0.68, 0.72, 0.32),
+];
+const tailCurve = new THREE.CatmullRomCurve3(tailPts);
+const tailGeo   = new THREE.TubeGeometry(tailCurve,24,0.082,10,false);
+const tail      = new THREE.Mesh(tailGeo, mOrange);
+catGroup.add(tail);
+
+const tipG = new THREE.SphereGeometry(0.15,16,16);
+const tip  = new THREE.Mesh(tipG, mDark);
+tip.position.copy(tailCurve.getPoint(1));
+catGroup.add(tip);
+
+// PAWS
+function makePaw(x,z){
+  const g = new THREE.Group();
+  const legG = new THREE.CylinderGeometry(0.115,0.135,0.52,12);
+  const leg  = new THREE.Mesh(legG, mOrange);
+  leg.position.y = 0.22;
+  g.add(leg);
+  const pawG = new THREE.SphereGeometry(0.185,16,16);
+  pawG.scale(1.18,0.58,1.28);
+  const paw  = new THREE.Mesh(pawG, mOrange);
+  g.add(paw);
+  g.position.set(x,-1.18,z);
+  catGroup.add(g);
+}
+makePaw(-0.42, 0.42);
+makePaw( 0.42, 0.42);
+makePaw(-0.52,-0.32);
+makePaw( 0.52,-0.32);
+
+// ─── BACKGROUND ───────────────────────────────────────────────────────────────
+const bgMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(22,22),
+  new THREE.ShaderMaterial({
+    vertexShader:bgVert, fragmentShader:bgFrag,
+    uniforms:{uTime:{value:0}}, side:THREE.DoubleSide
+  })
+);
+bgMesh.position.z = -5.5;
+scene.add(bgMesh);
+
+// Ground shadow plane
+const shadowG = new THREE.CircleGeometry(1.6,48);
+const shadowM = new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.35});
+const shadow  = new THREE.Mesh(shadowG, shadowM);
+shadow.rotation.x = -Math.PI/2;
+shadow.position.y = -1.72;
+catGroup.add(shadow);
+
+// ─── PARTICLES ────────────────────────────────────────────────────────────────
+const PC = 100;
+const pPos = new Float32Array(PC*3);
+const pVel = new Float32Array(PC*3);
+for(let i=0;i<PC;i++){
+  pPos[i*3]   = (Math.random()-0.5)*8;
+  pPos[i*3+1] = (Math.random()-0.5)*7;
+  pPos[i*3+2] = (Math.random()-0.5)*4 - 1;
+  pVel[i*3]   = (Math.random()-0.5)*0.003;
+  pVel[i*3+1] = Math.random()*0.004 + 0.001;
+  pVel[i*3+2] = 0;
+}
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+const pMat = new THREE.PointsMaterial({
+  color:0xffd06a, size:0.055, transparent:true, opacity:0.55,
+  blending:THREE.AdditiveBlending, depthWrite:false
+});
+const pts = new THREE.Points(pGeo, pMat);
+scene.add(pts);
+
+// ─── LIGHTING ─────────────────────────────────────────────────────────────────
+scene.add(new THREE.AmbientLight(0x1a1535, 0.9));
+
+const keyLight = new THREE.DirectionalLight(0xfff2d8,2.0);
+keyLight.position.set(3,5,4);
+keyLight.castShadow = true;
+scene.add(keyLight);
+
+const fillLight = new THREE.PointLight(0x4488ff,0.9,14);
+fillLight.position.set(-4,1,2);
+scene.add(fillLight);
+
+const rimLight  = new THREE.PointLight(0x9955ff,0.7,10);
+rimLight.position.set(0,4,-4);
+scene.add(rimLight);
+
+const underLight= new THREE.PointLight(0xff5522,0.5,8);
+underLight.position.set(0,-3.5,1);
+scene.add(underLight);
+
+// ─── COLLECT TIMED UNIFORMS ───────────────────────────────────────────────────
+const timedUniforms = [
+  mOrange.uniforms, mDark.uniforms, mCream.uniforms, mMuzzle.uniforms,
+  leftEyeMat.uniforms, rightEyeMat.uniforms, bgMesh.material.uniforms
+];
+
+// ─── ANIMATION ────────────────────────────────────────────────────────────────
+let t = 0;
+let blinkTimer   = 0;
+let nextBlink    = 3 + Math.random()*3.5;
+const tgtHead    = {x:0, y:0};
+const tgtPupil   = new THREE.Vector2();
+
+function animate(){
+  requestAnimationFrame(animate);
+  t         += 0.016;
+  blinkTimer+= 0.016;
+
+  // ── time uniforms
+  timedUniforms.forEach(u=>{ if(u.uTime) u.uTime.value=t; });
+
+  // ── breathe
+  const breathe = 1 + Math.sin(t*1.15)*0.55;
+  [mOrange,mDark,mCream,mMuzzle].forEach(m=>{ if(m.uniforms.uBreathe) m.uniforms.uBreathe.value=breathe; });
+  body.scale.y = 1 + Math.sin(t*1.15)*0.018;
+
+  // ── head follow
+  tgtHead.y = mouse.x *  0.58;
+  tgtHead.x = mouse.y * -0.32;
+  headGroup.rotation.y += (tgtHead.y - headGroup.rotation.y)*0.07;
+  headGroup.rotation.x += (tgtHead.x - headGroup.rotation.x)*0.07;
+
+  // ── pupils
+  tgtPupil.set(mouse.x*0.55, mouse.y*0.55);
+  leftEyeMat.uniforms.uPupil.value.lerp(tgtPupil,0.09);
+  rightEyeMat.uniforms.uPupil.value.lerp(tgtPupil,0.09);
+
+  // ── blink
+  if(blinkTimer > nextBlink){
+    const bp = (blinkTimer-nextBlink)/0.14;
+    if(bp < 1){
+      const sc = bp<0.5 ? 1-bp*2 : (bp-0.5)*2;
+      lEye.scale.y = Math.max(0.04,sc);
+      rEye.scale.y = Math.max(0.04,sc);
+    } else {
+      lEye.scale.y = rEye.scale.y = 1;
+      blinkTimer   = 0;
+      nextBlink    = 2.5 + Math.random()*4.5;
+    }
+  }
+
+  // ── eye glow pulse
+  lGlow.material.opacity = 0.08 + Math.sin(t*2.6)*0.07;
+  rGlow.material.opacity = 0.08 + Math.sin(t*2.6+0.6)*0.07;
+
+  // ── body idle float
+  catGroup.position.y = -0.4 + Math.sin(t*0.75)*0.07;
+  catGroup.rotation.z = Math.sin(t*0.55)*0.022;
+  catGroup.rotation.y = Math.sin(t*0.4)*0.04;
+
+  // ── tail sway
+  tail.rotation.z     = Math.sin(t*1.8)*0.18;
+
+  // ── particles
+  for(let i=0;i<PC;i++){
+    pPos[i*3]   += pVel[i*3];
+    pPos[i*3+1] += pVel[i*3+1];
+    if(pPos[i*3+1] > 4.5)  pPos[i*3+1] = -4.5;
+    if(pPos[i*3]   > 4)    pPos[i*3]   = -4;
+    if(pPos[i*3]   < -4)   pPos[i*3]   =  4;
+  }
+  pGeo.attributes.position.needsUpdate = true;
+  pts.rotation.y = t*0.018;
+
+  // ── shadow scale with float
+  const s = 0.9 + (catGroup.position.y+0.4)*0.12;
+  shadow.scale.set(s,s,s);
+  shadow.material.opacity = 0.35 - (catGroup.position.y+0.4)*0.06;
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+// ─── RESIZE ───────────────────────────────────────────────────────────────────
+window.addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

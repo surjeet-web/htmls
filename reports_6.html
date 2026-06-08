@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            primary: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;
+      --color-primary:#e11d48;--color-primary-light:#fff1f2;--color-primary-dark:#9f1239;
+      --color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--color-danger:#ef4444;
+      --sidebar-bg:#ffffff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;
+      --sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;
+      --body-bg:#f1f5f9;--card-bg:#ffffff;--card-border:#e2e8f0;
+      --text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;
+      --header-bg:#ffffff;--header-border:#e2e8f0;
+    }
+    .dark {
+      --sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;
+      --sidebar-active-bg:rgba(225,29,72,0.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;
+      --body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;
+      --text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;
+      --header-bg:#0f172a;--header-border:#1e293b;
+    }
+    *{box-sizing:border-box}
+    body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+    .dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s ease;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}
+    .nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s ease}
+    .card-hover:hover{border-color:var(--color-primary);box-shadow:0 4px 24px rgba(225,29,72,.08);transform:translateY(-1px)}
+    .stat-card{position:relative;overflow:hidden}
+    .progress-bar-track{height:8px;border-radius:4px;background:var(--body-bg);overflow:hidden}
+    .dark .progress-bar-track{background:#1e293b}
+    .progress-bar-fill{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}
+    .sidebar-overlay.active{display:block}
+    .dropdown-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:200px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.12);opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .2s ease;z-index:50}
+    .dark .dropdown-menu{box-shadow:0 12px 40px rgba(0,0,0,.4)}
+    .dropdown-menu.open{opacity:1;visibility:visible;transform:translateY(0)}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    .avatar-ring{border:2px solid transparent;background-image:linear-gradient(var(--header-bg),var(--header-bg)),linear-gradient(135deg,var(--color-primary),#f59e0b);background-origin:border-box;background-clip:content-box,border-box}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .animate-in{animation:fadeInUp .5s ease forwards;opacity:0}
+    .delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}.delay-5{animation-delay:.25s}.delay-6{animation-delay:.3s}.delay-7{animation-delay:.35s}.delay-8{animation-delay:.4s}.delay-9{animation-delay:.45s}.delay-10{animation-delay:.5s}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;transition:all .2s ease}
+    .modal-backdrop.open{opacity:1;visibility:visible}
+    .modal-content{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;transform:scale(.95);transition:transform .2s ease}
+    .modal-backdrop.open .modal-content{transform:scale(1)}
+    .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;font-size:.6875rem;font-weight:600}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">
+        <i class="ri-building-2-fill text-white text-lg"></i>
+      </div>
+      <div class="logo-text">
+        <span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span>
+        <span class="block text-[0.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">People</div>
+      <a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Directory</span></a>
+      <a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Profile</span></a>
+      <div class="nav-section-title">Organization</div>
+      <a href="departments.html" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a>
+      <a href="designations.html" class="nav-item"><i class="ri-briefcase-4-line"></i><span>Designations</span></a>
+      <a href="locations.html" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time &amp; Attendance</div>
+      <a href="shifts.html" class="nav-item"><i class="ri-time-line"></i><span>Shifts</span></a>
+      <a href="shift-roster.html" class="nav-item"><i class="ri-calendar-schedule-line"></i><span>Roster</span></a>
+      <a href="attendance.html" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a>
+      <a href="regularization.html" class="nav-item"><i class="ri-edit-line"></i><span>Regularization</span></a>
+      <a href="leave-applications.html" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Payroll</div>
+      <a href="salary-components.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary Components</span></a>
+      <a href="salary-structures.html" class="nav-item"><i class="ri-pie-chart-line"></i><span>Salary Structures</span></a>
+      <a href="payroll-run.html" class="nav-item"><i class="ri-play-circle-line"></i><span>Payroll Run</span></a>
+      <a href="payslips.html" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Recruitment</div>
+      <a href="job-postings.html" class="nav-item"><i class="ri-search-eye-line"></i><span>Job Postings</span></a>
+      <a href="candidate-pipeline.html" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a>
+      <a href="interview-schedule.html" class="nav-item"><i class="ri-video-chat-line"></i><span>Interviews</span></a>
+      <a href="offer-management.html" class="nav-item"><i class="ri-mail-send-line"></i><span>Offers</span></a>
+      <div class="nav-section-title">Performance</div>
+      <a href="performance-cycles.html" class="nav-item"><i class="ri-trophy-line"></i><span>Cycles</span></a>
+      <a href="goals.html" class="nav-item"><i class="ri-target-line"></i><span>Goals &amp; OKRs</span></a>
+      <a href="feedback.html" class="nav-item"><i class="ri-chat-voice-line"></i><span>360° Feedback</span></a>
+      <a href="nine-box.html" class="nav-item"><i class="ri-grid-line"></i><span>Nine Box Grid</span></a>
+      <div class="nav-section-title">Management</div>
+      <a href="training.html" class="nav-item"><i class="ri-book-open-line"></i><span>Training</span></a>
+      <a href="expenses.html" class="nav-item"><i class="ri-receipt-line"></i><span>Expenses</span></a>
+      <a href="tickets.html" class="nav-item"><i class="ri-customer-service-2-line"></i><span>Tickets</span></a>
+      <a href="projects.html" class="nav-item"><i class="ri-kanban-view-2"></i><span>Projects</span></a>
+      <a href="timesheets.html" class="nav-item"><i class="ri-timer-line"></i><span>Timesheets</span></a>
+      <a href="assets.html" class="nav-item"><i class="ri-computer-line"></i><span>Assets</span></a>
+      <a href="policies.html" class="nav-item"><i class="ri-shield-check-line"></i><span>Policies</span></a>
+      <a href="benefits.html" class="nav-item"><i class="ri-gift-line"></i><span>Benefits</span></a>
+      <div class="nav-section-title">Engagement</div>
+      <a href="surveys.html" class="nav-item"><i class="ri-survey-line"></i><span>Surveys</span></a>
+      <a href="onboarding.html" class="nav-item"><i class="ri-user-follow-line"></i><span>Onboarding</span></a>
+      <a href="offboarding.html" class="nav-item"><i class="ri-user-unfollow-line"></i><span>Offboarding</span></a>
+      <a href="announcements.html" class="nav-item"><i class="ri-megaphone-line"></i><span>Announcements</span></a>
+      <a href="documents.html" class="nav-item"><i class="ri-folder-line"></i><span>Documents</span></a>
+      <a href="notifications.html" class="nav-item"><i class="ri-notification-3-line"></i><span>Notifications</span></a>
+      <div class="nav-section-title">Admin</div>
+      <a href="reports.html" class="nav-item active"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a>
+      <a href="workforce-planning.html" class="nav-item"><i class="ri-team-fill"></i><span>Workforce Planning</span></a>
+      <a href="succession.html" class="nav-item"><i class="ri-exchange-line"></i><span>Succession</span></a>
+      <a href="career-pathways.html" class="nav-item"><i class="ri-road-map-line"></i><span>Career Pathways</span></a>
+      <a href="attrition-risk.html" class="nav-item"><i class="ri-alarm-warning-line"></i><span>Attrition Risk</span></a>
+      <a href="org-chart.html" class="nav-item"><i class="ri-node-tree"></i><span>Org Chart</span></a>
+      <a href="settings.html" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+      <i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i>
+    </button>
+    <div class="flex-1 max-w-md">
+      <div class="relative">
+        <i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i>
+        <input type="text" placeholder="Search reports..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+        <i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i>
+        <i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i>
+      </button>
+      <div class="relative">
+        <button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <i class="ri-notification-3-line text-lg" style="color:var(--text-secondary)"></i>
+          <span class="notif-badge"></span>
+        </button>
+      </div>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="flex items-center gap-2.5 py-1 pl-1 pr-2 rounded-lg cursor-pointer">
+        <div class="avatar-ring w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin&backgroundColor=e11d48" alt="Avatar" class="w-full h-full rounded-full">
+        </div>
+        <div class="hidden sm:block text-left">
+          <p class="text-xs font-semibold leading-tight" style="color:var(--text-primary)">Admin User</p>
+          <p class="text-[0.625rem] leading-tight" style="color:var(--text-muted)">HR Manager</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="animate-in delay-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold" style="color:var(--text-primary)">Reports</h1>
+        <p class="text-sm mt-1" style="color:var(--text-muted)">Generate, schedule, and manage HR reports</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="openModal('scheduleModal')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors" style="border:1px solid var(--card-border);background:var(--card-bg);color:var(--text-primary)">
+          <i class="ri-calendar-schedule-line"></i> Schedule Report
+        </button>
+        <button onclick="openModal('generateModal')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-colors" style="background:var(--color-primary)">
+          <i class="ri-add-line"></i> Generate Report
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      <div class="animate-in delay-2 card card-hover p-5">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:#eff6ff">
+            <i class="ri-bar-chart-box-line text-xl text-blue-600 dark:text-blue-400"></i>
+          </div>
+          <span class="badge bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">All time</span>
+        </div>
+        <p class="text-2xl font-extrabold" style="color:var(--text-primary)">24</p>
+        <p class="text-xs font-medium mt-0.5" style="color:var(--text-muted)">Total Reports</p>
+      </div>
+      <div class="animate-in delay-3 card card-hover p-5">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:#f0fdf4">
+            <i class="ri-calendar-schedule-line text-xl text-emerald-600 dark:text-emerald-400"></i>
+          </div>
+          <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400">Active</span>
+        </div>
+        <p class="text-2xl font-extrabold" style="color:var(--text-primary)">8</p>
+        <p class="text-xs font-medium mt-0.5" style="color:var(--text-muted)">Scheduled</p>
+      </div>
+      <div class="animate-in delay-4 card card-hover p-5">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:#fffbeb">
+            <i class="ri-file-chart-line text-xl text-amber-600 dark:text-amber-400"></i>
+          </div>
+          <span class="badge bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">This month</span>
+        </div>
+        <p class="text-2xl font-extrabold" style="color:var(--text-primary)">45</p>
+        <p class="text-xs font-medium mt-0.5" style="color:var(--text-muted)">Generated This Month</p>
+      </div>
+      <div class="animate-in delay-5 card card-hover p-5">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:#fdf2f8">
+            <i class="ri-eye-line text-xl text-primary-600 dark:text-primary-400"></i>
+          </div>
+          <span class="badge bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400">Popular</span>
+        </div>
+        <p class="text-lg font-bold leading-tight mt-1" style="color:var(--text-primary)">Headcount Report</p>
+        <p class="text-xs font-medium mt-1" style="color:var(--text-muted)">Most Viewed</p>
+      </div>
+    </div>
+
+    <!-- Report Categories -->
+    <div class="space-y-6 mb-6">
+      <!-- HR Reports -->
+      <div class="animate-in delay-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">
+            <i class="ri-team-line text-white text-sm"></i>
+          </div>
+          <h2 class="text-sm font-bold" style="color:var(--text-primary)">HR Reports</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff"><i class="ri-team-line text-blue-600 dark:text-blue-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Headcount Summary</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Employee count by department, location, and status</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)">
+              <i class="ri-time-line"></i> Last: Mar 24, 2024
+            </div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)">
+              <i class="ri-calendar-check-line"></i> Scheduled: Weekly
+            </div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fef2f2"><i class="ri-user-unfollow-line text-red-500 dark:text-red-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Attrition Report</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Turnover rates, exit reasons, and retention trends</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 20, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Monthly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#f0fdf4"><i class="ri-bar-chart-grouped-line text-emerald-600 dark:text-emerald-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Employee Demographics</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Age, gender, and tenure distribution analysis</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 15, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Quarterly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#faf5ff"><i class="ri-diversity-3-line text-purple-600 dark:text-purple-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Diversity Report</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">D&I metrics across all departments</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 10, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Quarterly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance Reports -->
+      <div class="animate-in delay-6">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#10b981,#34d399)">
+            <i class="ri-calendar-check-line text-white text-sm"></i>
+          </div>
+          <h2 class="text-sm font-bold" style="color:var(--text-primary)">Attendance Reports</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#f0fdf4"><i class="ri-time-line text-emerald-600 dark:text-emerald-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Attendance Summary</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Daily/weekly/monthly attendance overview</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 24, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Daily</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fffbeb"><i class="ri-alarm-warning-line text-amber-600 dark:text-amber-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Late Arrivals</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Patterns and frequency of late arrivals</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 22, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Weekly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff"><i class="ri-timer-line text-blue-600 dark:text-blue-400 text-lg"></i></div>
+              <span class="badge bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400"><i class="ri-time-line mr-1"></i>Paused</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Overtime Analysis</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Overtime hours, costs, and trends</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 1, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Not scheduled</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payroll Reports -->
+      <div class="animate-in delay-7">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#3b82f6,#60a5fa)">
+            <i class="ri-money-dollar-circle-line text-white text-sm"></i>
+          </div>
+          <h2 class="text-sm font-bold" style="color:var(--text-primary)">Payroll Reports</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff"><i class="ri-money-dollar-circle-line text-blue-600 dark:text-blue-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Payroll Summary</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Monthly payroll cost breakdown and totals</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 25, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Monthly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fffbeb"><i class="ri-government-line text-amber-600 dark:text-amber-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Tax Report</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Tax deductions, filings, and compliance data</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 25, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Monthly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fdf2f8"><i class="ri-pie-chart-line text-primary-600 dark:text-primary-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Cost-to-Company Analysis</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Complete CTC including benefits and perks</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 15, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Quarterly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Performance Reports -->
+      <div class="animate-in delay-8">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">
+            <i class="ri-trophy-line text-white text-sm"></i>
+          </div>
+          <h2 class="text-sm font-bold" style="color:var(--text-primary)">Performance Reports</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fffbeb"><i class="ri-trophy-line text-amber-600 dark:text-amber-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Review Summary</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Performance review scores and distribution</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 20, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Quarterly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#f0fdf4"><i class="ri-target-line text-emerald-600 dark:text-emerald-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Goal Completion</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">OKR and goal achievement rates by team</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 18, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Monthly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff"><i class="ri-scales-3-line text-blue-600 dark:text-blue-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Calibration Results</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Performance calibration outcomes and adjustments</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 12, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Quarterly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recruitment Reports -->
+      <div class="animate-in delay-9">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#8b5cf6,#a78bfa)">
+            <i class="ri-user-search-line text-white text-sm"></i>
+          </div>
+          <h2 class="text-sm font-bold" style="color:var(--text-primary)">Recruitment Reports</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#faf5ff"><i class="ri-hourglass-line text-purple-600 dark:text-purple-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Time to Hire</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Average hiring time by role and department</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 22, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Monthly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff"><i class="ri-line-chart-line text-blue-600 dark:text-blue-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Source Effectiveness</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">ROI and quality by recruitment channel</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 15, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Quarterly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+          <div class="card card-hover p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#f0fdf4"><i class="ri-percent-line text-emerald-600 dark:text-emerald-400 text-lg"></i></div>
+              <span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"><i class="ri-checkbox-circle-fill mr-1"></i>Active</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary)">Offer Acceptance Rate</h3>
+            <p class="text-xs mb-3" style="color:var(--text-muted)">Offer-to-acceptance and decline analysis</p>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-muted)"><i class="ri-time-line"></i> Last: Mar 20, 2024</div>
+            <div class="flex items-center gap-2 mb-3 text-xs" style="color:var(--text-secondary)"><i class="ri-calendar-check-line"></i> Scheduled: Monthly</div>
+            <div class="flex items-center gap-1.5 pt-3 border-t" style="border-color:var(--card-border)">
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Generate</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">Schedule</button>
+              <button class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)">View</button>
+              <button class="py-1.5 px-2 rounded-lg text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Reports Table -->
+    <div class="animate-in delay-10 card overflow-hidden mb-6">
+      <div class="flex items-center justify-between p-5 pb-4">
+        <div>
+          <h2 class="text-sm font-bold" style="color:var(--text-primary)">Recent Reports</h2>
+          <p class="text-xs mt-0.5" style="color:var(--text-muted)">Last 10 generated reports</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select class="text-xs px-3 py-1.5 rounded-lg outline-none" style="background:var(--body-bg);color:var(--text-secondary);border:1px solid var(--card-border)">
+            <option>All Categories</option>
+            <option>HR Reports</option>
+            <option>Payroll Reports</option>
+            <option>Attendance Reports</option>
+          </select>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr style="background:var(--body-bg)">
+              <th class="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Report Name</th>
+              <th class="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Generated By</th>
+              <th class="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Date</th>
+              <th class="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Format</th>
+              <th class="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Size</th>
+              <th class="text-right px-5 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--card-border)">
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+              <td class="px-5 py-3.5"><div class="flex items-center gap-2"><i class="ri-team-line text-blue-500"></i><span class="font-medium" style="color:var(--text-primary)">Headcount Summary</span></div></td>
+              <td class="px-5 py-3.5" style="color:var(--text-secondary)">Admin User</td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">Mar 25, 2024</td>
+              <td class="px-5 py-3.5"><span class="badge bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400">PDF</span></td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">2.4 MB</td>
+              <td class="px-5 py-3.5 text-right"><div class="flex items-center justify-end gap-1"><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-eye-line"></i></button><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button></div></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+              <td class="px-5 py-3.5"><div class="flex items-center gap-2"><i class="ri-money-dollar-circle-line text-green-500"></i><span class="font-medium" style="color:var(--text-primary)">Payroll Summary</span></div></td>
+              <td class="px-5 py-3.5" style="color:var(--text-secondary)">Finance Team</td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">Mar 25, 2024</td>
+              <td class="px-5 py-3.5"><span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400">Excel</span></td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">1.8 MB</td>
+              <td class="px-5 py-3.5 text-right"><div class="flex items-center justify-end gap-1"><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-eye-line"></i></button><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button></div></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+              <td class="px-5 py-3.5"><div class="flex items-center gap-2"><i class="ri-trophy-line text-amber-500"></i><span class="font-medium" style="color:var(--text-primary)">Review Summary</span></div></td>
+              <td class="px-5 py-3.5" style="color:var(--text-secondary)">Admin User</td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">Mar 24, 2024</td>
+              <td class="px-5 py-3.5"><span class="badge bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400">PDF</span></td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">3.1 MB</td>
+              <td class="px-5 py-3.5 text-right"><div class="flex items-center justify-end gap-1"><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-eye-line"></i></button><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button></div></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+              <td class="px-5 py-3.5"><div class="flex items-center gap-2"><i class="ri-calendar-check-line text-teal-500"></i><span class="font-medium" style="color:var(--text-primary)">Attendance Summary</span></div></td>
+              <td class="px-5 py-3.5" style="color:var(--text-secondary)">System (Auto)</td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">Mar 24, 2024</td>
+              <td class="px-5 py-3.5"><span class="badge bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">CSV</span></td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">856 KB</td>
+              <td class="px-5 py-3.5 text-right"><div class="flex items-center justify-end gap-1"><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-eye-line"></i></button><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button></div></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+              <td class="px-5 py-3.5"><div class="flex items-center gap-2"><i class="ri-hourglass-line text-purple-500"></i><span class="font-medium" style="color:var(--text-primary)">Time to Hire</span></div></td>
+              <td class="px-5 py-3.5" style="color:var(--text-secondary)">Sarah Kim</td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">Mar 22, 2024</td>
+              <td class="px-5 py-3.5"><span class="badge bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400">PDF</span></td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">1.2 MB</td>
+              <td class="px-5 py-3.5 text-right"><div class="flex items-center justify-end gap-1"><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-eye-line"></i></button><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button></div></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+              <td class="px-5 py-3.5"><div class="flex items-center gap-2"><i class="ri-user-unfollow-line text-red-500"></i><span class="font-medium" style="color:var(--text-primary)">Attrition Report</span></div></td>
+              <td class="px-5 py-3.5" style="color:var(--text-secondary)">Admin User</td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">Mar 20, 2024</td>
+              <td class="px-5 py-3.5"><span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400">Excel</span></td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">2.7 MB</td>
+              <td class="px-5 py-3.5 text-right"><div class="flex items-center justify-end gap-1"><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-eye-line"></i></button><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button></div></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+              <td class="px-5 py-3.5"><div class="flex items-center gap-2"><i class="ri-government-line text-amber-500"></i><span class="font-medium" style="color:var(--text-primary)">Tax Report</span></div></td>
+              <td class="px-5 py-3.5" style="color:var(--text-secondary)">Finance Team</td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">Mar 20, 2024</td>
+              <td class="px-5 py-3.5"><span class="badge bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400">PDF</span></td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">4.2 MB</td>
+              <td class="px-5 py-3.5 text-right"><div class="flex items-center justify-end gap-1"><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-eye-line"></i></button><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button></div></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+              <td class="px-5 py-3.5"><div class="flex items-center gap-2"><i class="ri-target-line text-green-500"></i><span class="font-medium" style="color:var(--text-primary)">Goal Completion</span></div></td>
+              <td class="px-5 py-3.5" style="color:var(--text-secondary)">Admin User</td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">Mar 18, 2024</td>
+              <td class="px-5 py-3.5"><span class="badge bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">CSV</span></td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">1.1 MB</td>
+              <td class="px-5 py-3.5 text-right"><div class="flex items-center justify-end gap-1"><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-eye-line"></i></button><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button></div></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+              <td class="px-5 py-3.5"><div class="flex items-center gap-2"><i class="ri-bar-chart-grouped-line text-emerald-500"></i><span class="font-medium" style="color:var(--text-primary)">Employee Demographics</span></div></td>
+              <td class="px-5 py-3.5" style="color:var(--text-secondary)">Admin User</td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">Mar 15, 2024</td>
+              <td class="px-5 py-3.5"><span class="badge bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400">PDF</span></td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">5.8 MB</td>
+              <td class="px-5 py-3.5 text-right"><div class="flex items-center justify-end gap-1"><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-eye-line"></i></button><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button></div></td>
+            </tr>
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+              <td class="px-5 py-3.5"><div class="flex items-center gap-2"><i class="ri-line-chart-line text-blue-500"></i><span class="font-medium" style="color:var(--text-primary)">Source Effectiveness</span></div></td>
+              <td class="px-5 py-3.5" style="color:var(--text-secondary)">Sarah Kim</td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">Mar 15, 2024</td>
+              <td class="px-5 py-3.5"><span class="badge bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400">Excel</span></td>
+              <td class="px-5 py-3.5" style="color:var(--text-muted)">980 KB</td>
+              <td class="px-5 py-3.5 text-right"><div class="flex items-center justify-end gap-1"><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-eye-line"></i></button><button class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i></button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Back link -->
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border)">
+      <a href="dashboard.html" class="inline-flex items-center gap-2 text-sm hover:text-primary transition-colors" style="color:var(--text-muted)">
+        <i class="ri-arrow-left-line"></i> Back to Dashboard
+      </a>
+    </div>
+  </main>
+
+  <!-- GENERATE REPORT MODAL -->
+  <div id="generateModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('generateModal')">
+    <div class="modal-content">
+      <div class="flex items-center justify-between p-5 border-b" style="border-color:var(--card-border)">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--color-primary-light)">
+            <i class="ri-file-add-line text-lg" style="color:var(--color-primary)"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold" style="color:var(--text-primary)">Generate Report</h3>
+            <p class="text-xs" style="color:var(--text-muted)">Configure and generate a new report</p>
+          </div>
+        </div>
+        <button onclick="closeModal('generateModal')" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <i class="ri-close-line text-lg" style="color:var(--text-muted)"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Report Type</label>
+          <select class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+            <option>Select report type...</option>
+            <option>Headcount Summary</option>
+            <option>Attrition Report</option>
+            <option>Employee Demographics</option>
+            <option>Attendance Summary</option>
+            <option>Payroll Summary</option>
+            <option>Tax Report</option>
+            <option>Review Summary</option>
+            <option>Time to Hire</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">From Date</label>
+            <input type="date" class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">To Date</label>
+            <input type="date" class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Departments</label>
+          <select multiple class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+            <option>All Departments</option>
+            <option>Engineering</option>
+            <option>Operations</option>
+            <option>Sales</option>
+            <option>Marketing</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Format</label>
+          <div class="flex gap-3">
+            <label class="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-colors" style="border:1px solid var(--card-border);background:var(--body-bg)">
+              <input type="radio" name="format" value="pdf" checked class="accent-primary-600"> <span class="text-xs font-medium" style="color:var(--text-secondary)">PDF</span>
+            </label>
+            <label class="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-colors" style="border:1px solid var(--card-border);background:var(--body-bg)">
+              <input type="radio" name="format" value="excel" class="accent-primary-600"> <span class="text-xs font-medium" style="color:var(--text-secondary)">Excel</span>
+            </label>
+            <label class="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-colors" style="border:1px solid var(--card-border);background:var(--body-bg)">
+              <input type="radio" name="format" value="csv" class="accent-primary-600"> <span class="text-xs font-medium" style="color:var(--text-secondary)">CSV</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex items-center justify-between py-2">
+          <label class="text-xs font-semibold" style="color:var(--text-primary)">Include Charts</label>
+          <button id="chartsToggle" onclick="this.classList.toggle('active')" class="relative w-11 h-6 rounded-full transition-colors cursor-pointer" style="background:#cbd5e1">
+            <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform"></span>
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 p-5 border-t" style="border-color:var(--card-border)">
+        <button onclick="closeModal('generateModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors" style="color:var(--text-secondary)">Cancel</button>
+        <button onclick="closeModal('generateModal')" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-colors" style="background:var(--color-primary)">
+          <i class="ri-play-line mr-1"></i> Generate
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE REPORT MODAL -->
+  <div id="scheduleModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('scheduleModal')">
+    <div class="modal-content">
+      <div class="flex items-center justify-between p-5 border-b" style="border-color:var(--card-border)">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff">
+            <i class="ri-calendar-schedule-line text-lg text-blue-600"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold" style="color:var(--text-primary)">Schedule Report</h3>
+            <p class="text-xs" style="color:var(--text-muted)">Set up automated report delivery</p>
+          </div>
+        </div>
+        <button onclick="closeModal('scheduleModal')" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <i class="ri-close-line text-lg" style="color:var(--text-muted)"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Report Type</label>
+          <select class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+            <option>Select report type...</option>
+            <option>Headcount Summary</option>
+            <option>Attendance Summary</option>
+            <option>Payroll Summary</option>
+            <option>Attrition Report</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Frequency</label>
+          <div class="grid grid-cols-4 gap-2">
+            <label class="flex flex-col items-center gap-1 px-3 py-3 rounded-xl cursor-pointer transition-colors" style="border:1px solid var(--card-border);background:var(--body-bg)">
+              <input type="radio" name="freq" value="daily" class="accent-primary-600"> <span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">Daily</span>
+            </label>
+            <label class="flex flex-col items-center gap-1 px-3 py-3 rounded-xl cursor-pointer transition-colors" style="border:1px solid var(--color-primary);background:var(--color-primary-light)">
+              <input type="radio" name="freq" value="weekly" checked class="accent-primary-600"> <span class="text-[0.6875rem] font-semibold" style="color:var(--color-primary)">Weekly</span>
+            </label>
+            <label class="flex flex-col items-center gap-1 px-3 py-3 rounded-xl cursor-pointer transition-colors" style="border:1px solid var(--card-border);background:var(--body-bg)">
+              <input type="radio" name="freq" value="monthly" class="accent-primary-600"> <span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">Monthly</span>
+            </label>
+            <label class="flex flex-col items-center gap-1 px-3 py-3 rounded-xl cursor-pointer transition-colors" style="border:1px solid var(--card-border);background:var(--body-bg)">
+              <input type="radio" name="freq" value="quarterly" class="accent-primary-600"> <span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">Quarterly</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Email Recipients</label>
+          <div class="flex flex-wrap gap-2 mb-2">
+            <span class="badge bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400 py-1 px-3">admin@company.com <button class="ml-1 hover:text-primary-800">&times;</button></span>
+            <span class="badge bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400 py-1 px-3">hr@company.com <button class="ml-1 hover:text-primary-800">&times;</button></span>
+          </div>
+          <input type="email" placeholder="Add email recipient..." class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Format</label>
+          <div class="flex gap-3">
+            <label class="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer" style="border:1px solid var(--color-primary);background:var(--color-primary-light)">
+              <input type="radio" name="schedFormat" value="pdf" checked class="accent-primary-600"> <span class="text-xs font-semibold" style="color:var(--color-primary)">PDF</span>
+            </label>
+            <label class="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer" style="border:1px solid var(--card-border);background:var(--body-bg)">
+              <input type="radio" name="schedFormat" value="excel" class="accent-primary-600"> <span class="text-xs font-medium" style="color:var(--text-secondary)">Excel</span>
+            </label>
+            <label class="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer" style="border:1px solid var(--card-border);background:var(--body-bg)">
+              <input type="radio" name="schedFormat" value="csv" class="accent-primary-600"> <span class="text-xs font-medium" style="color:var(--text-secondary)">CSV</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 p-5 border-t" style="border-color:var(--card-border)">
+        <button onclick="closeModal('scheduleModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors" style="color:var(--text-secondary)">Cancel</button>
+        <button onclick="closeModal('scheduleModal')" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-colors" style="background:var(--color-primary)">
+          <i class="ri-calendar-check-line mr-1"></i> Schedule
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active')}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'))}
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden'}
+    function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow=''}
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal-backdrop.open').forEach(m=>{m.classList.remove('open');document.body.style.overflow=''})}});
+    // Toggle switch
+    document.querySelectorAll('button[id$="Toggle"]').forEach(btn=>{btn.addEventListener('click',function(){const isActive=this.classList.toggle('active');this.style.background=isActive?'var(--color-primary)':'#cbd5e1';this.querySelector('span').style.transform=isActive?'translateX(20px)':'translateX(0)'})});
+  </script>
+</body>
+</html>

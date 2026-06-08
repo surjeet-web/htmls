@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infinite Image Slider - GSAP Flip</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1a2e;
+      font-family: sans-serif;
+    }
+
+    .slider {
+      position: relative;
+      width: 300px;
+      height: 400px;
+      /* Optional centering transform – not 100% centre but close */
+      transform: translateX(-10px) translateY(-10px);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .item {
+      position: absolute;
+      width: 300px;
+      height: 400px;
+      object-fit: cover;
+      object-position: center;
+      background: transparent;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease; /* only for non‑flip hover, optional */
+    }
+
+    /* Staggered stacking with nth‑child transforms.
+       The last child (#5) is the front image (on top).
+       Earlier children sit behind with a slight offset. */
+    .item:nth-child(1) {
+      transform: rotate(-5deg) translateX(-35px) translateY(10px);
+      z-index: 1;
+    }
+    .item:nth-child(2) {
+      transform: rotate(-3deg) translateX(-20px) translateY(5px);
+      z-index: 2;
+    }
+    .item:nth-child(3) {
+      transform: rotate(-1deg) translateX(-5px) translateY(0);
+      z-index: 3;
+    }
+    .item:nth-child(4) {
+      transform: rotate(2deg) translateX(10px) translateY(-5px);
+      z-index: 4;
+    }
+    .item:nth-child(5) {
+      transform: rotate(4deg) translateX(20px) translateY(-10px);
+      z-index: 5; /* frontmost */
+    }
+  </style>
+</head>
+<body>
+  <div class="slider">
+    <!-- Five placeholder images – you can replace with your own -->
+    <img class="item" src="https://picsum.photos/300/400?random=1" alt="Image 1" />
+    <img class="item" src="https://picsum.photos/300/400?random=2" alt="Image 2" />
+    <img class="item" src="https://picsum.photos/300/400?random=3" alt="Image 3" />
+    <img class="item" src="https://picsum.photos/300/400?random=4" alt="Image 4" />
+    <img class="item" src="https://picsum.photos/300/400?random=5" alt="Image 5" />
+  </div>
+
+  <!-- GSAP and Flip plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js"></script>
+
+  <script>
+    (function () {
+      const slider = document.querySelector('.slider');
+      let isAnimating = false; // guard against overlapping clicks
+
+      // Function that handles the card movement logic
+      function moveCard() {
+        const lastItem = slider.querySelector('.item:last-child');
+        if (!lastItem) return null;
+
+        // Hide the frontmost image (so it can be animated out by Flip)
+        lastItem.style.display = 'none';
+
+        // Clone the hidden image
+        const clone = lastItem.cloneNode(true);
+        clone.style.display = ''; // make the clone visible
+
+        // Insert the clone at the very beginning of the slider
+        slider.insertBefore(clone, slider.firstChild);
+
+        // Return a reference to the hidden original so we can remove it later
+        return lastItem;
+      }
+
+      slider.addEventListener('click', () => {
+        if (isAnimating) return; // prevent spam clicks during animation
+        isAnimating = true;
+
+        // 1. Take a snapshot of all current .item elements
+        const state = Flip.getState('.item');
+
+        // 2. Run the DOM change (hide front, clone & insert at start)
+        const hiddenItem = moveCard();
+
+        // 3. Animate the change using Flip
+        Flip.from(state, {
+          duration: 0.5,
+          ease: 'expo.out',
+          absolute: true,   // allows animating elements that are not in normal flow
+          onEnter: (elements) => {
+            // The cloned element fades & slides in from below
+            gsap.from(elements, {
+              yPercent: 20,
+              opacity: 0,
+              duration: 0.5,
+              ease: 'expo.out',
+            });
+          },
+          onLeave: (elements) => {
+            // The hidden original fades & slides out to the left
+            gsap.to(elements, {
+              yPercent: -20,
+              xPercent: -15,
+              transformOrigin: 'bottom left',
+              opacity: 0,
+              duration: 0.5,
+              ease: 'expo.out',
+              onComplete: () => {
+                // After the exit animation, remove the hidden original from the DOM
+                if (hiddenItem) {
+                  slider.removeChild(hiddenItem);
+                }
+                isAnimating = false; // unlock for next click
+              },
+            });
+          },
+          onComplete: () => {
+            // fallback unlock if onLeave didn't fire (e.g. when no element leaves)
+            if (isAnimating) {
+              isAnimating = false;
+            }
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

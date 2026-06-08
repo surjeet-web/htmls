@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Resources - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+<style>.progress-bar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden}.dark .progress-bar{background:#334155}.progress-fill{height:100%;border-radius:999px;transition:width .6s ease}</style>
+</head><body><div id="page-content">
+<script>
+const resources = [
+  {name:'Sarah Johnson',role:'Lead Developer',alloc:100,util:95,billable:true,rate:150},
+  {name:'David Brown',role:'Senior Developer',alloc:100,util:88,billable:true,rate:130},
+  {name:'James Wilson',role:'Frontend Developer',alloc:80,util:72,billable:true,rate:120},
+  {name:'Emily Davis',role:'UX Designer',alloc:60,util:85,billable:true,rate:110},
+  {name:'Michael Chen',role:'Backend Developer',alloc:100,util:92,billable:true,rate:130},
+  {name:'Lisa Anderson',role:'QA Engineer',alloc:50,util:68,billable:true,rate:100},
+  {name:'Robert Taylor',role:'DevOps Engineer',alloc:40,util:90,billable:true,rate:140},
+  {name:'Amanda White',role:'Project Manager',alloc:30,util:78,billable:false,rate:120},
+  {name:'Chris Martinez',role:'Junior Developer',alloc:100,util:55,billable:true,rate:80},
+  {name:'Jessica Lee',role:'Data Analyst',alloc:20,util:45,billable:true,rate:110},
+  {name:'Tom Harris',role:'Security Engineer',alloc:15,util:95,billable:true,rate:160},
+  {name:'Rachel Green',role:'Technical Writer',alloc:10,util:35,billable:false,rate:90}
+];
+let html = HRM.pageHeader('Project Resources','Team allocation and utilization management',
+  `<button onclick="HRM.openModal('alloc-modal')" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-user-add-line"></i>Allocate Resource</button>`);
+html += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">';
+html += HRM.statCard('ri-team-line','Total Resources','12','Across 8 roles','blue');
+html += HRM.statCard('ri-pie-chart-line','Avg. Allocation','58%','Optimal range','green');
+html += HRM.statCard('ri-bar-chart-line','Avg. Utilization','76%','+5% this month','amber');
+html += HRM.statCard('ri-money-dollar-circle-line','Total Rate/hour','$1,440','10 billable','purple');
+html += '</div>';
+html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-4">Utilization Overview</h3>
+  <div class="flex items-end gap-1.5 h-40">
+    ${resources.map(r=>{
+      const c = r.util>90?'bg-rose-500':r.util>75?'bg-emerald-500':r.util>50?'bg-blue-500':'bg-slate-400';
+      return `<div class="flex-1 flex flex-col items-center gap-1" title="${r.name}: ${r.util}%">
+        <span class="text-[10px] text-slate-500">${r.util}%</span>
+        <div class="w-full ${c} rounded-t" style="height:${r.util}%"></div>
+        <span class="text-[9px] text-slate-400 truncate max-w-full">${r.name.split(' ')[0]}</span>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="flex items-center gap-4 mt-4 text-xs text-slate-500">
+    <span class="flex items-center gap-1"><span class="w-3 h-3 bg-rose-500 rounded"></span>Over-utilized (>90%)</span>
+    <span class="flex items-center gap-1"><span class="w-3 h-3 bg-emerald-500 rounded"></span>Optimal (75-90%)</span>
+    <span class="flex items-center gap-1"><span class="w-3 h-3 bg-blue-500 rounded"></span>Under-utilized (50-75%)</span>
+    <span class="flex items-center gap-1"><span class="w-3 h-3 bg-slate-400 rounded"></span>Low (<50%)</span>
+  </div>
+</div>`;
+html += `<div class="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-2xl p-4 mb-6 fade-in">
+  <div class="flex items-start gap-3">
+    <div class="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center flex-shrink-0"><i class="ri-alarm-warning-line text-white text-lg"></i></div>
+    <div><h4 class="font-700 text-amber-800 dark:text-amber-400">Resource Warnings</h4>
+    <p class="text-sm text-amber-700 dark:text-amber-400/80 mt-1"><strong>Over-allocated:</strong> Sarah Johnson (100%), David Brown (100%), Michael Chen (100%), Chris Martinez (100%) — Risk of burnout.</p>
+    <p class="text-sm text-amber-700 dark:text-amber-400/80 mt-1"><strong>Under-allocated:</strong> Jessica Lee (20%), Tom Harris (15%), Rachel Green (10%) — Consider additional projects.</p></div>
+  </div>
+</div>`;
+html += HRM.tableHTML(['Employee','Role','Allocation','Utilization','Billable','Rate'],
+  resources.map(r=>{
+    const allocColor = r.alloc>90?'text-red-600':r.alloc>50?'text-emerald-600':'text-amber-600';
+    const utilColor = r.util>90?'bg-red-500':r.util>75?'bg-emerald-500':r.util>50?'bg-blue-500':'bg-slate-400';
+    return `<td class="px-4 py-3 whitespace-nowrap"><div class="flex items-center gap-2">${HRM.avatar(r.name,'w-7 h-7')}<span class="text-sm font-600 text-slate-900 dark:text-white">${r.name}</span></div></td>
+    <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">${r.role}</td>
+    <td class="px-4 py-3 whitespace-nowrap"><div class="flex items-center gap-2"><div class="w-16 progress-bar" style="height:6px"><div class="progress-fill ${utilColor}" style="width:${r.alloc}%"></div></div><span class="text-sm font-600 ${allocColor}">${r.alloc}%</span></div></td>
+    <td class="px-4 py-3 whitespace-nowrap"><div class="flex items-center gap-2"><div class="w-16 progress-bar" style="height:6px"><div class="progress-fill ${utilColor}" style="width:${r.util}%"></div></div><span class="text-sm font-600 text-slate-900 dark:text-white">${r.util}%</span></div></td>
+    <td class="px-4 py-3">${r.billable?HRM.badge('Billable','active'):HRM.badge('Non-billable','gray')}</td>
+    <td class="px-4 py-3 text-sm font-700 text-slate-900 dark:text-white">$${r.rate}/hr</td>`;
+  }));
+html += HRM.modalTemplate('alloc-modal','Allocate Resource',`
+  <div class="space-y-4">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Employee</label><select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"><option>Select employee...</option><option>Jessica Lee (20%)</option><option>Tom Harris (15%)</option><option>Rachel Green (10%)</option></select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Project</label><select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"><option>HRM Platform v2.0</option><option>Mobile App</option><option>Data Migration</option></select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Allocation %</label><input type="range" min="10" max="100" value="50" class="w-full" oninput="this.nextElementSibling.textContent=this.value+'%'"><span class="text-sm font-600 text-slate-900 dark:text-white">50%</span></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Role</label><input type="text" placeholder="e.g. Frontend Developer" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+    <div class="flex gap-3 pt-2"><button onclick="HRM.closeModal('alloc-modal');HRM.toast('Resource allocated successfully')" class="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Allocate</button>
+    <button onclick="HRM.closeModal('alloc-modal')" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600">Cancel</button></div>
+  </div>`);
+document.getElementById('page-content').innerHTML = html;
+</script>
+</div></body></html>

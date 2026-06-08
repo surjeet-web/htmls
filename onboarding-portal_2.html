@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onboarding Portal - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+const steps = [
+  {label:'Welcome',icon:'ri-home-smile-line',done:true},
+  {label:'Documents',icon:'ri-file-text-line',done:true},
+  {label:'IT Setup',icon:'ri-computer-line',done:true},
+  {label:'Team Intro',icon:'ri-team-line',active:true},
+  {label:'Training',icon:'ri-book-open-line'},
+  {label:'First Review',icon:'ri-star-line'}
+];
+const docs = [
+  {name:'ID Proof (Passport/Aadhaar)',status:'uploaded',date:'Jun 10'},
+  {name:'Address Proof',status:'uploaded',date:'Jun 10'},
+  {name:'Education Certificates',status:'uploaded',date:'Jun 11'},
+  {name:'Previous Employment Letter',status:'pending'},
+  {name:'Bank Account Details',status:'pending'}
+];
+document.getElementById('app').innerHTML = `
+${HRM.pageHeader('Onboarding Portal','Welcome aboard! Complete your onboarding journey')}
+<div class="bg-gradient-to-r from-rose-500 to-rose-600 rounded-2xl p-6 mb-6 text-white fade-in">
+  <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+    <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-3xl">🎉</div>
+    <div class="flex-1">
+      <h2 class="text-xl font-700">Welcome, Sarah Chen!</h2>
+      <p class="text-rose-100 text-sm mt-1">Senior Software Engineer · Engineering Department · Day 12 of 30</p>
+      <p class="text-rose-100 text-sm mt-2">Your onboarding is <span class="font-700 text-white">50% complete</span>. Keep going!</p>
+    </div>
+  </div>
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-5">Progress Tracker</h3>
+  <div class="flex flex-wrap justify-between gap-2 mb-4">
+    ${steps.map((s,i)=>`<div class="flex-1 min-w-[100px] max-w-[160px] text-center">
+      <div class="w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-2 ${s.done?'bg-emerald-500 text-white':s.active?'bg-rose-500 text-white ring-4 ring-rose-500/20':'bg-slate-100 dark:bg-slate-800 text-slate-400'}">
+        ${s.done?'<i class="ri-check-line text-xl"></i>':`<i class="${s.icon} text-lg"></i>`}
+      </div>
+      <p class="text-xs font-600 ${s.done?'text-emerald-600 dark:text-emerald-400':s.active?'text-rose-600 dark:text-rose-400':'text-slate-400'}">${s.label}</p>
+      ${i<steps.length-1&&'<div class="hidden sm:block absolute"><div class="h-0.5 bg-slate-200 dark:bg-slate-700 w-8 mx-auto mt-[-26px]"></div></div>'}
+    </div>`).join('')}
+  </div>
+  ${HRM.progressBar(3,6,'green')}
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+  <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 fade-in">
+    <h3 class="font-700 text-slate-900 dark:text-white mb-4"><i class="ri-upload-cloud-line mr-2 text-rose-500"></i>Required Documents</h3>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Upload all required documents to complete verification</p>
+    <div class="space-y-3">
+      ${docs.map(d=>`<div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 ${d.status==='uploaded'?'bg-emerald-100 dark:bg-emerald-500/10':'bg-slate-200 dark:bg-slate-700'} rounded-lg flex items-center justify-center">
+            <i class="${d.status==='uploaded'?'ri-file-check-line text-emerald-600 dark:text-emerald-400':'ri-file-line text-slate-400'}"></i>
+          </div>
+          <div>
+            <p class="text-sm font-600 text-slate-900 dark:text-white">${d.name}</p>
+            ${d.date?`<p class="text-xs text-slate-400">Uploaded ${d.date}</p>`:'<p class="text-xs text-amber-500">Pending upload</p>'}
+          </div>
+        </div>
+        ${d.status==='pending'?`<button onclick="HRM.toast('File uploaded!','success')" class="px-3 py-1.5 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-lg text-xs font-600 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors">Upload</button>`
+        :HRM.badge('Done','active')}
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="space-y-6">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 fade-in">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-4"><i class="ri-user-star-line mr-2 text-rose-500"></i>Your Buddy</h3>
+      <div class="text-center">
+        ${HRM.avatar('Alex Johnson','w-16 h-16 mx-auto')}
+        <p class="font-600 text-slate-900 dark:text-white mt-3">Alex Johnson</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Senior Engineer · 5yr exp</p>
+        <button onclick="HRM.toast('Message sent!','info')" class="mt-3 px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300 transition-colors w-full">
+          <i class="ri-chat-1-line mr-1"></i>Message Buddy
+        </button>
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 fade-in">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-3"><i class="ri-links-line mr-2 text-rose-500"></i>Useful Links</h3>
+      <div class="space-y-2">
+        ${['Employee Handbook','IT Support Portal','Org Chart','Expense Policy','Leave Policy'].map(l=>`
+        <a href="#" class="flex items-center gap-3 py-2 text-sm text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">
+          <i class="ri-external-link-line"></i>${l}
+        </a>`).join('')}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-4"><i class="ri-building-line mr-2 text-rose-500"></i>Company Information</h3>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    ${[['ri-building-2-line','Acme Corp','Technology Company'],['ri-map-pin-line','San Francisco, CA','Headquarters'],['ri-phone-line','(555) 123-4567','HR Helpline'],['ri-mail-line','hr@acme.com','Email Support']].map(([ic,t,s])=>`
+    <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+      <i class="${ic} text-xl text-rose-500 mb-2 block"></i>
+      <p class="text-sm font-600 text-slate-900 dark:text-white">${t}</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">${s}</p>
+    </div>`).join('')}
+  </div>
+</div>
+`;
+</script>
+</div></body></html>

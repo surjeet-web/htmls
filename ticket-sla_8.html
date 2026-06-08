@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ticket SLA - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+<style>.progress-bar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden}.dark .progress-bar{background:#334155}.progress-fill{height:100%;border-radius:999px;transition:width .6s ease}</style>
+</head><body><div id="page-content">
+<script>
+let html = HRM.pageHeader('Ticket SLA Policies','Define and monitor service level agreements',
+  `<button onclick="HRM.openModal('sla-modal')" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-add-line"></i>Create SLA Policy</button>`);
+html += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">';
+html += HRM.statCard('ri-check-double-line','Overall Compliance','92.4%','+1.2% this month','green');
+html += HRM.statCard('ri-alarm-warning-line','SLA Breaches','12','-3 vs last month','amber');
+html += HRM.statCard('ri-time-line','Avg Resolution','8.5 hrs','Within target','blue');
+html += HRM.statCard('ri-speed-line','Avg Response','45 min','Within target','purple');
+html += '</div>';
+const policies = [
+  {name:'Critical',color:'rose',bg:'bg-rose-500',icon:'ri-fire-line',response:'15 min',resolution:'4 hours',escalation:'1 hour',tickets:8,compliance:88},
+  {name:'High',color:'amber',bg:'bg-amber-500',icon:'ri-alarm-warning-line',response:'30 min',resolution:'8 hours',escalation:'2 hours',tickets:15,compliance:91},
+  {name:'Medium',color:'blue',bg:'bg-blue-500',icon:'ri-information-line',response:'2 hours',resolution:'24 hours',escalation:'6 hours',tickets:32,compliance:94},
+  {name:'Low',color:'emerald',bg:'bg-emerald-500',icon:'ri-chat-smile-line',response:'4 hours',resolution:'72 hours',escalation:'24 hours',tickets:45,compliance:96}
+];
+html += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">';
+policies.forEach(p => {
+  html += `<div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <div class="flex items-center gap-3 mb-4"><div class="w-10 h-10 ${p.bg} rounded-xl flex items-center justify-center"><i class="${p.icon} text-lg text-white"></i></div><h3 class="text-lg font-700 text-slate-900 dark:text-white">${p.name}</h3></div>
+    <div class="space-y-3 text-sm">
+      <div class="flex justify-between"><span class="text-slate-500">First Response</span><span class="font-600 text-slate-900 dark:text-white">${p.response}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Resolution</span><span class="font-600 text-slate-900 dark:text-white">${p.resolution}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Escalation</span><span class="font-600 text-slate-900 dark:text-white">${p.escalation}</span></div>
+    </div>
+    <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+      <div class="flex justify-between text-sm mb-1"><span class="text-slate-500">Compliance</span><span class="font-600 ${p.compliance>=95?'text-emerald-600':p.compliance>=90?'text-amber-600':'text-red-600'}">${p.compliance}%</span></div>
+      <div class="progress-bar"><div class="progress-fill ${p.bg}" style="width:${p.compliance}%"></div></div>
+      <p class="text-xs text-slate-500 mt-1">${p.tickets} active tickets</p>
+    </div>
+  </div>`;
+});
+html += '</div>';
+const breached = [
+  {id:'TKT-1105',subj:'Payroll system outage',priority:'Critical',sla:'4h',actual:'6h 30m',overdue:'2h 30m',assignee:'David Brown'},
+  {id:'TKT-1123',subj:'Benefits enrollment error',priority:'High',sla:'8h',actual:'12h 15m',overdue:'4h 15m',assignee:'Lisa Anderson'},
+  {id:'TKT-1145',subj:'Leave balance mismatch',priority:'High',sla:'8h',actual:'10h 45m',overdue:'2h 45m',assignee:'Robert Taylor'},
+  {id:'TKT-1167',subj:'Tax calculation incorrect',priority:'Critical',sla:'4h',actual:'5h 20m',overdue:'1h 20m',assignee:'Amanda White'},
+  {id:'TKT-1189',subj:'MFA not sending codes',priority:'High',sla:'8h',actual:'14h 30m',overdue:'6h 30m',assignee:'James Wilson'},
+  {id:'TKT-1201',subj:'SSO login redirect loop',priority:'Medium',sla:'24h',actual:'28h 10m',overdue:'4h 10m',assignee:'Emily Davis'},
+  {id:'TKT-1222',subj:'Performance review access',priority:'Medium',sla:'24h',actual:'26h 00m',overdue:'2h 00m',assignee:'Michael Chen'},
+  {id:'TKT-1234',subj:'Onboarding portal crash',priority:'Critical',sla:'4h',actual:'7h 15m',overdue:'3h 15m',assignee:'Sarah Johnson'}
+];
+html += HRM.tableHTML(['Ticket','Subject','Priority','SLA Target','Actual','Overdue','Assignee'],
+  breached.map(b=>{
+    const pClass = b.priority==='Critical'?'inactive':b.priority==='High'?'pending':'info';
+    return `<td class="px-4 py-3 font-600 text-slate-900 dark:text-white whitespace-nowrap">${b.id}</td>
+    <td class="px-4 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">${b.subj}</td>
+    <td class="px-4 py-3">${HRM.badge(b.priority,pClass)}</td>
+    <td class="px-4 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">${b.sla}</td>
+    <td class="px-4 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">${b.actual}</td>
+    <td class="px-4 py-3 text-red-600 dark:text-red-400 font-600 whitespace-nowrap">${b.overdue}</td>
+    <td class="px-4 py-3 whitespace-nowrap">${HRM.avatar(b.assignee,'w-6 h-6')} <span class="text-sm text-slate-600 dark:text-slate-400 ml-1">${b.assignee}</span></td>`;
+  }));
+html += HRM.modalTemplate('sla-modal','Create SLA Policy',`
+  <div class="space-y-4">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Policy Name</label><input type="text" placeholder="e.g. Critical Priority" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Priority Level</label><select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">First Response (hrs)</label><input type="number" placeholder="0.5" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Resolution (hrs)</label><input type="number" placeholder="4" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+    </div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Escalation After (hrs)</label><input type="number" placeholder="1" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Business Hours Only</label>
+      <div class="flex items-center gap-2"><input type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"><span class="text-sm text-slate-600 dark:text-slate-400">Apply only during business hours (9AM-6PM)</span></div>
+    </div>
+    <div class="flex gap-3 pt-2"><button onclick="HRM.closeModal('sla-modal');HRM.toast('SLA policy created')" class="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Create Policy</button>
+    <button onclick="HRM.closeModal('sla-modal')" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600">Cancel</button></div>
+  </div>`);
+document.getElementById('page-content').innerHTML = html;
+</script>
+</div></body></html>

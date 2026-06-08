@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Referrals - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Employee Referrals','Manage referral program and track bonuses',`
+  <button onclick="HRM.openModal('submit-referral-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors"><i class="ri-add-line mr-1"></i>Submit Referral</button>
+`)}
+
+<!-- Referral Policy Card -->
+<div class="bg-gradient-to-r from-rose-500 to-rose-600 rounded-2xl p-5 mb-6 text-white fade-in">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <h2 class="text-lg font-700">Referral Program</h2>
+      <p class="text-sm text-rose-100 mt-1">Earn bonuses for successful referrals. Get $500-$2,000 per hire depending on the role level.</p>
+      <div class="flex gap-4 mt-3">
+        <div class="flex items-center gap-2 text-sm"><i class="ri-gift-line"></i><span>Junior: $500</span></div>
+        <div class="flex items-center gap-2 text-sm"><i class="ri-gift-line"></i><span>Mid: $1,000</span></div>
+        <div class="flex items-center gap-2 text-sm"><i class="ri-gift-line"></i><span>Senior: $2,000</span></div>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="navigator.clipboard.writeText(window.location.origin+'/hrm/referral?ref=JD123');HRM.toast('Referral link copied!')" class="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-xl text-sm font-600 transition-colors"><i class="ri-link mr-1"></i>Copy Link</button>
+      <button onclick="HRM.toast('Share via email','info')" class="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-xl text-sm font-600 transition-colors"><i class="ri-share-forward-line mr-1"></i>Share</button>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-share-forward-line','Total Referrals','42','This quarter','rose')}
+  ${HRM.statCard('ri-user-add-line','Hired via Referral','12','28.6% conversion','green')}
+  ${HRM.statCard('ri-gift-line','Bonus Paid','$14,500','This quarter','blue')}
+  ${HRM.statCard('ri-time-line','Avg Time to Hire','18 days','vs 32 days overall','amber')}
+</div>
+
+<!-- Referral Table -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden mb-6 fade-in">
+  <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+    <h2 class="text-lg font-700 text-slate-900 dark:text-white">Referral Tracker</h2>
+    <div class="flex gap-2">
+      <select class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white"><option>All Status</option><option>Interviewing</option><option>Offered</option><option>Hired</option><option>Rejected</option></select>
+    </div>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+        <th class="px-4 py-3 text-left font-600 text-slate-500 whitespace-nowrap">Candidate</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 whitespace-nowrap">Position</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 whitespace-nowrap">Referred By</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 whitespace-nowrap">Date</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 whitespace-nowrap">Bonus</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 whitespace-nowrap">Status</th>
+      </tr></thead>
+      <tbody>
+      ${[
+        {c:'Emma Rodriguez',r:'Sr. Frontend Dev',by:'Sarah M.',d:'Jun 12',b:'$2,000',s:'Interviewing',st:'info'},
+        {c:'Ryan Park',r:'Product Manager',by:'Mike R.',d:'Jun 10',b:'$1,000',s:'Offered',st:'purple'},
+        {c:'Jessica Liu',r:'Data Analyst',by:'Tom W.',d:'Jun 8',b:'$500',s:'Hired',st:'active'},
+        {c:'Daniel Lee',r:'DevOps Engineer',by:'Lisa C.',d:'Jun 5',b:'$2,000',s:'Hired',st:'active'},
+        {c:'Ashley Turner',r:'UX Designer',by:'Alex P.',d:'Jun 3',b:'$1,000',s:'Screening',st:'pending'},
+        {c:'Chris Martinez',r:'Backend Dev',by:'Jane D.',d:'May 30',b:'$1,000',s:'Rejected',st:'inactive'},
+        {c:'Sophia Kim',r:'ML Engineer',by:'Sarah M.',d:'May 28',b:'$2,000',s:'Hired',st:'active'},
+        {c:'Nathan Brown',r:'QA Engineer',by:'Emma L.',d:'May 25',b:'$500',s:'Rejected',st:'inactive'},
+        {c:'Olivia Wang',r:'Tech Lead',by:'Tom W.',d:'May 22',b:'$2,000',s:'Hired',st:'active'},
+        {c:'Ethan Taylor',r:'Sales Rep',by:'Alex P.',d:'May 20',b:'$500',s:'Interviewing',st:'info'},
+        {c:'Mia Anderson',r:'Content Writer',by:'Jane D.',d:'May 18',b:'$500',s:'Rejected',st:'inactive'},
+        {c:'Lucas Thomas',r:'Full Stack Dev',by:'Mike R.',d:'May 15',b:'$1,000',s:'Hired',st:'active'}
+      ].map(r=>`
+        <tr class="border-b border-slate-100 dark:border-slate-800 table-row-hover">
+          <td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar(r.c)}<span class="font-500 text-slate-900 dark:text-white">${r.c}</span></div></td>
+          <td class="px-4 py-3 text-slate-500 dark:text-slate-400">${r.r}</td>
+          <td class="px-4 py-3 text-slate-500 dark:text-slate-400">${r.by}</td>
+          <td class="px-4 py-3 text-slate-500 dark:text-slate-400">${r.d}</td>
+          <td class="px-4 py-3 font-600 text-slate-900 dark:text-white">${r.b}</td>
+          <td class="px-4 py-3">${HRM.badge(r.s,r.st)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <!-- Leaderboard -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Referral Leaderboard</h2>
+    <div class="space-y-3">
+      ${[
+        {n:'Sarah Mitchell',ref:8,hired:3,bonus:'$5,500',rank:1},
+        {n:'Mike Ross',ref:6,hired:2,bonus:'$3,000',rank:2},
+        {n:'Tom Wilson',ref:5,hired:3,bonus:'$4,000',rank:3},
+        {n:'Lisa Chen',ref:4,hired:1,bonus:'$2,000',rank:4},
+        {n:'Alex Parker',ref:4,hired:1,bonus:'$1,500',rank:5}
+      ].map(e=>`
+        <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-800 ${e.rank===1?'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400':e.rank===2?'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300':e.rank===3?'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400':'bg-slate-100 text-slate-400 dark:bg-slate-800'}">${e.rank}</div>
+          ${HRM.avatar(e.n)}
+          <div class="flex-1">
+            <p class="text-sm font-600 text-slate-900 dark:text-white">${e.n}</p>
+            <p class="text-xs text-slate-500">${e.ref} referrals · ${e.hired} hired</p>
+          </div>
+          <span class="text-sm font-700 text-emerald-600">${e.bonus}</span>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <!-- Referral Stats -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Channel Comparison</h2>
+    <div class="space-y-4">
+      ${[
+        {ch:'Referrals',hired:12,total:42,pct:28.6,c:'rose'},
+        {ch:'Job Boards',hired:22,total:180,pct:12.2,c:'blue'},
+        {ch:'LinkedIn',hired:18,total:95,pct:18.9,c:'indigo'},
+        {ch:'Career Fair',hired:8,total:65,pct:12.3,c:'emerald'},
+        {ch:'Agency',hired:5,total:30,pct:16.7,c:'amber'}
+      ].map(c=>`
+        <div>
+          <div class="flex justify-between mb-1">
+            <span class="text-sm font-600 text-slate-700 dark:text-slate-300">${c.ch}</span>
+            <span class="text-xs text-slate-500">${c.hired} hired (${c.pct}%)</span>
+          </div>
+          <div class="h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-${c.c}-500 rounded-full" style="width:${c.pct*3}%"></div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="mt-4 p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl">
+      <p class="text-xs text-emerald-700 dark:text-emerald-400"><i class="ri-trophy-line mr-1"></i>Referrals have the <strong>highest conversion rate</strong> at 28.6% and lowest cost-per-hire at $1,208.</p>
+    </div>
+  </div>
+</div>
+
+${HRM.modalTemplate('submit-referral-modal','Submit Referral',`
+  <div class="space-y-4">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Candidate Name</label>
+    <input type="text" placeholder="Full name" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Email</label>
+    <input type="email" placeholder="candidate@email.com" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Position</label>
+    <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>Select position...</option><option>Senior Software Engineer</option><option>Product Manager</option><option>UX Designer</option><option>Data Analyst</option><option>DevOps Engineer</option></select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Relationship</label>
+    <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>Former Colleague</option><option>Friend</option><option>Classmate</option><option>Mentor</option><option>Other</option></select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Notes</label>
+    <textarea rows="2" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white" placeholder="Why would this person be a good fit?"></textarea></div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('submit-referral-modal')" class="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('submit-referral-modal');HRM.toast('Referral submitted successfully')" class="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 rounded-xl text-sm font-600 text-white">Submit Referral</button>
+    </div>
+  </div>
+`)}
+`;
+</script>
+</div>
+</body></html>

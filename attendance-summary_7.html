@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance Summary - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<div id="att-content"></div>
+<script>
+const deptData = [
+  {dept:'Engineering',total:210,present:196,late:8,absent:6,leave:0,avg:'93.3%'},
+  {dept:'Marketing',total:85,present:78,late:3,absent:2,leave:2,avg:'91.8%'},
+  {dept:'Sales',total:120,present:108,late:5,absent:4,leave:3,avg:'90.0%'},
+  {dept:'Operations',total:95,present:90,late:2,absent:1,leave:2,avg:'94.7%'},
+  {dept:'HR',total:35,present:33,late:1,absent:0,leave:1,avg:'94.3%'},
+  {dept:'Finance',total:50,present:47,late:1,absent:1,leave:1,avg:'94.0%'},
+  {dept:'Design',total:45,present:42,late:1,absent:1,leave:1,avg:'93.3%'},
+  {dept:'Support',total:107,present:99,late:3,absent:2,leave:3,avg:'92.5%'},
+];
+const dailyData = [
+  {emp:'Ahmad Khan',in:'08:52',out:'18:15',hours:'9h 23m',status:'Present'},{emp:'Sarah Chen',in:'09:22',out:'18:05',hours:'8h 43m',status:'Late'},
+  {emp:'James Wilson',in:'09:00',out:'18:00',hours:'9h 00m',status:'Present'},{emp:'Priya Sharma',in:'—',out:'—',hours:'—',status:'Absent'},
+  {emp:'Michael Brown',in:'08:45',out:'19:00',hours:'10h 15m',status:'Present'},{emp:'Emily Davis',in:'09:18',out:'18:30',hours:'9h 12m',status:'Late'},
+  {emp:'David Lee',in:'—',out:'—',hours:'—',status:'On Leave'},{emp:'Lisa Wang',in:'08:58',out:'18:50',hours:'9h 52m',status:'Present'},
+  {emp:'Robert Taylor',in:'09:00',out:'18:10',hours:'9h 10m',status:'Present'},{emp:'Maria Garcia',in:'—',out:'—',hours:'—',status:'On Leave'},
+  {emp:'Thomas Anderson',in:'09:00',out:'18:00',hours:'9h 00m',status:'Present'},{emp:'Jessica Martinez',in:'08:50',out:'18:50',hours:'10h 00m',status:'Present'},
+  {emp:'Daniel Kim',in:'08:55',out:'18:05',hours:'9h 10m',status:'Present'},{emp:'Rachel Green',in:'09:35',out:'17:00',hours:'7h 25m',status:'Late'},
+  {emp:'Chris Johnson',in:'08:30',out:'18:30',hours:'10h 00m',status:'Present'},{emp:'Amy Chen',in:'09:10',out:'18:00',hours:'8h 50m',status:'Late'},
+  {emp:'Tom Richards',in:'09:00',out:'17:45',hours:'8h 45m',status:'Present'},{emp:'Jake Foster',in:'08:40',out:'18:20',hours:'9h 40m',status:'Present'},
+  {emp:'Sophie Liu',in:'—',out:'—',hours:'—',status:'Absent'},{emp:'Nathan Park',in:'08:50',out:'18:00',hours:'9h 10m',status:'Present'},
+];
+const statusBadge = s => s==='Present'?'active':s==='Late'?'pending':s==='Absent'?'inactive':s==='On Leave'?'gray':'info';
+const barColor = v => parseFloat(v)>=94?'from-emerald-400 to-emerald-500':parseFloat(v)>=92?'from-blue-400 to-blue-500':'from-amber-400 to-amber-500';
+
+document.getElementById('att-content').innerHTML = `
+  ${HRM.pageHeader('Attendance Summary','Department-wise attendance analysis')}
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    ${HRM.statCard('ri-team-line','Total Employees','847','<i class="ri-arrow-up-s-line"></i> +12 this month','rose')}
+    ${HRM.statCard('ri-calendar-check-line','Avg Attendance','92.9%','<i class="ri-arrow-up-s-line"></i> 1.2% vs last month','green')}
+    ${HRM.statCard('ri-error-warning-line','Late Arrivals','24','4.0% of workforce','amber')}
+    ${HRM.statCard('ri-leaf-line','On Leave Today','13','1.5% of workforce','blue')}
+  </div>
+
+  <!-- Department Bar Chart -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white"><i class="ri-bar-chart-line mr-2 text-slate-400"></i>Department Attendance Rate</h3>
+      <div class="flex items-center gap-3 text-xs text-slate-400">
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-400"></span> ≥94%</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-blue-400"></span> 92-94%</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400"></span> &lt;92%</span>
+      </div>
+    </div>
+    <div class="space-y-3">
+      ${deptData.map(d=>{const pct=parseFloat(d.avg);return `
+      <div class="flex items-center gap-4">
+        <span class="text-xs font-600 text-slate-700 dark:text-slate-200 w-24 flex-shrink-0">${d.dept}</span>
+        <div class="flex-1 h-8 bg-slate-100 dark:bg-slate-800 rounded-lg overflow-hidden relative">
+          <div class="h-full bg-gradient-to-r ${barColor(d.avg)} rounded-lg transition-all duration-1000" style="width:${pct}%"></div>
+          <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-700 text-slate-700 dark:text-slate-200">${d.avg}</span>
+        </div>
+        <span class="text-xs text-slate-400 w-16 text-right flex-shrink-0">${d.present}/${d.total}</span>
+      </div>`;}).join('')}
+    </div>
+  </div>
+
+  <!-- Daily Attendance Table -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white">Daily Attendance — Engineering</h3>
+      <div class="flex items-center gap-2">
+        <select id="dept-filter" onchange="HRM.toast('Filter applied: '+this.value)" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-600 border-0 text-slate-600 dark:text-slate-300">
+          ${deptData.map(d=>`<option ${d.dept==='Engineering'?'selected':''}>${d.dept}</option>`).join('')}
+        </select>
+        <input type="date" value="2025-03-26" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-600 border-0 text-slate-600 dark:text-slate-300">
+      </div>
+    </div>
+    ${HRM.tableHTML(['Employee','Punch In','Punch Out','Hours Worked','Status'],
+      dailyData.map(d=>`<td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar(d.emp,'w-7 h-7')}<span class="text-sm font-600 text-slate-900 dark:text-white">${d.emp}</span></div></td>
+        <td class="px-4 py-3 text-xs font-500 ${d.in==='—'?'text-slate-400':'text-slate-700 dark:text-slate-200'}">${d.in}</td>
+        <td class="px-4 py-3 text-xs font-500 ${d.out==='—'?'text-slate-400':'text-slate-700 dark:text-slate-200'}">${d.out}</td>
+        <td class="px-4 py-3 text-xs font-700 ${d.hours==='—'?'text-slate-400':'text-slate-900 dark:text-white'}">${d.hours}</td>
+        <td class="px-4 py-3">${HRM.badge(d.status, statusBadge(d.status))}</td>`))}
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <span class="text-xs text-slate-500">Showing 20 of ${deptData[0].total} employees</span>
+      <div class="flex items-center gap-1">
+        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-slate-100 dark:bg-slate-800 text-slate-400"><i class="ri-arrow-left-s-line"></i></button>
+        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-rose-500 text-white font-600">1</button>
+        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">2</button>
+        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-slate-100 dark:bg-slate-800 text-slate-400"><i class="ri-arrow-right-s-line"></i></button>
+      </div>
+    </div>
+  </div>`;
+</script>
+</div>
+</body></html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Change Requests - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<div id="modals"></div>
+
+<script>
+const stats=[
+  HRM.statCard('ri-time-line','Pending','8','3 urgent','amber'),
+  HRM.statCard('ri-check-double-line','Approved','156','+12 this month','green'),
+  HRM.statCard('ri-close-circle-line','Rejected','12','-3 vs last month','rose')
+];
+
+const changeTypes=['Salary Change','Designation Change','Department Transfer','Location Change'];
+
+const typeBadge=t=>{const m={'Salary Change':'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400','Designation Change':'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400','Department Transfer':'bg-purple-50 text-purple-700 dark:bg-purple-500/10 dark:text-purple-400','Location Change':'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400'};return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-600 ${m[t]||m['Salary Change']}">${t}</span>`;};
+
+const requests=[
+  {emp:'Sarah Chen',type:'Salary Change',from:'$85,000/yr',to:'$92,000/yr',reason:'Annual merit increase',date:'Dec 18, 2024',status:'pending'},
+  {emp:'James Wilson',type:'Department Transfer',from:'Engineering',to:'Product',reason:'Career growth opportunity',date:'Dec 17, 2024',status:'pending'},
+  {emp:'Maria Garcia',type:'Designation Change',from:'Sr. Developer',to:'Tech Lead',reason:'Promotion after review',date:'Dec 16, 2024',status:'pending'},
+  {emp:'Raj Patel',type:'Location Change',from:'New York',to:'San Francisco',reason:'Office relocation',date:'Dec 15, 2024',status:'pending'},
+  {emp:'Emily Davis',type:'Salary Change',from:'$72,000/yr',to:'$78,000/yr',reason:'Market adjustment',date:'Dec 14, 2024',status:'approved'},
+  {emp:'Tom Brown',type:'Designation Change',from:'Analyst',to:'Sr. Analyst',reason:'Performance based',date:'Dec 13, 2024',status:'approved'},
+  {emp:'Lisa Wang',type:'Department Transfer',from:'Marketing',to:'Sales',reason:'Skill realignment',date:'Dec 12, 2024',status:'approved'},
+  {emp:'Alex Kim',type:'Location Change',from:'Chicago',to:'Remote',reason:'Personal reasons',date:'Dec 11, 2024',status:'approved'},
+  {emp:'David Lee',type:'Salary Change',from:'$95,000/yr',to:'$110,000/yr',reason:'Counter offer match',date:'Dec 10, 2024',status:'rejected'},
+  {emp:'Nina Scott',type:'Designation Change',from:'Manager',to:'Director',reason:'Insufficient tenure',date:'Dec 9, 2024',status:'rejected'}
+];
+
+function workflowSVG(){
+  return `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6">
+    <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-4"><i class="ri-git-branch-line mr-1.5 text-purple-500"></i>Approval Workflow</h3>
+    <div class="flex items-center gap-2 overflow-x-auto pb-2">
+      ${[
+        {label:'Submitted',icon:'ri-send-plane-line',color:'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400',done:true},
+        {label:'HR Review',icon:'ri-user-star-line',color:'bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400',active:true},
+        {label:'Manager',icon:'ri-team-line',color:'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'},
+        {label:'Finance',icon:'ri-money-dollar-circle-line',color:'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'},
+        {label:'Director',icon:'ri-vip-crown-line',color:'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'},
+        {label:'Completed',icon:'ri-check-double-line',color:'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'}
+      ].map((s,i,a)=>`
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-10 h-10 rounded-full ${s.color} ${s.done?'ring-2 ring-emerald-400':''} ${s.active?'ring-2 ring-rose-400 animate-pulse':''} flex items-center justify-center"><i class="${s.icon}"></i></div>
+            <span class="text-[10px] font-600 ${s.active?'text-rose-600 dark:text-rose-400':s.done?'text-emerald-600 dark:text-emerald-400':'text-slate-400'}">${s.label}</span>
+          </div>
+          ${i<a.length-1?`<i class="ri-arrow-right-s-line text-slate-300 dark:text-slate-600 ${i<1?'text-emerald-400':''} flex-shrink-0"></i>`:''}
+        </div>`).join('')}
+    </div>
+    <div class="mt-3 p-3 bg-rose-50 dark:bg-rose-500/10 rounded-xl flex items-center gap-3">
+      <i class="ri-information-line text-rose-500"></i>
+      <p class="text-xs text-rose-700 dark:text-rose-400"><span class="font-600">Current Stage: HR Review</span> &mdash; 3 requests awaiting action by HR team</p>
+    </div>
+  </div>`;
+}
+
+function render(){
+  document.getElementById('app').innerHTML=`
+    ${HRM.pageHeader('Change Requests','Manage employee change requests and approvals',
+      `<button onclick="HRM.openModal('submit-modal')" class="px-4 py-2 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 hover:shadow-lg hover:shadow-rose-500/25 transition-all"><i class="ri-add-line mr-1.5"></i>Submit Request</button>`)}
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">${stats.join('')}</div>
+
+    ${workflowSVG()}
+
+    <!-- Filters -->
+    <div class="flex flex-col sm:flex-row gap-3 mb-4">
+      <div class="relative flex-1"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i><input type="text" placeholder="Search requests..." class="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+      <select class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+        <option>All Types</option>${changeTypes.map(t=>`<option>${t}</option>`).join('')}
+      </select>
+      <select class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+        <option>All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option>
+      </select>
+    </div>
+
+    ${HRM.tableHTML(
+      ['Employee','Change Type','From','To','Reason','Date','Status','Actions'],
+      requests.map(r=>`
+        <td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar(r.emp,'w-8 h-8')}<span class="font-600 text-slate-900 dark:text-white text-sm">${r.emp}</span></div></td>
+        <td class="px-4 py-3">${typeBadge(r.type)}</td>
+        <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">${r.from}</td>
+        <td class="px-4 py-3 text-sm font-600 text-slate-900 dark:text-white">${r.to}</td>
+        <td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 max-w-[150px] truncate">${r.reason}</td>
+        <td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">${r.date}</td>
+        <td class="px-4 py-3">${HRM.badge(r.status.charAt(0).toUpperCase()+r.status.slice(1),r.status)}</td>
+        <td class="px-4 py-3"><div class="flex items-center gap-1">
+          ${r.status==='pending'?`
+            <button onclick="HRM.toast('Request approved!')" class="p-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-lg" title="Approve"><i class="ri-check-line text-emerald-500"></i></button>
+            <button onclick="HRM.toast('Request rejected','warning')" class="p-1.5 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg" title="Reject"><i class="ri-close-line text-red-400"></i></button>
+          `:`<button onclick="HRM.toast('Viewing details...','info')" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" title="View"><i class="ri-eye-line text-slate-400"></i></button>`}
+          <button onclick="HRM.toast('Viewing history...','info')" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" title="History"><i class="ri-history-line text-slate-400"></i></button>
+        </div></td>`
+    )}
+  `;
+
+  document.getElementById('modals').innerHTML=HRM.modalTemplate('submit-modal','Submit Change Request',`
+    <div class="space-y-4">
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Employee</label>
+        <div class="flex items-center gap-2 px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl">
+          ${HRM.avatar('John Doe','w-7 h-7')}<span class="text-sm font-600 text-slate-900 dark:text-white">John Doe</span><span class="text-xs text-slate-400 ml-auto">EMP-001</span>
+        </div></div>
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Change Type</label>
+        <select class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50" onchange="updateFields(this.value)">
+          ${changeTypes.map(t=>`<option value="${t}">${t}</option>`).join('')}
+        </select></div>
+      <div id="from-field"><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Current Value</label><input type="text" value="$75,000/yr" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">New Value</label><input type="text" placeholder="Enter new value" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Effective Date</label><input type="date" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Reason / Justification</label><textarea rows="3" placeholder="Provide details..." class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/50 resize-none"></textarea></div>
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Attachments</label>
+        <div class="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-4 text-center cursor-pointer hover:border-rose-300 dark:hover:border-rose-500/50 transition-colors">
+          <i class="ri-upload-cloud-line text-2xl text-slate-400 mb-1"></i><p class="text-xs text-slate-500 dark:text-slate-400">Drop files or click to upload</p>
+        </div></div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="HRM.closeModal('submit-modal');HRM.toast('Request submitted!')" class="flex-1 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600">Submit</button>
+        <button onclick="HRM.closeModal('submit-modal')" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-sm font-600">Cancel</button>
+      </div>
+    </div>`);
+}
+
+function updateFields(type){
+  const f=document.getElementById('from-field');
+  const placeholders={'Salary Change':'$75,000/yr','Designation Change':'Software Engineer','Department Transfer':'Engineering','Location Change':'New York Office'};
+  f.querySelector('input').placeholder='Current: '+placeholders[type];
+}
+
+document.addEventListener('DOMContentLoaded',()=>{setTimeout(render,50);});
+</script>
+</div></body></html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tax Declarations - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const sections=[
+  {name:'80C - Investments',icon:'ri-safe-2-line',limit:150000,declared:120000,submitted:100000,approved:95000,color:'emerald',items:['PPF','ELSS','Life Insurance','FD','NPS']},
+  {name:'80D - Medical Insurance',icon:'ri-heart-pulse-line',limit:25000,declared:22000,submitted:20000,approved:20000,color:'blue',items:['Health Insurance','Preventive Check-up']},
+  {name:'HRA - House Rent',icon:'ri-home-line',limit:12000,declared:10000,submitted:9500,approved:9000,color:'amber',items:['Rent Paid','Metro/Non-metro']},
+  {name:'80E - Home Loan Interest',icon:'ri-building-line',limit:200000,declared:180000,submitted:175000,approved:170000,color:'rose',items:['Home Loan Interest']},
+  {name:'80G - Donations',icon:'ri-hand-heart-line',limit:50000,declared:15000,submitted:12000,approved:10000,color:'purple',items:['Charitable Donations']},
+];
+const total=sections.reduce((a,s)=>a+s.approved,0);
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Tax Declarations','Declare investments & upload proofs',`
+    <button onclick="HRM.toast('Exporting tax summary...','info')" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-download-line"></i>Export</button>
+    <button onclick="HRM.navigate('payroll-tax')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Tax Overview</button>
+  `)}
+  <!-- Total Savings -->
+  <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-2xl p-6 mb-6 text-white">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div><p class="text-emerald-100 text-sm">Total Declared</p><p class="text-2xl font-800">$${(sections.reduce((a,s)=>a+s.declared,0)/1000).toFixed(0)}K</p></div>
+      <div><p class="text-emerald-100 text-sm">Total Submitted</p><p class="text-2xl font-800">$${(sections.reduce((a,s)=>a+s.submitted,0)/1000).toFixed(0)}K</p></div>
+      <div><p class="text-emerald-100 text-sm">Total Approved</p><p class="text-2xl font-800">$${(total/1000).toFixed(0)}K</p></div>
+      <div><p class="text-emerald-100 text-sm">Estimated Savings</p><p class="text-2xl font-800">$${(total*0.3/1000).toFixed(0)}K</p></div>
+    </div>
+  </div>
+  <!-- Sections -->
+  <div class="space-y-4">
+    ${sections.map(s=>{
+      const pct=Math.round(s.approved/s.limit*100);
+      return`
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <div class="flex items-start justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-${s.color}-50 dark:bg-${s.color}-500/10 rounded-xl flex items-center justify-center"><i class="${s.icon} text-xl text-${s.color}-500"></i></div>
+            <div><h3 class="font-700 text-slate-900 dark:text-white">${s.name}</h3><p class="text-xs text-slate-500">Limit: $${(s.limit/1000).toFixed(0)}K</p></div>
+          </div>
+          <button onclick="HRM.toast('Upload proofs','info')" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg text-xs font-600 flex items-center gap-1"><i class="ri-upload-2-line"></i>Upload Proofs</button>
+        </div>
+        <div class="grid grid-cols-3 gap-4 mb-3">
+          ${[['Declared',s.declared,s.color],['Submitted',s.submitted,'blue'],['Approved',s.approved,'emerald']].map(([l,v,c])=>`
+            <div><div class="flex items-center justify-between mb-1"><span class="text-xs text-slate-500">${l}</span><span class="text-sm font-700 text-slate-900 dark:text-white">$${(v/1000).toFixed(0)}K</span></div>${HRM.progressBar(v,s.limit,c)}</div>
+          `).join('')}
+        </div>
+        <div class="flex gap-2 flex-wrap">${s.items.map(i=>`<span class="text-xs px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-full">${i}</span>`).join('')}</div>
+      </div>`;
+    }).join('')}
+  </div>
+`;
+});
+</script>
+</div></body></html>

@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRM Enterprise - Complete Workforce Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #121829;
+            --bg-card: #1a1f2e;
+            --bg-card-hover: #1f2537;
+            --teal: #00d4ff;
+            --cyan: #00ff88;
+            --blue: #3b82f6;
+            --purple: #8b5cf6;
+            --green: #10b981;
+            --red: #ef4444;
+            --orange: #f97316;
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: rgba(255, 255, 255, 0.08);
+            --glow-teal: rgba(0, 212, 255, 0.15);
+            --glow-cyan: rgba(0, 255, 136, 0.15);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Background Pattern */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                radial-gradient(ellipse at 20% 20%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(0, 255, 136, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(139, 92, 246, 0.03) 0%, transparent 70%);
+        }
+
+        .bg-dots {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(10, 14, 26, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--teal), var(--cyan));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--teal);
+        }
+
+        .nav-cta {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            color: var(--text-primary);
+            border-color: var(--teal);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--teal), var(--cyan));
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 160px 0 80px;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .badge svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .hero h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--teal), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-large {
+            padding: 16px 32px;
+            font-size: 1rem;
+            border-radius: 12px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--teal);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            padding: 48px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--teal), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        /* Section Styles */
+        .section {
+            padding: 80px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .section-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--teal);
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(2rem, 4vw, 2.75rem);
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Card Grid */
+        .card-grid {
+            display: grid;
+            gap: 24px;
+        }
+
+        .grid-2 {
+            grid-template-columns: 1.5fr 1fr;
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .grid-2-3 {
+            grid-template-columns: 2fr 1fr;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--teal), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 255, 136, 0.1));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .card-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--teal);
+        }
+
+        .card-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Feature Card with Visual */
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-visual {
+            height: 200px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(139, 92, 246, 0.1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-visual::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(0, 212, 255, 0.2) 0%, transparent 70%);
+        }
+
+        .feature-content {
+            padding: 24px;
+        }
+
+        /* Org Chart SVG */
+        .org-chart {
+            width: 100%;
+            height: 100%;
+        }
+
+        .org-node {
+            fill: var(--bg-card);
+            stroke: var(--teal);
+            stroke-width: 2;
+        }
+
+        .org-line {
+            stroke: var(--teal);
+            stroke-width: 2;
+            fill: none;
+            opacity: 0.5;
+        }
+
+        .org-text {
+            fill: var(--text-primary);
+            font-size: 10px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Dashboard Visual */
+        .dashboard-visual {
+            padding: 20px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .dashboard-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .dashboard-stat {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .dashboard-stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--teal);
+        }
+
+        .dashboard-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Chart Visual */
+        .chart-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-line {
+            fill: none;
+            stroke: var(--teal);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .chart-area {
+            fill: url(#chartGradient);
+        }
+
+        .chart-dot {
+            fill: var(--teal);
+            filter: drop-shadow(0 0 8px var(--teal));
+        }
+
+        /* Kanban Visual */
+        .kanban-visual {
+            display: flex;
+            gap: 8px;
+            padding: 16px;
+            height: 100%;
+        }
+
+        .kanban-column {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .kanban-header {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .kanban-count {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--teal);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+        }
+
+        .kanban-card {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .kanban-card-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal), var(--purple));
+            margin-bottom: 4px;
+        }
+
+        .kanban-card-name {
+            font-size: 0.65rem;
+            color: var(--text-primary);
+        }
+
+        /* Ring Chart */
+        .ring-chart {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+
+        .ring-chart svg {
+            transform: rotate(-90deg);
+        }
+
+        .ring-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 10;
+        }
+
+        .ring-progress {
+            fill: none;
+            stroke-width: 10;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease;
+        }
+
+        .ring-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .ring-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--teal);
+        }
+
+        .ring-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* 9-Box Grid */
+        .nine-box {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 4px;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+        }
+
+        .nine-box-cell {
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .nine-box-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        /* Survey Visual */
+        .survey-visual {
+            padding: 20px;
+            height: 100%;
+        }
+
+        .survey-score {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .survey-score-value {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--cyan), var(--teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .survey-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .survey-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .survey-bar-label {
+            width: 80px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .survey-bar-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .survey-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        /* Workflow Visual */
+        .workflow-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 20px;
+            height: 100%;
+            flex-wrap: wrap;
+        }
+
+        .workflow-node {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .workflow-node.active {
+            border-color: var(--teal);
+            color: var(--teal);
+        }
+
+        .workflow-arrow {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: linear-gradient(135deg, var(--bg-card), rgba(0, 212, 255, 0.1));
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 60px;
+            text-align: center;
+            margin: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 50%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .cta-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 32px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 60px 0 40px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr repeat(3, 1fr);
+            gap: 48px;
+            margin-bottom: 48px;
+        }
+
+        .footer-brand {
+            max-width: 300px;
+        }
+
+        .footer-brand p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 16px;
+        }
+
+        .footer-title {
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--teal);
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 8px var(--teal)); }
+            50% { filter: drop-shadow(0 0 20px var(--teal)); }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+
+        .float-animation {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .glow-animation {
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .grid-2, .grid-2-3 {
+                grid-template-columns: 1fr;
+            }
+            .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            .stats-bar {
+                gap: 24px;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            .cta-section {
+                padding: 40px 24px;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-card);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--bg-card-hover);
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background -->
+    <div class="bg-pattern"></div>
+    <div class="bg-dots"></div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a0e1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+                <span>HRM <span style="color: var(--teal)">Enterprise</span></span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#modules">Modules</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#docs">Docs</a></li>
+            </ul>
+            <div class="nav-cta">
+                <a href="#" class="btn btn-ghost">Sign In</a>
+                <a href="#" class="btn btn-primary">Start Free Trial</a>
+            </div>
+            <button class="mobile-menu-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="badge animate-in">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+                Enterprise-Ready HR Platform
+            </div>
+            <h1 class="animate-in delay-1">
+                <span>HRM Enterprise</span><br>
+                Complete Workforce Management
+            </h1>
+            <p class="hero-subtitle animate-in delay-2">
+                One Platform. 150+ Screens. From recruitment to retirement — manage every aspect of your employee lifecycle.
+            </p>
+            <div class="hero-cta animate-in delay-3">
+                <a href="#" class="btn btn-primary btn-large">Start Free Trial</a>
+                <a href="#" class="btn btn-outline btn-large">Watch Demo</a>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="stats-bar animate-in delay-4">
+                <div class="stat-item">
+                    <div class="stat-value">150+</div>
+                    <div class="stat-label">Screens</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">500+</div>
+                    <div class="stat-label">Enterprises</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">50K+</div>
+                    <div class="stat-label">Employees</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">99.9%</div>
+                    <div class="stat-label">Uptime</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features Section -->
+    <section class="section" id="features">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    Core Features
+                </div>
+                <h2 class="section-title">Everything You Need to Manage HR</h2>
+                <p class="section-subtitle">A comprehensive platform covering every aspect of human resource management.</p>
+            </div>
+
+            <div class="card-grid grid-4">
+                <!-- Card 1 -->
+                <div class="card animate-in">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">Employee Management</h3>
+                    <p class="card-description">Centralized profiles, documents, skills tracking, and organizational hierarchy.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="card animate-in delay-1">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">Time & Attendance</h3>
+                    <p class="card-description">Punch clock, geofencing, shift management, and leave tracking.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="card animate-in delay-2">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"/>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">Payroll & Expenses</h3>
+                    <p class="card-description">Automated payroll, tax calculations, payslips, and expense management.</p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="card animate-in delay-3">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="8.5" cy="7" r="4"/>
+                            <line x1="20" y1="8" x2="20" y2="14"/>
+                            <line x1="23" y1="11" x2="17" y2="11"/>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">Recruitment</h3>
+                    <p class="card-description">Job postings, candidate pipeline, interviews, and offer management.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Time & Attendance Section -->
+    <section class="section" id="time-attendance">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    Time Management
+                </div>
+                <h2 class="section-title">Time & Attendance</h2>
+                <p class="section-subtitle">Track hours, manage shifts, and automate attendance with precision.</p>
+            </div>
+
+            <div class="card-grid grid-2">
+                <!-- Punch Clock Card -->
+                <div class="card animate-in" style="padding: 0;">
+                    <div class="feature-visual" style="height: 280px; background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 255, 136, 0.1));">
+                        <svg width="100%" height="100%" viewBox="0 0 400 280">
+                            <!-- Clock Face -->
+                            <circle cx="150" cy="140" r="80" fill="rgba(255,255,255,0.05)" stroke="var(--teal)" stroke-width="2"/>
+                            <circle cx="150" cy="140" r="70" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                            <!-- Clock Hands -->
+                            <line x1="150" y1="140" x2="150" y2="85" stroke="var(--teal)" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="150" y1="140" x2="190" y2="150" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="150" cy="140" r="6" fill="var(--teal)"/>
+                            <!-- Time Display -->
+                            <text x="280" y="120" fill="var(--text-primary)" font-size="36" font-weight="700" font-family="Plus Jakarta Sans">09:42</text>
+                            <text x="280" y="145" fill="var(--text-muted)" font-size="14" font-family="Inter">AM</text>
+                            <!-- Status -->
+                            <rect x="260" y="170" width="80" height="30" rx="15" fill="rgba(0, 255, 136, 0.2)" stroke="var(--cyan)" stroke-width="1"/>
+                            <text x="300" y="190" fill="var(--cyan)" font-size="12" font-weight="600" text-anchor="middle" font-family="Inter">PUNCHED IN</text>
+                            <!-- Location -->
+                            <circle cx="265" cy="225" r="8" fill="rgba(0, 212, 255, 0.3)"/>
+                            <text x="280" y="230" fill="var(--text-secondary)" font-size="11" font-family="Inter">📍 HQ - San Francisco</text>
+                        </svg>
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="card-title">Smart Punch Clock</h3>
+                        <p class="card-description">Biometric, GPS, and web-based punch with geofencing and device verification.</p>
+                    </div>
+                </div>
+
+                <!-- Today's Summary -->
+                <div class="card animate-in delay-1">
+                    <h4 style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px;">TODAY'S SUMMARY</h4>
+                    <div style="display: flex; align-items: center; gap: 24px; margin-bottom: 24px;">
+                        <div class="ring-chart">
+                            <svg width="120" height="120" viewBox="0 0 120 120">
+                                <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                                <circle class="ring-progress" cx="60" cy="60" r="50" stroke="url(#ringGradient)" stroke-dasharray="314" stroke-dashoffset="52"/>
+                                <defs>
+                                    <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="var(--teal)"/>
+                                        <stop offset="100%" stop-color="var(--cyan)"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="ring-center">
+                                <div class="ring-value">83%</div>
+                                <div class="ring-label">Complete</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--text-primary);">8h 24m</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem;">Total Hours</div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                        <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 10px; text-align: center;">
+                            <div style="color: var(--cyan); font-weight: 600;">✓</div>
+                            <div style="color: var(--text-muted); font-size: 0.75rem;">On Time</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 10px; text-align: center;">
+                            <div style="color: var(--text-primary); font-weight: 600;">45m</div>
+                            <div style="color: var(--text-muted); font-size: 0.75rem;">Break</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 10px; text-align: center;">
+                            <div style="color: var(--text-primary); font-weight: 600;">0h</div>
+                            <div style="color: var(--text-muted); font-size: 0.75rem;">Overtime</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Second Row -->
+            <div class="card-grid grid-3" style="margin-top: 24px;">
+                <!-- Shift Management -->
+                <div class="card animate-in delay-2">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">Shift Management</h3>
+                    <p class="card-description">Create, assign, and swap shifts with automated scheduling and roster management.</p>
+                    <div style="display: flex; gap: 6px; margin-top: 16px;">
+                        <span style="background: rgba(0, 212, 255, 0.2); color: var(--teal); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem;">Morning</span>
+                        <span style="background: rgba(139, 92, 246, 0.2); color: var(--purple); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem;">Evening</span>
+                        <span style="background: rgba(59, 130, 246, 0.2); color: var(--blue); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem;">Night</span>
+                    </div>
+                </div>
+
+                <!-- Leave Management -->
+                <div class="card animate-in delay-3">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">Leave Management</h3>
+                    <p class="card-description">Streamlined leave applications with multi-level approvals and balance tracking.</p>
+                    <div style="display: flex; gap: 12px; margin-top: 16px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.25rem; font-weight: 700; color: var(--teal);">12</div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted);">Annual</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.25rem; font-weight: 700; color: var(--purple);">5</div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted);">Sick</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.25rem; font-weight: 700; color: var(--cyan);">3</div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted);">Personal</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overtime -->
+                <div class="card animate-in delay-4">
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                            <polyline points="17 6 23 6 23 12"/>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">Overtime & Timesheets</h3>
+                    <p class="card-description">Track overtime, generate timesheets, and automate calculations.</p>
+                    <div style="margin-top: 16px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary);">This Month</span>
+                            <span style="font-size: 0.85rem; font-weight: 600; color: var(--cyan);">12.5h</span>
+                        </div>
+                        <div style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+                            <div style="width: 62%; height: 100%; background: linear-gradient(90deg, var(--teal), var(--cyan)); border-radius: 3px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Payroll Section -->
+    <section class="section" id="payroll">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"/>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                    Payroll & Compensation
+                </div>
+                <h2 class="section-title">Payroll Made Simple</h2>
+                <p class="section-subtitle">Process payroll for 10 or 10,000 employees with accuracy and compliance.</p>
+            </div>
+
+            <div class="card-grid grid-2">
+                <!-- Payroll Dashboard -->
+                <div class="card animate-in" style="padding: 0;">
+                    <div class="feature-visual" style="height: 320px; background: linear-gradient(135deg, rgba(0, 212, 255, 0.12), rgba(139, 92, 246, 0.08));">
+                        <svg width="100%" height="100%" viewBox="0 0 400 320">
+                            <!-- Stats Row -->
+                            <rect x="20" y="20" width="110" height="70" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                            <text x="75" y="50" fill="var(--teal)" font-size="18" font-weight="700" text-anchor="middle" font-family="Plus Jakarta Sans">$2.4M</text>
+                            <text x="75" y="75" fill="var(--text-muted)" font-size="10" text-anchor="middle" font-family="Inter">Total Payroll</text>
+
+                            <rect x="145" y="20" width="110" height="70" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                            <text x="200" y="50" fill="var(--cyan)" font-size="18" font-weight="700" text-anchor="middle" font-family="Plus Jakarta Sans">847</text>
+                            <text x="200" y="75" fill="var(--text-muted)" font-size="10" text-anchor="middle" font-family="Inter">Employees</text>
+
+                            <rect x="270" y="20" width="110" height="70" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                            <text x="325" y="50" fill="var(--purple)" font-size="18" font-weight="700" text-anchor="middle" font-family="Plus Jakarta Sans">Oct 2025</text>
+                            <text x="325" y="75" fill="var(--text-muted)" font-size="10" text-anchor="middle" font-family="Inter">Period</text>
+
+                            <!-- Donut Chart -->
+                            <circle cx="100" cy="200" r="70" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="25"/>
+                            <circle cx="100" cy="200" r="70" fill="none" stroke="var(--teal)" stroke-width="25" stroke-dasharray="264 440" stroke-dashoffset="0" transform="rotate(-90 100 200)"/>
+                            <circle cx="100" cy="200" r="70" fill="none" stroke="var(--cyan)" stroke-width="25" stroke-dasharray="88 440" stroke-dashoffset="-264" transform="rotate(-90 100 200)"/>
+                            <circle cx="100" cy="200" r="70" fill="none" stroke="var(--purple)" stroke-width="25" stroke-dasharray="66 440" stroke-dashoffset="-352" transform="rotate(-90 100 200)"/>
+                            <circle cx="100" cy="200" r="70" fill="none" stroke="var(--blue)" stroke-width="25" stroke-dasharray="22 440" stroke-dashoffset="-418" transform="rotate(-90 100 200)"/>
+                            <circle cx="100" cy="200" r="50" fill="var(--bg-card)"/>
+                            <text x="100" y="195" fill="var(--text-primary)" font-size="14" font-weight="600" text-anchor="middle" font-family="Inter">Breakdown</text>
+                            <text x="100" y="215" fill="var(--text-muted)" font-size="10" text-anchor="middle" font-family="Inter">by Component</text>
+
+                            <!-- Legend -->
+                            <rect x="210" y="140" width="12" height="12" rx="3" fill="var(--teal)"/>
+                            <text x="230" y="150" fill="var(--text-secondary)" font-size="11" font-family="Inter">Basic Salary (60%)</text>
+
+                            <rect x="210" y="165" width="12" height="12" rx="3" fill="var(--cyan)"/>
+                            <text x="230" y="175" fill="var(--text-secondary)" font-size="11" font-family="Inter">Allowances (20%)</text>
+
+                            <rect x="210" y="190" width="12" height="12" rx="3" fill="var(--purple)"/>
+                            <text x="230" y="200" fill="var(--text-secondary)" font-size="11" font-family="Inter">Deductions (15%)</text>
+
+                            <rect x="210" y="215" width="12" height="12" rx="3" fill="var(--blue)"/>
+                            <text x="230" y="225" fill="var(--text-secondary)" font-size="11" font-family="Inter">Bonuses (5%)</text>
+
+                            <!-- Processing Status -->
+                            <text x="210" y="270" fill="var(--text-muted)" font-size="10" font-weight="600" font-family="Inter">PROCESSING STATUS</text>
+                            <circle cx="220" cy="290" r="6" fill="var(--cyan)"/>
+                            <text x="235" y="294" fill="var(--text-secondary)" font-size="10" font-family="Inter">Salary Calculation ✓</text>
+                            <circle cx="320" cy="290" r="6" fill="var(--cyan)"/>
+                            <text x="335" y="294" fill="var(--text-secondary)" font-size="10" font-family="Inter">Tax Computation ✓</text>
+                        </svg>
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="card-title">Payroll Processing</h3>
+                        <p class="card-description">Automated salary calculations with tax compliance across 50+ countries.</p>
+                    </div>
+                </div>
+
+                <!-- Quick Actions & Salary Structure -->
+                <div style="display: flex; flex-direction: column; gap: 24px;">
+                    <div class="card animate-in delay-1">
+                        <h4 style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">QUICK ACTIONS</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <button style="background: linear-gradient(135deg, var(--teal), var(--cyan)); color: var(--bg-primary); border: none; padding: 14px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem;">Run Payroll</button>
+                            <button style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--border); padding: 14px; border-radius: 10px; font-weight: 500; cursor: pointer; font-size: 0.9rem;">Generate Payslips</button>
+                            <button style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--border); padding: 14px; border-radius: 10px; font-weight: 500; cursor: pointer; font-size: 0.9rem;">Tax Reports</button>
+                            <button style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--border); padding: 14px; border-radius: 10px; font-weight: 500; cursor: pointer; font-size: 0.9rem;">Bank Transfer</button>
+                        </div>
+                    </div>
+                    <div class="card animate-in delay-2" style="flex: 1;">
+                        <h4 style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">SALARY STRUCTURE</h4>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                                <span style="color: var(--text-secondary); font-size: 0.9rem;">Basic Salary</span>
+                                <span style="color: var(--text-primary); font-weight: 600;">$5,000</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                                <span style="color: var(--text-secondary); font-size: 0.9rem;">HRA</span>
+                                <span style="color: var(--text-primary); font-weight: 600;">$2,000</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                                <span style="color: var(--text-secondary); font-size: 0.9rem;">Transport</span>
+                                <span style="color: var(--text-primary); font-weight: 600;">$500</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                                <span style="color: var(--text-secondary); font-size: 0.9rem;">Medical</span>
+                                <span style="color: var(--text-primary); font-weight: 600;">$300</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recruitment Section -->
+    <section class="section" id="recruitment">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="8.5" cy="7" r="4"/>
+                        <line x1="20" y1="8" x2="20" y2="14"/>
+                        <line x1="23" y1="11" x2="17" y2="11"/>
+                    </svg>
+                    Recruitment
+                </div>
+                <h2 class="section-title">Hire Top Talent Faster</h2>
+                <p class="section-subtitle">From job posting to onboarding — streamline your entire hiring pipeline.</p>
+            </div>
+
+            <div class="card-grid grid-2">
+                <!-- Kanban Pipeline -->
+                <div class="card animate-in" style="padding: 0;">
+                    <div class="feature-visual" style="height: 300px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.12), rgba(0, 212, 255, 0.08));">
+                        <svg width="100%" height="100%" viewBox="0 0 400 300">
+                            <!-- Columns -->
+                            <rect x="15" y="20" width="70" height="260" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                            <text x="50" y="40" fill="var(--text-muted)" font-size="9" font-weight="600" text-anchor="middle" font-family="Inter">APPLIED</text>
+                            <circle cx="80" cy="37" r="10" fill="rgba(0, 212, 255, 0.2)"/>
+                            <text x="80" y="41" fill="var(--teal)" font-size="9" font-weight="600" text-anchor="middle" font-family="Inter">124</text>
+
+                            <rect x="95" y="20" width="70" height="260" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                            <text x="130" y="40" fill="var(--text-muted)" font-size="9" font-weight="600" text-anchor="middle" font-family="Inter">SCREENING</text>
+                            <circle cx="160" cy="37" r="10" fill="rgba(59, 130, 246, 0.2)"/>
+                            <text x="160" y="41" fill="var(--blue)" font-size="9" font-weight="600" text-anchor="middle" font-family="Inter">45</text>
+
+                            <rect x="175" y="20" width="70" height="260" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                            <text x="210" y="40" fill="var(--text-muted)" font-size="9" font-weight="600" text-anchor="middle" font-family="Inter">INTERVIEW</text>
+                            <circle cx="240" cy="37" r="10" fill="rgba(139, 92, 246, 0.2)"/>
+                            <text x="240" y="41" fill="var(--purple)" font-size="9" font-weight="600" text-anchor="middle" font-family="Inter">18</text>
+
+                            <rect x="255" y="20" width="70" height="260" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                            <text x="290" y="40" fill="var(--text-muted)" font-size="9" font-weight="600" text-anchor="middle" font-family="Inter">OFFER</text>
+                            <circle cx="320" cy="37" r="10" fill="rgba(0, 255, 136, 0.2)"/>
+                            <text x="320" y="41" fill="var(--cyan)" font-size="9" font-weight="600" text-anchor="middle" font-family="Inter">6</text>
+
+                            <rect x="335" y="20" width="55" height="260" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                            <text x="362" y="40" fill="var(--text-muted)" font-size="9" font-weight="600" text-anchor="middle" font-family="Inter">HIRED</text>
+                            <circle cx="362" cy="37" r="10" fill="rgba(16, 185, 129, 0.2)"/>
+                            <text x="362" y="41" fill="var(--green)" font-size="9" font-weight="600" text-anchor="middle" font-family="Inter">8</text>
+
+                            <!-- Candidate Cards - Applied -->
+                            <rect x="22" y="55" width="56" height="45" rx="6" fill="var(--bg-card)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                            <circle cx="35" cy="70" r="8" fill="linear-gradient(135deg, var(--teal), var(--purple))"/>
+                            <rect x="28" y="65" width="14" height="14" rx="7" fill="rgba(0, 212, 255, 0.3)"/>
+                            <text x="50" y="85" fill="var(--text-secondary)" font-size="8" font-family="Inter">John D.</text>
+
+                            <rect x="22" y="108" width="56" height="45" rx="6" fill="var(--bg-card)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                            <rect x="28" y="118" width="14" height="14" rx="7" fill="rgba(139, 92, 246, 0.3)"/>
+                            <text x="50" y="138" fill="var(--text-secondary)" font-size="8" font-family="Inter">Sarah M.</text>
+
+                            <rect x="22" y="161" width="56" height="45" rx="6" fill="var(--bg-card)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                            <rect x="28" y="171" width="14" height="14" rx="7" fill="rgba(0, 255, 136, 0.3)"/>
+                            <text x="50" y="191" fill="var(--text-secondary)" font-size="8" font-family="Inter">Mike R.</text>
+
+                            <!-- Candidate Cards - Interview -->
+                            <rect x="182" y="55" width="56" height="45" rx="6" fill="var(--bg-card)" stroke="var(--purple)" stroke-width="1"/>
+                            <rect x="188" y="65" width="14" height="14" rx="7" fill="rgba(59, 130, 246, 0.3)"/>
+                            <text x="208" y="85" fill="var(--text-primary)" font-size="8" font-family="Inter">Emily K.</text>
+
+                            <rect x="182" y="108" width="56" height="45" rx="6" fill="var(--bg-card)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                            <rect x="188" y="118" width="14" height="14" rx="7" fill="rgba(0, 212, 255, 0.3)"/>
+                            <text x="208" y="138" fill="var(--text-secondary)" font-size="8" font-family="Inter">David L.</text>
+
+                            <!-- Candidate Cards - Hired -->
+                            <rect x="342" y="55" width="41" height="45" rx="6" fill="var(--bg-card)" stroke="var(--green)" stroke-width="1"/>
+                            <rect x="348" y="65" width="14" height="14" rx="7" fill="rgba(16, 185, 129, 0.3)"/>
+                            <text x="362" y="90" fill="var(--green)" font-size="7" text-anchor="middle" font-family="Inter">Anna P.</text>
+
+                            <!-- Arrow indicators -->
+                            <path d="M88 130 L95 130" stroke="var(--teal)" stroke-width="2" stroke-dasharray="2,2"/>
+                            <path d="M168 130 L175 130" stroke="var(--blue)" stroke-width="2" stroke-dasharray="2,2"/>
+                            <path d="M248 130 L255 130" stroke="var(--purple)" stroke-width="2" stroke-dasharray="2,2"/>
+                            <path d="M328 130 L335 130" stroke="var(--cyan)" stroke-width="2" stroke-dasharray="2,2"/>
+                        </svg>
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="card-title">Candidate Pipeline</h3>
+                        <p class="card-description">Visual Kanban pipeline with drag-and-drop stage management.</p>
+                    </div>
+                </div>
+
+                <!-- Stats & Quick Actions -->
+                <div style="display: flex; flex-direction: column; gap: 24px;">
+                    <div class="card animate-in delay-1">
+                        <h4 style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px;">HIRING METRICS</h4>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+                            <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 12px;">
+                                <div style="font-size: 1.75rem; font-weight: 700; color: var(--teal);">23</div>
+                                <div style="color: var(--text-muted); font-size: 0.8rem;">Open Positions</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 12px;">
+                                <div style="font-size: 1.75rem; font-weight: 700; color: var(--cyan);">201</div>
+                                <div style="color: var(--text-muted); font-size: 0.8rem;">Active Candidates</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 12px;">
+                                <div style="font-size: 1.75rem; font-weight: 700; color: var(--purple);">18</div>
+                                <div style="color: var(--text-muted); font-size: 0.8rem;">Days to Hire</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 12px;">
+                                <div style="font-size: 1.75rem; font-weight: 700; color: var(--green);">92%</div>
+                                <div style="color: var(--text-muted); font-size: 0.8rem;">Offer Acceptance</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card animate-in delay-2" style="flex: 1;">
+                        <h4 style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">QUICK ACTIONS</h4>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <button style="background: linear-gradient(135deg, var(--teal), var(--cyan)); color: var(--bg-primary); border: none; padding: 14px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem; width: 100%;">+ Post New Job</button>
+                            <button style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--border); padding: 14px; border-radius: 10px; font-weight: 500; cursor: pointer; font-size: 0.9rem; width: 100%;">Schedule Interview</button>
+                            <button style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--border); padding: 14px; border-radius: 10px; font-weight: 500; cursor: pointer; font-size: 0.9rem; width: 100%;">Send Offer Letter</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance Section -->
+    <section class="section" id="performance">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                    </svg>
+                    Performance
+                </div>
+                <h2 class="section-title">Drive Employee Excellence</h2>
+                <p class="section-subtitle">Set goals, track progress, and develop talent with data-driven insights.</p>
+            </div>
+
+            <div class="card-grid grid-2">
+                <!-- 9-Box Grid -->
+                <div class="card animate-in" style="padding: 0;">
+                    <div class="feature-visual" style="height: 320px; background: linear-gradient(135deg, rgba(0, 255, 136, 0.12), rgba(0, 212, 255, 0.08));">
+                        <svg width="100%" height="100%" viewBox="0 0 400 320">
+                            <!-- Grid -->
+                            <g transform="translate(50, 50)">
+                                <!-- Y Axis Label -->
+                                <text x="-35" y="100" fill="var(--text-muted)" font-size="10" font-family="Inter" transform="rotate(-90 -35 100)">POTENTIAL</text>
+                                
+                                <!-- X Axis Label -->
+                                <text x="100" y="240" fill="var(--text-muted)" font-size="10" font-family="Inter" text-anchor="middle">PERFORMANCE</text>
+
+                                <!-- Grid Cells -->
+                                <!-- Row 1 (High Potential) -->
+                                <rect x="0" y="0" width="66" height="66" rx="8" fill="rgba(239, 68, 68, 0.2)" stroke="rgba(239, 68, 68, 0.3)" stroke-width="1"/>
+                                <circle cx="20" cy="25" r="4" fill="var(--red)"/>
+                                <circle cx="40" cy="45" r="3" fill="var(--red)"/>
+
+                                <rect x="70" y="0" width="66" height="66" rx="8" fill="rgba(249, 115, 22, 0.2)" stroke="rgba(249, 115, 22, 0.3)" stroke-width="1"/>
+                                <circle cx="90" cy="30" r="5" fill="var(--orange)"/>
+                                <circle cx="110" cy="50" r="4" fill="var(--orange)"/>
+
+                                <rect x="140" y="0" width="66" height="66" rx="8" fill="rgba(0, 255, 136, 0.3)" stroke="var(--cyan)" stroke-width="2"/>
+                                <circle cx="160" cy="25" r="6" fill="var(--cyan)"/>
+                                <circle cx="185" cy="45" r="5" fill="var(--cyan)"/>
+                                <text x="173" y="85" fill="var(--cyan)" font-size="8" font-weight="600" text-anchor="middle" font-family="Inter">TOP TALENT</text>
+
+                                <!-- Row 2 (Medium Potential) -->
+                                <rect x="0" y="70" width="66" height="66" rx="8" fill="rgba(239, 68, 68, 0.15)" stroke="rgba(239, 68, 68, 0.2)" stroke-width="1"/>
+                                <circle cx="30" cy="100" r="3" fill="var(--red)"/>
+                                <circle cx="50" cy="120" r="4" fill="var(--red)"/>
+
+                                <rect x="70" y="70" width="66" height="66" rx="8" fill="rgba(249, 115, 22, 0.15)" stroke="rgba(249, 115, 22, 0.2)" stroke-width="1"/>
+                                <circle cx="90" cy="95" r="4" fill="var(--orange)"/>
+                                <circle cx="115" cy="115" r="5" fill="var(--orange)"/>
+
+                                <rect x="140" y="70" width="66" height="66" rx="8" fill="rgba(0, 212, 255, 0.2)" stroke="rgba(0, 212, 255, 0.3)" stroke-width="1"/>
+                                <circle cx="160" cy="95" r="5" fill="var(--teal)"/>
+                                <circle cx="185" cy="115" r="4" fill="var(--teal)"/>
+                                <text x="173" y="155" fill="var(--teal)" font-size="7" font-weight="500" text-anchor="middle" font-family="Inter">CORE</text>
+
+                                <!-- Row 3 (Low Potential) -->
+                                <rect x="0" y="140" width="66" height="66" rx="8" fill="rgba(239, 68, 68, 0.25)" stroke="rgba(239, 68, 68, 0.4)" stroke-width="1"/>
+                                <circle cx="25" cy="165" r="4" fill="var(--red)"/>
+                                <circle cx="45" cy="185" r="3" fill="var(--red)"/>
+                                <text x="33" y="215" fill="var(--red)" font-size="7" font-weight="500" text-anchor="middle" font-family="Inter">AT RISK</text>
+
+                                <rect x="70" y="140" width="66" height="66" rx="8" fill="rgba(249, 115, 22, 0.15)" stroke="rgba(249, 115, 22, 0.2)" stroke-width="1"/>
+                                <circle cx="95" cy="165" r="4" fill="var(--orange)"/>
+                                <circle cx="115" cy="185" r="3" fill="var(--orange)"/>
+
+                                <rect x="140" y="140" width="66" height="66" rx="8" fill="rgba(59, 130, 246, 0.15)" stroke="rgba(59, 130, 246, 0.2)" stroke-width="1"/>
+                                <circle cx="165" cy="165" r="4" fill="var(--blue)"/>
+                                <circle cx="185" cy="185" r="3" fill="var(--blue)"/>
+                            </g>
+
+                            <!-- Legend -->
+                            <g transform="translate(280, 80)">
+                                <text x="0" y="0" fill="var(--text-primary)" font-size="11" font-weight="600" font-family="Inter">Legend</text>
+                                <circle cx="8" cy="25" r="5" fill="var(--cyan)"/>
+                                <text x="20" y="29" fill="var(--text-secondary)" font-size="9" font-family="Inter">High Performers</text>
+                                <circle cx="8" cy="45" r="5" fill="var(--teal)"/>
+                                <text x="20" y="49" fill="var(--text-secondary)" font-size="9" font-family="Inter">Core Performers</text>
+                                <circle cx="8" cy="65" r="5" fill="var(--orange)"/>
+                                <text x="20" y="69" fill="var(--text-secondary)" font-size="9" font-family="Inter">Growth Potential</text>
+                                <circle cx="8" cy="85" r="5" fill="var(--red)"/>
+                                <text x="20" y="89" fill="var(--text-secondary)" font-size="9" font-family="Inter">Needs Attention</text>
+                            </g>
+
+                            <!-- Stats -->
+                            <g transform="translate(280, 200)">
+                                <text x="0" y="0" fill="var(--text-muted)" font-size="9" font-family="Inter">TEAM SIZE: 24</text>
+                                <text x="0" y="20" fill="var(--text-muted)" font-size="9" font-family="Inter">AVG RATING: 4.2/5</text>
+                                <text x="0" y="40" fill="var(--text-muted)" font-size="9" font-family="Inter">GOALS MET: 89%</text>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="card-title">9-Box Talent Grid</h3>
+                        <p class="card-description">Talent mapping with succession planning and development paths.</p>
+                    </div>
+                </div>
+
+                <!-- OKR & Reviews -->
+                <div style="display: flex; flex-direction: column; gap: 24px;">
+                    <div class="card animate-in delay-1">
+                        <h4 style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">OKR PROGRESS</h4>
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: var(--text-primary); font-size: 0.9rem;">Q4 Company Goals</span>
+                                <span style="color: var(--cyan); font-weight: 600;">89%</span>
+                            </div>
+                            <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                                <div style="width: 89%; height: 100%; background: linear-gradient(90deg, var(--teal), var(--cyan)); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: var(--text-primary); font-size: 0.9rem;">Engineering OKRs</span>
+                                <span style="color: var(--teal); font-weight: 600;">95%</span>
+                            </div>
+                            <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                                <div style="width: 95%; height: 100%; background: var(--teal); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: var(--text-primary); font-size: 0.9rem;">Sales OKRs</span>
+                                <span style="color: var(--purple); font-weight: 600;">72%</span>
+                            </div>
+                            <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                                <div style="width: 72%; height: 100%; background: var(--purple); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card animate-in delay-2" style="flex: 1;">
+                        <h4 style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">REVIEW CYCLE</h4>
+                        <div style="background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 12px; padding: 16px; margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--text-primary);">Q4 2025 Review</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-secondary);">Active Cycle</div>
+                                </div>
+                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--cyan);">67%</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; justify-content: space-between; padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                                <span style="color: var(--text-secondary); font-size: 0.85rem;">Self Assessment</span>
+                                <span style="color: var(--cyan); font-size: 0.85rem;">18/24 ✓</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                                <span style="color: var(--text-secondary); font-size: 0.85rem;">Manager Review</span>
+                                <span style="color: var(--orange); font-size: 0.85rem;">12/24 ⏳</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                                <span style="color: var(--text-secondary); font-size: 0.85rem;">Final Rating</span>
+                                <span style="color: var(--text-muted); font-size: 0.85rem;">4/24 ○</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analytics Section -->
+    <section class="section" id="analytics">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="20" x2="18" y2="10"/>
+                        <line x1="12" y1="20" x2="12" y2="4"/>
+                        <line x1="6" y1="20" x2="6" y2="14"/>
+                    </svg>
+                    Analytics
+                </div>
+                <h2 class="section-title">Data-Driven HR Decisions</h2>
+                <p class="section-subtitle">Real-time dashboards, predictive analytics, and custom reports.</p>
+            </div>
+
+            <div class="card-grid grid-2-3">
+                <!-- Analytics Dashboard -->
+                <div class="card animate-in" style="padding: 0;">
+                    <div class="feature-visual" style="height: 350px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(0, 212, 255, 0.08));">
+                        <svg width="100%" height="100%" viewBox="0 0 500 350">
+                            <!-- Top Stats -->
+                            <rect x="20" y="20" width="100" height="60" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+                            <text x="70" y="45" fill="var(--teal)" font-size="20" font-weight="700" text-anchor="middle" font-family="Plus Jakarta Sans">1,247</text>
+                            <text x="70" y="65" fill="var(--text-muted)" font-size="9" text-anchor="middle" font-family="Inter">Total Headcount</text>
+
+                            <rect x="130" y="20" width="100" height="60" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+                            <text x="180" y="45" fill="var(--cyan)" font-size="20" font-weight="700" text-anchor="middle" font-family="Plus Jakarta Sans">+45</text>
+                            <text x="180" y="65" fill="var(--text-muted)" font-size="9" text-anchor="middle" font-family="Inter">New Hires (MTD)</text>
+
+                            <rect x="240" y="20" width="100" height="60" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+                            <text x="290" y="45" fill="var(--red)" font-size="20" font-weight="700" text-anchor="middle" font-family="Plus Jakarta Sans">3.2%</text>
+                            <text x="290" y="65" fill="var(--text-muted)" font-size="9" text-anchor="middle" font-family="Inter">Attrition Rate</text>
+
+                            <rect x="350" y="20" width="130" height="60" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+                            <text x="415" y="45" fill="var(--purple)" font-size="20" font-weight="700" text-anchor="middle" font-family="Plus Jakarta Sans">94%</text>
+                            <text x="415" y="65" fill="var(--text-muted)" font-size="9" text-anchor="middle" font-family="Inter">Engagement Score</text>
+
+                            <!-- Line Chart -->
+                            <g transform="translate(20, 100)">
+                                <text x="0" y="0" fill="var(--text-primary)" font-size="12" font-weight="600" font-family="Inter">Headcount Trend (12 Months)</text>
+                                
+                                <!-- Grid Lines -->
+                                <line x1="40" y1="30" x2="40" y2="180" stroke="rgba(255,255,255,0.05)"/>
+                                <line x1="40" y1="180" x2="460" y2="180" stroke="rgba(255,255,255,0.1)"/>
+                                <line x1="40" y1="130" x2="460" y2="130" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4"/>
+                                <line x1="40" y1="80" x2="460" y2="80" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4"/>
+
+                                <!-- Area Fill -->
+                                <path d="M40 160 L80 155 L120 150 L160 145 L200 140 L240 130 L280 125 L320 115 L360 105 L400 95 L440 85 L460 80 L460 180 L40 180 Z" fill="url(#analyticsGradient)" opacity="0.3"/>
+                                
+                                <!-- Line -->
+                                <path d="M40 160 L80 155 L120 150 L160 145 L200 140 L240 130 L280 125 L320 115 L360 105 L400 95 L440 85 L460 80" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+                                <!-- Dots -->
+                                <circle cx="440" cy="85" r="6" fill="var(--teal)"/>
+                                <circle cx="440" cy="85" r="10" fill="none" stroke="var(--teal)" stroke-width="2" opacity="0.5"/>
+
+                                <!-- X Labels -->
+                                <text x="40" y="195" fill="var(--text-muted)" font-size="8" font-family="Inter">Jan</text>
+                                <text x="120" y="195" fill="var(--text-muted)" font-size="8" font-family="Inter">Mar</text>
+                                <text x="200" y="195" fill="var(--text-muted)" font-size="8" font-family="Inter">May</text>
+                                <text x="280" y="195" fill="var(--text-muted)" font-size="8" font-family="Inter">Jul</text>
+                                <text x="360" y="195" fill="var(--text-muted)" font-size="8" font-family="Inter">Sep</text>
+                                <text x="440" y="195" fill="var(--text-muted)" font-size="8" font-family="Inter">Nov</text>
+
+                                <defs>
+                                    <linearGradient id="analyticsGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="var(--teal)" stop-opacity="0.5"/>
+                                        <stop offset="100%" stop-color="var(--teal)" stop-opacity="0"/>
+                                    </linearGradient>
+                                </defs>
+                            </g>
+
+                            <!-- Department Composition -->
+                            <g transform="translate(20, 270)">
+                                <text x="0" y="0" fill="var(--text-primary)" font-size="11" font-weight="600" font-family="Inter">Workforce by Department</text>
+                                
+                                <rect x="0" y="15" width="90" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
+                                <rect x="0" y="15" width="63" height="8" rx="4" fill="var(--teal)"/>
+                                <text x="95" y="22" fill="var(--text-secondary)" font-size="9" font-family="Inter">Engineering 35%</text>
+
+                                <rect x="0" y="35" width="90" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
+                                <rect x="0" y="35" width="45" height="8" rx="4" fill="var(--cyan)"/>
+                                <text x="95" y="42" fill="var(--text-secondary)" font-size="9" font-family="Inter">Sales 25%</text>
+
+                                <rect x="0" y="55" width="90" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
+                                <rect x="0" y="55" width="36" height="8" rx="4" fill="var(--purple)"/>
+                                <text x="95" y="62" fill="var(--text-secondary)" font-size="9" font-family="Inter">Operations 20%</text>
+
+                                <rect x="0" y="75" width="90" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
+                                <rect x="0" y="75" width="36" height="8" rx="4" fill="var(--blue)"/>
+                                <text x="95" y="82" fill="var(--text-secondary)" font-size="9" font-family="Inter">Support 20%</text>
+                            </g>
+
+                            <!-- AI Insights -->
+                            <g transform="translate(280, 270)">
+                                <text x="0" y="0" fill="var(--text-primary)" font-size="11" font-weight="600" font-family="Inter">AI Insights</text>
+                                
+                                <rect x="0" y="12" width="200" height="25" rx="6" fill="rgba(249, 115, 22, 0.15)" stroke="rgba(249, 115, 22, 0.3)"/>
+                                <text x="10" y="28" fill="var(--orange)" font-size="9" font-family="Inter">⚠️ Engineering attrition up 5%</text>
+
+                                <rect x="0" y="42" width="200" height="25" rx="6" fill="rgba(0, 255, 136, 0.15)" stroke="rgba(0, 255, 136, 0.3)"/>
+                                <text x="10" y="58" fill="var(--cyan)" font-size="9" font-family="Inter">✓ Time-to-hire improved 12%</text>
+
+                                <rect x="0" y="72" width="200" height="25" rx="6" fill="rgba(0, 212, 255, 0.15)" stroke="rgba(0, 212, 255, 0.3)"/>
+                                <text x="10" y="88" fill="var(--teal)" font-size="9" font-family="Inter">📊 Q4 hiring on track</text>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="card-title">Workforce Analytics</h3>
+                        <p class="card-description">Real-time dashboards with headcount, attrition, and workforce composition insights.</p>
+                    </div>
+                </div>
+
+                <!-- Report Templates -->
+                <div class="card animate-in delay-1">
+                    <h4 style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px;">REPORT TEMPLATES</h4>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 14px; background: rgba(255,255,255,0.03); border-radius: 10px; cursor: pointer; transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='rgba(255,255,255,0.03)'">
+                            <div style="width: 40px; height: 40px; background: rgba(0, 212, 255, 0.15); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div style="font-weight: 500; font-size: 0.9rem;">Monthly HR Summary</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Comprehensive monthly report</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 14px; background: rgba(255,255,255,0.03); border-radius: 10px; cursor: pointer; transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='rgba(255,255,255,0.03)'">
+                            <div style="width: 40px; height: 40px; background: rgba(0, 255, 136, 0.15); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+                                    <line x1="12" y1="1" x2="12" y2="23"/>
+                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div style="font-weight: 500; font-size: 0.9rem;">Payroll Register</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Detailed payroll breakdown</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 14px; background: rgba(255,255,255,0.03); border-radius: 10px; cursor: pointer; transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='rgba(255,255,255,0.03)'">
+                            <div style="width: 40px; height: 40px; background: rgba(139, 92, 246, 0.15); border-radius: 10px; display: flex; align-items: center; center; justify-content: center;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div style="font-weight: 500; font-size: 0.9rem;">Attendance Report</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Daily/monthly attendance</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 14px; background: rgba(255,255,255,0.03); border-radius: 10px; cursor: pointer; transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='rgba(255,255,255,0.03)'">
+                            <div style="width: 40px; height: 40px; background: rgba(59, 130, 246, 0.15); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div style="font-weight: 500; font-size: 0.9rem;">Attrition Analysis</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Turnover & risk analysis</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button style="width: 100%; margin-top: 20px; background: linear-gradient(135deg, var(--teal), var(--cyan)); color: var(--bg-primary); border: none; padding: 14px; border-radius: 10px; font-weight: 600; cursor: pointer;">+ Create Custom Report</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section">
+        <div class="container">
+            <div class="cta-section">
+                <div class="cta-content">
+                    <h2 class="cta-title">Ready to Transform Your HR Operations?</h2>
+                    <p class="cta-subtitle">Join 500+ enterprises using HRM Enterprise to streamline their workforce management.</p>
+                    <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                        <a href="#" class="btn btn-primary btn-large">Start Free Trial</a>
+                        <a href="#" class="btn btn-outline btn-large">Schedule Demo</a>
+                    </div>
+                    <p style="margin-top: 20px; color: var(--text-muted); font-size: 0.9rem;">No credit card required • 14-day free trial • Cancel anytime</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a0e1a" stroke-width="2.5">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                        </div>
+                        <span>HRM <span style="color: var(--teal)">Enterprise</span></span>
+                    </div>
+                    <p>A comprehensive Human Resource Management System built with modern web technologies for enterprise teams.</p>
+                </div>
+                <div>
+                    <h4 class="footer-title">Product</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Features</a></li>
+                        <li><a href="#">Pricing</a></li>
+                        <li><a href="#">Integrations</a></li>
+                        <li><a href="#">Changelog</a></li>
+                        <li><a href="#">Roadmap</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Resources</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Documentation</a></li>
+                        <li><a href="#">API Reference</a></li>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Community</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Company</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2025 HRM Enterprise. All rights reserved.</p>
+                <div style="display: flex; gap: 24px;">
+                    <a href="#" style="color: var(--text-muted); text-decoration: none;">Twitter</a>
+                    <a href="#" style="color: var(--text-muted); text-decoration: none;">LinkedIn</a>
+                    <a href="#" style="color: var(--text-muted); text-decoration: none;">GitHub</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all animated elements
+        document.querySelectorAll('.animate-in').forEach(el => {
+            el.style.animationPlayState = 'paused';
+            observer.observe(el);
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar background on scroll
+        const nav = document.querySelector('.nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.style.background = 'rgba(10, 14, 26, 0.95)';
+            } else {
+                nav.style.background = 'rgba(10, 14, 26, 0.8)';
+            }
+        });
+
+        // Animate numbers on scroll
+        function animateValue(element, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const value = Math.floor(progress * (end - start) + start);
+                element.textContent = value.toLocaleString() + (element.dataset.suffix || '');
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // Mobile menu toggle
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const navLinks = document.querySelector('.nav-links');
+        
+        if (mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', () => {
+                navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+                navLinks.style.position = 'absolute';
+                navLinks.style.top = '100%';
+                navLinks.style.left = '0';
+                navLinks.style.right = '0';
+                navLinks.style.flexDirection = 'column';
+                navLinks.style.background = 'var(--bg-primary)';
+                navLinks.style.padding = '20px';
+                navLinks.style.borderBottom = '1px solid var(--border)';
+            });
+        }
+
+        // Add hover effect to cards
+        document.querySelectorAll('.card, .feature-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-4px)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Initialize animations on load
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.animate-in').forEach(el => {
+                el.style.animationPlayState = 'running';
+            });
+        });
+    </script>
+</body>
+</html>

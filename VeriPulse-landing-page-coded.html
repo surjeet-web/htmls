@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Playables SDK -->
+<script>// Playables SDK v1.0.0
+// Game lifecycle bridge: rAF-based game-ready detection + event communication
+(function() {
+  'use strict';
+
+  var HANDLER_NAME = 'playablesGameEventHandler';
+  var ANDROID_BRIDGE_NAME = '_MetaPlayablesBridge';
+  var RAF_FRAME_THRESHOLD = 3;
+
+  var gameReadySent = false;
+  var firstInteractionSent = false;
+  var errorSent = false;
+  var frameCount = 0;
+  var originalRAF = window.requestAnimationFrame;
+
+  // --- Transport Layer ---
+
+  function hasIOSBridge() {
+    return !!(window.webkit &&
+              window.webkit.messageHandlers &&
+              window.webkit.messageHandlers[HANDLER_NAME]);
+  }
+
+  function hasAndroidBridge() {
+    return !!(window[ANDROID_BRIDGE_NAME] &&
+              typeof window[ANDROID_BRIDGE_NAME].postEvent === 'function');
+  }
+
+  function isInIframe() {
+    return !!(window.parent && window.parent !== window);
+  }
+
+  function sendEvent(eventName, payload) {
+    var message = {
+      type: eventName,
+      payload: payload || {},
+      timestamp: Date.now()
+    };
+
+    if (hasIOSBridge()) {
+      try {
+        window.webkit.messageHandlers[HANDLER_NAME].postMessage(message);
+      } catch (e) { /* ignore */ }
+      return;
+    }
+
+    if (hasAndroidBridge()) {
+    try {
+      var p = payload || {};
+      p.__secureToken = window.__fbAndroidBridgeAuthToken || '';
+      window[ANDROID_BRIDGE_NAME].postEvent(
+        eventName,
+        JSON.stringify(p)
+      );
+    } catch (e) { /* ignore */ }
+    return;
+  }
+
+    if (isInIframe()) {
+      try {
+        window.parent.postMessage(message, '*');
+      } catch (e) { /* ignore */ }
+      return;
+    }
+  }
+
+  // --- rAF Game-Ready Detection ---
+
+  function onFrame() {
+    if (gameReadySent) return;
+
+    frameCount++;
+    if (frameCount >= RAF_FRAME_THRESHOLD) {
+      gameReadySent = true;
+      sendEvent('game_ready', {
+        frame_count: frameCount,
+        detected_at: Date.now()
+      });
+      return;
+    }
+
+    originalRAF.call(window, onFrame);
+  }
+
+  if (originalRAF) {
+    window.requestAnimationFrame = function(callback) {
+      if (!gameReadySent) {
+        return originalRAF.call(window, function(timestamp) {
+          frameCount++;
+          if (frameCount >= RAF_FRAME_THRESHOLD && !gameReadySent) {
+            gameReadySent = true;
+            sendEvent('game_ready', {
+              frame_count: frameCount,
+              detected_at: Date.now()
+            });
+          }
+          callback(timestamp);
+        });
+      }
+      return originalRAF.call(window, callback);
+    };
+  }
+
+  // --- First User Interaction Detection ---
+
+  function setupFirstInteractionDetection() {
+    var events = ['touchstart', 'mousedown', 'keydown'];
+
+    function onFirstInteraction() {
+      if (firstInteractionSent) return;
+      firstInteractionSent = true;
+      sendEvent('user_interaction_start', null);
+
+      for (var i = 0; i < events.length; i++) {
+        document.removeEventListener(events[i], onFirstInteraction, true);
+      }
+    }
+
+    for (var i = 0; i < events.length; i++) {
+      document.addEventListener(events[i], onFirstInteraction, true);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupFirstInteractionDetection);
+  } else {
+    setupFirstInteractionDetection();
+  }
+
+  // --- Auto Error Capture ---
+
+  window.addEventListener('error', function(event) {
+    if (errorSent) return;
+    errorSent = true;
+    sendEvent('error', {
+      message: event.message || 'Unknown error',
+      source: event.filename || '',
+      lineno: event.lineno || 0,
+      colno: event.colno || 0,
+      auto_captured: true
+    });
+  });
+
+  window.addEventListener('unhandledrejection', function(event) {
+    if (errorSent) return;
+    errorSent = true;
+    var reason = event.reason;
+    sendEvent('error', {
+      message: (reason instanceof Error) ? reason.message : String(reason),
+      type: 'unhandled_promise_rejection',
+      auto_captured: true
+    });
+  });
+
+  // --- Public API ---
+
+  window.playablesSDK = {
+    complete: function(score) {
+      sendEvent('game_ended', {
+        score: score,
+        completed: true
+      });
+    },
+
+    error: function(message) {
+      if (errorSent) return;
+      errorSent = true;
+      sendEvent('error', {
+        message: message || 'Unknown error',
+        auto_captured: false
+      });
+    },
+
+    sendEvent: function(eventName, payload) {
+      if (!eventName || typeof eventName !== 'string') return;
+      sendEvent(eventName, payload);
+    }
+  };
+
+  // Kick off rAF detection in case no game code calls rAF immediately
+  if (originalRAF) {
+    originalRAF.call(window, onFrame);
+  }
+})();</script>
+<script>window.Intl=window.Intl||{};Intl.t=function(s){return(Intl._locale&&Intl._locale[s])||s;};</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeriPulse — Real-time Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        bg: '#050507',
+        card: 'rgba(15,17,23,0.8)',
+        border: 'rgba(255,255,255,0.08)',
+        accent: '#3b82f6',
+        cyan: '#22d3ee'
+      },
+      fontFamily: { sans: ['Inter','system-ui','-apple-system','Segoe UI','Roboto','sans-serif'] },
+      borderRadius: { '2xl': '1.5rem', '3xl': '1.75rem' }
+    }
+  }
+}
+</script>
+<style>
+html,body{height:100%}
+body{background:linear-gradient(180deg,#050507,#0a0a0f);color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+.noise:before{content:"";position:absolute;inset:0;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.035"/></svg>');pointer-events:none;mix-blend:overlay}
+.glass{background:rgba(15,17,23,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08)}
+.tag-glow{box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 8px 24px rgba(59,130,246,.15),0 0 40px rgba(34,211,238,.08)}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:999px;opacity:.7;animation:twinkle 3s infinite ease-in-out}
+@keyframes twinkle{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+.flow{stroke-dasharray:6 10;animation:dash 6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-320}}
+</style>
+</head>
+<body class="antialiased selection:bg-cyan/30 selection:text-white">
+<div class="min-h-screen w-full flex items-start justify-center px-4 py-8 md:py-12">
+  <div class="w-full max-w-[1200px] rounded-[24px] border border-white/5 bg-[#0a0b10]/60 backdrop-blur-2xl shadow-[0_0_0_1px_rgba(255,255,255,0.04)_inset,0_40px_120px_rgba(0,0,0,0.6)]">
+    <!-- NAV -->
+    <header class="relative z-20">
+      <div class="mx-4 mt-4 md:mx-6 md:mt-6 rounded-full bg-black/40 backdrop-blur-xl border border-white/5">
+        <div class="flex items-center justify-between px-4 py-3 md:px-6">
+          <div class="flex items-center gap-3">
+            <div class="h-7 w-7 rounded-lg bg-gradient-to-br from-cyan/40 to-accent/40 border border-white/10 grid place-items-center">
+              <i data-lucide="sparkles" class="w-4 h-4 text-white/90"></i>
+            </div>
+            <span class="text-[15px] font-medium tracking-tight">VeriPulse</span>
+          </div>
+          <nav class="hidden md:flex items-center gap-1 rounded-full bg-black/60 border border-white/5 px-1 py-1">
+            <a class="px-3.5 py-1.5 text-[13px] text-white/80 hover:text-white rounded-full hover:bg-white/5 transition">Features</a>
+            <a class="px-3.5 py-1.5 text-[13px] text-white/60 hover:text-white rounded-full hover:bg-white/5 transition">Integrations</a>
+            <a class="px-3.5 py-1.5 text-[13px] text-white/60 hover:text-white rounded-full hover:bg-white/5 transition">Use Cases</a>
+            <a class="px-3.5 py-1.5 text-[13px] text-white/60 hover:text-white rounded-full hover:bg-white/5 transition">Pricing</a>
+          </nav>
+          <div class="flex items-center gap-2">
+            <button class="h-8 w-8 grid place-items-center rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition">
+              <i data-lucide="user" class="w-4 h-4 text-white/80"></i>
+            </button>
+            <button class="hidden sm:inline-flex items-center gap-2 rounded-full bg-accent/90 hover:bg-accent px-4 h-8 text-[13px] font-medium shadow-[0_8px_24px_rgba(59,130,246,0.35)] transition">
+              Get Started
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO CARD -->
+    <section class="relative mx-4 md:mx-6 mt-6 mb-10">
+      <div class="relative overflow-hidden rounded-[24px] border border-white/10 bg-[#07080c]/80 backdrop-blur-2xl">
+        <!-- ambient glows -->
+        <div class="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-80 w-[900px] rounded-full bg-accent/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-40 left-1/2 -translate-x-1/2 h-72 w-[700px] rounded-full bg-cyan/20 blur-3xl"></div>
+
+        <!-- starfield -->
+        <div class="absolute inset-0 noise">
+          <div class="absolute inset-0" style="background:
+            radial-gradient(600px 200px at 50% 0%, rgba(59,130,246,0.18), transparent 60%),
+            radial-gradient(500px 160px at 50% 100%, rgba(34,211,238,0.16), transparent 60%);"></div>
+          <div class="absolute inset-0 opacity-60" style="background-image:
+            radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.8), transparent),
+            radial-gradient(1px 1px at 30% 80%, rgba(255,255,255,.6), transparent),
+            radial-gradient(1px 1px at 70% 30%, rgba(255,255,255,.7), transparent),
+            radial-gradient(1px 1px at 85% 60%, rgba(255,255,255,.5), transparent),
+            radial-gradient(1px 1px at 50% 50%, rgba(255,255,255,.4), transparent);"></div>
+        </div>
+
+        <!-- floating tags -->
+        <div class="pointer-events-none absolute inset-0">
+          <!-- top-left cluster -->
+          <div class="hidden lg:flex absolute -left-6 top-10 flex-col gap-3">
+            <div class="pointer-events-auto tag-glow rounded-full bg-card/80 backdrop-blur-xl border border-white/10 px-3.5 h-8 flex items-center gap-2 text-[12px] text-white/85">
+              <i data-lucide="shield" class="w-3.5 h-3.5"></i> Trusted
+            </div>
+            <div class="pointer-events-auto tag-glow rounded-full bg-card/80 backdrop-blur-xl border border-white/10 px-3.5 h-8 flex items-center gap-2 text-[12px] text-white/85">
+              <i data-lucide="target" class="w-3.5 h-3.5"></i> Precise
+            </div>
+          </div>
+          <!-- top-right cluster -->
+          <div class="hidden lg:flex absolute -right-6 top-6 flex-col gap-3 items-end">
+            <div class="pointer-events-auto tag-glow rounded-full bg-card/80 backdrop-blur-xl border border-white/10 px-3.5 h-8 flex items-center gap-2 text-[12px] text-white/85">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i> Real-Time
+            </div>
+            <div class="pointer-events-auto tag-glow rounded-full bg-card/80 backdrop-blur-xl border border-white/10 px-3.5 h-8 flex items-center gap-2 text-[12px] text-white/85">
+              <i data-lucide="settings" class="w-3.5 h-3.5"></i> Automated
+            </div>
+          </div>
+          <!-- bottom-left -->
+          <div class="hidden lg:flex absolute left-2 -bottom-4 flex-col gap-3">
+            <div class="pointer-events-auto tag-glow rounded-full bg-card/80 backdrop-blur-xl border border-white/10 px-3.5 h-8 flex items-center gap-2 text-[12px] text-white/85">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i> Scalable
+            </div>
+            <div class="pointer-events-auto tag-glow rounded-full bg-card/80 backdrop-blur-xl border border-white/10 px-3.5 h-8 flex items-center gap-2 text-[12px] text-white/85">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Flexible
+            </div>
+          </div>
+          <!-- bottom-right -->
+          <div class="hidden lg:flex absolute right-0 -bottom-6 flex-col gap-3 items-end">
+            <div class="pointer-events-auto tag-glow rounded-full bg-card/80 backdrop-blur-xl border border-white/10 px-3.5 h-8 flex items-center gap-2 text-[12px] text-white/85">
+              <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Simple API
+            </div>
+            <div class="pointer-events-auto tag-glow rounded-full bg-card/80 backdrop-blur-xl border border-white/10 px-3.5 h-8 flex items-center gap-2 text-[12px] text-white/85">
+              <i data-lucide="smile" class="w-3.5 h-3.5"></i> User-Friendly
+            </div>
+          </div>
+
+          <!-- connecting curves -->
+          <svg class="absolute inset-0 w-full h-full" viewBox="0 0 1200 520" fill="none">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1">
+                <stop offset="0" stop-color="#22d3ee" stop-opacity="0"/>
+                <stop offset=".5" stop-color="#22d3ee" stop-opacity=".6"/>
+                <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M120 140 C 300 180, 420 220, 600 235" stroke="#3b82f6" stroke-opacity=".18" stroke-width="1.5"/>
+            <path d="M1080 120 C 900 170, 760 210, 600 235" stroke="#3b82f6" stroke-opacity=".18" stroke-width="1.5"/>
+            <path d="M150 420 C 320 360, 460 300, 600 265" stroke="#22d3ee" stroke-opacity=".18" stroke-width="1.5"/>
+            <path d="M1060 440 C 880 370, 740 310, 600 265" stroke="#22d3ee" stroke-opacity=".18" stroke-width="1.5"/>
+            <path d="M120 140 C 300 180, 420 220, 600 235" stroke="url(#g1)" stroke-width="2" class="flow"/>
+            <path d="M1080 120 C 900 170, 760 210, 600 235" stroke="url(#g1)" stroke-width="2" class="flow" style="animation-delay:.8s"/>
+            <path d="M150 420 C 320 360, 460 300, 600 265" stroke="url(#g1)" stroke-width="2" class="flow" style="animation-delay:1.6s"/>
+            <path d="M1060 440 C 880 370, 740 310, 600 265" stroke="url(#g1)" stroke-width="2" class="flow" style="animation-delay:2.4s"/>
+          </svg>
+        </div>
+
+        <div class="relative z-10 px-6 md:px-10 py-16 md:py-24">
+          <div class="mx-auto w-fit rounded-full border border-white/10 bg-white/5 backdrop-blur-xl px-3 py-1 text-[11px] tracking-wide text-white/70">
+            Backed by Y-Combinator
+          </div>
+          <h1 class="mt-6 text-center font-medium tracking-tight leading-[1.05] text-[40px] sm:text-[52px] md:text-[64px]">
+            Real-time Data.<br><span class="text-white/90">Smarter Decisions.</span>
+          </h1>
+          <p class="mx-auto mt-5 max-w-[760px] text-center text-[15px] md:text-[16px] leading-7 text-white/70">
+            Instantly enrich your apps, sales, and research with accurate, up-to-the-second company and people data.
+          </p>
+          <div class="mt-8 flex justify-center">
+            <button class="group relative inline-flex items-center gap-2 rounded-full border border-white/15 bg-gradient-to-b from-white/10 to-white/5 px-5 h-11 text-[14px] font-medium backdrop-blur-xl hover:from-white/15 hover:to-white/10 transition shadow-[0_10px_30px_rgba(59,130,246,0.25)]">
+              <span>Start Your Free Trial</span>
+              <span class="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition" style="box-shadow:0 0 40px rgba(59,130,246,.35) inset"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="px-4 md:px-6 pb-10">
+      <div class="text-center">
+        <h2 class="text-[34px] md:text-[40px] font-semibold tracking-tight">How It Works</h2>
+        <p class="mt-2 text-white/65">Four ways our real-time data powers your products, pipelines, and insights.</p>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card 1 -->
+        <div class="group relative overflow-hidden rounded-[20px] border border-white/10 bg-card/70 backdrop-blur-xl p-7 transition hover:-translate-y-0.5">
+          <div class="flex items-center gap-3 text-white/80">
+            <div class="h-8 w-8 grid place-items-center rounded-lg bg-white/5 border border-white/10">
+              <i data-lucide="repeat-2" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-[18px] font-medium">Seamless integrations</h3>
+          </div>
+          <p class="mt-3 text-[14px] leading-6 text-white/65 max-w-[560px]">Connect any system with visual drag-and-drop. Zero-code integration in seconds.</p>
+          <div class="mt-6 flex items-center gap-4">
+            <div class="relative h-14 w-14 grid place-items-center rounded-2xl bg-[#0b1220] border border-[#1b2a4a] shadow-[0_0_40px_rgba(59,130,246,.25)_inset]">
+              <i data-lucide="cloud" class="w-6 h-6 text-[#5aa2ff]"></i>
+            </div>
+            <div class="h-[2px] w-24 bg-gradient-to-r from-[#1e3a8a]/0 via-[#3b82f6]/60 to-[#1e3a8a]/0 blur-[0.5px]"></div>
+            <div class="rounded-full border border-white/10 bg-white/5 px-3 h-8 grid place-items-center text-[12px] text-white/80 backdrop-blur-xl">VeriPulse</div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="group relative overflow-hidden rounded-[20px] border border-white/10 bg-card/70 backdrop-blur-xl p-7 transition hover:-translate-y-0.5">
+          <div class="flex items-center gap-3 text-white/80">
+            <div class="h-8 w-8 grid place-items-center rounded-lg bg-white/5 border border-white/10">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-[18px] font-medium">Instant APIs</h3>
+          </div>
+          <p class="mt-3 text-[14px] leading-6 text-white/65 max-w-[560px]">Zero-config endpoints — begin pulling data in minutes.</p>
+          <div class="mt-5 rounded-xl border border-white/10 bg-black/50 p-4 font-mono text-[12.5px] leading-6">
+            <div class="flex items-center justify-between">
+              <span class="text-white/50">GET</span>
+              <button class="rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[11px] hover:bg-white/10 transition"><i data-lucide="copy" class="w-3.5 h-3.5 inline -mt-0.5 mr-1"></i>Copy</button>
+            </div>
+            <div class="mt-2 text-white/90">https://api.veripulse.com/</div>
+            <div class="text-cyan/80">company?name=tesla</div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="group relative overflow-hidden rounded-[20px] border border-white/10 bg-card/70 backdrop-blur-xl p-7 transition hover:-translate-y-0.5">
+          <div class="flex items-center gap-3 text-white/80">
+            <div class="h-8 w-8 grid place-items-center rounded-lg bg-white/5 border border-white/10">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-[18px] font-medium">Trusted Accuracy</h3>
+          </div>
+          <p class="mt-3 text-[14px] leading-6 text-white/65 max-w-[560px]">Enterprise-grade data validation with continuous monitoring and instant verification.</p>
+          <div class="mt-5 flex items-center gap-6">
+            <div class="min-w-[160px]">
+              <div class="text-[12px] text-white/50">Last verified</div>
+              <div class="text-[22px] font-semibold tracking-tight">18s <span class="text-white/60 text-[14px]">ago</span></div>
+            </div>
+            <div class="h-10 w-px bg-white/10"></div>
+            <div>
+              <div class="text-[12px] text-white/50">Data Quality Score</div>
+              <div class="text-[22px] font-semibold tracking-tight">99.8%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="group relative overflow-hidden rounded-[20px] border border-white/10 bg-card/70 backdrop-blur-xl p-7 transition hover:-translate-y-0.5">
+          <div class="flex items-center gap-3 text-white/80">
+            <div class="h-8 w-8 grid place-items-center rounded-lg bg-white/5 border border-white/10">
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-[18px] font-medium">Scalable Performance</h3>
+          </div>
+          <p class="mt-3 text-[14px] leading-6 text-white/65 max-w-[560px]">Handle millions of requests with consistent sub-10ms latency across global endpoints.</p>
+          <div class="mt-5 rounded-xl border border-white/10 bg-black/40 p-4">
+            <div class="flex items-end justify-between">
+              <div class="text-[12px] text-white/60">Load Distribution (24h)</div>
+              <div class="text-[12px] text-white/50">Current TPS: <span class="text-white/80">1,472</span></div>
+            </div>
+            <div class="mt-3 h-16 w-full flex items-end gap-1.5">
+              <!-- simple bars -->
+              <div class="w-[6%] bg-[#1b2a4a] rounded-sm" style="height:35%"></div>
+              <div class="w-[6%] bg-[#1f3560] rounded-sm" style="height:48%"></div>
+              <div class="w-[6%] bg-[#24457e] rounded-sm" style="height:62%"></div>
+              <div class="w-[6%] bg-[#2a56a0] rounded-sm" style="height:78%"></div>
+              <div class="w-[6%] bg-[#2f66c2] rounded-sm" style="height:88%"></div>
+              <div class="w-[6%] bg-[#3b82f6] rounded-sm" style="height:95%"></div>
+              <div class="w-[6%] bg-[#2f66c2] rounded-sm" style="height:80%"></div>
+              <div class="w-[6%] bg-[#2a56a0] rounded-sm" style="height:66%"></div>
+              <div class="w-[6%] bg-[#24457e] rounded-sm" style="height:55%"></div>
+              <div class="w-[6%] bg-[#1f3560] rounded-sm" style="height:44%"></div>
+              <div class="w-[6%] bg-[#1b2a4a] rounded-sm" style="height:38%"></div>
+              <div class="w-[6%] bg-[#16223a] rounded-sm" style="height:30%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="h-10"></div>
+    </section>
+  </div>
+</div>
+
+<script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shifts — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] }, colors: { primary: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519' } } } },
+    };
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--color-primary-dark:#9f1239;--color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--color-danger:#ef4444;--sidebar-bg:#fff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#fff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#fff;--header-border:#e2e8f0}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b}
+    *{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}
+    .nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}.sidebar-overlay.active{display:block}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    .avatar-ring{border:2px solid transparent;background-image:linear-gradient(var(--header-bg),var(--header-bg)),linear-gradient(135deg,var(--color-primary),#f59e0b);background-origin:border-box;background-clip:content-box,border-box}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .animate-in{animation:fadeInUp .5s ease forwards;opacity:0}
+    .delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}.delay-5{animation-delay:.25s}.delay-6{animation-delay:.3s}.delay-7{animation-delay:.35s}.delay-8{animation-delay:.4s}
+    .toast{position:fixed;bottom:24px;right:24px;z-index:100;transform:translateY(120%);opacity:0;transition:all .4s cubic-bezier(.4,0,.2,1)}.toast.show{transform:translateY(0);opacity:1}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+    .shift-card{position:relative;overflow:hidden}.shift-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:4px;border-radius:12px 0 0 12px}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-building-2-fill text-white text-lg"></i></div>
+      <div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span><span class="block text-[.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">People</div>
+      <a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Employee Directory</span></a>
+      <a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Employee Profile</span></a>
+      <div class="nav-section-title">Organization</div>
+      <a href="departments.html" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a>
+      <a href="designations.html" class="nav-item"><i class="ri-briefcase-4-line"></i><span>Designations</span></a>
+      <a href="locations.html" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time & Attendance</div>
+      <a href="shifts.html" class="nav-item active"><i class="ri-time-line"></i><span>Shifts</span></a>
+      <a href="shift-roster.html" class="nav-item"><i class="ri-calendar-schedule-line"></i><span>Shift Roster</span></a>
+      <a href="attendance.html" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a>
+      <a href="regularization.html" class="nav-item"><i class="ri-clipboard-line"></i><span>Regularization</span></a>
+      <a href="leave-applications.html" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Payroll</div>
+      <a href="salary-components.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary Components</span></a>
+      <a href="salary-structures.html" class="nav-item"><i class="ri-pie-chart-line"></i><span>Salary Structures</span></a>
+      <a href="payroll-run.html" class="nav-item"><i class="ri-play-circle-line"></i><span>Payroll Run</span></a>
+      <a href="payslips.html" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Admin</div>
+      <a href="reports.html" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a>
+      <a href="settings.html" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i><input type="text" placeholder="Search shifts..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i></button>
+      <button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-notification-3-line text-lg" style="color:var(--text-secondary)"></i><span class="notif-badge"></span></button>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="avatar-ring w-8 h-8 rounded-full overflow-hidden flex-shrink-0 cursor-pointer"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin&backgroundColor=e11d48" alt="Avatar" class="w-full h-full rounded-full"></div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold" style="color:var(--text-primary)">Shift Management</h1>
+        <p class="text-sm mt-0.5" style="color:var(--text-muted)">Create and manage work shifts for your organization</p>
+      </div>
+      <button onclick="openModal('createModal')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:shadow-lg hover:shadow-rose-500/25 hover:-translate-y-0.5" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">
+        <i class="ri-add-line text-lg"></i> Create Shift
+      </button>
+    </div>
+
+    <!-- Overview Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div class="animate-in delay-1 card p-4 sm:p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:#eff6ff"><i class="ri-time-line text-xl text-blue-600 dark:text-blue-400"></i></div>
+          <div><p class="text-2xl font-extrabold" style="color:var(--text-primary)">6</p><p class="text-xs font-medium" style="color:var(--text-muted)">Total Shifts</p></div>
+        </div>
+      </div>
+      <div class="animate-in delay-2 card p-4 sm:p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:#f0fdf4"><i class="ri-team-line text-xl text-emerald-600 dark:text-emerald-400"></i></div>
+          <div><p class="text-2xl font-extrabold" style="color:var(--text-primary)">847</p><p class="text-xs font-medium" style="color:var(--text-muted)">Active Employees</p></div>
+        </div>
+      </div>
+      <div class="animate-in delay-3 card p-4 sm:p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:#fffbeb"><i class="ri-timer-line text-xl text-amber-600 dark:text-amber-400"></i></div>
+          <div><p class="text-2xl font-extrabold" style="color:var(--text-primary)">8.2h</p><p class="text-xs font-medium" style="color:var(--text-muted)">Average Hours</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shift Cards Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5" id="shiftGrid">
+    </div>
+
+    <!-- Back Link -->
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border)">
+      <a href="dashboard.html" class="inline-flex items-center gap-2 text-sm hover:text-primary transition-colors" style="color:var(--text-muted)"><i class="ri-arrow-left-line"></i> Back to Dashboard</a>
+    </div>
+  </main>
+
+  <!-- CREATE SHIFT MODAL -->
+  <div id="createModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal('createModal')"></div>
+    <div class="relative w-full max-w-lg rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto" style="background:var(--card-bg);border:1px solid var(--card-border)">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-base font-bold" style="color:var(--text-primary)">Create Shift</h3>
+        <button onclick="closeModal('createModal')" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-close-line text-lg" style="color:var(--text-muted)"></i></button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-secondary)">Shift Name</label>
+          <input type="text" placeholder="e.g., Morning Shift" class="w-full px-3 py-2.5 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1.5" style="color:var(--text-secondary)">Start Time</label><input type="time" value="06:00" class="w-full px-3 py-2.5 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"></div>
+          <div><label class="block text-xs font-semibold mb-1.5" style="color:var(--text-secondary)">End Time</label><input type="time" value="14:00" class="w-full px-3 py-2.5 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div><label class="block text-xs font-semibold mb-1.5" style="color:var(--text-secondary)">Break (min)</label><input type="number" value="30" class="w-full px-3 py-2.5 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"></div>
+          <div><label class="block text-xs font-semibold mb-1.5" style="color:var(--text-secondary)">Grace (min)</label><input type="number" value="15" class="w-full px-3 py-2.5 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"></div>
+          <div><label class="block text-xs font-semibold mb-1.5" style="color:var(--text-secondary)">Max OT (hrs)</label><input type="number" value="2" class="w-full px-3 py-2.5 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-2" style="color:var(--text-secondary)">Color</label>
+          <div class="flex items-center gap-2">
+            <button onclick="selectColor(this,'#3b82f6')" class="w-8 h-8 rounded-lg bg-blue-500 ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-slate-900 transition-all color-btn active"></button>
+            <button onclick="selectColor(this,'#f59e0b')" class="w-8 h-8 rounded-lg bg-amber-500 ring-2 ring-transparent ring-offset-2 dark:ring-offset-slate-900 transition-all color-btn"></button>
+            <button onclick="selectColor(this,'#8b5cf6')" class="w-8 h-8 rounded-lg bg-violet-500 ring-2 ring-transparent ring-offset-2 dark:ring-offset-slate-900 transition-all color-btn"></button>
+            <button onclick="selectColor(this,'#10b981')" class="w-8 h-8 rounded-lg bg-emerald-500 ring-2 ring-transparent ring-offset-2 dark:ring-offset-slate-900 transition-all color-btn"></button>
+            <button onclick="selectColor(this,'#14b8a6')" class="w-8 h-8 rounded-lg bg-teal-500 ring-2 ring-transparent ring-offset-2 dark:ring-offset-slate-900 transition-all color-btn"></button>
+            <button onclick="selectColor(this,'#f97316')" class="w-8 h-8 rounded-lg bg-orange-500 ring-2 ring-transparent ring-offset-2 dark:ring-offset-slate-900 transition-all color-btn"></button>
+            <button onclick="selectColor(this,'#ef4444')" class="w-8 h-8 rounded-lg bg-red-500 ring-2 ring-transparent ring-offset-2 dark:ring-offset-slate-900 transition-all color-btn"></button>
+            <button onclick="selectColor(this,'#e11d48')" class="w-8 h-8 rounded-lg bg-rose-600 ring-2 ring-transparent ring-offset-2 dark:ring-offset-slate-900 transition-all color-btn"></button>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 mt-6">
+        <button onclick="closeModal('createModal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-colors hover:bg-gray-50 dark:hover:bg-gray-800" style="border-color:var(--card-border);color:var(--text-secondary)">Cancel</button>
+        <button onclick="closeModal('createModal');showToast('Shift created successfully!')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:shadow-lg" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">Create Shift</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"><div class="flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-xl" style="background:var(--card-bg);border:1px solid var(--card-border)"><div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0"><i class="ri-check-line text-emerald-600 dark:text-emerald-400"></i></div><span class="text-sm font-medium" style="color:var(--text-primary)" id="toastMsg">Success!</span></div></div>
+
+  <script>
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'))}
+    function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebarOverlay').classList.toggle('active')}
+    function openModal(id){document.getElementById(id).classList.remove('hidden');document.body.style.overflow='hidden'}
+    function closeModal(id){document.getElementById(id).classList.add('hidden');document.body.style.overflow=''}
+    function showToast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+    function selectColor(el,color){document.querySelectorAll('.color-btn').forEach(b=>{b.classList.remove('active');b.style.ringColor='transparent';b.className=b.className.replace(/ring-blue-500|ring-amber-500|ring-violet-500|ring-emerald-500|ring-teal-500|ring-orange-500|ring-red-500|ring-rose-600/g,'ring-transparent')});el.classList.add('active');el.className=el.className.replace('ring-transparent',colorToRing(color))}
+
+    const shifts=[
+      {name:'Morning Shift',time:'06:00 AM – 02:00 PM',duration:'8h',break:'30 min',grace:'15 min',employees:312,color:'#3b82f6',bg:'bg-blue-50 dark:bg-blue-900/20',text:'text-blue-700 dark:text-blue-300',icon:'ri-sun-line',dot:'bg-blue-500'},
+      {name:'Afternoon Shift',time:'02:00 PM – 10:00 PM',duration:'8h',break:'30 min',grace:'15 min',employees:186,color:'#f59e0b',bg:'bg-amber-50 dark:bg-amber-900/20',text:'text-amber-700 dark:text-amber-300',icon:'ri-sun-foggy-line',dot:'bg-amber-500'},
+      {name:'Night Shift',time:'10:00 PM – 06:00 AM',duration:'8h',break:'45 min',grace:'20 min',employees:98,color:'#8b5cf6',bg:'bg-violet-50 dark:bg-violet-900/20',text:'text-violet-700 dark:text-violet-300',icon:'ri-moon-line',dot:'bg-violet-500'},
+      {name:'Weekend Shift',time:'08:00 AM – 04:00 PM',duration:'8h',break:'30 min',grace:'10 min',employees:67,color:'#10b981',bg:'bg-emerald-50 dark:bg-emerald-900/20',text:'text-emerald-700 dark:text-emerald-300',icon:'ri-calendar-line',dot:'bg-emerald-500'},
+      {name:'Flexi Shift',time:'Flexible Hours',duration:'8h/day',break:'30 min',grace:'30 min',employees:124,color:'#14b8a6',bg:'bg-teal-50 dark:bg-teal-900/20',text:'text-teal-700 dark:text-teal-300',icon:'ri-timer-flash-line',dot:'bg-teal-500'},
+      {name:'Rotational Shift',time:'Rotating Schedule',duration:'8h',break:'30 min',grace:'15 min',employees:60,color:'#f97316',bg:'bg-orange-50 dark:bg-orange-900/20',text:'text-orange-700 dark:text-orange-300',icon:'ri-refresh-line',dot:'bg-orange-500'},
+    ];
+
+    function colorToRing(c){const m={'#3b82f6':'ring-blue-500','#f59e0b':'ring-amber-500','#8b5cf6':'ring-violet-500','#10b981':'ring-emerald-500','#14b8a6':'ring-teal-500','#f97316':'ring-orange-500','#ef4444':'ring-red-500','#e11d48':'ring-rose-600'};return m[c]||'ring-blue-500'}
+
+    function renderShifts(){
+      const grid=document.getElementById('shiftGrid');
+      grid.innerHTML=shifts.map((s,i)=>`
+        <div class="animate-in delay-${i+2} card shift-card p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer" style="--shift-color:${s.color}">
+          <div style="position:absolute;top:0;left:0;bottom:0;width:4px;background:${s.color};border-radius:12px 0 0 12px"></div>
+          <div class="flex items-start justify-between mb-4 pl-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:${s.color}15"><i class="${s.icon} text-lg" style="color:${s.color}"></i></div>
+              <div>
+                <h3 class="text-sm font-bold" style="color:var(--text-primary)">${s.name}</h3>
+                <p class="text-xs mt-0.5" style="color:var(--text-muted)">${s.time}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="event.stopPropagation();showToast('Edit ${s.name}')" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-pencil-line text-sm" style="color:var(--text-muted)"></i></button>
+              <button onclick="event.stopPropagation();confirmDelete('${s.name}')" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"><i class="ri-delete-bin-6-line text-sm text-red-400"></i></button>
+            </div>
+          </div>
+          <div class="pl-3 grid grid-cols-3 gap-3">
+            <div class="p-2.5 rounded-lg" style="background:var(--body-bg)">
+              <div class="flex items-center gap-1.5 mb-1"><i class="ri-time-line text-xs" style="color:${s.color}"></i><span class="text-[.625rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Duration</span></div>
+              <span class="text-xs font-bold" style="color:var(--text-primary)">${s.duration}</span>
+            </div>
+            <div class="p-2.5 rounded-lg" style="background:var(--body-bg)">
+              <div class="flex items-center gap-1.5 mb-1"><i class="ri-cup-line text-xs" style="color:${s.color}"></i><span class="text-[.625rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Break</span></div>
+              <span class="text-xs font-bold" style="color:var(--text-primary)">${s.break}</span>
+            </div>
+            <div class="p-2.5 rounded-lg" style="background:var(--body-bg)">
+              <div class="flex items-center gap-1.5 mb-1"><i class="ri-shield-check-line text-xs" style="color:${s.color}"></i><span class="text-[.625rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Grace</span></div>
+              <span class="text-xs font-bold" style="color:var(--text-primary)">${s.grace}</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-4 pl-3 pt-3 border-t" style="border-color:var(--card-border)">
+            <div class="flex items-center gap-2">
+              <div class="flex -space-x-2">
+                ${[0,1,2].map(j=>`<div class="w-6 h-6 rounded-full flex items-center justify-center text-white text-[.5rem] font-bold border-2" style="background:${s.color};border-color:var(--card-bg)">${String.fromCharCode(65+j)}</div>`).join('')}
+              </div>
+              <span class="text-xs font-semibold" style="color:var(--text-secondary)">${s.employees} employees</span>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[.6875rem] font-semibold ${s.bg} ${s.text}"><span class="w-1.5 h-1.5 rounded-full ${s.dot}"></span>Active</span>
+          </div>
+        </div>`).join('');
+    }
+    renderShifts();
+
+    function confirmDelete(name){showToast('Delete '+name+' — not available in prototype')}
+  </script>
+</body>
+</html>

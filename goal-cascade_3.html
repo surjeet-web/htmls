@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goal Cascade - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Goal Cascade','Hierarchical alignment of goals from company to individual',
+  '<button onclick="HRM.openModal(\'add-goal-modal\')" class="px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all"><i class="ri-add-line mr-1"></i>Add Goal</button>')}
+
+<!-- Level 0: Company OKRs -->
+<div class="mb-2">
+  <div class="flex items-center gap-2 mb-3">
+    <div class="w-8 h-8 bg-rose-500 rounded-lg flex items-center justify-center"><i class="ri-building-2-line text-white"></i></div>
+    <h2 class="text-base font-700 text-slate-900 dark:text-white">Company OKRs</h2>
+    <span class="text-xs text-slate-500 dark:text-slate-400">Q4 2024</span>
+  </div>
+  <div class="space-y-3 ml-4">
+    ${[
+      {title:'Increase annual revenue by 25%',progress:72,children:[
+        {title:'Engineering: Reduce latency by 40%',progress:65,dept:'Engineering'},
+        {title:'Sales: Close 50 enterprise deals',progress:80,dept:'Sales'}
+      ]},
+      {title:'Achieve 95% customer satisfaction',progress:88,children:[
+        {title:'Support: Reduce ticket resolution to <4hrs',progress:90,dept:'Support'},
+        {title:'Product: Launch self-service portal',progress:75,dept:'Product'}
+      ]},
+      {title:'Reduce employee attrition to below 8%',progress:60,children:[
+        {title:'HR: Implement retention program',progress:55,dept:'HR'}
+      ]}
+    ].map((okr,i)=>`
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 fade-in">
+        <div class="flex items-start justify-between mb-2">
+          <div class="flex items-start gap-2 flex-1">
+            <button onclick="document.getElementById('okr-${i}').classList.toggle('hidden')" class="mt-0.5 p-0.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded"><i class="ri-arrow-down-s-line text-slate-400"></i></button>
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-700 text-slate-900 dark:text-white">${okr.title}</span>
+                ${HRM.badge(Math.round(okr.progress)+'%',okr.progress>=75?'active':okr.progress>=50?'pending':'inactive')}
+              </div>
+              <div class="mt-2 w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full"><div class="h-2 rounded-full bg-rose-500" style="width:${okr.progress}%"></div></div>
+            </div>
+          </div>
+          <button onclick="HRM.toast('Goal updated')" class="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg ml-2"><i class="ri-edit-line text-sm text-slate-400"></i></button>
+        </div>
+        <!-- Department Goals -->
+        <div id="okr-${i}" class="mt-3 ml-6 space-y-2">
+          ${okr.children.map((dg,di)=>`
+            <div class="border-l-2 border-blue-200 dark:border-blue-500/30 pl-4 py-2">
+              <div class="flex items-center justify-between">
+                <div class="flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 bg-blue-100 dark:bg-blue-500/10 rounded flex items-center justify-center"><i class="ri-building-4-line text-[10px] text-blue-500"></i></span>
+                    <span class="text-sm font-600 text-slate-900 dark:text-white">${dg.title}</span>
+                    ${HRM.badge(dg.dept,'info')}
+                  </div>
+                  <div class="mt-1.5 w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full"><div class="h-1.5 rounded-full bg-blue-500" style="width:${dg.progress}%"></div></div>
+                </div>
+                <span class="text-xs font-700 text-slate-500 ml-2">${dg.progress}%</span>
+              </div>
+              <!-- Team Goals (expandable child) -->
+              <div class="ml-6 mt-2 space-y-1.5">
+                <div class="border-l-2 border-emerald-200 dark:border-emerald-500/30 pl-3 py-1">
+                  <div class="flex items-center gap-2"><i class="ri-team-line text-xs text-emerald-500"></i><span class="text-xs font-600 text-slate-700 dark:text-slate-300">Team: ${dg.dept} Alpha</span><span class="text-xs text-emerald-600 font-700">${Math.round(dg.progress*0.95)}%</span></div>
+                  <div class="mt-1 w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full"><div class="h-1 bg-emerald-500 rounded-full" style="width:${dg.progress*0.95}%"></div></div>
+                </div>
+                <div class="border-l-2 border-emerald-200 dark:border-emerald-500/30 pl-3 py-1">
+                  <div class="flex items-center gap-2"><i class="ri-team-line text-xs text-emerald-500"></i><span class="text-xs font-600 text-slate-700 dark:text-slate-300">Team: ${dg.dept} Beta</span><span class="text-xs text-emerald-600 font-700">${Math.round(dg.progress*0.85)}%</span></div>
+                  <div class="mt-1 w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full"><div class="h-1 bg-emerald-500 rounded-full" style="width:${dg.progress*0.85}%"></div></div>
+                </div>
+              </div>
+              <!-- Individual Goals -->
+              <div class="ml-6 mt-2">
+                <button onclick="this.nextElementSibling.classList.toggle('hidden')" class="text-[10px] font-600 text-rose-500 hover:text-rose-600"><i class="ri-user-line mr-0.5"></i>Show individual goals</button>
+                <div class="hidden mt-1.5 space-y-1">
+                  <div class="border-l-2 border-amber-200 dark:border-amber-500/30 pl-3 py-1">
+                    <div class="flex items-center gap-2">${HRM.avatar('Sarah Chen','w-5 h-5')}<span class="text-[10px] font-500 text-slate-600 dark:text-slate-400">Sarah Chen: Individual task</span><span class="text-[10px] text-amber-600 font-700">90%</span></div>
+                  </div>
+                  <div class="border-l-2 border-amber-200 dark:border-amber-500/30 pl-3 py-1">
+                    <div class="flex items-center gap-2">${HRM.avatar('James Wilson','w-5 h-5')}<span class="text-[10px] font-500 text-slate-600 dark:text-slate-400">James Wilson: Individual task</span><span class="text-[10px] text-amber-600 font-700">85%</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('')}
+  </div>
+</div>
+
+<!-- Alignment Summary -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in mt-6">
+  <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Alignment Summary</h3>
+  <div class="grid md:grid-cols-4 gap-4">
+    ${[
+      {level:'Company OKRs',total:3,aligned:3,pct:100,color:'rose'},
+      {level:'Department Goals',total:5,aligned:5,pct:100,color:'blue'},
+      {level:'Team Goals',total:12,aligned:10,pct:83,color:'emerald'},
+      {level:'Individual Goals',total:48,aligned:38,pct:79,color:'amber'}
+    ].map(s=>`
+      <div class="text-center p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="w-16 h-16 mx-auto relative mb-2">
+          <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3" class="stroke-slate-200 dark:stroke-slate-700"/>
+            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3" stroke-dasharray="${s.pct}, 100" class="stroke-${s.color}-500"/>
+          </svg>
+          <span class="absolute inset-0 flex items-center justify-center text-sm font-800 text-slate-900 dark:text-white">${s.pct}%</span>
+        </div>
+        <p class="text-sm font-700 text-slate-900 dark:text-white">${s.level}</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">${s.aligned}/${s.total} aligned</p>
+      </div>
+    `).join('')}
+  </div>
+</div>
+
+<!-- Legend -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 mb-6 fade-in">
+  <h4 class="text-sm font-600 text-slate-900 dark:text-white mb-3">Goal Hierarchy Legend</h4>
+  <div class="flex flex-wrap gap-4">
+    <span class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400"><span class="w-4 h-4 bg-rose-500 rounded"></span>Company OKRs</span>
+    <span class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400"><span class="w-4 h-4 bg-blue-500 rounded"></span>Department Goals</span>
+    <span class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400"><span class="w-4 h-4 bg-emerald-500 rounded"></span>Team Goals</span>
+    <span class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400"><span class="w-4 h-4 bg-amber-500 rounded"></span>Individual Goals</span>
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <a href="goals.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-target-line text-lg text-rose-500"></i>Goals & OKRs</a>
+  <a href="team-performance.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-team-fill text-lg text-emerald-500"></i>Team Perf.</a>
+  <a href="performance-settings.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-settings-4-line text-lg text-slate-500"></i>Perf. Settings</a>
+  <a href="calibration.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-scales-3-line text-lg text-amber-500"></i>Calibration</a>
+</div>
+
+${HRM.modalTemplate('add-goal-modal','Add Goal',`
+  <div class="space-y-4">
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Goal Title</label>
+      <input type="text" placeholder="Enter goal..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Level</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>Company OKR</option><option>Department Goal</option><option>Team Goal</option><option>Individual Goal</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Parent Goal</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>None (Top-level)</option><option>Increase annual revenue by 25%</option><option>Achieve 95% customer satisfaction</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Key Results</label>
+      <textarea rows="2" placeholder="Define measurable key results..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></textarea>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Owner</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>Engineering</option><option>Sales</option><option>Support</option><option>HR</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Target Date</label>
+        <input type="date" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button onclick="HRM.closeModal('add-goal-modal')" class="px-4 py-2.5 text-sm font-600 text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-xl">Cancel</button>
+      <button onclick="HRM.closeModal('add-goal-modal');HRM.toast('Goal added successfully')" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl">Add Goal</button>
+    </div>
+  </div>
+`)}
+`;
+</script>
+</div></body></html>

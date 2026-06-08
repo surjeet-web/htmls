@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEROFLIGHT 3D - Phase 1 Scaffold</title>
+    <style>
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            background: #000; 
+            font-family: 'Courier New', Courier, monospace; 
+            user-select: none;
+        }
+        canvas { display: block; }
+        
+        /* HUD Overlay */
+        #hud {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            color: #0f0;
+            text-shadow: 0 0 5px #0f0;
+            z-index: 10;
+        }
+        
+        .hud-panel {
+            position: absolute;
+            padding: 15px;
+            background: rgba(0, 20, 0, 0.6);
+            border: 1px solid #0f0;
+            border-radius: 4px;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+        }
+
+        #pfd { bottom: 20px; left: 20px; width: 220px; }
+        #engine-data { bottom: 20px; right: 20px; width: 220px; }
+        #controls-hint { 
+            top: 20px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            text-align: center; 
+            opacity: 0.8; 
+            font-size: 14px;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+
+        .label { font-size: 12px; opacity: 0.7; }
+        .value { font-size: 18px; font-weight: bold; }
+    </style>
+    
+    <!-- Import Map for Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <div id="hud">
+        <div id="controls-hint" class="hud-panel">
+            <strong>CONTROLS:</strong><br>
+            W/S or Arrows: Pitch | A/D: Roll | Q/E: Yaw<br>
+            Shift/Ctrl: Throttle Up/Down
+        </div>
+        <div id="pfd" class="hud-panel">
+            <div><span class="label">SPD</span> <span class="value" id="hud-speed">0</span> kts</div>
+            <div><span class="label">ALT</span> <span class="value" id="hud-alt">0</span> ft</div>
+            <div><span class="label">HDG</span> <span class="value" id="hud-hdg">0</span>°</div>
+            <div><span class="label">VSI</span> <span class="value" id="hud-vsi">0</span> fpm</div>
+        </div>
+        <div id="engine-data" class="hud-panel">
+            <div><span class="label">THR</span> <span class="value" id="hud-thr">0</span>%</div>
+            <div><span class="label">RPM</span> <span class="value" id="hud-rpm">0</span></div>
+            <div><span class="label">FUEL</span> <span class="value" id="hud-fuel">100</span>%</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // --- CONFIGURATION ---
+        const CONFIG = {
+            fov: 60,
+            near: 0.1,
+            far: 50000,
+            skyColor: 0x87CEEB,
+            fogNear: 200,
+            fogFar: 2000
+        };
+
+        // --- INPUT MANAGER ---
+        class InputManager {
+            constructor() {
+                this.keys = {};
+                window.addEventListener('keydown', (e) => this.keys[e.code] = true);
+                window.addEventListener('keyup', (e) => this.keys[e.code] = false);
+            }
+
+            getFlightControls() {
+                return {
+                    pitch: (this.keys['ArrowDown'] || this.keys['KeyS'] ? 1 : 0) + 
+                           (this.keys['ArrowUp'] || this.keys['KeyW'] ? -1 : 0),
+                    roll: (this.keys['ArrowRight'] || this.keys['KeyD'] ? 1 : 0) + 
+                          (this.keys['ArrowLeft'] || this.keys['KeyA'] ? -1 : 0),
+                    yaw: (this.keys['KeyE'] ? 1 : 0) + (this.keys['KeyQ'] ? -1 : 0),
+                    throttleUp: this.keys['ShiftLeft'] || this.keys['ShiftRight'],
+                    throttleDown: this.keys['ControlLeft'] || this.keys['ControlRight']
+                };
+            }
+        }
+
+        // --- AIRCRAFT ENTITY ---
+        class Aircraft {
+            constructor(scene) {
+                this.scene = scene;
+                this.mesh = this.createMesh();
+                
+                // Physics State (Placeholder for Phase 2)
+                this.position = new THREE.Vector3(0, 100, 0);
+                this.velocity = new THREE.Vector3(0, 0, 50); 
+                this.quaternion = new THREE.Quaternion();
+                
+                this.throttle = 0.5;
+                this.speed = 50; // m/s
+                this.fuel = 100;
+                
+                scene.add(this.mesh);
+            }
+
+            createMesh() {
+                const group = new THREE.Group();
+                
+                // Fuselage
+                const bodyGeo = new THREE.ConeGeometry(0.5, 4, 8);
+                bodyGeo.rotateX(Math.PI / 2);
+                const bodyMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.4 });
+                const body = new THREE.Mesh(bodyGeo, bodyMat);
+                body.castShadow = true;
+                
+                // Wings
+                const wingGeo = new THREE.BoxGeometry(6, 0.1, 1.5);
+                const wingMat = new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.4 });
+                const wing = new THREE.Mesh(wingGeo, wingMat);
+                wing.position.z = 0.5;
+                wing.castShadow = true;
+
+                // Tail
+                const tailGeo = new THREE.BoxGeometry(2, 0.1, 1);
+                const tail = new THREE.Mesh(tailGeo, wingMat);
+                tail.position.z = -1.5;
+                tail.position.y = 0.5;
+                tail.castShadow = true;
+
+                // Vertical Stabilizer
+                const vStabGeo = new THREE.BoxGeometry(0.1, 1.5, 1);
+                const vStab = new THREE.Mesh(vStabGeo, wingMat);
+                vStab.position.z = -1.5;
+                vStab.position.y = 0.75;
+                vStab.castShadow = true;
+
+                group.add(body);
+                group.add(wing);
+                group.add(tail);
+                group.add(vStab);
+                
+                return group;
+            }
+
+            update(dt, input) {
+                // 1. Handle Throttle
+                if (input.throttleUp) this.throttle = Math.min(1, this.throttle + dt * 0.5);
+                if (input.throttleDown) this.throttle = Math.max(0, this.throttle - dt * 0.5);
+
+                // 2. Simple Arcade Movement (To be replaced by Aerodynamics in Phase 2)
+                const pitchSpeed = 1.5 * dt;
+                const rollSpeed = 2.0 * dt;
+                const yawSpeed = 1.0 * dt;
+
+                // Apply rotations locally
+                if (input.pitch !== 0) this.mesh.rotateX(input.pitch * pitchSpeed);
+                if (input.roll !== 0) this.mesh.rotateZ(-input.roll * rollSpeed);
+                if (input.yaw !== 0) this.mesh.rotateY(-input.yaw * yawSpeed);
+
+                // Move forward based on throttle
+                this.speed = this.throttle * 100;
+                this.mesh.translateZ(this.speed * dt);
+
+                // Sync physics position
+                this.position.copy(this.mesh.position);
+                
+                // Fuel consumption simulation
+                if (this.throttle > 0) {
+                    this.fuel -= this.throttle * dt * 0.1;
+                    if (this.fuel < 0) this.fuel = 0;
+                }
+            }
+        }
+
+        // --- TERRAIN SYSTEM ---
+        class Terrain {
+            constructor(scene) {
+                this.scene = scene;
+                this.mesh = this.createGrid();
+                scene.add(this.mesh);
+            }
+
+            createGrid() {
+                // Create a large grid helper to simulate ground
+                const grid = new THREE.GridHelper(20000, 200, 0x444444, 0x222222);
+                grid.position.y = 0;
+                return grid;
+            }
+
+            update(aircraftPosition) {
+                // Move grid with aircraft to simulate infinite terrain
+                // Snap to nearest 100 units to prevent jitter
+                this.mesh.position.x = Math.floor(aircraftPosition.x / 100) * 100;
+                this.mesh.position.z = Math.floor(aircraftPosition.z / 100) * 100;
+            }
+        }
+
+        // --- MAIN ENGINE ---
+        class FlightSimulator {
+            constructor() {
+                this.init();
+                this.createWorld();
+                this.setupCamera();
+                this.animate();
+            }
+
+            init() {
+                // Scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(CONFIG.skyColor);
+                this.scene.fog = new THREE.Fog(CONFIG.skyColor, CONFIG.fogNear, CONFIG.fogFar);
+
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(
+                    CONFIG.fov, 
+                    window.innerWidth / window.innerHeight, 
+                    CONFIG.near, 
+                    CONFIG.far
+                );
+
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                document.body.appendChild(this.renderer.domElement);
+
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 1.5);
+                this.scene.add(ambientLight);
+
+                const sunLight = new THREE.DirectionalLight(0xffffff, 2);
+                sunLight.position.set(100, 500, 200);
+                sunLight.castShadow = true;
+                sunLight.shadow.mapSize.width = 2048;
+                sunLight.shadow.mapSize.height = 2048;
+                sunLight.shadow.camera.near = 0.5;
+                sunLight.shadow.camera.far = 1000;
+                this.scene.add(sunLight);
+
+                // Systems
+                this.input = new InputManager();
+                this.clock = new THREE.Clock();
+                
+                // Handle Resize
+                window.addEventListener('resize', () => this.onResize());
+            }
+
+            createWorld() {
+                this.terrain = new Terrain(this.scene);
+                this.aircraft = new Aircraft(this.scene);
+            }
+
+            setupCamera() {
+                // Chase camera offset relative to aircraft
+                this.cameraOffset = new THREE.Vector3(0, 5, -15);
+            }
+
+            updateHUD() {
+                // Convert m/s to knots (1 m/s = 1.94384 knots)
+                const speedKts = Math.round(this.aircraft.speed * 1.94384);
+                // Convert meters to feet (1 m = 3.28084 ft)
+                const altFt = Math.round(this.aircraft.position.y * 3.28084);
+                // Calculate Heading (0-360)
+                let heading = Math.atan2(this.aircraft.mesh.rotation.y, this.aircraft.mesh.rotation.x) * (180 / Math.PI);
+                // Simple approximation for demo purposes using quaternion would be better, but this works for visual feedback
+                const euler = new THREE.Euler().setFromQuaternion(this.aircraft.mesh.quaternion, 'YXZ');
+                heading = Math.round(euler.y * (180 / Math.PI));
+                if (heading < 0) heading += 360;
+
+                // Vertical Speed Indicator (approximate change in altitude)
+                const vsi = Math.round((this.aircraft.velocity.y || 0) * 3.28084 * 60);
+
+                document.getElementById('hud-speed').innerText = speedKts;
+                document.getElementById('hud-alt').innerText = altFt;
+                document.getElementById('hud-hdg').innerText = heading.toString().padStart(3, '0');
+                document.getElementById('hud-vsi').innerText = vsi;
+                document.getElementById('hud-thr').innerText = Math.round(this.aircraft.throttle * 100);
+                document.getElementById('hud-rpm').innerText = Math.round(this.aircraft.throttle * 2500);
+                document.getElementById('hud-fuel').innerText = Math.round(this.aircraft.fuel);
+            }
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+
+                const dt = this.clock.getDelta();
+
+                // Update Systems
+                const controls = this.input.getFlightControls();
+                this.aircraft.update(dt, controls);
+                this.terrain.update(this.aircraft.position);
+
+                // Update Camera (Chase Cam)
+                // Calculate desired camera position based on aircraft rotation
+                const relativeOffset = this.cameraOffset.clone().applyQuaternion(this.aircraft.mesh.quaternion);
+                const targetPos = this.aircraft.position.clone().add(relativeOffset);
+                
+                // Smoothly interpolate camera position
+                this.camera.position.lerp(targetPos, 0.1);
+                this.camera.lookAt(this.aircraft.position);
+
+                // Update UI
+                this.updateHUD();
+
+                this.renderer.render(this.scene, this.camera);
+            }
+
+            onResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+
+        // Start the engine
+        new FlightSimulator();
+    </script>
+</body>
+</html>

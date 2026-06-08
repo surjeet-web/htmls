@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tickets — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']},colors:{primary:{50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519'}}}}};</script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--color-primary-dark:#9f1239;--color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--color-danger:#ef4444;--sidebar-bg:#fff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#fff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#fff;--header-border:#e2e8f0;}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b;}
+    *{box-sizing:border-box;}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden;}
+    ::-webkit-scrollbar{width:6px;height:6px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}.dark::-webkit-scrollbar-thumb{background:#334155;}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden;}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px;}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap;}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s;white-space:nowrap;cursor:pointer;position:relative;}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary);}
+    .nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600;}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary);}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center;}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1);}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1);}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s;}
+    .card-hover:hover{border-color:var(--color-primary);box-shadow:0 4px 24px rgba(225,29,72,.08);transform:translateY(-1px);}
+    .stat-card{position:relative;overflow:hidden;}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px);}.sidebar-overlay.active{display:block;}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg);}
+    .avatar-ring{border:2px solid transparent;background-image:linear-gradient(var(--header-bg),var(--header-bg)),linear-gradient(135deg,var(--color-primary),#f59e0b);background-origin:border-box;background-clip:content-box,border-box;}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}.animate-in{animation:fadeInUp .5s ease forwards;opacity:0;}.delay-1{animation-delay:.05s;}.delay-2{animation-delay:.1s;}.delay-3{animation-delay:.15s;}.delay-4{animation-delay:.2s;}.delay-5{animation-delay:.25s;}.delay-6{animation-delay:.3s;}.delay-7{animation-delay:.35s;}.delay-8{animation-delay:.4s;}.delay-9{animation-delay:.45s;}.delay-10{animation-delay:.5s;}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width);}.sidebar.open{transform:translateX(0);}.top-header{left:0;}.main-content{margin-left:0;}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed);}.top-header{left:var(--sidebar-collapsed);}.main-content{margin-left:var(--sidebar-collapsed);}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none;}.sidebar .nav-item{justify-content:center;padding:10px;}.sidebar .nav-item.active::before{left:0;}.sidebar-nav{padding:0 8px 16px;}.sidebar .logo-area{justify-content:center;padding:16px 8px;}}
+    @media(max-width:640px){.main-content{padding:16px;}.top-header{padding:0 16px;gap:8px;}}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;}.modal-backdrop.active{display:flex;}
+    .modal-box{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;width:90%;max-width:560px;max-height:85vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.2);}
+    .form-input{width:100%;padding:8px 12px;border-radius:8px;font-size:.8125rem;outline:none;transition:all .15s;background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border);}.form-input:focus{border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(225,29,72,.1);}
+    .form-label{display:block;font-size:.75rem;font-weight:600;margin-bottom:4px;color:var(--text-secondary);}
+    .tab-btn{padding:8px 16px;border-radius:8px;font-size:.8125rem;font-weight:600;cursor:pointer;transition:all .15s;border:1px solid transparent;background:transparent;color:var(--text-muted);}
+    .tab-btn.active{background:var(--color-primary);color:#fff;border-color:var(--color-primary);}
+    .tab-btn:not(.active):hover{background:var(--body-bg);color:var(--text-primary);}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border);"><div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e);"><i class="ri-building-2-fill text-white text-lg"></i></div><div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary);">HRM</span><span class="block text-[0.625rem] font-medium" style="color:var(--text-muted);">Management Suite</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div><a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">People</div><a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Employee Directory</span></a><a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Employee Profile</span></a>
+      <div class="nav-section-title">Organization</div><a href="departments.html" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a><a href="designations.html" class="nav-item"><i class="ri-briefcase-4-line"></i><span>Designations</span></a><a href="locations.html" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time &amp; Attendance</div><a href="shifts.html" class="nav-item"><i class="ri-time-line"></i><span>Shifts</span></a><a href="shift-roster.html" class="nav-item"><i class="ri-calendar-schedule-line"></i><span>Shift Roster</span></a><a href="attendance.html" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a><a href="regularization.html" class="nav-item"><i class="ri-edit-line"></i><span>Regularization</span></a><a href="leave-applications.html" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Payroll</div><a href="salary-components.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary Components</span></a><a href="salary-structures.html" class="nav-item"><i class="ri-exchange-funds-line"></i><span>Salary Structures</span></a><a href="payroll-run.html" class="nav-item"><i class="ri-play-circle-line"></i><span>Payroll Run</span></a><a href="payslips.html" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Recruitment</div><a href="job-postings.html" class="nav-item"><i class="ri-search-eye-line"></i><span>Job Postings</span></a><a href="candidate-pipeline.html" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a><a href="interview-schedule.html" class="nav-item"><i class="ri-video-chat-line"></i><span>Interviews</span></a><a href="offer-management.html" class="nav-item"><i class="ri-mail-send-line"></i><span>Offers</span></a>
+      <div class="nav-section-title">Performance</div><a href="performance-cycles.html" class="nav-item"><i class="ri-trophy-line"></i><span>Cycles</span></a><a href="goals.html" class="nav-item"><i class="ri-target-line"></i><span>Goals &amp; OKRs</span></a><a href="feedback.html" class="nav-item"><i class="ri-chat-voice-line"></i><span>360° Feedback</span></a><a href="nine-box.html" class="nav-item"><i class="ri-grid-line"></i><span>Nine Box Grid</span></a>
+      <div class="nav-section-title">Management</div><a href="training.html" class="nav-item"><i class="ri-book-open-line"></i><span>Training</span></a><a href="expenses.html" class="nav-item"><i class="ri-receipt-line"></i><span>Expenses</span></a><a href="tickets.html" class="nav-item active"><i class="ri-customer-service-2-line"></i><span>Tickets</span></a><a href="projects.html" class="nav-item"><i class="ri-kanban-view-2"></i><span>Projects</span></a><a href="timesheets.html" class="nav-item"><i class="ri-timer-line"></i><span>Timesheets</span></a><a href="assets.html" class="nav-item"><i class="ri-computer-line"></i><span>Assets</span></a><a href="policies.html" class="nav-item"><i class="ri-shield-check-line"></i><span>Policies</span></a><a href="benefits.html" class="nav-item"><i class="ri-gift-line"></i><span>Benefits</span></a>
+      <div class="nav-section-title">Engagement</div><a href="surveys.html" class="nav-item"><i class="ri-survey-line"></i><span>Surveys</span></a><a href="onboarding.html" class="nav-item"><i class="ri-user-follow-line"></i><span>Onboarding</span></a><a href="offboarding.html" class="nav-item"><i class="ri-user-unfollow-line"></i><span>Offboarding</span></a><a href="announcements.html" class="nav-item"><i class="ri-megaphone-line"></i><span>Announcements</span></a><a href="documents.html" class="nav-item"><i class="ri-folder-line"></i><span>Documents</span></a><a href="notifications.html" class="nav-item"><i class="ri-notification-3-line"></i><span>Notifications</span></a>
+      <div class="nav-section-title">Admin</div><a href="reports.html" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a><a href="workforce-planning.html" class="nav-item"><i class="ri-team-fill"></i><span>Workforce Planning</span></a><a href="succession.html" class="nav-item"><i class="ri-exchange-line"></i><span>Succession</span></a><a href="career-pathways.html" class="nav-item"><i class="ri-road-map-line"></i><span>Career Pathways</span></a><a href="attrition-risk.html" class="nav-item"><i class="ri-alarm-warning-line"></i><span>Attrition Risk</span></a><a href="org-chart.html" class="nav-item"><i class="ri-node-tree"></i><span>Org Chart</span></a><a href="settings.html" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary);"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted);"></i><input type="text" placeholder="Search tickets..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border);"/></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary);"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24;"></i></button>
+      <button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-notification-3-line text-lg" style="color:var(--text-secondary);"></i><span class="notif-badge"></span></button>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border);"></div>
+      <div class="flex items-center gap-2.5 py-1 pl-1 pr-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"><div class="avatar-ring w-8 h-8 rounded-full overflow-hidden flex-shrink-0"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin&backgroundColor=e11d48" alt="Avatar" class="w-full h-full rounded-full"/></div><div class="hidden sm:block text-left"><p class="text-xs font-semibold leading-tight" style="color:var(--text-primary);">Admin User</p><p class="text-[0.625rem] leading-tight" style="color:var(--text-muted);">HR Manager</p></div></div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 animate-in delay-1">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold" style="color:var(--text-primary);">Support Tickets</h1>
+        <p class="text-sm mt-1" style="color:var(--text-muted);">Track and manage IT &amp; HR support requests</p>
+      </div>
+      <button onclick="openModal('createTicketModal')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90" style="background:linear-gradient(135deg,#e11d48,#f43f5e);"><i class="ri-add-line"></i> Create Ticket</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+      <div class="animate-in delay-2 card card-hover stat-card p-4">
+        <div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fffbeb;"><i class="ri-error-warning-line text-lg text-amber-600 dark:text-amber-400"></i></div></div>
+        <p class="text-xl font-extrabold" style="color:var(--text-primary);">23</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted);">Open</p>
+      </div>
+      <div class="animate-in delay-3 card card-hover stat-card p-4">
+        <div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff;"><i class="ri-loader-4-line text-lg text-blue-600 dark:text-blue-400"></i></div></div>
+        <p class="text-xl font-extrabold" style="color:var(--text-primary);">15</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted);">In Progress</p>
+      </div>
+      <div class="animate-in delay-4 card card-hover stat-card p-4">
+        <div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#f0fdf4;"><i class="ri-check-double-line text-lg text-emerald-600 dark:text-emerald-400"></i></div></div>
+        <p class="text-xl font-extrabold" style="color:var(--text-primary);">156</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted);">Resolved</p>
+      </div>
+      <div class="animate-in delay-5 card card-hover stat-card p-4">
+        <div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fdf2f8;"><i class="ri-timer-line text-lg text-rose-600 dark:text-rose-400"></i></div></div>
+        <p class="text-xl font-extrabold" style="color:var(--text-primary);">4.2 hrs</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted);">Avg Resolution</p>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="animate-in delay-5 flex items-center gap-2 mb-6">
+      <button class="tab-btn active" onclick="switchTab(this)">IT Support</button>
+      <button class="tab-btn" onclick="switchTab(this)">HR Support</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="animate-in delay-6 card p-4 mb-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2"><i class="ri-filter-3-line text-sm" style="color:var(--text-muted);"></i><span class="text-xs font-semibold" style="color:var(--text-secondary);">Filters:</span></div>
+        <select class="form-input !w-auto !py-1.5 text-xs"><option>All Priorities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+        <select class="form-input !w-auto !py-1.5 text-xs"><option>All Status</option><option>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option></select>
+        <select class="form-input !w-auto !py-1.5 text-xs"><option>All Categories</option><option>Hardware</option><option>Software</option><option>Network</option><option>Payroll</option><option>Benefits</option><option>General</option></select>
+        <select class="form-input !w-auto !py-1.5 text-xs"><option>Assigned To</option><option>IT Team</option><option>HR Team</option><option>John Doe</option><option>Jane Smith</option></select>
+        <button class="ml-auto text-xs font-semibold text-primary-600 hover:text-primary-700 flex items-center gap-1"><i class="ri-refresh-line"></i> Reset</button>
+      </div>
+    </div>
+
+    <!-- Ticket List -->
+    <div class="space-y-3 mb-6">
+
+      <!-- Ticket 1 -->
+      <div class="animate-in delay-6 card card-hover flex overflow-hidden">
+        <div class="w-1 flex-shrink-0" style="background:#ef4444;"></div>
+        <div class="flex-1 p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-bold" style="color:var(--text-muted);">TKT-1042</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400">Critical</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">Open</span>
+            </div>
+            <span class="text-[0.6875rem]" style="color:var(--text-muted);">2 hrs ago</span>
+          </div>
+          <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary);">Laptop screen broken</h3>
+          <p class="text-xs mb-3 line-clamp-1" style="color:var(--text-secondary);">Screen flickering and cracked on Dell XPS 15 — needs immediate replacement for productivity.</p>
+          <div class="flex flex-wrap items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted);">
+            <span class="flex items-center gap-1"><i class="ri-computer-line"></i> Hardware</span>
+            <span class="flex items-center gap-1"><i class="ri-user-line"></i> <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mike&backgroundColor=3b82f6" class="w-4 h-4 rounded-full inline-block"/> Mike Johnson</span>
+            <span class="flex items-center gap-1"><i class="ri-user-star-line"></i> Unassigned</span>
+            <span class="flex items-center gap-1"><i class="ri-time-line"></i> Updated 1 hr ago</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-eye-line mr-1"></i>View</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-user-add-line mr-1"></i>Assign</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-check-line mr-1"></i>Resolve</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-close-line mr-1"></i>Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket 2 -->
+      <div class="animate-in delay-7 card card-hover flex overflow-hidden">
+        <div class="w-1 flex-shrink-0" style="background:#ef4444;"></div>
+        <div class="flex-1 p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-bold" style="color:var(--text-muted);">TKT-1041</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400">Critical</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">In Progress</span>
+            </div>
+            <span class="text-[0.6875rem]" style="color:var(--text-muted);">4 hrs ago</span>
+          </div>
+          <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary);">VPN not connecting</h3>
+          <p class="text-xs mb-3 line-clamp-1" style="color:var(--text-secondary);">Corporate VPN connection fails after Windows update — multiple users affected.</p>
+          <div class="flex flex-wrap items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted);">
+            <span class="flex items-center gap-1"><i class="ri-wifi-line"></i> Network</span>
+            <span class="flex items-center gap-1"><i class="ri-user-line"></i> <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah&backgroundColor=10b981" class="w-4 h-4 rounded-full inline-block"/> Sarah Lee</span>
+            <span class="flex items-center gap-1"><i class="ri-user-star-line"></i> IT Team</span>
+            <span class="flex items-center gap-1"><i class="ri-time-line"></i> Updated 30 min ago</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-eye-line mr-1"></i>View</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-check-line mr-1"></i>Resolve</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-close-line mr-1"></i>Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket 3 -->
+      <div class="animate-in delay-7 card card-hover flex overflow-hidden">
+        <div class="w-1 flex-shrink-0" style="background:#f59e0b;"></div>
+        <div class="flex-1 p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-bold" style="color:var(--text-muted);">TKT-1040</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">High</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">Open</span>
+            </div>
+            <span class="text-[0.6875rem]" style="color:var(--text-muted);">5 hrs ago</span>
+          </div>
+          <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary);">Payroll discrepancy</h3>
+          <p class="text-xs mb-3 line-clamp-1" style="color:var(--text-secondary);">March paycheck shows incorrect overtime calculation — missing 8 hours of overtime.</p>
+          <div class="flex flex-wrap items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted);">
+            <span class="flex items-center gap-1"><i class="ri-money-dollar-circle-line"></i> Payroll</span>
+            <span class="flex items-center gap-1"><i class="ri-user-line"></i> <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=James&backgroundColor=f59e0b" class="w-4 h-4 rounded-full inline-block"/> James Chen</span>
+            <span class="flex items-center gap-1"><i class="ri-user-star-line"></i> HR Team</span>
+            <span class="flex items-center gap-1"><i class="ri-time-line"></i> Updated 2 hrs ago</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-eye-line mr-1"></i>View</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-user-add-line mr-1"></i>Assign</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-check-line mr-1"></i>Resolve</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-close-line mr-1"></i>Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket 4 -->
+      <div class="animate-in delay-8 card card-hover flex overflow-hidden">
+        <div class="w-1 flex-shrink-0" style="background:#f59e0b;"></div>
+        <div class="flex-1 p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-bold" style="color:var(--text-muted);">TKT-1039</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">High</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">In Progress</span>
+            </div>
+            <span class="text-[0.6875rem]" style="color:var(--text-muted);">1 day ago</span>
+          </div>
+          <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary);">Leave balance issue</h3>
+          <p class="text-xs mb-3 line-clamp-1" style="color:var(--text-secondary);">Annual leave balance showing incorrectly — 2 days missing from carryover.</p>
+          <div class="flex flex-wrap items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted);">
+            <span class="flex items-center gap-1"><i class="ri-leaf-line"></i> Leave</span>
+            <span class="flex items-center gap-1"><i class="ri-user-line"></i> <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Emily&backgroundColor=8b5cf6" class="w-4 h-4 rounded-full inline-block"/> Emily Davis</span>
+            <span class="flex items-center gap-1"><i class="ri-user-star-line"></i> HR Team</span>
+            <span class="flex items-center gap-1"><i class="ri-time-line"></i> Updated 4 hrs ago</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-eye-line mr-1"></i>View</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-check-line mr-1"></i>Resolve</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-close-line mr-1"></i>Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket 5 -->
+      <div class="animate-in delay-8 card card-hover flex overflow-hidden">
+        <div class="w-1 flex-shrink-0" style="background:#3b82f6;"></div>
+        <div class="flex-1 p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-bold" style="color:var(--text-muted);">TKT-1038</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">Medium</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">Open</span>
+            </div>
+            <span class="text-[0.6875rem]" style="color:var(--text-muted);">1 day ago</span>
+          </div>
+          <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary);">New monitor request</h3>
+          <p class="text-xs mb-3 line-clamp-1" style="color:var(--text-secondary);">Requesting an additional 27" monitor for dual-screen setup — ergonomic requirement.</p>
+          <div class="flex flex-wrap items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted);">
+            <span class="flex items-center gap-1"><i class="ri-computer-line"></i> Hardware</span>
+            <span class="flex items-center gap-1"><i class="ri-user-line"></i> <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex&backgroundColor=0ea5e9" class="w-4 h-4 rounded-full inline-block"/> Alex Turner</span>
+            <span class="flex items-center gap-1"><i class="ri-user-star-line"></i> Unassigned</span>
+            <span class="flex items-center gap-1"><i class="ri-time-line"></i> Updated 6 hrs ago</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-eye-line mr-1"></i>View</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-user-add-line mr-1"></i>Assign</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-check-line mr-1"></i>Resolve</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-close-line mr-1"></i>Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket 6 -->
+      <div class="animate-in delay-9 card card-hover flex overflow-hidden">
+        <div class="w-1 flex-shrink-0" style="background:#f59e0b;"></div>
+        <div class="flex-1 p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-bold" style="color:var(--text-muted);">TKT-1037</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">High</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">Open</span>
+            </div>
+            <span class="text-[0.6875rem]" style="color:var(--text-muted);">2 days ago</span>
+          </div>
+          <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary);">Access card not working</h3>
+          <p class="text-xs mb-3 line-clamp-1" style="color:var(--text-secondary);">Building access card deprogrammed — unable to enter office after hours.</p>
+          <div class="flex flex-wrap items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted);">
+            <span class="flex items-center gap-1"><i class="ri-key-2-line"></i> Security</span>
+            <span class="flex items-center gap-1"><i class="ri-user-line"></i> <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Lisa&backgroundColor=ec4899" class="w-4 h-4 rounded-full inline-block"/> Lisa Park</span>
+            <span class="flex items-center gap-1"><i class="ri-user-star-line"></i> Facilities</span>
+            <span class="flex items-center gap-1"><i class="ri-time-line"></i> Updated 1 day ago</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-eye-line mr-1"></i>View</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-user-add-line mr-1"></i>Assign</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-check-line mr-1"></i>Resolve</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-close-line mr-1"></i>Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket 7 -->
+      <div class="animate-in delay-9 card card-hover flex overflow-hidden">
+        <div class="w-1 flex-shrink-0" style="background:#3b82f6;"></div>
+        <div class="flex-1 p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-bold" style="color:var(--text-muted);">TKT-1036</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">Medium</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400">Resolved</span>
+            </div>
+            <span class="text-[0.6875rem]" style="color:var(--text-muted);">3 days ago</span>
+          </div>
+          <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary);">Tax form request</h3>
+          <p class="text-xs mb-3 line-clamp-1" style="color:var(--text-secondary);">Need W-2 form reprint and T4 summary for tax filing purposes.</p>
+          <div class="flex flex-wrap items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted);">
+            <span class="flex items-center gap-1"><i class="ri-file-text-line"></i> General</span>
+            <span class="flex items-center gap-1"><i class="ri-user-line"></i> <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=David&backgroundColor=14b8a6" class="w-4 h-4 rounded-full inline-block"/> David Kim</span>
+            <span class="flex items-center gap-1"><i class="ri-user-star-line"></i> HR Team</span>
+            <span class="flex items-center gap-1"><i class="ri-time-line"></i> Updated 2 days ago</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-eye-line mr-1"></i>View</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-close-line mr-1"></i>Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket 8 -->
+      <div class="animate-in delay-10 card card-hover flex overflow-hidden">
+        <div class="w-1 flex-shrink-0" style="background:#3b82f6;"></div>
+        <div class="flex-1 p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-bold" style="color:var(--text-muted);">TKT-1035</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">Medium</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">In Progress</span>
+            </div>
+            <span class="text-[0.6875rem]" style="color:var(--text-muted);">3 days ago</span>
+          </div>
+          <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary);">Email account setup</h3>
+          <p class="text-xs mb-3 line-clamp-1" style="color:var(--text-secondary);">New hire needs Microsoft 365 email and Teams access configured.</p>
+          <div class="flex flex-wrap items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted);">
+            <span class="flex items-center gap-1"><i class="ri-mail-line"></i> Software</span>
+            <span class="flex items-center gap-1"><i class="ri-user-line"></i> <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Rachel&backgroundColor=e11d48" class="w-4 h-4 rounded-full inline-block"/> Rachel Green</span>
+            <span class="flex items-center gap-1"><i class="ri-user-star-line"></i> IT Team</span>
+            <span class="flex items-center gap-1"><i class="ri-time-line"></i> Updated 1 day ago</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-eye-line mr-1"></i>View</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-check-line mr-1"></i>Resolve</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-close-line mr-1"></i>Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket 9 -->
+      <div class="animate-in delay-10 card card-hover flex overflow-hidden">
+        <div class="w-1 flex-shrink-0" style="background:#6b7280;"></div>
+        <div class="flex-1 p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-bold" style="color:var(--text-muted);">TKT-1034</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400">Low</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">Open</span>
+            </div>
+            <span class="text-[0.6875rem]" style="color:var(--text-muted);">4 days ago</span>
+          </div>
+          <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary);">Software license renewal</h3>
+          <p class="text-xs mb-3 line-clamp-1" style="color:var(--text-secondary);">Adobe Creative Suite licenses expiring in 2 weeks — need renewal approval.</p>
+          <div class="flex flex-wrap items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted);">
+            <span class="flex items-center gap-1"><i class="ri-box-3-line"></i> Software</span>
+            <span class="flex items-center gap-1"><i class="ri-user-line"></i> <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Tom&backgroundColor=64748b" class="w-4 h-4 rounded-full inline-block"/> Tom Brown</span>
+            <span class="flex items-center gap-1"><i class="ri-user-star-line"></i> IT Team</span>
+            <span class="flex items-center gap-1"><i class="ri-time-line"></i> Updated 3 days ago</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-eye-line mr-1"></i>View</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-user-add-line mr-1"></i>Assign</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-check-line mr-1"></i>Resolve</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-close-line mr-1"></i>Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket 10 -->
+      <div class="animate-in delay-10 card card-hover flex overflow-hidden">
+        <div class="w-1 flex-shrink-0" style="background:#6b7280;"></div>
+        <div class="flex-1 p-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-bold" style="color:var(--text-muted);">TKT-1033</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400">Low</span>
+              <span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">In Progress</span>
+            </div>
+            <span class="text-[0.6875rem]" style="color:var(--text-muted);">5 days ago</span>
+          </div>
+          <h3 class="text-sm font-bold mb-1" style="color:var(--text-primary);">Desk chair request</h3>
+          <p class="text-xs mb-3 line-clamp-1" style="color:var(--text-secondary);">Ergonomic desk chair needed — current chair causing back discomfort.</p>
+          <div class="flex flex-wrap items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted);">
+            <span class="flex items-center gap-1"><i class="ri-chair-line"></i> Facilities</span>
+            <span class="flex items-center gap-1"><i class="ri-user-line"></i> <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Nina&backgroundColor=f43f5e" class="w-4 h-4 rounded-full inline-block"/> Nina Patel</span>
+            <span class="flex items-center gap-1"><i class="ri-user-star-line"></i> Facilities</span>
+            <span class="flex items-center gap-1"><i class="ri-time-line"></i> Updated 2 days ago</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-eye-line mr-1"></i>View</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-check-line mr-1"></i>Resolve</button>
+            <button class="text-xs font-semibold px-3 py-1.5 rounded-lg" style="background:var(--body-bg);color:var(--text-secondary);"><i class="ri-close-line mr-1"></i>Close</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border);"><a href="index.html" class="inline-flex items-center gap-2 text-sm hover:text-primary transition-colors" style="color:var(--text-muted);"><i class="ri-arrow-left-line"></i> Back to Index</a></div>
+  </main>
+
+  <!-- CREATE TICKET MODAL -->
+  <div id="createTicketModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('createTicketModal')">
+    <div class="modal-box">
+      <div class="p-5 border-b" style="border-color:var(--card-border);"><div class="flex items-center justify-between"><h2 class="text-sm font-bold" style="color:var(--text-primary);">Create Support Ticket</h2><button onclick="closeModal('createTicketModal')" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800"><i class="ri-close-line" style="color:var(--text-muted);"></i></button></div></div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="form-label">Type</label><select class="form-input"><option>IT Support</option><option>HR Support</option></select></div>
+          <div><label class="form-label">Priority</label><select class="form-input"><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
+        </div>
+        <div><label class="form-label">Category</label><select class="form-input"><option>Hardware</option><option>Software</option><option>Network</option><option>Payroll</option><option>Benefits</option><option>Leave</option><option>General</option></select></div>
+        <div><label class="form-label">Subject</label><input type="text" class="form-input" placeholder="Brief subject for the ticket"/></div>
+        <div><label class="form-label">Description</label><textarea class="form-input" rows="4" placeholder="Describe your issue in detail..."></textarea></div>
+        <div>
+          <label class="form-label">Assigned To</label>
+          <select class="form-input"><option>Auto-assign</option><option>IT Team</option><option>HR Team</option><option>John Doe</option><option>Jane Smith</option></select>
+        </div>
+        <div>
+          <label class="form-label">Attachment</label>
+          <div class="border-2 border-dashed rounded-xl p-4 text-center cursor-pointer hover:border-primary/50 transition-colors" style="border-color:var(--card-border);">
+            <i class="ri-upload-cloud-line text-2xl" style="color:var(--text-muted);"></i>
+            <p class="text-xs mt-1" style="color:var(--text-muted);">Drag &amp; drop or click to upload</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-5 border-t flex justify-end gap-2" style="border-color:var(--card-border);">
+        <button onclick="closeModal('createTicketModal')" class="px-4 py-2 rounded-lg text-xs font-semibold" style="background:var(--body-bg);color:var(--text-secondary);">Cancel</button>
+        <button onclick="closeModal('createTicketModal')" class="px-4 py-2 rounded-lg text-xs font-semibold text-white" style="background:linear-gradient(135deg,#e11d48,#f43f5e);">Create Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active');}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'));}
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');}
+    function openModal(id){document.getElementById(id).classList.add('active');}
+    function closeModal(id){document.getElementById(id).classList.remove('active');}
+    function switchTab(btn){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+  </script>
+</body>
+</html>

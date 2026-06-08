@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎲 Weighted Dice Spinner – Live + Roll</title>
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --card: white;
+            --primary: #4f46e5;
+            --accent: #f59e0b;
+            --text: #1e293b;
+            --muted: #64748b;
+            --shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+            --radius: 1rem;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f0f4f8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .container {
+            background: var(--card);
+            max-width: 750px;
+            width: 100%;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem 2.5rem;
+        }
+        h1 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        label {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.3rem;
+            display: block;
+        }
+        textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.75rem;
+            font-family: monospace;
+            font-size: 0.95rem;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.2s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+        }
+        .note {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 0.8rem;
+        }
+        .options-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            min-height: 2rem;
+            margin: 0.8rem 0 1.5rem;
+        }
+        .chip {
+            background: #eef2ff;
+            color: var(--primary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: transform 0.2s;
+        }
+        .chip .weight {
+            background: var(--primary);
+            color: white;
+            padding: 0.1rem 0.5rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+        }
+        .spinner-row {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .spinner-row input[type="number"] {
+            padding: 0.75rem 1rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.75rem;
+            width: 100px;
+            font-size: 1rem;
+        }
+        .spinner-row input[type="number"]:focus {
+            border-color: var(--primary);
+        }
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 2px 8px rgba(79,70,229,0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        button:hover { background: #4338ca; }
+        button:active { transform: scale(0.98); }
+        .secondary-btn {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            box-shadow: none;
+        }
+        .secondary-btn:hover { background: #eef2ff; }
+        .results {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: var(--radius);
+            border: 1px solid #e2e8f0;
+            display: none;
+        }
+        .results.visible { display: block; }
+        .spin-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+        .spin-item {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            font-size: 1.3rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.1s;
+        }
+        .spin-item.rolling {
+            animation: roll 0.08s infinite alternate;
+        }
+        @keyframes roll {
+            0% { transform: scale(0.85); background: #6366f1; }
+            100% { transform: scale(1.1); background: #4f46e5; }
+        }
+        .mean-box {
+            background: #eef2ff;
+            padding: 0.8rem 1.2rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        .win-box {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 0.8rem 1.2rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .clear-btn {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        .clear-btn:hover { background: #e2e8f0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><span>🎲</span> Weighted Dice Spinner</h1>
+
+        <!-- Options input area -->
+        <label for="optionsInput">Your options (weighted)</label>
+        <textarea id="optionsInput" placeholder="Example: pizza=5, burger=3, salad=2, sushi=4  (comma separated)"></textarea>
+        <p class="note">Format: <strong>option=weight</strong>. Weight must be a positive whole number. Updates live as you type.</p>
+
+        <!-- Live display of loaded options -->
+        <div id="optionsDisplay" class="options-display"></div>
+
+        <!-- Spins input and buttons -->
+        <div class="spinner-row">
+            <div>
+                <label for="spinCount">Number of spins</label>
+                <input type="number" id="spinCount" min="1" value="3" placeholder="e.g., 5">
+            </div>
+            <button id="spinBtn"><span>🎰</span> Roll the Dice!</button>
+            <button id="clearBtn" class="secondary-btn clear-btn">🗑️ Clear All</button>
+        </div>
+
+        <!-- Results area (hidden until first spin) -->
+        <div id="results" class="results">
+            <h3 style="margin-bottom: 1rem; color: #1e293b; text-align:center;">🎯 Outcomes</h3>
+            <div id="spinGrid" class="spin-grid"></div>
+            <div id="meanDisplay" class="mean-box" style="display:none;"></div>
+            <div id="winDisplay" class="win-box" style="display:none;"></div>
+            <div class="actions">
+                <button id="spinAgainBtn">🔄 Roll Again</button>
+                <button id="resetBtn" class="secondary-btn">✨ New Options</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---- State ----
+            let options = [];               // { label: string, weight: number }
+            let isRolling = false;          // prevent double-clicks during animation
+
+            // ---- DOM elements ----
+            const optionsInput = document.getElementById('optionsInput');
+            const optionsDisplay = document.getElementById('optionsDisplay');
+            const spinCountInput = document.getElementById('spinCount');
+            const spinBtn = document.getElementById('spinBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const resultsDiv = document.getElementById('results');
+            const spinGrid = document.getElementById('spinGrid');
+            const meanDisplay = document.getElementById('meanDisplay');
+            const winDisplay = document.getElementById('winDisplay');
+            const spinAgainBtn = document.getElementById('spinAgainBtn');
+            const resetBtn = document.getElementById('resetBtn');
+
+            // ---- Parse user input into options array ----
+            function parseOptions(raw) {
+                const pairs = raw.split(',').map(s => s.trim()).filter(s => s.length > 0);
+                const parsed = [];
+                for (let pair of pairs) {
+                    const eqIdx = pair.indexOf('=');
+                    if (eqIdx === -1) continue;
+                    const label = pair.substring(0, eqIdx).trim();
+                    const weightStr = pair.substring(eqIdx + 1).trim();
+                    if (!label) continue;
+                    const weight = Number(weightStr);
+                    if (isNaN(weight) || !Number.isInteger(weight) || weight <= 0) continue;
+                    parsed.push({ label, weight });
+                }
+                return parsed;
+            }
+
+            // ---- Live update – debounced parser on input ----
+            let debounceTimer;
+            function liveUpdate() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    const raw = optionsInput.value.trim();
+                    if (raw) {
+                        options = parseOptions(raw);
+                    } else {
+                        options = [];
+                    }
+                    renderOptionsChips();
+                }, 300);
+            }
+
+            // ---- Display options as colorful chips ----
+            function renderOptionsChips() {
+                optionsDisplay.innerHTML = '';
+                options.forEach(opt => {
+                    const chip = document.createElement('span');
+                    chip.className = 'chip';
+                    chip.innerHTML = `${escapeHtml(opt.label)} <span class="weight">×${opt.weight}</span>`;
+                    optionsDisplay.appendChild(chip);
+                });
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // ---- Weighted random selection (cumulative algorithm) ----
+            function weightedRandomChoice(opts) {
+                const totalWeight = opts.reduce((sum, opt) => sum + opt.weight, 0);
+                let threshold = Math.random() * totalWeight;
+                let cumulative = 0;
+                for (let opt of opts) {
+                    cumulative += opt.weight;
+                    if (threshold < cumulative) return opt.label;
+                }
+                return opts[opts.length - 1].label;
+            }
+
+            // ---- Perform all spins (final results) ----
+            function spinAll(count) {
+                const outcomes = [];
+                for (let i = 0; i < count; i++) {
+                    outcomes.push(weightedRandomChoice(options));
+                }
+                return outcomes;
+            }
+
+            // ---- Helper: get random label from options (for animation shuffle) ----
+            function getRandomLabel() {
+                if (options.length === 0) return '?';
+                const idx = Math.floor(Math.random() * options.length);
+                return options[idx].label;
+            }
+
+            // ---- Animate dice roll & show results ----
+            function startRollAnimation(spinCount) {
+                if (isRolling || options.length === 0) {
+                    if (options.length === 0) alert('Please add some options first!');
+                    return;
+                }
+                isRolling = true;
+                spinBtn.disabled = true;
+                spinAgainBtn.disabled = true;
+
+                // Prepare grid cells (all spinning)
+                spinGrid.innerHTML = '';
+                const cells = [];
+                for (let i = 0; i < spinCount; i++) {
+                    const div = document.createElement('div');
+                    div.className = 'spin-item rolling';
+                    div.textContent = getRandomLabel();
+                    spinGrid.appendChild(div);
+                    cells.push(div);
+                }
+
+                // Final outcomes (pre-calculated with weights)
+                const finalOutcomes = spinAll(spinCount);
+
+                // Shuffle effect: change text rapidly for a certain duration
+                const rollDuration = 800; // ms
+                const intervalTime = 50;   // change every 50ms
+                let elapsed = 0;
+                const rollInterval = setInterval(() => {
+                    cells.forEach(cell => {
+                        cell.textContent = getRandomLabel();
+                    });
+                    elapsed += intervalTime;
+                    if (elapsed >= rollDuration) {
+                        clearInterval(rollInterval);
+                        // Stop rolling, assign final outcomes
+                        cells.forEach((cell, idx) => {
+                            cell.classList.remove('rolling');
+                            cell.textContent = finalOutcomes[idx];
+                            cell.style.animation = 'none'; // stop shake
+                        });
+                        // Show statistics after a tiny delay
+                        setTimeout(() => {
+                            showStatistics(finalOutcomes);
+                            isRolling = false;
+                            spinBtn.disabled = false;
+                            spinAgainBtn.disabled = false;
+                        }, 100);
+                    }
+                }, intervalTime);
+
+                // Show results container
+                resultsDiv.classList.add('visible');
+            }
+
+            // ---- Display mean and WIN WIN ----
+            function showStatistics(outcomes) {
+                // Mean calculation
+                const numericValues = [];
+                let allNumeric = true;
+                for (let outcome of outcomes) {
+                    const num = parseFloat(outcome);
+                    if (isNaN(num)) { allNumeric = false; break; }
+                    numericValues.push(num);
+                }
+                meanDisplay.style.display = 'block';
+                if (allNumeric && numericValues.length > 0) {
+                    const sum = numericValues.reduce((a,b) => a+b, 0);
+                    const mean = sum / numericValues.length;
+                    meanDisplay.textContent = `📊 Mean (average) = ${mean.toFixed(2)}`;
+                } else {
+                    meanDisplay.textContent = `⚠️ Some outcomes are not numbers – cannot compute mean.`;
+                }
+
+                // WIN WIN (duplicates)
+                const uniqueSize = new Set(outcomes).size;
+                winDisplay.style.display = (uniqueSize < outcomes.length) ? 'block' : 'none';
+                if (uniqueSize < outcomes.length) {
+                    winDisplay.textContent = '🎉 WIN WIN! 🎉 (at least one outcome appeared more than once)';
+                }
+            }
+
+            // ---- Hide results ----
+            function hideResults() {
+                resultsDiv.classList.remove('visible');
+                spinGrid.innerHTML = '';
+                meanDisplay.style.display = 'none';
+                winDisplay.style.display = 'none';
+            }
+
+            // ---- Event Listeners ----
+
+            // Live parsing whenever user types
+            optionsInput.addEventListener('input', liveUpdate);
+
+            // Spin button
+            spinBtn.addEventListener('click', () => {
+                if (options.length === 0) {
+                    alert('No valid options loaded. Please enter some option=weight pairs.');
+                    return;
+                }
+                const spins = parseInt(spinCountInput.value, 10);
+                if (isNaN(spins) || spins < 1) {
+                    alert('Enter a valid number of spins (at least 1).');
+                    return;
+                }
+                startRollAnimation(spins);
+            });
+
+            // Spin again (same options)
+            spinAgainBtn.addEventListener('click', () => {
+                const spins = parseInt(spinCountInput.value, 10);
+                if (isNaN(spins) || spins < 1) {
+                    alert('Enter a valid number of spins.');
+                    return;
+                }
+                startRollAnimation(spins);
+            });
+
+            // Clear all
+            clearBtn.addEventListener('click', () => {
+                optionsInput.value = '';
+                options = [];
+                renderOptionsChips();
+                hideResults();
+            });
+
+            // Reset (new options)
+            resetBtn.addEventListener('click', () => {
+                optionsInput.value = '';
+                options = [];
+                renderOptionsChips();
+                hideResults();
+                optionsInput.focus();
+            });
+
+            // Allow Ctrl+Enter to trigger a spin
+            optionsInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    e.preventDefault();
+                    spinBtn.click();
+                }
+            });
+
+            // Initial example (optional – leave empty for demo; user can type)
+            // Uncomment the next line to pre-fill:
+            // optionsInput.value = 'pizza=5, burger=3, sushi=4';
+            // liveUpdate(); // render chips immediately
+        })();
+    </script>
+</body>
+</html>

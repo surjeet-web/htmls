@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Team - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<div id="team-content"></div>
+<div id="team-modals"></div>
+<script>
+const members = [
+  {name:'Sarah Johnson',role:'Senior UX Designer',dept:'Design',perf:'4.2',attendance:'96%',leave:'CL: 7/12',status:'active',avatar:'Sarah Johnson'},
+  {name:'James Wilson',role:'Lead Developer',dept:'Engineering',perf:'4.5',attendance:'98%',leave:'EL: 5/15',status:'active',avatar:'James Wilson'},
+  {name:'Emily Davis',role:'QA Engineer',dept:'Engineering',perf:'3.8',attendance:'91%',leave:'SL: 3/10',status:'active',avatar:'Emily Davis'},
+  {name:'Michael Brown',role:'Marketing Manager',dept:'Marketing',perf:'4.0',attendance:'94%',leave:'CL: 9/12',status:'active',avatar:'Michael Brown'},
+  {name:'Lisa Wang',role:'Backend Developer',dept:'Engineering',perf:'4.3',attendance:'97%',leave:'EL: 8/15',status:'active',avatar:'Lisa Wang'},
+  {name:'David Lee',role:'Sales Executive',dept:'Sales',perf:'3.6',attendance:'88%',leave:'CL: 10/12',status:'on-leave',avatar:'David Lee'},
+  {name:'Priya Sharma',role:'HR Executive',dept:'HR',perf:'4.1',attendance:'95%',leave:'SL: 6/10',status:'active',avatar:'Priya Sharma'},
+  {name:'Robert Taylor',role:'DevOps Engineer',dept:'Engineering',perf:'4.4',attendance:'99%',leave:'EL: 3/15',status:'active',avatar:'Robert Taylor'},
+  {name:'Maria Garcia',role:'Content Writer',dept:'Marketing',perf:'3.9',attendance:'92%',leave:'CL: 5/12',status:'on-leave',avatar:'Maria Garcia'},
+  {name:'Thomas Anderson',role:'Financial Analyst',dept:'Finance',perf:'4.0',attendance:'93%',leave:'EL: 7/15',status:'active',avatar:'Thomas Anderson'},
+  {name:'Jessica Martinez',role:'Office Manager',dept:'Operations',perf:'3.7',attendance:'90%',leave:'CL: 8/12',status:'active',avatar:'Jessica Martinez'},
+  {name:'Daniel Kim',role:'Frontend Developer',dept:'Engineering',perf:'4.1',attendance:'96%',leave:'EL: 6/15',status:'active',avatar:'Daniel Kim'},
+];
+
+const depts = [...new Set(members.map(m=>m.dept))];
+let activeFilter = 'All';
+
+function render(filter='All'){
+  const filtered = filter==='All' ? members : members.filter(m=>m.dept===filter);
+  const onLeave = members.filter(m=>m.status==='on-leave').length;
+  const avgAtt = (members.reduce((s,m)=>s+parseInt(m.attendance),0)/members.length).toFixed(1);
+
+  document.getElementById('team-content').innerHTML = `
+    ${HRM.pageHeader('My Team','Manage and monitor your team members',
+      `<button onclick="HRM.openModal('add-member-modal')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 hover:shadow-lg hover:shadow-rose-500/25 transition-all">
+        <i class="ri-user-add-line"></i> Add Member</button>`)}
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      ${HRM.statCard('ri-team-line','Team Headcount',members.length,null,'rose')}
+      ${HRM.statCard('ri-calendar-check-line','Avg Attendance',avgAtt+'%','<i class="ri-arrow-up-s-line"></i> 2.3% vs last month','green')}
+      ${HRM.statCard('ri-leaf-line','Currently On Leave',onLeave,`${onLeave} members on leave today`,'amber')}
+    </div>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input type="text" placeholder="Search members..." class="pl-9 pr-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm w-full sm:w-64 border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white placeholder-slate-400"></div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="render('All')" class="px-3 py-1.5 rounded-lg text-xs font-600 ${filter==='All'?'bg-rose-500 text-white':'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'} transition-colors">All</button>
+          ${depts.map(d=>`<button onclick="render('${d}')" class="px-3 py-1.5 rounded-lg text-xs font-600 ${filter===d?'bg-rose-500 text-white':'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'} transition-colors">${d}</button>`).join('')}
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+            <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400 text-xs">Member</th>
+            <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400 text-xs">Department</th>
+            <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400 text-xs">Performance</th>
+            <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400 text-xs">Attendance</th>
+            <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400 text-xs">Leave Balance</th>
+            <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400 text-xs">Status</th>
+            <th class="px-4 py-3 text-right font-600 text-slate-500 dark:text-slate-400 text-xs">Actions</th>
+          </tr></thead><tbody>
+          ${filtered.map(m=>`<tr class="border-b border-slate-100 dark:border-slate-800 table-row-hover">
+            <td class="px-4 py-3"><div class="flex items-center gap-3 cursor-pointer" onclick="HRM.setData('view_employee','${m.name}');HRM.navigate('employee-profile')">
+              ${HRM.avatar(m.name,'w-9 h-9')}<div><p class="font-600 text-slate-900 dark:text-white text-sm">${m.name}</p><p class="text-xs text-slate-500 dark:text-slate-400">${m.role}</p></div></div></td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-300 text-xs">${m.dept}</td>
+            <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="flex"><i class="ri-star-fill text-amber-400 text-xs"></i><span class="text-sm font-700 text-slate-900 dark:text-white ml-1">${m.perf}</span></div></div></td>
+            <td class="px-4 py-3"><div class="w-20">${HRM.progressBar(parseInt(m.attendance),100,parseInt(m.attendance)>=95?'green':parseInt(m.attendance)>=90?'blue':'amber')}</div></td>
+            <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${m.leave}</td>
+            <td class="px-4 py-3">${HRM.badge(m.status==='on-leave'?'On Leave':'Active',m.status==='on-leave'?'pending':'active')}</td>
+            <td class="px-4 py-3 text-right"><button onclick="HRM.setData('view_employee','${m.name}');HRM.navigate('employee-profile')" class="text-xs text-rose-500 font-600 hover:underline">View <i class="ri-arrow-right-s-line"></i></button></td>
+          </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <span class="text-xs text-slate-500">Showing ${filtered.length} of ${members.length} members</span>
+        <div class="flex items-center gap-1">
+          <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-slate-100 dark:bg-slate-800 text-slate-400"><i class="ri-arrow-left-s-line"></i></button>
+          <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-rose-500 text-white font-600">1</button>
+          <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">2</button>
+          <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-slate-100 dark:bg-slate-800 text-slate-400"><i class="ri-arrow-right-s-line"></i></button>
+        </div>
+      </div>
+    </div>`;
+}
+
+render();
+
+document.getElementById('team-modals').innerHTML = HRM.modalTemplate('add-member-modal','Add Team Member',`
+  <div class="space-y-4">
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Employee</label>
+      <select class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white">
+        <option>Select employee to add...</option><option>Ahmad Khan — Engineering</option><option>Rachel Green — Sales</option><option>Chris Johnson — Operations</option></select></div>
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Role</label>
+      <input type="text" placeholder="e.g. Team Member" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('add-member-modal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('add-member-modal');HRM.toast('Member added successfully!')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-gradient-to-r from-rose-500 to-rose-600 text-white">Add Member</button>
+    </div>
+  </div>`);
+</script>
+</div>
+</body></html>

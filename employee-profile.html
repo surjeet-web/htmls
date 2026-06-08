@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sarah Johnson — Employee Profile — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            primary: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--color-danger:#ef4444;--sidebar-bg:#fff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#fff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#fff;--header-border:#e2e8f0}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,0.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b;--color-primary-light:#1c0a10}
+    *{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}
+    .nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .animate-in{animation:fadeInUp .5s ease forwards;opacity:0}
+    .delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}.delay-5{animation-delay:.25s}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}.sidebar-overlay.active{display:block}
+    .dropdown-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:200px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.12);opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .2s;z-index:50}
+    .dark .dropdown-menu{box-shadow:0 12px 40px rgba(0,0,0,.4)}.dropdown-menu.open{opacity:1;visibility:visible;transform:translateY(0)}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+    .profile-tab{position:relative;padding:10px 16px;font-size:.8125rem;font-weight:500;color:var(--text-muted);cursor:pointer;transition:color .15s;white-space:nowrap;border:none;background:none}
+    .profile-tab:hover{color:var(--text-primary)}
+    .profile-tab.active{color:var(--color-primary);font-weight:600}
+    .profile-tab.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--color-primary);border-radius:2px 2px 0 0}
+    .info-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0}
+    .info-row:not(:last-child){border-bottom:1px solid var(--card-border)}
+    .info-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.875rem}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-building-2-fill text-white text-lg"></i></div>
+      <div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span><span class="block text-[0.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">People</div>
+      <a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Employee Directory</span></a>
+      <a href="employee-profile.html" class="nav-item active"><i class="ri-user-star-line"></i><span>Employee Profile</span></a>
+      <div class="nav-section-title">Organization</div>
+      <a href="departments.html" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a>
+      <a href="designations.html" class="nav-item"><i class="ri-briefcase-4-line"></i><span>Designations</span></a>
+      <a href="locations.html" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time &amp; Attendance</div>
+      <a href="#" class="nav-item"><i class="ri-time-line"></i><span>Shifts</span></a>
+      <a href="#" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a>
+      <a href="#" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Payroll</div>
+      <a href="#" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary</span></a>
+      <a href="#" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Recruitment</div>
+      <a href="#" class="nav-item"><i class="ri-search-eye-line"></i><span>Jobs</span></a>
+      <a href="#" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a>
+      <div class="nav-section-title">Performance</div>
+      <a href="#" class="nav-item"><i class="ri-trophy-line"></i><span>Cycles</span></a>
+      <a href="#" class="nav-item"><i class="ri-target-line"></i><span>Goals</span></a>
+      <div class="nav-section-title">Admin</div>
+      <a href="#" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a>
+      <a href="#" class="nav-item"><i class="ri-node-tree"></i><span>Org Chart</span></a>
+      <a href="#" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i><input type="text" placeholder="Search..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"/></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i></button>
+      <div class="relative"><button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-notification-3-line text-lg" style="color:var(--text-secondary)"></i><span class="notif-badge"></span></button></div>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="flex items-center gap-2.5 py-1 pl-1 pr-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-semibold flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">JD</div>
+        <div class="hidden sm:block text-left"><p class="text-xs font-semibold leading-tight" style="color:var(--text-primary)">Admin User</p><p class="text-[0.625rem] leading-tight" style="color:var(--text-muted)">HR Manager</p></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- Back Nav -->
+    <div class="animate-in delay-1 mb-4">
+      <a href="employee-directory.html" class="inline-flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary" style="color:var(--text-muted)"><i class="ri-arrow-left-line"></i> Back to Directory</a>
+    </div>
+
+    <!-- Profile Header Banner -->
+    <div class="animate-in delay-2 card overflow-hidden mb-6">
+      <div class="h-32 sm:h-40 relative" style="background:linear-gradient(135deg,#e11d48 0%,#f43f5e 40%,#fb7185 70%,#fda4af 100%)">
+        <div class="absolute inset-0 opacity-10">
+          <svg viewBox="0 0 400 150" fill="none" class="w-full h-full"><circle cx="350" cy="20" r="100" fill="white"/><circle cx="50" cy="130" r="60" fill="white"/></svg>
+        </div>
+      </div>
+      <div class="px-5 sm:px-6 pb-5 sm:pb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end gap-4 -mt-12 sm:-mt-14 relative z-10">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl flex items-center justify-center text-white text-2xl sm:text-3xl font-bold border-4 flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e);border-color:var(--card-bg)">SJ</div>
+          <div class="flex-1 pt-2 sm:pb-1">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+              <h1 class="text-xl sm:text-2xl font-bold" style="color:var(--text-primary)">Sarah Johnson</h1>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 w-fit"><i class="ri-checkbox-circle-fill"></i> Active</span>
+            </div>
+            <p class="text-sm font-medium mt-0.5" style="color:var(--text-secondary)">Senior Software Engineer</p>
+            <div class="flex flex-wrap items-center gap-3 mt-2 text-xs" style="color:var(--text-muted)">
+              <span class="flex items-center gap-1"><i class="ri-building-4-line"></i> Engineering</span>
+              <span class="flex items-center gap-1"><i class="ri-barcode-line"></i> EMP-0042</span>
+              <span class="flex items-center gap-1"><i class="ri-calendar-line"></i> Joined Jan 15, 2022</span>
+              <span class="flex items-center gap-1"><i class="ri-map-pin-line"></i> New York</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all hover:shadow-lg hover:shadow-primary-500/25 text-white" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-edit-line"></i><span class="hidden sm:inline">Edit</span></button>
+            <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors" style="background:var(--body-bg);border:1px solid var(--card-border);color:var(--text-secondary)"><i class="ri-message-3-line"></i><span class="hidden sm:inline">Message</span></button>
+            <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors" style="background:var(--body-bg);border:1px solid var(--card-border);color:var(--text-secondary)"><i class="ri-calendar-schedule-line"></i><span class="hidden sm:inline">Schedule</span></button>
+            <div class="relative">
+              <button onclick="document.getElementById('moreMenu').classList.toggle('open')" class="w-10 h-10 rounded-xl flex items-center justify-center transition-colors" style="background:var(--body-bg);border:1px solid var(--card-border)"><i class="ri-more-2-fill" style="color:var(--text-muted)"></i></button>
+              <div id="moreMenu" class="dropdown-menu w-44">
+                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line"></i> Download Profile</a>
+                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors" style="color:var(--text-secondary)"><i class="ri-history-line"></i> View History</a>
+                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors text-red-500"><i class="ri-user-unfollow-line"></i> Deactivate</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="animate-in delay-3 card mb-6 overflow-hidden">
+      <div class="flex overflow-x-auto border-b" style="border-color:var(--card-border)">
+        <button class="profile-tab active" onclick="switchTab('overview',this)">Overview</button>
+        <button class="profile-tab" onclick="switchTab('personal',this)">Personal</button>
+        <button class="profile-tab" onclick="switchTab('employment',this)">Employment</button>
+        <button class="profile-tab" onclick="switchTab('documents',this)">Documents</button>
+        <button class="profile-tab" onclick="switchTab('attendance',this)">Attendance</button>
+        <button class="profile-tab" onclick="switchTab('leave',this)">Leave</button>
+        <button class="profile-tab" onclick="switchTab('payroll',this)">Payroll</button>
+        <button class="profile-tab" onclick="switchTab('performance',this)">Performance</button>
+      </div>
+    </div>
+
+    <!-- Tab Content: Overview -->
+    <div id="tab-overview" class="tab-content animate-in delay-4">
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <!-- Left Column -->
+        <div class="xl:col-span-2 space-y-5">
+          <!-- Contact Card -->
+          <div class="card p-5">
+            <h3 class="text-sm font-bold mb-4" style="color:var(--text-primary)"><i class="ri-contacts-book-line mr-2" style="color:var(--color-primary)"></i>Contact Information</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-0">
+              <div class="info-row"><div class="info-icon" style="background:#eff6ff"><i class="ri-mail-line text-blue-600"></i></div><div><p class="text-[0.6875rem] font-medium" style="color:var(--text-muted)">Email</p><p class="text-sm font-medium" style="color:var(--text-primary)">sarah.johnson@company.com</p></div></div>
+              <div class="info-row"><div class="info-icon" style="background:#f0fdf4"><i class="ri-phone-line text-emerald-600"></i></div><div><p class="text-[0.6875rem] font-medium" style="color:var(--text-muted)">Phone</p><p class="text-sm font-medium" style="color:var(--text-primary)">+1 (555) 234-5678</p></div></div>
+              <div class="info-row sm:col-span-2"><div class="info-icon" style="background:#fdf2f8"><i class="ri-map-pin-line text-pink-600"></i></div><div><p class="text-[0.6875rem] font-medium" style="color:var(--text-muted)">Address</p><p class="text-sm font-medium" style="color:var(--text-primary)">142 West 57th Street, Apt 12B, New York, NY 10019</p></div></div>
+              <div class="info-row"><div class="info-icon" style="background:#fffbeb"><i class="ri-customer-service-line text-amber-600"></i></div><div><p class="text-[0.6875rem] font-medium" style="color:var(--text-muted)">Emergency Contact</p><p class="text-sm font-medium" style="color:var(--text-primary)">David Johnson (Spouse)</p><p class="text-xs" style="color:var(--text-muted)">+1 (555) 111-2222</p></div></div>
+            </div>
+          </div>
+          <!-- Personal Card -->
+          <div class="card p-5">
+            <h3 class="text-sm font-bold mb-4" style="color:var(--text-primary)"><i class="ri-user-heart-line mr-2" style="color:var(--color-primary)"></i>Personal Information</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-0">
+              <div class="info-row"><div class="info-icon" style="background:#faf5ff"><i class="ri-cake-2-line text-violet-600"></i></div><div><p class="text-[0.6875rem] font-medium" style="color:var(--text-muted)">Date of Birth</p><p class="text-sm font-medium" style="color:var(--text-primary)">March 14, 1992</p></div></div>
+              <div class="info-row"><div class="info-icon" style="background:#f0fdf4"><i class="ri-men-line text-emerald-600"></i></div><div><p class="text-[0.6875rem] font-medium" style="color:var(--text-muted)">Gender</p><p class="text-sm font-medium" style="color:var(--text-primary)">Female</p></div></div>
+              <div class="info-row"><div class="info-icon" style="background:#fef2f2"><i class="ri-drop-line text-red-600"></i></div><div><p class="text-[0.6875rem] font-medium" style="color:var(--text-muted)">Blood Group</p><p class="text-sm font-medium" style="color:var(--text-primary)">O+</p></div></div>
+              <div class="info-row"><div class="info-icon" style="background:#eff6ff"><i class="ri-flag-line text-blue-600"></i></div><div><p class="text-[0.6875rem] font-medium" style="color:var(--text-muted)">Nationality</p><p class="text-sm font-medium" style="color:var(--text-primary)">American</p></div></div>
+              <div class="info-row"><div class="info-icon" style="background:#fdf2f8"><i class="ri-heart-line text-pink-600"></i></div><div><p class="text-[0.6875rem] font-medium" style="color:var(--text-muted)">Marital Status</p><p class="text-sm font-medium" style="color:var(--text-primary)">Married</p></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="space-y-5">
+          <!-- Stat Cards -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="card p-4 text-center"><p class="text-2xl font-extrabold" style="color:var(--color-primary)">8<span class="text-sm font-medium" style="color:var(--text-muted)">/24</span></p><p class="text-[0.6875rem] font-medium mt-1" style="color:var(--text-muted)">Leaves Used</p></div>
+            <div class="card p-4 text-center"><p class="text-2xl font-extrabold text-emerald-600">96.2<span class="text-sm font-medium" style="color:var(--text-muted)">%</span></p><p class="text-[0.6875rem] font-medium mt-1" style="color:var(--text-muted)">Attendance</p></div>
+            <div class="card p-4 text-center"><p class="text-2xl font-extrabold text-blue-600">3</p><p class="text-[0.6875rem] font-medium mt-1" style="color:var(--text-muted)">Projects</p></div>
+            <div class="card p-4 text-center"><p class="text-2xl font-extrabold text-amber-500">4.2<span class="text-sm font-medium" style="color:var(--text-muted)">/5</span></p><p class="text-[0.6875rem] font-medium mt-1" style="color:var(--text-muted)">Rating</p></div>
+          </div>
+
+          <!-- Manager Card -->
+          <div class="card p-5">
+            <h3 class="text-sm font-bold mb-4" style="color:var(--text-primary)"><i class="ri-user-settings-line mr-2" style="color:var(--color-primary)"></i>Reporting Manager</h3>
+            <a href="#" class="flex items-center gap-3 p-3 rounded-xl transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50">
+              <div class="w-11 h-11 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">MC</div>
+              <div><p class="text-sm font-semibold" style="color:var(--text-primary)">Michael Chen</p><p class="text-xs" style="color:var(--text-muted)">VP of Engineering</p></div>
+              <i class="ri-arrow-right-s-line ml-auto" style="color:var(--text-muted)"></i>
+            </a>
+          </div>
+
+          <!-- Team Members -->
+          <div class="card p-5">
+            <h3 class="text-sm font-bold mb-4" style="color:var(--text-primary)"><i class="ri-team-line mr-2" style="color:var(--color-primary)"></i>Team Members</h3>
+            <div class="space-y-3">
+              <a href="#" class="flex items-center gap-3 p-2 rounded-lg transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                <div class="w-8 h-8 rounded-full bg-violet-500 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">PS</div>
+                <div><p class="text-xs font-semibold" style="color:var(--text-primary)">Priya Sharma</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">Developer</p></div>
+              </a>
+              <a href="#" class="flex items-center gap-3 p-2 rounded-lg transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                <div class="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">AK</div>
+                <div><p class="text-xs font-semibold" style="color:var(--text-primary)">Alex Kumar</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">Junior Developer</p></div>
+              </a>
+              <a href="#" class="flex items-center gap-3 p-2 rounded-lg transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                <div class="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">RM</div>
+                <div><p class="text-xs font-semibold" style="color:var(--text-primary)">Rachel Martinez</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">Developer</p></div>
+              </a>
+              <a href="#" class="flex items-center gap-3 p-2 rounded-lg transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                <div class="w-8 h-8 rounded-full bg-teal-500 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">JW</div>
+                <div><p class="text-xs font-semibold" style="color:var(--text-primary)">Jake Williams</p><p class="text-[0.6875rem]" style="color:var(--text-muted)">Senior Developer</p></div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Skills -->
+          <div class="card p-5">
+            <h3 class="text-sm font-bold mb-4" style="color:var(--text-primary)"><i class="ri-code-s-slash-line mr-2" style="color:var(--color-primary)"></i>Skills</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 rounded-lg text-xs font-medium" style="background:#eff6ff;color:#2563eb">React</span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-medium" style="background:#f0fdf4;color:#16a34a">Node.js</span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-medium" style="background:#faf5ff;color:#9333ea">TypeScript</span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-medium" style="background:#fffbeb;color:#d97706">Python</span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-medium" style="background:#fdf2f8;color:#db2777">AWS</span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-medium" style="background:#f0f9ff;color:#0284c7">Docker</span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-medium" style="background:#fef2f2;color:#dc2626">GraphQL</span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-medium" style="background:#f5f3ff;color:#7c3aed">PostgreSQL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other Tab Panels (placeholder) -->
+    <div id="tab-personal" class="tab-content hidden"><div class="card p-10 text-center"><i class="ri-user-line text-4xl mb-3" style="color:var(--text-muted)"></i><p class="text-sm font-medium" style="color:var(--text-muted)">Personal details section — coming soon</p></div></div>
+    <div id="tab-employment" class="tab-content hidden"><div class="card p-10 text-center"><i class="ri-briefcase-line text-4xl mb-3" style="color:var(--text-muted)"></i><p class="text-sm font-medium" style="color:var(--text-muted)">Employment history section — coming soon</p></div></div>
+    <div id="tab-documents" class="tab-content hidden"><div class="card p-10 text-center"><i class="ri-folder-line text-4xl mb-3" style="color:var(--text-muted)"></i><p class="text-sm font-medium" style="color:var(--text-muted)">Documents section — coming soon</p></div></div>
+    <div id="tab-attendance" class="tab-content hidden"><div class="card p-10 text-center"><i class="ri-calendar-check-line text-4xl mb-3" style="color:var(--text-muted)"></i><p class="text-sm font-medium" style="color:var(--text-muted)">Attendance records section — coming soon</p></div></div>
+    <div id="tab-leave" class="tab-content hidden"><div class="card p-10 text-center"><i class="ri-leaf-line text-4xl mb-3" style="color:var(--text-muted)"></i><p class="text-sm font-medium" style="color:var(--text-muted)">Leave management section — coming soon</p></div></div>
+    <div id="tab-payroll" class="tab-content hidden"><div class="card p-10 text-center"><i class="ri-money-dollar-circle-line text-4xl mb-3" style="color:var(--text-muted)"></i><p class="text-sm font-medium" style="color:var(--text-muted)">Payroll details section — coming soon</p></div></div>
+    <div id="tab-performance" class="tab-content hidden"><div class="card p-10 text-center"><i class="ri-trophy-line text-4xl mb-3" style="color:var(--text-muted)"></i><p class="text-sm font-medium" style="color:var(--text-muted)">Performance reviews section — coming soon</p></div></div>
+
+    <!-- Back Link -->
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border)">
+      <a href="dashboard.html" class="inline-flex items-center gap-2 text-sm transition-colors hover:text-primary" style="color:var(--text-muted)"><i class="ri-arrow-left-line"></i> Back to Dashboard</a>
+    </div>
+  </main>
+
+  <script>
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'))}
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active')}
+
+    // Tab switching
+    function switchTab(tabName, btn){
+      document.querySelectorAll('.tab-content').forEach(t=>t.classList.add('hidden'));
+      document.querySelectorAll('.profile-tab').forEach(t=>t.classList.remove('active'));
+      document.getElementById('tab-'+tabName).classList.remove('hidden');
+      btn.classList.add('active');
+    }
+
+    // Close dropdowns on outside click
+    document.addEventListener('click',function(e){
+      if(!e.target.closest('[onclick*="moreMenu"]')&&!e.target.closest('#moreMenu')){
+        document.getElementById('moreMenu').classList.remove('open');
+      }
+    });
+  </script>
+</body>
+</html>

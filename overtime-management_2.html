@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overtime Management - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<div id="ot-content"></div>
+<div id="ot-modals"></div>
+<script>
+const otRequests = [
+  {id:'OT-2025-089',emp:'Michael Brown',dept:'Finance',date:'Mar 26, 2025',hours:3.5,reason:'Month-end close',status:'Pending',rate:'1.5x'},
+  {id:'OT-2025-088',emp:'Ahmad Khan',dept:'Engineering',date:'Mar 25, 2025',hours:2.0,reason:'Sprint release',status:'Pending',rate:'1.5x'},
+  {id:'OT-2025-087',emp:'James Wilson',dept:'Engineering',date:'Mar 25, 2025',hours:4.0,reason:'Bug fix deployment',status:'Approved',rate:'2.0x'},
+  {id:'OT-2025-086',emp:'Emily Davis',dept:'Engineering',date:'Mar 24, 2025',hours:1.5,reason:'Regression testing',status:'Approved',rate:'1.5x'},
+  {id:'OT-2025-085',emp:'Robert Taylor',dept:'Engineering',date:'Mar 24, 2025',hours:3.0,reason:'Server migration',status:'Approved',rate:'2.0x'},
+  {id:'OT-2025-084',emp:'Sarah Chen',dept:'Marketing',date:'Mar 23, 2025',hours:2.5,reason:'Campaign launch',status:'Approved',rate:'1.5x'},
+  {id:'OT-2025-083',emp:'David Lee',dept:'Sales',date:'Mar 22, 2025',hours:5.0,reason:'Client presentation prep',status:'Rejected',rate:'2.0x'},
+  {id:'OT-2025-082',emp:'Lisa Wang',dept:'Engineering',date:'Mar 22, 2025',hours:1.0,reason:'Code review',status:'Approved',rate:'1.5x'},
+  {id:'OT-2025-081',emp:'Priya Sharma',dept:'HR',date:'Mar 21, 2025',hours:2.0,reason:'Payroll audit support',status:'Approved',rate:'1.5x'},
+  {id:'OT-2025-080',emp:'Thomas Anderson',dept:'Finance',date:'Mar 21, 2025',hours:3.0,reason:'Quarterly reporting',status:'Approved',rate:'2.0x'},
+];
+const statusBadge = s => s==='Pending'?'pending':s==='Approved'?'active':'inactive';
+
+document.getElementById('ot-content').innerHTML = `
+  ${HRM.pageHeader('Overtime Management','Review and approve overtime requests',
+    `<button onclick="HRM.openModal('request-ot-modal')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 hover:shadow-lg hover:shadow-rose-500/25 transition-all">
+      <i class="ri-add-line"></i> Request OT</button>`)}
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    ${HRM.statCard('ri-time-line','Total OT Hours (Mar)','242.5h','<i class="ri-arrow-up-s-line"></i> 12% vs Feb','rose')}
+    ${HRM.statCard('ri-hourglass-line','Pending Approvals',otRequests.filter(r=>r.status==='Pending').length+' requests','Awaiting review','amber')}
+    ${HRM.statCard('ri-money-dollar-circle-line','This Month OT Cost','$18,432','Estimated cost','blue')}
+  </div>
+
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white"><i class="ri-time-line mr-2 text-slate-400"></i>Overtime Requests</h3>
+      <div class="flex items-center gap-2">
+        <select class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-600 border-0 text-slate-600 dark:text-slate-300">
+          <option>All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+        <select class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-600 border-0 text-slate-600 dark:text-slate-300">
+          <option>All Departments</option><option>Engineering</option><option>Finance</option><option>Marketing</option></select>
+      </div>
+    </div>
+    ${HRM.tableHTML(['Request ID','Employee','Department','Date','Hours','Reason','Rate','Status','Actions'],
+      otRequests.map(r=>`<td class="px-4 py-3 text-xs font-600 text-rose-500">${r.id}</td>
+        <td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar(r.emp,'w-7 h-7')}<span class="text-sm font-600 text-slate-900 dark:text-white">${r.emp}</span></div></td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${r.dept}</td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${r.date}</td>
+        <td class="px-4 py-3 text-xs font-700 text-slate-900 dark:text-white">${r.hours}h</td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[140px] truncate">${r.reason}</td>
+        <td class="px-4 py-3"><span class="text-xs font-600 ${r.rate==='2.0x'?'text-amber-500':'text-blue-500'}">${r.rate}</span></td>
+        <td class="px-4 py-3">${HRM.badge(r.status, statusBadge(r.status))}</td>
+        <td class="px-4 py-3">${r.status==='Pending'?`<div class="flex items-center gap-1">
+          <button onclick="HRM.toast('OT approved!')" class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-500 hover:bg-emerald-100"><i class="ri-check-line text-sm"></i></button>
+          <button onclick="HRM.toast('OT rejected','warning')" class="w-7 h-7 rounded-lg bg-red-50 dark:bg-red-500/10 flex items-center justify-center text-red-500 hover:bg-red-100"><i class="ri-close-line text-sm"></i></button>
+        </div>`:'<span class="text-xs text-slate-400">—</span>'}</td>`))}
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <span class="text-xs text-slate-500">Showing 10 requests</span>
+      <div class="flex items-center gap-1">
+        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-slate-100 dark:bg-slate-800 text-slate-400"><i class="ri-arrow-left-s-line"></i></button>
+        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-rose-500 text-white font-600">1</button>
+        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">2</button>
+        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs bg-slate-100 dark:bg-slate-800 text-slate-400"><i class="ri-arrow-right-s-line"></i></button>
+      </div>
+    </div>
+  </div>`;
+
+document.getElementById('ot-modals').innerHTML = HRM.modalTemplate('request-ot-modal','Request Overtime',`
+  <div class="space-y-4">
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Date</label>
+        <input type="date" value="2025-03-26" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Hours</label>
+        <input type="number" value="2" min="0.5" max="8" step="0.5" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+    </div>
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Reason</label>
+      <textarea rows="3" placeholder="Describe why overtime is needed..." class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white resize-none"></textarea></div>
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">OT Rate</label>
+      <select class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white">
+        <option>1.5x (Regular OT)</option><option>2.0x (Weekend/Holiday)</option></select></div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('request-ot-modal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('request-ot-modal');HRM.toast('OT request submitted!')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-gradient-to-r from-rose-500 to-rose-600 text-white">Submit Request</button>
+    </div>
+  </div>`);
+</script>
+</div>
+</body></html>

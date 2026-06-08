@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glitch × Typewriter — Full Collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Space+Mono:wght@400;700&family=Playfair+Display:wght@700;900&family=Bebas+Neue&family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=JetBrains+Mono:wght@400;700&family=Fira+Code:wght@400;700&family=Silkscreen:wght@400;700&family=Outfit:wght@100;400;700;900&family=Major+Mono+Display&family=Courier+Prime:wght@400;700&family=Cormorant+Garamond:wght@300;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050505}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{overflow-x:hidden;font-family:'Barlow Condensed',sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg);color:#fff}
+.noise-overlay{position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.035;background-repeat:repeat;background-size:200px 200px}
+.progress-track{position:fixed;right:1.2rem;top:50%;transform:translateY(-50%);width:2px;height:80px;background:rgba(255,255,255,.06);z-index:100;border-radius:1px;overflow:hidden}
+.progress-fill{width:100%;height:0%;background:rgba(255,255,255,.4);border-radius:1px;transition:height .1s linear}
+.page-label{position:fixed;top:1.2rem;left:1.2rem;font-size:.65rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:#fff;opacity:.35;z-index:100;transition:opacity .4s;font-family:'DM Mono',monospace}
+.page-label.faded{opacity:0}
+.section-counter{position:fixed;bottom:1.2rem;left:1.2rem;font-size:.65rem;letter-spacing:.15em;color:#fff;opacity:.25;z-index:100;font-family:'DM Mono',monospace}
+.section-counter span{font-weight:700}
+.section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:3rem 2rem;overflow:hidden}
+.section-num{position:absolute;top:2rem;left:2rem;font-size:.75rem;letter-spacing:.15em;opacity:.2;z-index:5;font-family:'DM Mono',monospace}
+.section-badge{position:absolute;top:2rem;right:2rem;font-size:.55rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:.4em 1em;border:1px solid currentColor;border-radius:2px;opacity:.25;z-index:5;transition:opacity .3s}
+.section-badge:hover{opacity:.5}
+.section-label{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;opacity:.2;z-index:5;white-space:nowrap}
+.replay-btn{position:absolute;bottom:2rem;right:2rem;width:36px;height:36px;border:1px solid currentColor;border-radius:50%;background:transparent;color:inherit;cursor:pointer;opacity:.2;z-index:5;display:flex;align-items:center;justify-content:center;transition:opacity .3s,transform .3s}
+.replay-btn:hover{opacity:.6;transform:scale(1.15) rotate(-15deg)}
+.replay-btn svg{width:14px;height:14px;fill:currentColor}
+.section-divider{position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(to right,transparent,currentColor,transparent);opacity:.08}
+.glow{position:absolute;border-radius:50%;pointer-events:none;z-index:0;filter:blur(100px);opacity:.04}
+.group-label{position:absolute;top:2rem;left:50%;transform:translateX(-50%);font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;opacity:.15;z-index:5;font-family:'DM Mono',monospace}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@media(max-width:600px){
+.section-num{top:1.2rem;left:1.2rem;font-size:.6rem}
+.section-badge{top:1.2rem;right:1.2rem;font-size:.5rem}
+.section-label{bottom:1.2rem;font-size:.55rem}
+.replay-btn{bottom:1.2rem;right:1.2rem;width:28px;height:28px}
+.progress-track{right:.6rem;height:50px}
+.page-label{font-size:.55rem;top:.8rem;left:.8rem}
+.section-counter{font-size:.55rem;bottom:.8rem;left:.8rem}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="noise-overlay" id="noiseOverlay" aria-hidden="true"></div>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+<div class="page-label" id="pageLabel">Glitch × Typewriter</div>
+<div class="section-counter" id="sectionCounter"><span>01</span> / 25</div>
+
+<!-- ===== G11: JITTER ===== -->
+<section class="section" id="g11" style="background:#0a0a0a;color:#e0e0e0">
+<div class="section-divider"></div>
+<span class="section-num">01</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">Jitter</span>
+<h1 class="g-jitter" style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(2.6rem,7.5vw,6.5rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:.95;letter-spacing:-.02em">Trembling edges of reality</h1>
+<span class="section-label">Per-character micro-jitter</span>
+<button class="replay-btn" onclick="replaySection('g11')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== G12: INTERFERENCE ===== -->
+<section class="section" id="g12" style="background:#08080e;color:#a0a0e0">
+<div class="section-divider"></div>
+<span class="section-num">02</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">Interference</span>
+<canvas id="interferenceCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+<h1 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2.4rem,7vw,6rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:.95;position:relative;z-index:2;letter-spacing:-.01em;mix-blend-mode:difference">Waves interfere and distort</h1>
+<span class="section-label">Canvas moiré interference</span>
+<button class="replay-btn" onclick="replaySection('g12')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== G13: DECAY ===== -->
+<section class="section" id="g13" style="background:#0c0a06;color:#c4b470">
+<div class="section-divider"></div>
+<span class="section-num">03</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">Decay</span>
+<h1 class="g-decay" data-original="Entropy consumes all ordered systems" style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:clamp(1.8rem,5vw,4rem);text-align:center;width:85%;max-width:900px;line-height:1.3;letter-spacing:.01em;position:relative">Entropy consumes all ordered systems</h1>
+<span class="section-label">Character decay to dust</span>
+<button class="replay-btn" onclick="replaySection('g13')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== G14: HALFTONE ===== -->
+<section class="section" id="g14" style="background:#0e0c08;color:#d0b870">
+<div class="section-divider"></div>
+<span class="section-num">04</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">Halftone</span>
+<canvas id="halftoneCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+<h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,9vw,8rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:.9;position:relative;z-index:2;letter-spacing:.06em">Dots dissolve into void</h1>
+<span class="section-label">Canvas halftone dot dissolution</span>
+<button class="replay-btn" onclick="replaySection('g14')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== G15: INVERSION ===== -->
+<section class="section" id="g15" style="background:#0a0a0a;color:#e0e0e0">
+<div class="section-divider"></div>
+<span class="section-num">05</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">Inversion</span>
+<div class="g-invert-wrap" style="position:relative;display:inline-block">
+<h1 style="font-family:'Outfit',sans-serif;font-weight:900;font-size:clamp(2.6rem,7.5vw,6.5rem);text-transform:uppercase;text-align:center;width:80vw;max-width:900px;line-height:.95;letter-spacing:-.02em">Negative space reveals truth</h1>
+<div class="invert-flash" style="position:absolute;inset:0;background:#e0e0e0;mix-blend-mode:difference;pointer-events:none;opacity:0;animation:invertPulse 4s ease infinite"></div>
+</div>
+<style>@keyframes invertPulse{0%,100%{opacity:0}18%{opacity:0}20%{opacity:1;clip-path:inset(10% 0 60% 0)}22%{opacity:1;clip-path:inset(40% 0 20% 0)}24%{opacity:1;clip-path:inset(70% 0 5% 0)}26%{opacity:0}55%{opacity:0}57%{opacity:1;clip-path:inset(5% 0 80% 0)}59%{opacity:1;clip-path:inset(30% 0 40% 0)}61%{opacity:1;clip-path:inset(60% 0 10% 0)}63%{opacity:0}}</style>
+<span class="section-label">Color inversion flash bands</span>
+<button class="replay-btn" onclick="replaySection('g15')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== G16: DATAMOSH ===== -->
+<section class="section" id="g16" style="background:#060a08;color:#70d0a0">
+<div class="section-divider"></div>
+<span class="section-num">06</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">Datamosh</span>
+<canvas id="datamoshCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+<h1 style="font-family:'Space Mono',monospace;font-weight:700;font-size:clamp(2rem,6vw,5rem);text-align:center;width:80%;max-width:850px;line-height:1.1;position:relative;z-index:2;letter-spacing:.02em">Frames bleed into each other</h1>
+<span class="section-label">Canvas frame-displacement bleed</span>
+<button class="replay-btn" onclick="replaySection('g16')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== G17: CYBER ===== -->
+<section class="section" id="g17" style="background:#0a000e;color:#ff44cc">
+<div class="section-divider"></div>
+<span class="section-num">07</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">Cyber</span>
+<canvas id="cyberCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+<h1 style="font-family:'Major Mono Display',monospace;font-weight:400;font-size:clamp(2rem,5.5vw,4.5rem);text-align:center;width:80%;max-width:850px;line-height:1.1;position:relative;z-index:2;letter-spacing:.03em;text-shadow:0 0 20px rgba(255,68,204,.5),0 0 60px rgba(255,68,204,.2)">Circuit paths light the void</h1>
+<span class="section-label">Canvas circuit-trace animation</span>
+<button class="replay-btn" onclick="replaySection('g17')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== G18: MOSAIC ===== -->
+<section class="section" id="g18" style="background:#0c0c08;color:#c0c080">
+<div class="section-divider"></div>
+<span class="section-num">08</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">Mosaic</span>
+<h1 class="g-mosaic" style="font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(2.6rem,8vw,7rem);text-align:center;width:75%;max-width:850px;line-height:.95;letter-spacing:.01em">Fragments reassemble meaning</h1>
+<span class="section-label">CSS grid mosaic tile shuffle</span>
+<button class="replay-btn" onclick="replaySection('g18')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== G19: STATIC ===== -->
+<section class="section" id="g19" style="background:#080808;color:#d0d0d0">
+<div class="section-divider"></div>
+<span class="section-num">09</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">Static</span>
+<canvas id="staticCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+<h1 style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(2.8rem,8vw,7rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:.95;position:relative;z-index:2;letter-spacing:-.02em">White noise whispers secrets</h1>
+<span class="section-label">Canvas TV static overlay</span>
+<button class="replay-btn" onclick="replaySection('g19')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== G20: FRACTAL ===== -->
+<section class="section" id="g20" style="background:#0a080c;color:#b090d0">
+<div class="section-divider"></div>
+<span class="section-num">10</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">Fractal</span>
+<canvas id="fractalCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+<h1 style="font-family:'Instrument Serif',serif;font-weight:400;font-style:italic;font-size:clamp(2.6rem,8vw,7rem);text-align:center;width:75%;max-width:850px;line-height:.95;position:relative;z-index:2;letter-spacing:.01em">Patterns within patterns within</h1>
+<span class="section-label">Canvas recursive fractal tree</span>
+<button class="replay-btn" onclick="replaySection('g20')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== T11: MORSE ===== -->
+<section class="section" id="t11" style="background:#080c0a;color:#80c4a0">
+<div class="section-divider"></div>
+<div class="glow" style="width:300px;height:300px;background:#80c4a0;top:15%;left:10%"></div>
+<span class="section-num">11</span>
+<span class="group-label">Typewriter</span>
+<span class="section-badge">Morse</span>
+<div id="t11-wrap" style="font-family:'DM Mono',monospace;font-weight:500;font-size:clamp(1.4rem,4vw,2.8rem);text-align:center;width:85%;max-width:800px;line-height:1.8;min-height:4em"></div>
+<span class="section-label">Morse code pulse typewriter</span>
+<button class="replay-btn" onclick="replaySection('t11')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== T12: DUAL ===== -->
+<section class="section" id="t12" style="background:#0c0a06;color:#c4b070">
+<div class="section-divider"></div>
+<span class="section-num">12</span>
+<span class="group-label">Typewriter</span>
+<span class="section-badge">Dual</span>
+<div style="display:flex;gap:2rem;align-items:center;justify-content:center;width:85%;max-width:900px;min-height:3em;flex-wrap:wrap">
+<span id="t12-left" style="font-family:'Space Mono',monospace;font-weight:700;font-size:clamp(1.6rem,4.5vw,3.5rem);text-align:right;flex:1;min-width:200px"></span>
+<span id="t12-right" style="font-family:'Space Mono',monospace;font-weight:400;font-size:clamp(1.6rem,4.5vw,3.5rem);text-align:left;flex:1;min-width:200px;opacity:.5"></span>
+</div>
+<span class="section-label">Two sides type toward center</span>
+<button class="replay-btn" onclick="replaySection('t12')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== T13: FILL ===== -->
+<section class="section" id="t13" style="background:#0a080e;color:#a080d0">
+<div class="section-divider"></div>
+<div class="glow" style="width:280px;height:280px;background:#a080d0;bottom:15%;right:10%"></div>
+<span class="section-num">13</span>
+<span class="group-label">Typewriter</span>
+<span class="section-badge">Fill</span>
+<div id="t13-wrap" style="font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(2.4rem,7vw,6rem);text-align:center;width:80%;max-width:850px;line-height:1;letter-spacing:.02em;min-height:1.5em;position:relative;overflow:hidden"></div>
+<span class="section-label">Gradient fill sweep reveal</span>
+<button class="replay-btn" onclick="replaySection('t13')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== T14: RANDOM ===== -->
+<section class="section" id="t14" style="background:#080a0e;color:#70a0e0">
+<div class="section-divider"></div>
+<span class="section-num">14</span>
+<span class="group-label">Typewriter</span>
+<span class="section-badge">Random</span>
+<h1 id="t14-wrap" style="font-family:'Outfit',sans-serif;font-weight:700;font-size:clamp(2rem,6vw,5rem);text-align:center;width:80%;max-width:850px;line-height:1.1;letter-spacing:-.01em;min-height:1.5em"></h1>
+<span class="section-label">Random-order character drop</span>
+<button class="replay-btn" onclick="replaySection('t14')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== T15: MIRROR ===== -->
+<section class="section" id="t15" style="background:#0e0c08;color:#d0c070">
+<div class="section-divider"></div>
+<span class="section-num">15</span>
+<span class="group-label">Typewriter</span>
+<span class="section-badge">Mirror</span>
+<div id="t15-wrap" style="font-family:'Courier Prime',monospace;font-weight:700;font-size:clamp(1.6rem,4.5vw,3.5rem);text-align:center;width:85%;max-width:800px;line-height:1.6;min-height:5em"></div>
+<span class="section-label">Type → mirror → unmirror</span>
+<button class="replay-btn" onclick="replaySection('t15')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== T16: RHYTHM ===== -->
+<section class="section" id="t16" style="background:#0a060a;color:#d070b0">
+<div class="section-divider"></div>
+<div class="glow" style="width:300px;height:300px;background:#d070b0;top:10%;right:15%"></div>
+<span class="section-num">16</span>
+<span class="group-label">Typewriter</span>
+<span class="section-badge">Rhythm</span>
+<div id="t16-wrap" style="font-family:'Syne',sans-serif;font-weight:700;font-size:clamp(2rem,6vw,5rem);text-transform:uppercase;text-align:center;width:80%;max-width:850px;line-height:1;letter-spacing:-.01em;min-height:1.5em"></div>
+<span class="section-label">Musical rhythm timing pattern</span>
+<button class="replay-btn" onclick="replaySection('t16')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== T17: WAVE ===== -->
+<section class="section" id="t17" style="background:#080c0e;color:#60c0e0">
+<div class="section-divider"></div>
+<span class="section-num">17</span>
+<span class="group-label">Typewriter</span>
+<span class="section-badge">Wave</span>
+<h1 id="t17-wrap" style="font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,9vw,8rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:.9;letter-spacing:.06em;min-height:1.5em"></h1>
+<span class="section-label">Sine-wave staggered reveal</span>
+<button class="replay-btn" onclick="replaySection('t17')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== T18: SPOTLIGHT ===== -->
+<section class="section" id="t18" style="background:#0c0808;color:#e09090">
+<div class="section-divider"></div>
+<span class="section-num">18</span>
+<span class="group-label">Typewriter</span>
+<span class="section-badge">Spotlight</span>
+<div id="t18-wrap" style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(2.4rem,7vw,6rem);text-align:center;width:75%;max-width:850px;line-height:.95;font-style:italic;letter-spacing:.01em;min-height:1.5em;position:relative"></div>
+<span class="section-label">Spotlight cursor follows typing</span>
+<button class="replay-btn" onclick="replaySection('t18')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== T19: SCRAMBLE ===== -->
+<section class="section" id="t19" style="background:#0a0a0c;color:#b0b0e0">
+<div class="section-divider"></div>
+<div class="glow" style="width:250px;height:250px;background:#b0b0e0;bottom:20%;left:10%"></div>
+<span class="section-num">19</span>
+<span class="group-label">Typewriter</span>
+<span class="section-badge">Scramble</span>
+<div id="t19-wrap" style="font-family:'Fira Code',monospace;font-weight:400;font-size:clamp(1.4rem,4vw,2.8rem);text-align:center;width:85%;max-width:800px;line-height:1.5;min-height:4em"></div>
+<span class="section-label">Scramble decode then type next</span>
+<button class="replay-btn" onclick="replaySection('t19')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== T20: CIRCULAR ===== -->
+<section class="section" id="t20" style="background:#0e0a0a;color:#e0a0a0">
+<div class="section-divider"></div>
+<span class="section-num">20</span>
+<span class="group-label">Typewriter</span>
+<span class="section-badge">Circular</span>
+<canvas id="circularCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+<h1 style="font-family:'Silkscreen',sans-serif;font-weight:700;font-size:clamp(2rem,5.5vw,4.5rem);text-transform:uppercase;text-align:center;width:80%;max-width:800px;line-height:1.1;position:relative;z-index:2;letter-spacing:.05em">Words orbit the center</h1>
+<span class="section-label">Canvas circular text orbit</span>
+<button class="replay-btn" onclick="replaySection('t20')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== NEW: G21 SHATTER ===== -->
+<section class="section" id="g21" style="background:#080608;color:#ff8844">
+<div class="section-divider"></div>
+<span class="section-num">21</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">Shatter</span>
+<h1 class="g-shatter" style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(3rem,9vw,8rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:.9;letter-spacing:-.02em">Break apart and reform</h1>
+<span class="section-label">Word shard explosion & reform</span>
+<button class="replay-btn" onclick="replaySection('g21')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== NEW: T21 TYPECOUNT ===== -->
+<section class="section" id="t21" style="background:#060c08;color:#44ff88">
+<div class="section-divider"></div>
+<div class="glow" style="width:320px;height:320px;background:#44ff88;bottom:10%;right:5%"></div>
+<span class="section-num">22</span>
+<span class="group-label">Typewriter</span>
+<span class="section-badge">Typecount</span>
+<div id="t21-wrap" style="font-family:'JetBrains Mono',monospace;font-size:clamp(1rem,2.5vw,1.8rem);width:80%;max-width:700px;line-height:1.6;min-height:6em"></div>
+<span class="section-label">Code execution typewriter</span>
+<button class="replay-btn" onclick="replaySection('t21')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== NEW: G22 RGB SPLIT ===== -->
+<section class="section" id="g22" style="background:#060606;color:#ffffff">
+<div class="section-divider"></div>
+<span class="section-num">23</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">RGB Split</span>
+<h1 class="g-rgb" style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2.8rem,8vw,7rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:.95;letter-spacing:-.02em;position:relative">Chromatic aberration</h1>
+<span class="section-label">RGB channel split glitch</span>
+<button class="replay-btn" onclick="replaySection('g22')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== NEW: T22 REDACT ===== -->
+<section class="section" id="t22" style="background:#0a0808;color:#ffcc44">
+<div class="section-divider"></div>
+<span class="section-num">24</span>
+<span class="group-label">Typewriter</span>
+<span class="section-badge">Redact</span>
+<div id="t22-wrap" style="font-family:'Courier Prime',monospace;font-weight:700;font-size:clamp(1.4rem,3.5vw,2.4rem);text-align:left;width:80%;max-width:800px;line-height:1.8;min-height:6em"></div>
+<span class="section-label">Type then censor then reveal</span>
+<button class="replay-btn" onclick="replaySection('t22')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ===== NEW: G23 PIXEL SORT ===== -->
+<section class="section" id="g23" style="background:#04080c;color:#00ccff">
+<div class="section-divider"></div>
+<span class="section-num">25</span>
+<span class="group-label">Glitch</span>
+<span class="section-badge">Pixel Sort</span>
+<canvas id="pixelSortCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+<h1 style="font-family:'Major Mono Display',monospace;font-weight:400;font-size:clamp(1.8rem,5vw,4rem);text-align:center;width:80%;max-width:850px;line-height:1.1;position:relative;z-index:2;letter-spacing:.02em;text-shadow:0 0 30px rgba(0,204,255,.6)">Sorted into oblivion</h1>
+<span class="section-label">Canvas pixel-sort streaks</span>
+<button class="replay-btn" onclick="replaySection('g23')"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<script>
+/* ========== UTILITY ========== */
+function generateNoise(){
+  const c=document.createElement('canvas');c.width=c.height=200;
+  const x=c.getContext('2d'),d=x.createImageData(200,200);
+  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}
+  x.putImageData(d,0,0);
+  document.getElementById('noiseOverlay').style.backgroundImage='url('+c.toDataURL()+')';
+}
+function updateProgress(){
+  const s=window.scrollY,h=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('progressFill').style.height=(h>0?(s/h)*100:0)+'%';
+}
+function updateCounter(){
+  const secs=document.querySelectorAll('.section'),mid=window.scrollY+window.innerHeight/2;
+  let cur=1;
+  secs.forEach((s,i)=>{if(mid>=s.offsetTop)cur=i+1});
+  document.getElementById('sectionCounter').innerHTML='<span>'+String(cur).padStart(2,'0')+'</span> / '+secs.length;
+}
+let hintHidden=false;
+function handleHints(){
+  if(!hintHidden&&window.scrollY>80){document.getElementById('pageLabel').classList.add('faded');hintHidden=true}
+  else if(hintHidden&&window.scrollY<=80){document.getElementById('pageLabel').classList.remove('faded');hintHidden=false}
+}
+window.addEventListener('scroll',()=>{updateProgress();updateCounter();handleHints()},{passive:true});
+
+/* ========== ANIM REGISTRY ========== */
+const anims={};
+function stopAnim(id){if(anims[id]){cancelAnimationFrame(anims[id]);anims[id]=null}}
+
+/* ========== G11: JITTER ========== */
+let g11Interval=null;
+function initG11(){
+  clearInterval(g11Interval);
+  const h1=document.querySelector('.g-jitter');
+  const text=h1.dataset.text||h1.textContent.trim();
+  h1.dataset.text=text;
+  h1.innerHTML='';
+  [...text].forEach(ch=>{
+    const sp=document.createElement('span');
+    sp.textContent=ch===' '?'\u00A0':ch;
+    sp.style.display='inline-block';
+    sp.style.position='relative';
+    h1.appendChild(sp);
+  });
+  const chars=h1.querySelectorAll('span');
+  g11Interval=setInterval(()=>{
+    const num=2+Math.floor(Math.random()*4);
+    for(let n=0;n<num;n++){
+      const idx=Math.floor(Math.random()*chars.length);
+      const dx=(Math.random()-0.5)*8,dy=(Math.random()-0.5)*6;
+      chars[idx].style.transform=`translate(${dx}px,${dy}px)`;
+      chars[idx].style.opacity=0.4+Math.random()*0.6;
+      setTimeout(()=>{chars[idx].style.transform='translate(0,0)';chars[idx].style.opacity='1'},60+Math.random()*80);
+    }
+  },40);
+}
+
+/* ========== G12: INTERFERENCE ========== */
+function initG12(){
+  stopAnim('g12');
+  const canvas=document.getElementById('interferenceCanvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+  const W=canvas.width,H=canvas.height;
+  const sources=[
+    {x:W*0.3,y:H*0.4,f:0.015,phase:0},
+    {x:W*0.7,y:H*0.5,f:0.018,phase:2},
+    {x:W*0.5,y:H*0.6,f:0.012,phase:4}
+  ];
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const imgData=ctx.createImageData(W,H);
+    const step=4;
+    for(let y=0;y<H;y+=step){
+      for(let x=0;x<W;x+=step){
+        let val=0;
+        sources.forEach(s=>{
+          const d=Math.sqrt((x-s.x)**2+(y-s.y)**2);
+          val+=Math.sin(d*s.f*0.1-t*0.003+s.phase);
+        });
+        val=(val/sources.length+1)/2;
+        const bright=Math.floor(val*80);
+        for(let dy=0;dy<step&&y+dy<H;dy++){
+          for(let dx=0;dx<step&&x+dx<W;dx++){
+            const i=((y+dy)*W+(x+dx))*4;
+            imgData.data[i]=bright;imgData.data[i+1]=bright;imgData.data[i+2]=bright+40;imgData.data[i+3]=Math.floor(bright*0.8);
+          }
+        }
+      }
+    }
+    ctx.putImageData(imgData,0,0);
+    anims['g12']=requestAnimationFrame(draw);
+  }
+  anims['g12']=requestAnimationFrame(draw);
+}
+
+/* ========== G13: DECAY ========== */
+let g13Interval=null;
+function initG13(){
+  clearInterval(g13Interval);
+  const el=document.querySelector('.g-decay');
+  const original=el.dataset.original;
+  const dust='·:;·. ░▒▓';
+  el.textContent=original;
+  g13Interval=setInterval(()=>{
+    const chars=original.split('');
+    const numDecay=2+Math.floor(Math.random()*5);
+    for(let i=0;i<numDecay;i++){
+      const idx=Math.floor(Math.random()*chars.length);
+      if(chars[idx]!==' ')chars[idx]=dust[Math.floor(Math.random()*dust.length)];
+    }
+    el.textContent=chars.join('');
+  },500);
+}
+
+/* ========== G14: HALFTONE ========== */
+function initG14(){
+  stopAnim('g14');
+  const canvas=document.getElementById('halftoneCanvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+  const W=canvas.width,H=canvas.height;
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const gridSize=16,cols=Math.ceil(W/gridSize),rows=Math.ceil(H/gridSize);
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        const cx=c*gridSize+gridSize/2,cy=r*gridSize+gridSize/2;
+        const dist=Math.sqrt((cx-W/2)**2+(cy-H/2)**2);
+        const wave=Math.sin(dist*0.01-t*0.002)*0.5+0.5;
+        const radius=(wave*(1-Math.random()*0.3))*gridSize*0.45;
+        if(radius>0.5){
+          ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);
+          ctx.fillStyle=`rgba(208,184,112,${0.1+wave*0.3})`;ctx.fill();
+        }
+      }
+    }
+    anims['g14']=requestAnimationFrame(draw);
+  }
+  anims['g14']=requestAnimationFrame(draw);
+}
+
+/* ========== G16: DATAMOSH ========== */
+function initG16(){
+  stopAnim('g16');
+  const canvas=document.getElementById('datamoshCanvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+  const W=canvas.width,H=canvas.height;
+  const blockSize=20,cols=Math.ceil(W/blockSize),rows=Math.ceil(H/blockSize);
+  const grid=Array.from({length:rows},()=>Array(cols).fill(0));
+  let frame=0;
+  function draw(){
+    ctx.fillStyle='rgba(6,10,8,0.08)';ctx.fillRect(0,0,W,H);
+    if(frame%3===0){
+      const bx=Math.floor(Math.random()*cols),by=Math.floor(Math.random()*rows);
+      const bw=2+Math.floor(Math.random()*8),bh=1+Math.floor(Math.random()*3);
+      const dx=Math.floor((Math.random()-0.5)*6);
+      for(let y=by;y<Math.min(by+bh,rows);y++){
+        for(let x=bx;x<Math.min(bx+bw,cols);x++){
+          const srcX=Math.max(0,Math.min(cols-1,x+dx));
+          const val=grid[y][srcX]||(Math.random()*0.5+0.1);
+          grid[y][x]=val;
+          ctx.fillStyle=`rgba(112,208,160,${val*0.25})`;
+          ctx.fillRect(x*blockSize,y*blockSize,blockSize-1,blockSize-1);
+        }
+      }
+    }
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)grid[y][x]*=0.995;
+    frame++;
+    anims['g16']=requestAnimationFrame(draw);
+  }
+  anims['g16']=requestAnimationFrame(draw);
+}
+
+/* ========== G17: CYBER ========== */
+function initG17(){
+  stopAnim('g17');
+  const canvas=document.getElementById('cyberCanvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+  const W=canvas.width,H=canvas.height;
+  const traces=[];
+  for(let i=0;i<15;i++){
+    traces.push({x:Math.random()*W,y:Math.random()*H,speed:2+Math.random()*4,dir:Math.floor(Math.random()*4),life:80+Math.random()*120,age:0,color:`rgba(255,68,204,${0.1+Math.random()*0.2})`});
+  }
+  function draw(){
+    ctx.fillStyle='rgba(10,0,14,0.04)';ctx.fillRect(0,0,W,H);
+    traces.forEach(tr=>{
+      if(tr.age>tr.life){
+        tr.x=Math.random()*W;tr.y=Math.random()*H;tr.age=0;tr.dir=Math.floor(Math.random()*4);tr.life=80+Math.random()*120;
+      }
+      const px=tr.x,py=tr.y;
+      if(tr.dir===0)tr.x+=tr.speed;else if(tr.dir===1)tr.y+=tr.speed;
+      else if(tr.dir===2)tr.x-=tr.speed;else tr.y-=tr.speed;
+      if(Math.random()<0.05)tr.dir=Math.floor(Math.random()*4);
+      if(tr.x<0||tr.x>W||tr.y<0||tr.y>H){tr.dir=(tr.dir+2)%4;tr.x=px;tr.y=py}
+      ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(tr.x,tr.y);
+      ctx.strokeStyle=tr.color;ctx.lineWidth=1;ctx.stroke();
+      if(tr.age%20<1){ctx.beginPath();ctx.arc(tr.x,tr.y,2,0,Math.PI*2);ctx.fillStyle=tr.color;ctx.fill()}
+      tr.age++;
+    });
+    anims['g17']=requestAnimationFrame(draw);
+  }
+  anims['g17']=requestAnimationFrame(draw);
+}
+
+/* ========== G18: MOSAIC ========== */
+function initG18(){
+  const h1=document.querySelector('.g-mosaic');
+  const text=h1.dataset.text||h1.textContent.trim();
+  h1.dataset.text=text;
+  h1.innerHTML='';
+  text.split(/\s+/).forEach((word,wi)=>{
+    const ws=document.createElement('span');
+    ws.style.cssText='display:inline-block;position:relative;overflow:hidden;margin-right:.3em';
+    [...word].forEach((ch,ci)=>{
+      const sp=document.createElement('span');
+      sp.textContent=ch;
+      sp.style.cssText='display:inline-block;opacity:0;transition:all .8s cubic-bezier(0.23,1,0.32,1)';
+      sp.style.transitionDelay=`${wi*120+ci*40+200}ms`;
+      const rx=(Math.random()-0.5)*120,ry=(Math.random()-0.5)*120,rr=(Math.random()-0.5)*90;
+      sp.style.transform=`translate(${rx}px,${ry}px) rotate(${rr}deg) scale(0.2)`;
+      ws.appendChild(sp);
+      setTimeout(()=>{sp.style.opacity='1';sp.style.transform='translate(0,0) rotate(0deg) scale(1)'},50+wi*120+ci*40);
+    });
+    h1.appendChild(ws);
+    if(wi<text.split(/\s+/).length-1)h1.appendChild(document.createTextNode(' '));
+  });
+}
+
+/* ========== G19: STATIC ========== */
+function initG19(){
+  stopAnim('g19');
+  const canvas=document.getElementById('staticCanvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+  const W=canvas.width,H=canvas.height;
+  function draw(){
+    const imgData=ctx.createImageData(W,H);
+    for(let i=0;i<imgData.data.length;i+=4){
+      const v=Math.random()*255;
+      imgData.data[i]=v;imgData.data[i+1]=v;imgData.data[i+2]=v;
+      imgData.data[i+3]=Math.random()<0.03?200:8;
+    }
+    ctx.putImageData(imgData,0,0);
+    anims['g19']=requestAnimationFrame(draw);
+  }
+  anims['g19']=requestAnimationFrame(draw);
+}
+
+/* ========== G20: FRACTAL ========== */
+function initG20(){
+  stopAnim('g20');
+  const canvas=document.getElementById('fractalCanvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+  const W=canvas.width,H=canvas.height;
+  function branch(x,y,len,angle,depth,t){
+    if(depth<=0||len<2)return;
+    const x2=x+Math.cos(angle)*len,y2=y+Math.sin(angle)*len;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);
+    ctx.strokeStyle=`rgba(176,144,208,${depth*0.04})`;ctx.lineWidth=depth*0.5;ctx.stroke();
+    const wobble=Math.sin(t*0.001+depth)*0.3;
+    branch(x2,y2,len*0.67,angle-0.5+wobble,depth-1,t);
+    branch(x2,y2,len*0.67,angle+0.5+wobble,depth-1,t);
+  }
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    branch(W/2,H,H*0.25,-Math.PI/2+Math.sin(t*0.0005)*0.1,9,t);
+    anims['g20']=requestAnimationFrame(draw);
+  }
+  anims['g20']=requestAnimationFrame(draw);
+}
+
+/* ========== T11: MORSE ========== */
+const morseMap={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',' ':'/'};
+let t11To=null;
+function initT11(){
+  clearTimeout(t11To);
+  const el=document.getElementById('t11-wrap');
+  const text='SOS THE SIGNAL IS WEAK';
+  el.innerHTML='';
+  let ci=0;
+  function showNext(){
+    if(ci>=text.length)return;
+    const ch=text[ci],morse=morseMap[ch]||'?';
+    const row=document.createElement('div');
+    row.style.cssText='display:inline-flex;gap:.5em;align-items:baseline;margin:.1em .4em';
+    const c=document.createElement('span');c.textContent=ch===' '?'⎵':ch;c.style.opacity='0';c.style.transition='opacity .15s';
+    const m=document.createElement('span');m.textContent=morse;m.style.cssText='font-size:.45em;opacity:.35;letter-spacing:.2em';
+    row.appendChild(c);row.appendChild(m);el.appendChild(row);
+    requestAnimationFrame(()=>c.style.opacity='1');
+    c.style.textShadow='0 0 20px currentColor';
+    setTimeout(()=>c.style.textShadow='none',250);
+    ci++;
+    t11To=setTimeout(showNext,ch===' '?700:morse.length*120+180);
+  }
+  showNext();
+}
+
+/* ========== T12: DUAL ========== */
+let t12Interval=null;
+function initT12(){
+  clearInterval(t12Interval);
+  const left=document.getElementById('t12-left'),right=document.getElementById('t12-right');
+  const lText='Design is thinking',rText='made visual';
+  left.textContent='';right.textContent='';
+  let li=0,ri=0;
+  t12Interval=setInterval(()=>{
+    if(li<lText.length){left.textContent+=lText[li];li++}
+    if(ri<rText.length&&li>3){right.textContent+=rText[ri];ri++}
+    if(li>=lText.length&&ri>=rText.length)clearInterval(t12Interval);
+  },85);
+}
+
+/* ========== T13: FILL ========== */
+function initT13(){
+  const el=document.getElementById('t13-wrap');
+  const text='Color fills the empty canvas';
+  el.innerHTML='';
+  [...text].forEach((ch,i)=>{
+    const sp=document.createElement('span');
+    sp.textContent=ch===' '?'\u00A0':ch;
+    sp.style.cssText='display:inline-block;position:relative;overflow:hidden';
+    const inner=document.createElement('span');
+    inner.textContent=sp.textContent;
+    inner.style.cssText='display:block;background-image:linear-gradient(90deg,#a080d0,#d080ff,#6040a0);background-size:200%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background-position:100% 0;transition:background-position .9s ease';
+    inner.style.transitionDelay=`${i*55+200}ms`;
+    sp.appendChild(inner);
+    el.appendChild(sp);
+    setTimeout(()=>{inner.style.backgroundPosition='0% 0'},80+i*55);
+  });
+}
+
+/* ========== T14: RANDOM ========== */
+function initT14(){
+  const el=document.getElementById('t14-wrap');
+  const text='Chaos has its own order';
+  el.innerHTML='';
+  const indices=[...Array(text.length).keys()];
+  for(let i=indices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indices[i],indices[j]]=[indices[j],indices[i]]}
+  const spans=[];
+  [...text].forEach(ch=>{
+    const sp=document.createElement('span');
+    sp.textContent=ch===' '?'\u00A0':ch;
+    sp.style.cssText='display:inline-block;opacity:0;transform:translateY(30px) scale(0.5);transition:all .5s cubic-bezier(0.34,1.56,0.64,1)';
+    el.appendChild(sp);spans.push(sp);
+  });
+  indices.forEach((origIdx,dropIdx)=>{
+    setTimeout(()=>{spans[origIdx].style.opacity='1';spans[origIdx].style.transform='translateY(0) scale(1)'},dropIdx*55+150);
+  });
+}
+
+/* ========== T15: MIRROR ========== */
+let t15Tos=[];
+function initT15(){
+  t15Tos.forEach(clearTimeout);t15Tos=[];
+  const el=document.getElementById('t15-wrap');
+  const lines=['Reflection reveals','what direct sight','cannot perceive'];
+  el.innerHTML='';
+  let lineIdx=0;
+  function typeLine(){
+    if(lineIdx>=lines.length)return;
+    const line=lines[lineIdx];
+    const div=document.createElement('div');div.style.transition='transform .5s ease';
+    el.appendChild(div);
+    let ci=0;
+    function step(){
+      if(ci<line.length){div.textContent=line.substring(0,ci+1);ci++;t15Tos.push(setTimeout(step,65))}
+      else{
+        t15Tos.push(setTimeout(()=>{div.style.transform='scaleX(-1)'},700));
+        t15Tos.push(setTimeout(()=>{div.style.transform='scaleX(1)'},2000));
+        t15Tos.push(setTimeout(()=>{lineIdx++;typeLine()},2900));
+      }
+    }
+    step();
+  }
+  typeLine();
+}
+
+/* ========== T16: RHYTHM ========== */
+function initT16(){
+  const el=document.getElementById('t16-wrap');
+  const text='The beat of creation pulses';
+  const rhythm=[120,120,350,200,120,350,120,300];
+  el.innerHTML='';
+  let ci=0,bi=0;
+  function typeNext(){
+    if(ci>=text.length)return;
+    const sp=document.createElement('span');
+    sp.textContent=text[ci]===' '?'\u00A0':text[ci];
+    sp.style.cssText='display:inline-block;opacity:0;transform:translateY(10px);transition:all .2s ease';
+    el.appendChild(sp);
+    requestAnimationFrame(()=>{sp.style.opacity='1';sp.style.transform='translateY(0)'});
+    ci++;
+    setTimeout(typeNext,rhythm[bi++%rhythm.length]);
+  }
+  setTimeout(typeNext,400);
+}
+
+/* ========== T17: WAVE ========== */
+let t17RAFs=[];
+function initT17(){
+  t17RAFs.forEach(cancelAnimationFrame);t17RAFs=[];
+  const el=document.getElementById('t17-wrap');
+  const text='Ride the current forward';
+  el.innerHTML='';
+  const spans=[];
+  [...text].forEach((ch,i)=>{
+    const sp=document.createElement('span');
+    sp.textContent=ch===' '?'\u00A0':ch;
+    sp.style.cssText='display:inline-block;opacity:0;transform:translateY(40px)';
+    const delay=200+Math.sin(i*0.5)*150+i*45;
+    sp.style.transition=`opacity .6s cubic-bezier(.23,1,.32,1) ${delay}ms, transform .6s cubic-bezier(.23,1,.32,1) ${delay}ms`;
+    el.appendChild(sp);spans.push(sp);
+    setTimeout(()=>{sp.style.opacity='1';sp.style.transform='translateY(0)'},50);
+  });
+  setTimeout(()=>{
+    let active=true;
+    function bob(ts){
+      if(!active)return;
+      spans.forEach((sp,i)=>{sp.style.transform=`translateY(${Math.sin(ts*0.003+i*0.6)*6}px)`;sp.style.transition='none'});
+      t17RAFs.push(requestAnimationFrame(bob));
+    }
+    t17RAFs.push(requestAnimationFrame(bob));
+  },3200);
+}
+
+/* ========== T18: SPOTLIGHT ========== */
+function initT18(){
+  const el=document.getElementById('t18-wrap');
+  const text='Light follows the storyteller';
+  el.innerHTML='';
+  const spans=[];
+  [...text].forEach(ch=>{
+    const sp=document.createElement('span');
+    sp.textContent=ch===' '?'\u00A0':ch;
+    sp.style.cssText='display:inline-block;opacity:.06;transition:opacity .35s,text-shadow .35s';
+    el.appendChild(sp);spans.push(sp);
+  });
+  let idx=0;
+  function spotlight(){
+    if(idx>=spans.length)return;
+    if(idx>0)spans[idx-1].style.opacity='.55';
+    if(idx>1)spans[idx-2].style.opacity='.3';
+    if(idx>2)spans[idx-3].style.opacity='.12';
+    spans[idx].style.opacity='1';spans[idx].style.textShadow='0 0 18px currentColor';
+    if(idx+1<spans.length)spans[idx+1].style.opacity='.2';
+    idx++;
+    setTimeout(spotlight,95);
+  }
+  setTimeout(spotlight,500);
+}
+
+/* ========== T19: SCRAMBLE ========== */
+const scramChars='!<>-_\\/[]{}—=+*^?#▓░▒';
+let t19Tos=[];
+function initT19(){
+  t19Tos.forEach(clearTimeout);t19Tos=[];
+  const el=document.getElementById('t19-wrap');
+  const phrases=['Decoding signal...','Pattern recognized','Meaning extracted','Signal clear'];
+  el.innerHTML='';
+  let pi=0;
+  function showPhrase(){
+    if(pi>=phrases.length)return;
+    const target=phrases[pi];
+    let sc=0;
+    const div=document.createElement('div');div.style.opacity='.55';
+    el.innerHTML='';el.appendChild(div);
+    function doScramble(){
+      let out='';for(let i=0;i<target.length;i++)out+=scramChars[Math.floor(Math.random()*scramChars.length)];
+      div.textContent=out;sc++;
+      if(sc<14){t19Tos.push(setTimeout(doScramble,55))}
+      else{
+        div.style.opacity='1';
+        let ci=0;
+        function typeChar(){
+          if(ci<target.length){
+            div.textContent=target.substring(0,ci)+scramChars[Math.floor(Math.random()*scramChars.length)];
+            ci++;t19Tos.push(setTimeout(typeChar,50));
+          }else{div.textContent=target;pi++;t19Tos.push(setTimeout(showPhrase,1800))}
+        }
+        typeChar();
+      }
+    }
+    doScramble();
+  }
+  showPhrase();
+}
+
+/* ========== T20: CIRCULAR ========== */
+function initT20(){
+  stopAnim('t20');
+  const canvas=document.getElementById('circularCanvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+  const W=canvas.width,H=canvas.height,cx=W/2,cy=H/2;
+  const words=['ORBIT','CIRCLE','REVOLVE','ROTATE','SPIN','CYCLE','TURN','LOOP','PIVOT','SWING'];
+  const orbits=words.map((w,i)=>({text:w,radius:80+i*40,speed:.001+i*.0003,angle:Math.random()*Math.PI*2,opacity:.08+i*.02,progress:0,revealDelay:i*400}));
+  const startTime=performance.now();
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const elapsed=t-startTime;
+    orbits.forEach(o=>{
+      if(elapsed<o.revealDelay)return;
+      o.progress=Math.min(1,o.progress+.008);o.angle+=o.speed;
+      const vis=Math.floor(o.text.length*o.progress);
+      for(let i=0;i<vis;i++){
+        const ca=o.angle+(i/o.text.length)*Math.PI*2;
+        const x=cx+Math.cos(ca)*o.radius,y=cy+Math.sin(ca)*o.radius;
+        ctx.save();ctx.translate(x,y);ctx.rotate(ca+Math.PI/2);
+        ctx.font='14px Silkscreen,monospace';ctx.fillStyle=`rgba(224,160,160,${o.opacity})`;ctx.textAlign='center';
+        ctx.fillText(o.text[i],0,0);ctx.restore();
+      }
+      ctx.beginPath();ctx.arc(cx,cy,o.radius,0,Math.PI*2*o.progress);
+      ctx.strokeStyle=`rgba(224,160,160,${o.opacity*.3})`;ctx.lineWidth=.5;ctx.stroke();
+    });
+    anims['t20']=requestAnimationFrame(draw);
+  }
+  anims['t20']=requestAnimationFrame(draw);
+}
+
+/* ========== G21: SHATTER ========== */
+let g21Tos=[];
+function initG21(){
+  g21Tos.forEach(clearTimeout);g21Tos=[];
+  const h1=document.querySelector('.g-shatter');
+  const text=h1.dataset.text||h1.textContent.trim();
+  h1.dataset.text=text;
+  h1.innerHTML='';
+  const spans=[];
+  [...text].forEach(ch=>{
+    const sp=document.createElement('span');
+    sp.textContent=ch===' '?'\u00A0':ch;
+    sp.style.cssText='display:inline-block;transition:all .7s cubic-bezier(0.23,1,0.32,1)';
+    h1.appendChild(sp);spans.push(sp);
+  });
+  function shatter(){
+    spans.forEach(sp=>{
+      const rx=(Math.random()-0.5)*400,ry=(Math.random()-0.5)*300,rr=(Math.random()-0.5)*360;
+      sp.style.transform=`translate(${rx}px,${ry}px) rotate(${rr}deg) scale(0)`;
+      sp.style.opacity='0';
+    });
+    g21Tos.push(setTimeout(reform,900));
+  }
+  function reform(){
+    spans.forEach((sp,i)=>{
+      sp.style.transitionDelay=`${i*25}ms`;
+      sp.style.transform='translate(0,0) rotate(0deg) scale(1)';
+      sp.style.opacity='1';
+    });
+    g21Tos.push(setTimeout(shatter,3500));
+  }
+  // Initial appear
+  spans.forEach((sp,i)=>{
+    sp.style.opacity='0';sp.style.transform=`translate(${(Math.random()-0.5)*300}px,${(Math.random()-0.5)*200}px) rotate(${(Math.random()-0.5)*180}deg) scale(0)`;
+    setTimeout(()=>{sp.style.transitionDelay=`${i*20}ms`;sp.style.transform='translate(0,0) rotate(0deg) scale(1)';sp.style.opacity='1'},80+i*20);
+  });
+  g21Tos.push(setTimeout(shatter,3800));
+}
+
+/* ========== T21: TYPECOUNT (code terminal) ========== */
+let t21Tos=[];
+function initT21(){
+  t21Tos.forEach(clearTimeout);t21Tos=[];
+  const el=document.getElementById('t21-wrap');
+  el.innerHTML='';
+  const lines=[
+    {text:'> initializing sequence',color:'#44ff88',delay:0},
+    {text:'> loading modules... [OK]',color:'#44ff88',delay:1400},
+    {text:'> running analysis',color:'#44ff88',delay:2600},
+    {text:'  ▓▓▓▓▓▓▓▓▓▓ 100%',color:'#88ffaa',delay:3600,bar:true},
+    {text:'> result: 42',color:'#ffffff',delay:5000},
+    {text:'> process complete.',color:'#44ff88',delay:6200},
+  ];
+  lines.forEach(line=>{
+    t21Tos.push(setTimeout(()=>{
+      const div=document.createElement('div');div.style.cssText=`color:${line.color};min-height:1.6em`;
+      el.appendChild(div);
+      if(line.bar){
+        // Animated bar
+        let w=0;
+        const pct=document.createElement('span');pct.style.cssText='font-size:.8em;opacity:.7';
+        div.textContent='  ';div.appendChild(pct);
+        const barInterval=setInterval(()=>{
+          w+=5;if(w>100){w=100;clearInterval(barInterval)}
+          const filled=Math.floor(w/10),empty=10-filled;
+          div.childNodes[0].textContent='  '+'▓'.repeat(filled)+'░'.repeat(empty)+' ';
+          pct.textContent=w+'%';
+        },80);
+      }else{
+        let ci=0;
+        function tc(){
+          if(ci<line.text.length){div.textContent=line.text.substring(0,ci+1)+'▍';ci++;t21Tos.push(setTimeout(tc,50+Math.random()*30))}
+          else div.textContent=line.text;
+        }
+        tc();
+      }
+    },line.delay));
+  });
+}
+
+/* ========== G22: RGB SPLIT ========== */
+let g22Interval=null;
+function initG22(){
+  clearInterval(g22Interval);
+  const h1=document.querySelector('.g-rgb');
+  const text=h1.dataset.text||h1.textContent.trim();
+  h1.dataset.text=text;
+  h1.style.position='relative';
+  // Create three layers
+  h1.innerHTML='';
+  const layer=(color,blend)=>{
+    const sp=document.createElement('span');
+    sp.textContent=text;
+    sp.style.cssText=`position:absolute;inset:0;color:${color};mix-blend-mode:${blend};pointer-events:none`;
+    return sp;
+  };
+  const base=document.createElement('span');base.textContent=text;base.style.cssText='position:relative;z-index:1;display:block';
+  const r=layer('#ff0000','screen'),g=layer('#00ff00','screen'),b=layer('#0000ff','screen');
+  h1.appendChild(base);h1.appendChild(r);h1.appendChild(g);h1.appendChild(b);
+  function glitch(){
+    const intensity=Math.random()<0.3?8:2;
+    const rx=(Math.random()-0.5)*intensity,ry=(Math.random()-0.5)*2;
+    const gx=(Math.random()-0.5)*intensity,gy=(Math.random()-0.5)*2;
+    const bx=(Math.random()-0.5)*intensity,by=(Math.random()-0.5)*2;
+    r.style.transform=`translate(${rx}px,${ry}px)`;
+    g.style.transform=`translate(${gx}px,${gy}px)`;
+    b.style.transform=`translate(${bx}px,${by}px)`;
+    // Random clip glitch
+    if(Math.random()<0.15){
+      const y1=Math.random()*80,y2=y1+5+Math.random()*20;
+      [r,g,b].forEach(l=>l.style.clipPath=`inset(${y1}% 0 ${100-y2}% 0)`);
+      setTimeout(()=>{[r,g,b].forEach(l=>l.style.clipPath='none')},80);
+    }
+  }
+  g22Interval=setInterval(glitch,150);
+}
+
+/* ========== T22: REDACT ========== */
+let t22Tos=[];
+function initT22(){
+  t22Tos.forEach(clearTimeout);t22Tos=[];
+  const el=document.getElementById('t22-wrap');
+  el.innerHTML='';
+  const lines=[
+    'The operation was a success',
+    'CLASSIFIED information was',
+    'recovered from the archive',
+    'All evidence has been noted',
+  ];
+  let lineIdx=0;
+  function doLine(){
+    if(lineIdx>=lines.length)return;
+    const line=lines[lineIdx];
+    const div=document.createElement('div');div.style.minHeight='1.8em';
+    el.appendChild(div);
+    // Type it
+    let ci=0;
+    function type(){
+      if(ci<line.length){div.textContent=line.substring(0,ci+1);ci++;t22Tos.push(setTimeout(type,60))}
+      else{
+        // Redact random words after typing
+        t22Tos.push(setTimeout(()=>{
+          const words=line.split(' ');
+          let numRedact=Math.floor(Math.random()*2)+1;
+          const redactIdxs=new Set();
+          while(redactIdxs.size<Math.min(numRedact,words.length)){
+            redactIdxs.add(Math.floor(Math.random()*words.length));
+          }
+          const redacted=words.map((w,wi)=>redactIdxs.has(wi)?'█'.repeat(w.length):w).join(' ');
+          div.textContent=redacted;
+          // Partially reveal after pause
+          t22Tos.push(setTimeout(()=>{
+            redactIdxs.forEach(wi=>{
+              words[wi]=words[wi]; // restore
+            });
+            div.textContent=words.join(' ');
+            lineIdx++;t22Tos.push(setTimeout(doLine,300));
+          },1200));
+        },600));
+      }
+    }
+    type();
+  }
+  doLine();
+}
+
+/* ========== G23: PIXEL SORT ========== */
+function initG23(){
+  stopAnim('g23');
+  const canvas=document.getElementById('pixelSortCanvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+  const W=canvas.width,H=canvas.height;
+  // Draw streaks
+  const streaks=[];
+  for(let i=0;i<40;i++){
+    streaks.push({
+      x:Math.random()*W,y:Math.random()*H,
+      w:1+Math.random()*3,
+      len:20+Math.random()*H*0.6,
+      speed:2+Math.random()*6,
+      opacity:0.05+Math.random()*0.2,
+      hue:180+Math.random()*60
+    });
+  }
+  function draw(t){
+    ctx.fillStyle='rgba(4,8,12,0.07)';ctx.fillRect(0,0,W,H);
+    streaks.forEach(s=>{
+      // Draw streak
+      const grad=ctx.createLinearGradient(s.x,s.y,s.x,s.y+s.len);
+      grad.addColorStop(0,`hsla(${s.hue},100%,70%,0)`);
+      grad.addColorStop(0.3,`hsla(${s.hue},100%,70%,${s.opacity})`);
+      grad.addColorStop(1,`hsla(${s.hue},100%,70%,0)`);
+      ctx.fillStyle=grad;
+      ctx.fillRect(s.x,s.y,s.w,s.len);
+      s.y+=s.speed;
+      if(s.y>H){s.y=-s.len;s.x=Math.random()*W;s.len=20+Math.random()*H*0.6}
+    });
+    anims['g23']=requestAnimationFrame(draw);
+  }
+  anims['g23']=requestAnimationFrame(draw);
+}
+
+/* ========== REPLAY DISPATCHER ========== */
+const initFns={
+  g11:initG11, g12:initG12, g13:initG13, g14:initG14, g15:()=>{},
+  g16:initG16, g17:initG17, g18:initG18, g19:initG19, g20:initG20,
+  t11:initT11, t12:initT12, t13:initT13, t14:initT14, t15:initT15,
+  t16:initT16, t17:initT17, t18:initT18, t19:initT19, t20:initT20,
+  g21:initG21, t21:initT21, g22:initG22, t22:initT22, g23:initG23
+};
+function replaySection(id){
+  const fn=initFns[id];
+  if(fn)fn();
+}
+
+/* ========== INTERSECTION OBSERVER ========== */
+const initialized=new Set();
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const id=entry.target.id;
+      if(initialized.has(id))return;
+      initialized.add(id);
+      const fn=initFns[id];if(fn)fn();
+    }
+  });
+},{threshold:0.2});
+document.querySelectorAll('.section').forEach(s=>observer.observe(s));
+
+/* ========== BOOT ========== */
+generateNoise();updateProgress();updateCounter();
+setTimeout(()=>{initG11();initialized.add('g11')},200);
+</script>
+</body>
+</html>

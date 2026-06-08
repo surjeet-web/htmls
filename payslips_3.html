@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payslips — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] }, colors: { primary: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519' } } } },
+    };
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--color-danger:#ef4444;--sidebar-bg:#fff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#fff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#fff;--header-border:#e2e8f0}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,0.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b}
+    *{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}.nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}.sidebar-overlay.active{display:block}
+    .avatar-ring{border:2px solid transparent;background-image:linear-gradient(var(--header-bg),var(--header-bg)),linear-gradient(135deg,var(--color-primary),#f59e0b);background-origin:border-box;background-clip:content-box,border-box}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}.animate-in{animation:fadeInUp .5s ease forwards;opacity:0}.delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}.delay-5{animation-delay:.25s}.delay-6{animation-delay:.3s}.delay-7{animation-delay:.35s}.delay-8{animation-delay:.4s}.delay-9{animation-delay:.45s}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+    .view-btn{padding:8px 16px;font-size:.8125rem;font-weight:600;border-radius:8px;transition:all .15s;cursor:pointer}
+    .view-btn.active{background:var(--card-bg);color:var(--color-primary);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+    .view-btn:not(.active){color:var(--text-muted);background:transparent}
+    @media print{.no-print{display:none!important}.main-content{margin:0;padding:0}}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-building-2-fill text-white text-lg"></i></div>
+      <div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span><span class="block text-[.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div><a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">People</div><a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Directory</span></a><a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Profile</span></a>
+      <div class="nav-section-title">Organization</div><a href="departments.html" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a><a href="designations.html" class="nav-item"><i class="ri-briefcase-4-line"></i><span>Designations</span></a><a href="locations.html" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time & Attendance</div><a href="shifts.html" class="nav-item"><i class="ri-time-line"></i><span>Shifts</span></a><a href="shift-roster.html" class="nav-item"><i class="ri-calendar-schedule-line"></i><span>Shift Roster</span></a><a href="attendance.html" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a><a href="regularization.html" class="nav-item"><i class="ri-edit-line"></i><span>Regularization</span></a><a href="leave-applications.html" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Payroll</div>
+      <a href="salary-components.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary Components</span></a>
+      <a href="salary-structures.html" class="nav-item"><i class="ri-file-list-3-line"></i><span>Salary Structures</span></a>
+      <a href="payroll-run.html" class="nav-item"><i class="ri-play-circle-line"></i><span>Payroll Run</span></a>
+      <a href="payslips.html" class="nav-item active"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Recruitment</div><a href="job-postings.html" class="nav-item"><i class="ri-search-eye-line"></i><span>Job Postings</span></a><a href="candidate-pipeline.html" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a><a href="interview-schedule.html" class="nav-item"><i class="ri-video-chat-line"></i><span>Interviews</span></a><a href="offer-management.html" class="nav-item"><i class="ri-mail-send-line"></i><span>Offers</span></a>
+      <div class="nav-section-title">Performance</div><a href="performance-cycles.html" class="nav-item"><i class="ri-trophy-line"></i><span>Cycles</span></a><a href="goals.html" class="nav-item"><i class="ri-target-line"></i><span>Goals & OKRs</span></a><a href="feedback.html" class="nav-item"><i class="ri-chat-voice-line"></i><span>360° Feedback</span></a><a href="nine-box.html" class="nav-item"><i class="ri-grid-line"></i><span>Nine Box Grid</span></a>
+      <div class="nav-section-title">Management</div><a href="training.html" class="nav-item"><i class="ri-book-open-line"></i><span>Training</span></a><a href="expenses.html" class="nav-item"><i class="ri-receipt-line"></i><span>Expenses</span></a><a href="tickets.html" class="nav-item"><i class="ri-customer-service-2-line"></i><span>Tickets</span></a><a href="projects.html" class="nav-item"><i class="ri-kanban-view-2"></i><span>Projects</span></a><a href="timesheets.html" class="nav-item"><i class="ri-timer-line"></i><span>Timesheets</span></a><a href="assets.html" class="nav-item"><i class="ri-computer-line"></i><span>Assets</span></a><a href="policies.html" class="nav-item"><i class="ri-shield-check-line"></i><span>Policies</span></a><a href="benefits.html" class="nav-item"><i class="ri-gift-line"></i><span>Benefits</span></a>
+      <div class="nav-section-title">Engagement</div><a href="surveys.html" class="nav-item"><i class="ri-survey-line"></i><span>Surveys</span></a><a href="onboarding.html" class="nav-item"><i class="ri-user-follow-line"></i><span>Onboarding</span></a><a href="offboarding.html" class="nav-item"><i class="ri-user-unfollow-line"></i><span>Offboarding</span></a><a href="announcements.html" class="nav-item"><i class="ri-megaphone-line"></i><span>Announcements</span></a><a href="documents.html" class="nav-item"><i class="ri-folder-line"></i><span>Documents</span></a><a href="notifications.html" class="nav-item"><i class="ri-notification-3-line"></i><span>Notifications</span></a>
+      <div class="nav-section-title">Admin</div><a href="reports.html" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a><a href="workforce-planning.html" class="nav-item"><i class="ri-team-fill"></i><span>Workforce Planning</span></a><a href="succession.html" class="nav-item"><i class="ri-exchange-line"></i><span>Succession</span></a><a href="career-pathways.html" class="nav-item"><i class="ri-road-map-line"></i><span>Career Pathways</span></a><a href="attrition-risk.html" class="nav-item"><i class="ri-alarm-warning-line"></i><span>Attrition Risk</span></a><a href="org-chart.html" class="nav-item"><i class="ri-node-tree"></i><span>Org Chart</span></a><a href="settings.html" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i><input type="text" placeholder="Search payslips..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"/></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i></button>
+      <div class="relative"><button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-notification-3-line text-lg" style="color:var(--text-secondary)"></i><span class="notif-badge"></span></button></div>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="flex items-center gap-2 py-1 pl-1 pr-2 rounded-lg cursor-pointer"><div class="avatar-ring w-8 h-8 rounded-full overflow-hidden flex-shrink-0"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin&backgroundColor=e11d48" alt="Avatar" class="w-full h-full rounded-full"/></div><div class="hidden sm:block text-left"><p class="text-xs font-semibold leading-tight" style="color:var(--text-primary)">Admin User</p><p class="text-[.625rem] leading-tight" style="color:var(--text-muted)">HR Manager</p></div></div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 animate-in delay-1">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold" style="color:var(--text-primary)">Payslips</h1>
+        <p class="text-sm mt-0.5" style="color:var(--text-muted)">View, download, and manage employee payslips</p>
+      </div>
+      <div class="flex items-center gap-2 no-print">
+        <button onclick="showToast('PDF downloaded successfully')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl transition-colors"><i class="ri-download-2-line"></i> Download PDF</button>
+        <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition-colors" style="color:var(--text-secondary);border:1px solid var(--card-border)"><i class="ri-printer-line"></i> Print</button>
+        <button onclick="showToast('Payslip emailed to employee')" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition-colors" style="color:var(--text-secondary);border:1px solid var(--card-border)"><i class="ri-mail-send-line"></i> Send Email</button>
+      </div>
+    </div>
+
+    <!-- Filters & Selectors -->
+    <div class="animate-in delay-2 card p-4 mb-5 no-print">
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Employee Selector -->
+        <div class="flex-1 min-w-[200px]">
+          <label class="block text-[.6875rem] font-semibold mb-1" style="color:var(--text-muted)">Employee</label>
+          <select class="w-full px-3 py-2 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+            <option>Sarah Johnson — EMP-001</option><option>Michael Chen — EMP-002</option><option>Emily Watson — EMP-003</option><option>James Davis — EMP-004</option><option>All Employees</option>
+          </select>
+        </div>
+        <!-- Month/Year -->
+        <div class="min-w-[160px]">
+          <label class="block text-[.6875rem] font-semibold mb-1" style="color:var(--text-muted)">Pay Period</label>
+          <select class="w-full px-3 py-2 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+            <option>March 2025</option><option>February 2025</option><option>January 2025</option><option>December 2024</option>
+          </select>
+        </div>
+        <!-- Department Filter -->
+        <div class="min-w-[160px]">
+          <label class="block text-[.6875rem] font-semibold mb-1" style="color:var(--text-muted)">Department</label>
+          <select class="w-full px-3 py-2 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+            <option>All Departments</option><option>Engineering</option><option>Marketing</option><option>Sales</option><option>Operations</option><option>Finance</option><option>HR</option>
+          </select>
+        </div>
+        <!-- Status Filter -->
+        <div class="min-w-[130px]">
+          <label class="block text-[.6875rem] font-semibold mb-1" style="color:var(--text-muted)">Status</label>
+          <select class="w-full px-3 py-2 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+            <option>All Status</option><option>Generated</option><option>Pending</option><option>Failed</option>
+          </select>
+        </div>
+        <!-- View Toggle -->
+        <div class="min-w-[160px]">
+          <label class="block text-[.6875rem] font-semibold mb-1" style="color:var(--text-muted)">View</label>
+          <div class="flex rounded-lg overflow-hidden" style="border:1px solid var(--card-border)">
+            <button id="cardViewBtn" onclick="switchView('card')" class="view-btn active flex-1"><i class="ri-layout-grid-line mr-1"></i>Card</button>
+            <button id="tableViewBtn" onclick="switchView('table')" class="view-btn flex-1"><i class="ri-table-line mr-1"></i>Table</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      <div class="animate-in delay-3 card p-5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#f0fdf4"><i class="ri-money-dollar-circle-line text-xl text-emerald-600 dark:text-emerald-400"></i></div><div><p class="text-2xl font-extrabold" style="color:var(--text-primary)">$4.2M</p><p class="text-xs font-medium" style="color:var(--text-muted)">Total Paid</p></div></div></div>
+      <div class="animate-in delay-4 card p-5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff"><i class="ri-bar-chart-line text-xl text-blue-600 dark:text-blue-400"></i></div><div><p class="text-2xl font-extrabold" style="color:var(--text-primary)">$5,200</p><p class="text-xs font-medium" style="color:var(--text-muted)">Avg Salary</p></div></div></div>
+      <div class="animate-in delay-5 card p-5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fffbeb"><i class="ri-arrow-up-circle-line text-xl text-amber-600 dark:text-amber-400"></i></div><div><p class="text-2xl font-extrabold" style="color:var(--text-primary)">$18,500</p><p class="text-xs font-medium" style="color:var(--text-muted)">Highest</p></div></div></div>
+      <div class="animate-in delay-6 card p-5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fdf2f8"><i class="ri-government-line text-xl text-primary-600 dark:text-primary-400"></i></div><div><p class="text-2xl font-extrabold" style="color:var(--text-primary)">$680K</p><p class="text-xs font-medium" style="color:var(--text-muted)">Tax Collected</p></div></div></div>
+    </div>
+
+    <!-- ===== CARD VIEW (Individual Payslip) ===== -->
+    <div id="cardView" class="animate-in delay-6">
+
+      <!-- Payslip Card -->
+      <div class="card overflow-hidden max-w-4xl mx-auto">
+        <!-- Payslip Header -->
+        <div class="p-5 sm:p-6 border-b" style="background:linear-gradient(135deg,#e11d48 0%,#f43f5e 50%,#fb7185 100%);border-color:transparent">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
+                <i class="ri-building-2-fill text-3xl text-white"></i>
+              </div>
+              <div>
+                <h2 class="text-lg font-extrabold text-white">Acme Corporation</h2>
+                <p class="text-xs text-rose-100">350 5th Avenue, New York, NY 10118</p>
+              </div>
+            </div>
+            <div class="text-left sm:text-right">
+              <p class="text-xs font-semibold text-rose-200 uppercase tracking-wider">Payslip — March 2025</p>
+              <p class="text-xs text-rose-100 mt-1">Generated: Mar 31, 2025</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Employee Info -->
+        <div class="p-5 sm:p-6 border-b" style="border-color:var(--card-border)">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div>
+              <p class="text-[.6875rem] font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Employee Name</p>
+              <p class="text-sm font-bold" style="color:var(--text-primary)">Sarah Johnson</p>
+            </div>
+            <div>
+              <p class="text-[.6875rem] font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Employee ID</p>
+              <p class="text-sm font-bold" style="color:var(--text-primary)">EMP-001</p>
+            </div>
+            <div>
+              <p class="text-[.6875rem] font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Designation</p>
+              <p class="text-sm font-bold" style="color:var(--text-primary)">Senior Engineer</p>
+            </div>
+            <div>
+              <p class="text-[.6875rem] font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Department</p>
+              <p class="text-sm font-bold" style="color:var(--text-primary)">Engineering</p>
+            </div>
+            <div>
+              <p class="text-[.6875rem] font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Pay Period</p>
+              <p class="text-sm font-bold" style="color:var(--text-primary)">Mar 1 – Mar 31, 2025</p>
+            </div>
+            <div>
+              <p class="text-[.6875rem] font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Bank</p>
+              <p class="text-sm font-bold" style="color:var(--text-primary)">Chase Bank ****4521</p>
+            </div>
+            <div>
+              <p class="text-[.6875rem] font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">PAN</p>
+              <p class="text-sm font-bold" style="color:var(--text-primary)">XXXXX1234X</p>
+            </div>
+            <div>
+              <p class="text-[.6875rem] font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Location</p>
+              <p class="text-sm font-bold" style="color:var(--text-primary)">New York</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Earnings & Deductions -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x" style="--tw-divide-color:var(--card-border)">
+          <!-- Earnings -->
+          <div class="p-5 sm:p-6">
+            <h3 class="text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-2" style="color:var(--text-muted)">
+              <span class="w-6 h-6 rounded-md bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center"><i class="ri-arrow-up-line text-emerald-600 dark:text-emerald-400 text-sm"></i></span>
+              Earnings
+            </h3>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between"><span class="text-sm" style="color:var(--text-secondary)">Basic Salary</span><span class="text-sm font-bold" style="color:var(--text-primary)">$5,000.00</span></div>
+              <div class="flex items-center justify-between"><span class="text-sm" style="color:var(--text-secondary)">HRA (40% of Basic)</span><span class="text-sm font-bold" style="color:var(--text-primary)">$2,000.00</span></div>
+              <div class="flex items-center justify-between"><span class="text-sm" style="color:var(--text-secondary)">Conveyance Allowance</span><span class="text-sm font-bold" style="color:var(--text-primary)">$200.00</span></div>
+              <div class="flex items-center justify-between"><span class="text-sm" style="color:var(--text-secondary)">Medical Allowance</span><span class="text-sm font-bold" style="color:var(--text-primary)">$250.00</span></div>
+              <div class="flex items-center justify-between"><span class="text-sm" style="color:var(--text-secondary)">Special Allowance</span><span class="text-sm font-bold" style="color:var(--text-primary)">$1,500.00</span></div>
+              <div class="flex items-center justify-between"><span class="text-sm" style="color:var(--text-secondary)">Performance Bonus (15%)</span><span class="text-sm font-bold" style="color:var(--text-primary)">$750.00</span></div>
+              <div class="border-t pt-3 mt-3 flex items-center justify-between" style="border-color:var(--card-border)">
+                <span class="text-sm font-extrabold" style="color:var(--text-primary)">Total Earnings</span>
+                <span class="text-sm font-extrabold text-emerald-600">$9,700.00</span>
+              </div>
+            </div>
+          </div>
+          <!-- Deductions -->
+          <div class="p-5 sm:p-6">
+            <h3 class="text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-2" style="color:var(--text-muted)">
+              <span class="w-6 h-6 rounded-md bg-red-100 dark:bg-red-900/30 flex items-center justify-center"><i class="ri-arrow-down-line text-red-600 dark:text-red-400 text-sm"></i></span>
+              Deductions
+            </h3>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between"><span class="text-sm" style="color:var(--text-secondary)">Provident Fund (12%)</span><span class="text-sm font-bold text-red-500">-$600.00</span></div>
+              <div class="flex items-center justify-between"><span class="text-sm" style="color:var(--text-secondary)">ESI (1.75%)</span><span class="text-sm font-bold text-red-500">-$170.00</span></div>
+              <div class="flex items-center justify-between"><span class="text-sm" style="color:var(--text-secondary)">Professional Tax</span><span class="text-sm font-bold text-red-500">-$200.00</span></div>
+              <div class="flex items-center justify-between"><span class="text-sm" style="color:var(--text-secondary)">Income Tax</span><span class="text-sm font-bold text-red-500">-$1,200.00</span></div>
+              <div class="flex items-center justify-between"><span class="text-sm" style="color:var(--text-secondary)">TDS</span><span class="text-sm font-bold text-red-500">-$0.00</span></div>
+              <div class="border-t pt-3 mt-3 flex items-center justify-between" style="border-color:var(--card-border)">
+                <span class="text-sm font-extrabold" style="color:var(--text-primary)">Total Deductions</span>
+                <span class="text-sm font-extrabold text-red-500">-$2,170.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Net Pay -->
+        <div class="p-5 sm:p-6" style="background:var(--body-bg)">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Net Pay (Take Home)</p>
+              <p class="text-3xl sm:text-4xl font-extrabold" style="color:var(--color-primary)">$7,530.00</p>
+              <p class="text-xs mt-1" style="color:var(--text-muted)">In words: Seven Thousand Five Hundred Thirty Dollars</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">Working Days</p>
+              <p class="text-sm font-bold" style="color:var(--text-primary)">22 days</p>
+              <p class="text-xs mt-1" style="color:var(--text-muted)">Present: 21 | LOP: 0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- YTD Summary -->
+        <div class="p-5 sm:p-6 border-t" style="border-color:var(--card-border)">
+          <h3 class="text-xs font-bold uppercase tracking-wider mb-3" style="color:var(--text-muted)">Year-to-Date (YTD) Summary</h3>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="p-3 rounded-lg" style="background:var(--body-bg)">
+              <p class="text-[.6875rem]" style="color:var(--text-muted)">YTD Earnings</p>
+              <p class="text-base font-extrabold text-emerald-600">$29,100.00</p>
+            </div>
+            <div class="p-3 rounded-lg" style="background:var(--body-bg)">
+              <p class="text-[.6875rem]" style="color:var(--text-muted)">YTD Deductions</p>
+              <p class="text-base font-extrabold text-red-500">$6,510.00</p>
+            </div>
+            <div class="p-3 rounded-lg" style="background:var(--body-bg)">
+              <p class="text-[.6875rem]" style="color:var(--text-muted)">YTD Net Pay</p>
+              <p class="text-base font-extrabold" style="color:var(--color-primary)">$22,590.00</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE VIEW (All Employees) ===== -->
+    <div id="tableView" class="hidden animate-in delay-6">
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr style="background:var(--body-bg)">
+                <th class="text-left px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Employee</th>
+                <th class="text-left px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Department</th>
+                <th class="text-right px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Earnings</th>
+                <th class="text-right px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Deductions</th>
+                <th class="text-right px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Net Pay</th>
+                <th class="text-center px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Status</th>
+                <th class="text-center px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y" style="border-color:var(--card-border)">
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-[.625rem] font-bold text-primary-600">SJ</div><div><p class="text-sm font-medium" style="color:var(--text-primary)">Sarah Johnson</p><p class="text-[.6875rem]" style="color:var(--text-muted)">EMP-001</p></div></div></td>
+                <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Engineering</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$9,700</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">$2,170</td>
+                <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$7,530</td>
+                <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Generated</span></td>
+                <td class="px-5 py-3.5 text-center"><div class="flex items-center justify-center gap-1"><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors" title="Download"><i class="ri-download-2-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors" title="Email"><i class="ri-mail-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors" title="View"><i class="ri-eye-line text-sm" style="color:var(--text-muted)"></i></button></div></td>
+              </tr>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-[.625rem] font-bold text-blue-600">MC</div><div><p class="text-sm font-medium" style="color:var(--text-primary)">Michael Chen</p><p class="text-[.6875rem]" style="color:var(--text-muted)">EMP-002</p></div></div></td>
+                <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Engineering</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$12,400</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">$3,100</td>
+                <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$9,300</td>
+                <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Generated</span></td>
+                <td class="px-5 py-3.5 text-center"><div class="flex items-center justify-center gap-1"><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-download-2-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-mail-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-eye-line text-sm" style="color:var(--text-muted)"></i></button></div></td>
+              </tr>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center text-[.625rem] font-bold text-violet-600">EW</div><div><p class="text-sm font-medium" style="color:var(--text-primary)">Emily Watson</p><p class="text-[.6875rem]" style="color:var(--text-muted)">EMP-003</p></div></div></td>
+                <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Marketing</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$8,200</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">$1,850</td>
+                <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$6,350</td>
+                <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Generated</span></td>
+                <td class="px-5 py-3.5 text-center"><div class="flex items-center justify-center gap-1"><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-download-2-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-mail-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-eye-line text-sm" style="color:var(--text-muted)"></i></button></div></td>
+              </tr>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-[.625rem] font-bold text-amber-600">JD</div><div><p class="text-sm font-medium" style="color:var(--text-primary)">James Davis</p><p class="text-[.6875rem]" style="color:var(--text-muted)">EMP-004</p></div></div></td>
+                <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Sales</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$7,500</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">$1,680</td>
+                <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$5,820</td>
+                <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Generated</span></td>
+                <td class="px-5 py-3.5 text-center"><div class="flex items-center justify-center gap-1"><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-download-2-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-mail-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-eye-line text-sm" style="color:var(--text-muted)"></i></button></div></td>
+              </tr>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center text-[.625rem] font-bold text-cyan-600">LP</div><div><p class="text-sm font-medium" style="color:var(--text-primary)">Lisa Park</p><p class="text-[.6875rem]" style="color:var(--text-muted)">EMP-005</p></div></div></td>
+                <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Operations</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$6,800</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">$1,520</td>
+                <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$5,280</td>
+                <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">Pending</span></td>
+                <td class="px-5 py-3.5 text-center"><div class="flex items-center justify-center gap-1"><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-download-2-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-mail-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-eye-line text-sm" style="color:var(--text-muted)"></i></button></div></td>
+              </tr>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-[.625rem] font-bold text-emerald-600">RB</div><div><p class="text-sm font-medium" style="color:var(--text-primary)">Robert Brown</p><p class="text-[.6875rem]" style="color:var(--text-muted)">EMP-006</p></div></div></td>
+                <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Finance</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$11,200</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">$2,800</td>
+                <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$8,400</td>
+                <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Generated</span></td>
+                <td class="px-5 py-3.5 text-center"><div class="flex items-center justify-center gap-1"><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-download-2-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-mail-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-eye-line text-sm" style="color:var(--text-muted)"></i></button></div></td>
+              </tr>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-[.625rem] font-bold text-indigo-600">DL</div><div><p class="text-sm font-medium" style="color:var(--text-primary)">David Lee</p><p class="text-[.6875rem]" style="color:var(--text-muted)">EMP-007</p></div></div></td>
+                <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Engineering</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$14,500</td>
+                <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">$3,600</td>
+                <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$10,900</td>
+                <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400">Failed</span></td>
+                <td class="px-5 py-3.5 text-center"><div class="flex items-center justify-center gap-1"><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-refresh-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-mail-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"><i class="ri-eye-line text-sm" style="color:var(--text-muted)"></i></button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Link -->
+    <div class="mt-8 pt-6 border-t no-print" style="border-color:var(--card-border)">
+      <a href="dashboard.html" class="inline-flex items-center gap-2 text-sm hover:text-primary transition-colors" style="color:var(--text-muted)"><i class="ri-arrow-left-line"></i> Back to Dashboard</a>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-xl" style="background:var(--card-bg);border:1px solid var(--card-border)">
+      <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center"><i class="ri-checkbox-circle-fill text-emerald-600"></i></div>
+      <span class="text-sm font-semibold" style="color:var(--text-primary)" id="toastMsg">Action completed</span>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active')}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'))}
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function switchView(view){
+      const cv=document.getElementById('cardView'),tv=document.getElementById('tableView');
+      const cb=document.getElementById('cardViewBtn'),tb=document.getElementById('tableViewBtn');
+      if(view==='card'){cv.classList.remove('hidden');tv.classList.add('hidden');cb.classList.add('active');tb.classList.remove('active')}
+      else{tv.classList.remove('hidden');cv.classList.add('hidden');tb.classList.add('active');cb.classList.remove('active')}
+    }
+    function showToast(msg){
+      const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;
+      t.style.transform='translateY(0)';t.style.opacity='1';t.style.pointerEvents='auto';
+      setTimeout(()=>{t.style.transform='translateY(20px)';t.style.opacity='0';t.style.pointerEvents='none'},3000);
+    }
+  </script>
+</body>
+</html>

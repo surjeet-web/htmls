@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family & Dependents - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<div id="fam-content"></div>
+<div id="fam-modals"></div>
+<script>
+const empName = HRM.getData('view_employee') || 'Sarah Johnson';
+const family = [
+  {name:'Robert Johnson',relation:'Spouse',dob:'Jul 15, 1988',phone:'+1 (555) 234-5678',occupation:'Software Engineer',blood:'O+',insurance:'Yes'},
+  {name:'Emma Johnson',relation:'Daughter',dob:'Mar 22, 2018',phone:'—',occupation:'—',blood:'A+',insurance:'Yes'},
+  {name:'William Johnson',relation:'Son',dob:'Nov 08, 2020',phone:'—',occupation:'—',blood:'O+',insurance:'Yes'},
+  {name:'Margaret Johnson',relation:'Mother',dob:'Feb 14, 1955',phone:'+1 (555) 876-5432',occupation:'Retired Teacher',blood:'B+',insurance:'No'},
+];
+const emergency = [
+  {name:'Robert Johnson',phone:'+1 (555) 234-5678',relation:'Spouse',priority:'Primary'},
+  {name:'James Wilson',phone:'+1 (555) 111-2222',relation:'Brother-in-law',priority:'Secondary'},
+];
+const nominations = [
+  {type:'PF Nomination',nominee:'Robert Johnson',relation:'Spouse',share:'100%',date:'Jan 15, 2020'},
+  {type:'Gratuity',nominee:'Robert Johnson',relation:'Spouse',share:'60%',date:'Jan 15, 2020'},
+  {type:'Gratuity',nominee:'Emma Johnson',relation:'Daughter',share:'40%',date:'Jan 15, 2020'},
+];
+
+document.getElementById('fam-content').innerHTML = `
+  <div class="mb-4 flex items-center gap-2 text-xs text-slate-500">
+    <button onclick="HRM.navigate('employee-profile')" class="hover:text-rose-500 transition-colors"><i class="ri-arrow-left-s-line"></i> Back to Profile</button>
+    <span class="text-slate-300">|</span><span>${empName}</span>
+  </div>
+  ${HRM.pageHeader('Family & Dependents',`${empName}'s family information`,
+    `<button onclick="HRM.openModal('add-fam-modal')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 hover:shadow-lg hover:shadow-rose-500/25 transition-all">
+      <i class="ri-user-add-line"></i> Add Member</button>`)}
+
+  <!-- Family Members Table -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden mb-6 fade-in">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white"><i class="ri-group-line mr-2 text-slate-400"></i>Family Members</h3>
+    </div>
+    ${HRM.tableHTML(['Name','Relationship','Date of Birth','Phone','Occupation','Blood Group','Insurance',''],
+      family.map(f=>`<td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar(f.name,'w-8 h-8')}<span class="text-sm font-600 text-slate-900 dark:text-white">${f.name}</span></div></td>
+        <td class="px-4 py-3">${HRM.badge(f.relation,'purple')}</td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${f.dob}</td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${f.phone}</td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${f.occupation}</td>
+        <td class="px-4 py-3 text-xs font-600 text-slate-900 dark:text-white">${f.blood}</td>
+        <td class="px-4 py-3">${HRM.badge(f.insurance, f.insurance==='Yes'?'active':'inactive')}</td>
+        <td class="px-4 py-3"><button class="text-xs text-slate-400 hover:text-rose-500"><i class="ri-edit-line"></i></button></td>`))}
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <!-- Emergency Contacts -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-4"><i class="ri-alarm-warning-line mr-2 text-amber-500"></i>Emergency Contacts</h3>
+      <div class="space-y-3">
+        ${emergency.map(e=>`<div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-600 text-sm text-slate-900 dark:text-white">${e.name}</span>
+            ${HRM.badge(e.priority, e.priority==='Primary'?'active':'gray')}
+          </div>
+          <div class="flex items-center gap-4 text-xs text-slate-500">
+            <span><i class="ri-phone-line mr-1"></i>${e.phone}</span>
+            <span><i class="ri-heart-line mr-1"></i>${e.relation}</span>
+          </div></div>`).join('')}
+      </div>
+    </div>
+    <!-- Nomination Details -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-4"><i class="ri-shield-check-line mr-2 text-blue-500"></i>Nomination Details</h3>
+      <div class="space-y-3">
+        ${nominations.map(n=>`<div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-600 text-sm text-slate-900 dark:text-white">${n.nominee}</span>
+            <span class="text-xs font-700 text-emerald-600">${n.share}</span>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-slate-500">
+            <span><i class="ri-file-shield-line mr-1"></i>${n.type}</span>
+            <span><i class="ri-user-line mr-1"></i>${n.relation}</span>
+            <span><i class="ri-calendar-line mr-1"></i>${n.date}</span>
+          </div></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+document.getElementById('fam-modals').innerHTML = HRM.modalTemplate('add-fam-modal','Add Family Member',`
+  <div class="space-y-4">
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Full Name</label>
+        <input type="text" placeholder="Enter name" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Relationship</label>
+        <select class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white">
+          <option>Spouse</option><option>Child</option><option>Parent</option><option>Sibling</option><option>Other</option></select></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Date of Birth</label>
+        <input type="date" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Phone</label>
+        <input type="tel" placeholder="+1 (555) 000-0000" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+    </div>
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Occupation</label>
+      <input type="text" placeholder="Enter occupation" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('add-fam-modal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('add-fam-modal');HRM.toast('Family member added!')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-gradient-to-r from-rose-500 to-rose-600 text-white">Add Member</button>
+    </div>
+  </div>`);
+</script>
+</div>
+</body></html>

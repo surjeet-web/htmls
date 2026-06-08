@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflow Audit Log - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const logs=[
+  {t:'10:32 AM',wf:'Leave Approval',act:'Approved by Manager',user:'Sarah Wilson',type:'approval'},
+  {t:'10:15 AM',wf:'Expense Claim',act:'Submitted for review',user:'Mike Chen',type:'submit'},
+  {t:'09:48 AM',wf:'Onboarding',act:'Document uploaded',user:'New Hire - Jane',type:'upload'},
+  {t:'09:30 AM',wf:'Leave Approval',act:'Auto-escalated (timeout)',user:'System',type:'system'},
+  {t:'Yesterday',wf:'Expense Claim',act:'Finance rejected $2,400',user:'Tom Harris',type:'reject'},
+  {t:'Yesterday',wf:'Leave Approval',act:'HR approved 5-day leave',user:'Amy Brown',type:'approval'},
+  {t:'Jan 14',wf:'Purchase Request',act:'Director approved $15,000',user:'Lisa Park',type:'approval'},
+  {t:'Jan 14',wf:'Onboarding',act:'IT setup completed',user:'IT Admin',type:'complete'},
+  {t:'Jan 13',wf:'Leave Approval',act:'Cancelled by employee',user:'Chris Lee',type:'cancel'},
+  {t:'Jan 13',wf:'Salary Change',act:'Pending director review',user:'HR Admin',type:'pending'},
+  {t:'Jan 12',wf:'Expense Claim',act:'Receipt verified',user:'Finance',type:'verify'},
+  {t:'Jan 12',wf:'Onboarding',act:'Welcome email sent',user:'System',type:'system'},
+  {t:'Jan 11',wf:'Leave Approval',act:'Balance insufficient',user:'System',type:'system'},
+  {t:'Jan 11',wf:'Expense Claim',act:'Reimbursed $1,200',user:'Finance',type:'complete'},
+  {t:'Jan 10',wf:'Purchase Request',act:'Created new request',user:'Diana Ross',type:'submit'},
+];
+const typeIcon={approval:'ri-check-double-line text-emerald-500',submit:'ri-upload-2-line text-blue-500',upload:'ri-file-upload-line text-blue-500',system:'ri-settings-3-line text-slate-400',reject:'ri-close-circle-line text-red-500',cancel:'ri-close-line text-red-500',complete:'ri-checkbox-circle-line text-emerald-500',pending:'ri-time-line text-amber-500',verify:'ri-shield-check-line text-purple-500'};
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Workflow Audit Log','Complete audit trail of all workflow activities',`
+    <button onclick="HRM.toast('Exporting audit log...','info')" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-download-line"></i>Export</button>
+    <select id="view-toggle" onchange="toggleView(this.value)" class="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option value="table">Table View</option><option value="timeline">Timeline View</option></select>
+  `)}
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    ${HRM.statCard('ri-list-check','Total Events','2,847','','blue')}
+    ${HRM.statCard('ri-check-double-line','Approvals','1,423','+8%','green')}
+    ${HRM.statCard('ri-close-circle-line','Rejections','189','-3%','rose')}
+    ${HRM.statCard('ri-settings-3-line','Auto Actions','412','','purple')}
+  </div>
+  <div class="flex gap-3 mb-4 flex-wrap">
+    <select class="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>All Workflows</option><option>Leave Approval</option><option>Expense Claim</option><option>Onboarding</option><option>Purchase Request</option></select>
+    <select class="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>All Actions</option><option>Approved</option><option>Rejected</option><option>Submitted</option><option>System</option></select>
+    <input type="date" class="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-300">
+  </div>
+  <!-- Table View -->
+  <div id="table-view">
+    ${HRM.tableHTML(['Time','Workflow','Action','User','Type'],logs.map(l=>`<td class="px-4 py-3 whitespace-nowrap"><span class="text-slate-500 text-xs">${l.t}</span></td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white text-sm">${l.wf}</td><td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">${l.act}</td><td class="px-4 py-3 text-sm">${HRM.avatar(l.user,'w-6 h-6 text-[10px]')}<span class="ml-2 text-slate-600 dark:text-slate-400">${l.user}</span></td><td class="px-4 py-3"><i class="${typeIcon[l.type]} text-lg"></i></td>`).join(''))}
+  </div>
+  <!-- Timeline View -->
+  <div id="timeline-view" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+    <div class="relative pl-8 space-y-6">
+      <div class="absolute left-3 top-2 bottom-2 w-0.5 bg-slate-200 dark:bg-slate-700"></div>
+      ${logs.map(l=>`<div class="relative fade-in"><div class="absolute -left-5 w-4 h-4 rounded-full bg-white dark:bg-slate-900 border-2 border-rose-400 flex items-center justify-center"><i class="${typeIcon[l.type]} text-[10px]"></i></div><div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-4"><div class="flex items-center justify-between mb-1"><span class="font-600 text-sm text-slate-900 dark:text-white">${l.act}</span><span class="text-xs text-slate-500">${l.t}</span></div><p class="text-xs text-slate-500">${l.wf} · ${l.user}</p></div></div>`).join('')}
+    </div>
+  </div>
+`;
+});
+function toggleView(v){document.getElementById('table-view').classList.toggle('hidden',v==='timeline');document.getElementById('timeline-view').classList.toggle('hidden',v!=='timeline');}
+</script>
+</div></body></html>

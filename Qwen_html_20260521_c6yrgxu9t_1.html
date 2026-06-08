@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data-Driven Image Dissolve</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* Global Reset */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Mono', monospace;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        img {
+            width: 100%; height: 100%;
+            object-fit: cover; display: block;
+        }
+
+        p {
+            font-family: 'DM Mono', monospace;
+            text-transform: uppercase;
+            line-height: 1.2;
+            font-size: 1.2rem;
+            letter-spacing: 0.05em;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        section {
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intro, .outro {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: #0a0a0a;
+            color: #fff;
+        }
+
+        .spotlight-image {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            will-change: clip-path;
+        }
+
+        .dissolve-grid {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .dissolve-cell {
+            position: absolute;
+            background: var(--dissolve-color, #ff6600);
+            visibility: hidden;
+            font-family: 'DM Mono', monospace;
+            color: black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--cell-font-size, 10px);
+            font-weight: 500;
+            line-height: 1;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+
+    <section class="intro">
+        <p>Scroll down to experience the data-driven character dissolve effect.</p>
+    </section>
+
+    <section class="spotlight">
+        <!-- Using picsum.photos which is more reliable for local file testing -->
+        <div class="spotlight-image"><img src="https://picsum.photos/1920/1080?random=1" alt="Img 1"></div>
+        <div class="spotlight-image"><img src="https://picsum.photos/1920/1080?random=2" alt="Img 2"></div>
+        <div class="spotlight-image"><img src="https://picsum.photos/1920/1080?random=3" alt="Img 3"></div>
+        <div class="spotlight-image"><img src="https://picsum.photos/1920/1080?random=4" alt="Img 4"></div>
+        <div class="spotlight-image"><img src="https://picsum.photos/1920/1080?random=5" alt="Img 5"></div>
+        
+        <div class="dissolve-grid"></div>
+    </section>
+
+    <section class="outro">
+        <p>End of the experience. Thanks for scrolling.</p>
+    </section>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <!-- Reliable Lenis CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- LENIS SETUP WITH FALLBACK ---
+        // This prevents the "Lenis is not defined" crash if the CDN fails to load
+        let lenis;
+        if (typeof Lenis !== 'undefined') {
+            lenis = new Lenis();
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add((time) => {
+                lenis.raf(time * 1000);
+            });
+            gsap.ticker.lagSmoothing(0);
+        } else {
+            console.warn("Lenis failed to load. Falling back to native scroll.");
+        }
+
+        // --- CONFIGURATION ---
+        const CONFIG = {
+            cellSize: 16,
+            spreadAbove: 0.15,
+            spreadBelow: 0.15,
+            scatter: 0.08,
+            dissolveColor: '#ff6600',
+            chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:,.<>?'
+        };
+
+        const cols = Math.ceil(window.innerWidth / CONFIG.cellSize);
+        const rows = Math.ceil(window.innerHeight / CONFIG.cellSize);
+
+        const images = document.querySelectorAll('.spotlight-image');
+        const grid = document.querySelector('.dissolve-grid');
+        const totalImages = images.length;
+        const totalTransitions = totalImages - 1;
+
+        grid.style.setProperty('--dissolve-color', CONFIG.dissolveColor);
+        grid.style.setProperty('--cell-font-size', `${CONFIG.cellSize * 0.75}px`);
+
+        images.forEach((img, i) => {
+            img.style.zIndex = totalImages - i;
+        });
+
+        const getRandomChar = () => CONFIG.chars[Math.floor(Math.random() * CONFIG.chars.length)];
+
+        function hash(row, col, seed) {
+            let h = Math.sin(row * 12.9898 + col * 78.233 + seed * 43.123) * 43758.5453;
+            return h - Math.floor(h);
+        }
+
+        const cellsData = [];
+        const cellsDOM = [];
+
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const cell = document.createElement('div');
+                cell.classList.add('dissolve-cell');
+                cell.style.width = `${CONFIG.cellSize}px`;
+                cell.style.height = `${CONFIG.cellSize}px`;
+                cell.style.left = `${c * CONFIG.cellSize}px`;
+                cell.style.top = `${r * CONFIG.cellSize}px`;
+                cell.textContent = getRandomChar();
+                grid.appendChild(cell);
+
+                cellsDOM.push(cell);
+                cellsData.push({
+                    row: r, col: c,
+                    normY: r / (rows - 1),
+                    threshold: hash(r, c, 1),
+                    scatterOffset: (hash(r, c, 2) * 2) - 1
+                });
+            }
+        }
+
+        let activeTransition = -1;
+
+        function updateClipPaths(progress) {
+            images.forEach((img, i) => {
+                if (i === totalImages - 1) return;
+
+                const transitionStart = i / totalTransitions;
+                const transitionEnd = (i + 1) / totalTransitions;
+
+                let clipProgress = 0;
+                if (progress >= transitionEnd) clipProgress = 1;
+                else if (progress > transitionStart) clipProgress = (progress - transitionStart) / (transitionEnd - transitionStart);
+
+                const adjustedProgress = Math.max(0, (clipProgress - CONFIG.spreadAbove) / (1 - CONFIG.spreadAbove));
+                const clipPercent = adjustedProgress * 100;
+
+                img.style.clipPath = `polygon(0 ${clipPercent}%, 100% ${clipPercent}%, 100% 100%, 0 100%)`;
+            });
+        }
+
+        function updateDissolve(bandCenterY) {
+            const { spreadAbove, spreadBelow, scatter } = CONFIG;
+
+            cellsData.forEach((data, i) => {
+                const rawDist = data.normY - bandCenterY;
+                const absDist = Math.abs(rawDist);
+                const maxSpread = Math.max(spreadAbove, spreadBelow);
+                const scatterFactor = Math.min(1, absDist / maxSpread);
+                const finalScatter = data.scatterOffset * scatter * scatterFactor;
+                const dist = rawDist + finalScatter;
+
+                if (dist < -spreadAbove || dist > spreadBelow) {
+                    cellsDOM[i].style.visibility = 'hidden';
+                    return;
+                }
+
+                let normDist = dist < 0 ? 1 - Math.abs(dist) / spreadAbove : 1 - dist / spreadBelow;
+                const density = normDist * normDist;
+
+                cellsDOM[i].style.visibility = density > data.threshold ? 'visible' : 'hidden';
+            });
+        }
+
+        function hideAllCells() {
+            cellsDOM.forEach(cell => cell.style.visibility = 'hidden');
+        }
+
+        ScrollTrigger.create({
+            trigger: '.spotlight',
+            start: 'top top',
+            end: `+=${window.innerHeight * totalTransitions}`,
+            pin: true,
+            pinSpacing: true,
+            scrub: true,
+            onUpdate: (self) => {
+                const progress = self.progress;
+                const transIndex = Math.min(Math.floor(progress * totalTransitions), totalTransitions - 1);
+                const localProgress = (progress * totalTransitions) - transIndex;
+
+                if (transIndex !== activeTransition) activeTransition = transIndex;
+
+                const totalTravel = 1 + CONFIG.spreadAbove + CONFIG.spreadBelow;
+                const bandCenterY = -CONFIG.spreadAbove + (localProgress * totalTravel);
+
+                if (localProgress <= 0 || localProgress >= 1) {
+                    hideAllCells();
+                    updateClipPaths(progress);
+                } else {
+                    updateClipPaths(progress);
+                    updateDissolve(bandCenterY);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

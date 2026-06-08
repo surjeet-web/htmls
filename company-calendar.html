@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Company Calendar - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+const evts={
+  3:[{t:'Birthday',n:'Sarah Chen',c:'bg-pink-500'}],
+  5:[{t:'Meeting',n:'All Hands',c:'bg-blue-500'}],
+  8:[{t:'Holiday',n:'Company Day',c:'bg-emerald-500'}],
+  12:[{t:'Birthday',n:'James Wilson',c:'bg-pink-500'}],
+  14:[{t:'Deadline',n:'Review Cycle',c:'bg-amber-500'}],
+  16:[{t:'Anniversary',n:'Alex Thompson - 3yr',c:'bg-purple-500'}],
+  19:[{t:'Meeting',n:'Board Review',c:'bg-blue-500'}],
+  22:[{t:'Holiday',n:'Summer Break',c:'bg-emerald-500'}],
+  24:[{t:'Deadline',n:'Payroll Submit',c:'bg-amber-500'}],
+  27:[{t:'Birthday',n:'Priya Patel',c:'bg-pink-500'}],
+  29:[{t:'Meeting',n:'Town Hall',c:'bg-blue-500'}]
+};
+const allEvts=[
+  {date:'Jun 3',name:'Sarah Chen Birthday',type:'Birthday',c:'bg-pink-500'},
+  {date:'Jun 5',name:'All Hands Meeting',type:'Meeting',c:'bg-blue-500'},
+  {date:'Jun 8',name:'Company Day',type:'Holiday',c:'bg-emerald-500'},
+  {date:'Jun 12',name:'James Wilson Birthday',type:'Birthday',c:'bg-pink-500'},
+  {date:'Jun 14',name:'Review Cycle Ends',type:'Deadline',c:'bg-amber-500'},
+  {date:'Jun 16',name:'Alex Thompson - 3yr',type:'Anniversary',c:'bg-purple-500'},
+  {date:'Jun 19',name:'Board Review',type:'Meeting',c:'bg-blue-500'},
+  {date:'Jun 22',name:'Summer Break',type:'Holiday',c:'bg-emerald-500'},
+  {date:'Jun 24',name:'Payroll Submit',type:'Deadline',c:'bg-amber-500'},
+  {date:'Jun 27',name:'Priya Patel Birthday',type:'Birthday',c:'bg-pink-500'},
+  {date:'Jun 29',name:'Town Hall',type:'Meeting',c:'bg-blue-500'}
+];
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const year=2025,month=5; // June 2025
+const firstDay=new Date(year,month,1).getDay();
+const daysInMonth=new Date(year,month+1,0).getDate();
+let cal='';
+days.forEach(d=>cal+=`<div class="py-2 text-center text-xs font-600 text-slate-400">${d}</div>`);
+for(let i=0;i<firstDay;i++)cal+=`<div></div>`;
+for(let d=1;d<=daysInMonth;d++){
+  const ev=evts[d]||[];
+  cal+=`<div class="min-h-[70px] p-1 border border-slate-100 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900 ${d===15?'ring-2 ring-rose-500':''}">
+    <span class="text-xs font-600 ${d===15?'bg-rose-500 text-white w-6 h-6 rounded-full inline-flex items-center justify-center':'text-slate-600 dark:text-slate-400'}">${d}</span>
+    ${ev.map(e=>`<div class="mt-1 px-1.5 py-0.5 ${e.c} text-white text-[10px] rounded truncate">${e.n}</div>`).join('')}
+  </div>`;
+}
+const types=[{l:'Birthday',c:'bg-pink-500'},{l:'Meeting',c:'bg-blue-500'},{l:'Holiday',c:'bg-emerald-500'},{l:'Deadline',c:'bg-amber-500'},{l:'Anniversary',c:'bg-purple-500'}];
+document.getElementById('app').innerHTML=`
+${HRM.pageHeader('Company Calendar','Track holidays, birthdays, meetings and events',`
+<button onclick="HRM.openModal('event-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2 transition-colors"><i class="ri-add-line"></i>Add Event</button>`)}
+<div class="flex items-center justify-between mb-4 fade-in">
+  <div class="flex items-center gap-2">
+    <button onclick="HRM.toast('Previous month','info')" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"><i class="ri-arrow-left-s-line text-lg text-slate-600 dark:text-slate-400"></i></button>
+    <h2 class="text-xl font-700 text-slate-900 dark:text-white">${months[month]} ${year}</h2>
+    <button onclick="HRM.toast('Next month','info')" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"><i class="ri-arrow-right-s-line text-lg text-slate-600 dark:text-slate-400"></i></button>
+  </div>
+  <div class="flex items-center gap-3">
+    ${types.map(t=>`<span class="flex items-center gap-1.5 text-xs"><span class="w-2.5 h-2.5 rounded-full ${t.c}"></span>${t.l}</span>`).join('')}
+  </div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+  <div class="lg:col-span-3 grid grid-cols-7 gap-1 fade-in">${cal}</div>
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 fade-in">
+    <h3 class="font-700 text-slate-900 dark:text-white mb-3">Upcoming Events</h3>
+    <div class="space-y-3 max-h-[500px] overflow-y-auto">
+      ${allEvts.map(e=>`<div class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+        <div class="w-2 h-2 rounded-full ${e.c} mt-1.5 flex-shrink-0"></div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-500 text-slate-900 dark:text-white truncate">${e.name}</p>
+          <p class="text-xs text-slate-400">${e.date} · ${e.type}</p>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>
+${HRM.modalTemplate('event-modal','Add Event',`
+<div class="space-y-4">
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Event Name</label>
+  <input type="text" placeholder="Event name..." class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  <div class="grid grid-cols-2 gap-3">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Date</label>
+    <input type="date" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Type</label>
+    <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>Birthday</option><option>Meeting</option><option>Holiday</option><option>Deadline</option><option>Anniversary</option></select></div>
+  </div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Description</label>
+  <textarea rows="2" placeholder="Details..." class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></textarea></div>
+  <button onclick="HRM.closeModal('event-modal');HRM.toast('Event added!','success')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors">Add Event</button>
+</div>`)}
+`;
+</script>
+</div></body></html>

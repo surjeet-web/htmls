@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Materials - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Training Materials','Manage training documents, videos, and resources',
+  '<button onclick="HRM.openModal(\'upload-material-modal\')" class="px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all"><i class="ri-upload-2-line mr-1"></i>Upload Material</button>')}
+
+<!-- Filter Bar -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 mb-6 fade-in">
+  <div class="flex flex-col sm:flex-row gap-3 items-center">
+    <div class="relative flex-1 w-full">
+      <i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+      <input type="text" placeholder="Search materials..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+    </div>
+    <div class="flex gap-2">
+      ${['All','PDF','Video','PPT','Doc','Image'].map((t,i)=>`
+        <button onclick="document.querySelectorAll('.mat-filter').forEach(b=>b.classList.remove('bg-rose-50','dark:bg-rose-500/10','text-rose-600','dark:text-rose-400','border-rose-500'));this.classList.add('bg-rose-50','dark:bg-rose-500/10','text-rose-600','dark:text-rose-400','border-rose-500')" class="mat-filter px-3 py-2 text-xs font-600 rounded-lg border transition-colors ${i===0?'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500':'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'}">${t}</button>
+      `).join('')}
+    </div>
+  </div>
+</div>
+
+<!-- Upload Zone -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 p-8 mb-6 text-center fade-in cursor-pointer hover:border-rose-500 hover:bg-rose-50/30 dark:hover:bg-rose-500/5 transition-all" onclick="HRM.openModal('upload-material-modal')">
+  <i class="ri-upload-cloud-2-line text-4xl text-slate-300 dark:text-slate-600 mb-2"></i>
+  <p class="text-sm font-600 text-slate-500 dark:text-slate-400">Drag & drop files here or <span class="text-rose-500">browse</span></p>
+  <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">PDF, PPT, DOC, MP4, PNG up to 100MB</p>
+</div>
+
+<!-- Materials Grid -->
+<div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+  ${[
+    {name:'React Advanced Patterns',type:'PDF',program:'Frontend Dev',size:'4.2 MB',downloads:234,icon:'ri-file-pdf-2-line',color:'red'},
+    {name:'Leadership Workshop Recording',type:'Video',program:'Leadership',size:'256 MB',downloads:89,icon:'ri-video-line',color:'purple'},
+    {name:'AWS Certification Guide',type:'PDF',program:'Cloud Training',size:'8.1 MB',downloads:312,icon:'ri-file-pdf-2-line',color:'red'},
+    {name:'Agile Methodology PPT',type:'PPT',program:'Project Mgmt',size:'12.4 MB',downloads:178,icon:'ri-slideshow-line',color:'orange'},
+    {name:'Docker & K8s Tutorial',type:'Video',program:'DevOps',size:'512 MB',downloads:145,icon:'ri-video-line',color:'purple'},
+    {name:'GDPR Compliance Manual',type:'Doc',program:'Compliance',size:'2.8 MB',downloads:267,icon:'ri-file-text-line',color:'blue'},
+    {name:'UX Research Templates',type:'Doc',program:'Design',size:'1.5 MB',downloads:123,icon:'ri-file-text-line',color:'blue'},
+    {name:'SQL Masterclass Recording',type:'Video',program:'Data Analytics',size:'380 MB',downloads:98,icon:'ri-video-line',color:'purple'},
+    {name:'Onboarding Handbook',type:'PDF',program:'Onboarding',size:'6.3 MB',downloads:456,icon:'ri-file-pdf-2-line',color:'red'},
+    {name:'Architecture Decision Records',type:'Doc',program:'Engineering',size:'3.2 MB',downloads:87,icon:'ri-file-text-line',color:'blue'},
+    {name:'Brand Guidelines 2025',type:'Image',program:'Marketing',size:'15.7 MB',downloads:65,icon:'ri-image-line',color:'emerald'},
+    {name:'Performance Review Templates',type:'PPT',program:'HR',size:'5.8 MB',downloads:198,icon:'ri-slideshow-line',color:'orange'}
+  ].map(m=>`
+    <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+      <div class="flex items-start justify-between mb-3">
+        <div class="w-12 h-12 bg-${m.color}-100 dark:bg-${m.color}-500/10 rounded-xl flex items-center justify-center">
+          <i class="${m.icon} text-2xl text-${m.color}-500"></i>
+        </div>
+        ${HRM.badge(m.type,m.type==='Video'?'purple':m.type==='PDF'?'inactive':m.type==='PPT'?'pending':'info')}
+      </div>
+      <h4 class="text-sm font-700 text-slate-900 dark:text-white mb-1">${m.name}</h4>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">${m.program}</p>
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span>${m.size}</span>
+        <span class="flex items-center gap-1"><i class="ri-download-line"></i>${m.downloads}</span>
+      </div>
+      <div class="flex gap-2 mt-3">
+        <button onclick="HRM.toast('Download started')" class="flex-1 text-xs font-600 text-center py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700">Download</button>
+        <button onclick="HRM.toast('Preview opened')" class="p-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700"><i class="ri-eye-line text-sm text-slate-500"></i></button>
+      </div>
+    </div>
+  `).join('')}
+</div>
+
+<!-- Nav -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <a href="training-calendar.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-calendar-schedule-line text-lg text-blue-500"></i>Calendar</a>
+  <a href="training-certificates.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-award-line text-lg text-amber-500"></i>Certificates</a>
+  <a href="training-feedback.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-chat-smile-2-line text-lg text-rose-500"></i>Feedback</a>
+  <a href="learning-paths.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-road-map-line text-lg text-emerald-500"></i>Learning Paths</a>
+</div>
+
+${HRM.modalTemplate('upload-material-modal','Upload Material',`
+  <div class="space-y-4">
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Material Name</label>
+      <input type="text" placeholder="Enter name..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Type</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>PDF</option><option>Video</option><option>PPT</option><option>Document</option><option>Image</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Program</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>Frontend Dev</option><option>Leadership</option><option>Cloud Training</option><option>Compliance</option>
+        </select>
+      </div>
+    </div>
+    <div class="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-8 text-center">
+      <i class="ri-file-upload-line text-3xl text-slate-300 dark:text-slate-600 mb-2"></i>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Click to select file or drag & drop</p>
+      <p class="text-xs text-slate-400 mt-1">Max 100MB</p>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Description</label>
+      <textarea rows="2" placeholder="Brief description..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></textarea>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button onclick="HRM.closeModal('upload-material-modal')" class="px-4 py-2.5 text-sm font-600 text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-xl">Cancel</button>
+      <button onclick="HRM.closeModal('upload-material-modal');HRM.toast('Material uploaded successfully')" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl">Upload</button>
+    </div>
+  </div>
+`)}
+`;
+</script>
+</div></body></html>

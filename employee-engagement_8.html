@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engagement Score - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const a=document.getElementById('app');
+a.innerHTML=`
+${HRM.pageHeader('Employee Engagement','Engagement analytics & driver analysis · Q4 2024',`
+<button onclick="HRM.toast('Exported engagement report','success')" class="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"><i class="ri-download-line"></i>Export</button>
+<button onclick="HRM.navigate('pulse-survey')" class="px-4 py-2 bg-rose-600 text-white rounded-xl text-sm font-600 hover:bg-rose-700 flex items-center gap-2"><i class="ri-pulse-line"></i>Launch Survey</button>
+`)}
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+${HRM.statCard('ri-heart-pulse-fill','Overall Score','72/100','+4% from last quarter','rose')}
+${HRM.statCard('ri-user-follow-line','Participation','85%','+12% vs Q3','green')}
+${HRM.statCard('ri-chat-check-line','Response Rate','78%','+3% improvement','blue')}
+${HRM.statCard('ri-line-chart-line','Trend','+4%','Positive trajectory','purple')}
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+<div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Department-wise Engagement</h3>
+<div class="space-y-3">
+${[['Engineering',78,'blue'],['Marketing',72,'green'],['Sales',68,'amber'],['HR',82,'purple'],['Finance',74,'cyan'],['Operations',65,'rose'],['Product',80,'blue'],['Design',76,'green']].map(([d,s,c])=>`
+<div class="flex items-center gap-4"><span class="text-sm font-500 text-slate-700 dark:text-slate-300 w-28">${d}</span>
+<div class="flex-1"><div class="progress-bar"><div class="progress-fill bg-${c}-500" style="width:${s}%"></div></div></div>
+<span class="text-sm font-700 text-slate-900 dark:text-white w-10 text-right">${s}</span></div>`).join('')}
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Driver Analysis</h3>
+<div class="space-y-4">
+${[['Leadership',76,'ri-shield-star-line'],['Culture',82,'ri-global-line'],['Growth',70,'ri-line-chart-line'],['Compensation',62,'ri-money-dollar-circle-line'],['Work-Life Balance',74,'ri-rest-time-line'],['Recognition',68,'ri-award-line']].map(([n,s,ic])=>`
+<div class="flex items-center gap-3"><div class="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="${ic} text-slate-600 dark:text-slate-400"></i></div>
+<div class="flex-1"><div class="flex justify-between mb-1"><span class="text-sm font-500 text-slate-700 dark:text-slate-300">${n}</span><span class="text-sm font-700 ${s>=75?'text-emerald-600 dark:text-emerald-400':s>=65?'text-amber-600 dark:text-amber-400':'text-red-500'}">${s}/100</span></div>
+<div class="progress-bar"><div class="progress-fill ${s>=75?'bg-emerald-500':s>=65?'bg-amber-500':'bg-red-500'}" style="width:${s}%"></div></div></div></div>`).join('')}
+</div>
+</div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Engagement Trend (6 Months)</h3>
+<div class="flex items-end gap-3 h-48">
+${[['Jul',64],['Aug',66],['Sep',68],['Oct',70],['Nov',71],['Dec',72]].map(([m,v])=>`
+<div class="flex-1 flex flex-col items-center gap-2"><div class="w-full bg-gradient-to-t from-rose-500 to-rose-400 rounded-t-lg" style="height:${v*1.8}px"></div>
+<span class="text-xs text-slate-500 dark:text-slate-400">${m}</span></div>`).join('')}
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Action Items</h3>
+<div class="space-y-3">
+${[['Review compensation bands','Compensation score below threshold','High','ri-money-dollar-circle-line'],['Implement peer recognition program','Recognition at 68/100','High','ri-award-line'],['Career path visibility','Growth concern in Engineering','Medium','ri-road-map-line'],['Flexible work options','Work-Life balance trending down','Medium','ri-home-line'],['Monthly skip-level meetings','Leadership visibility improvement','Low','ri-group-line'],['Team building budget increase','Culture scores need boost','Medium','ri-group-fill']].map(([t,d,p,ic])=>`
+<div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+<div class="w-8 h-8 rounded-lg ${p==='High'?'bg-red-50 dark:bg-red-500/10':'bg-amber-50 dark:bg-amber-500/10'} flex items-center justify-center mt-0.5"><i class="${ic} ${p==='High'?'text-red-500':'text-amber-500'}"></i></div>
+<div class="flex-1"><p class="text-sm font-600 text-slate-900 dark:text-white">${t}</p><p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${d}</p></div>
+${HRM.badge(p,p==='High'?'inactive':'pending')}
+</div>`).join('')}
+</div>
+</div>
+</div>
+
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Sentiment Distribution</h3>
+<div class="grid grid-cols-4 gap-4 text-center">
+<div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/10"><p class="text-2xl font-800 text-emerald-600 dark:text-emerald-400">38%</p><p class="text-xs text-emerald-600 dark:text-emerald-400 mt-1">Very Satisfied</p></div>
+<div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-500/10"><p class="text-2xl font-800 text-blue-600 dark:text-blue-400">34%</p><p class="text-xs text-blue-600 dark:text-blue-400 mt-1">Satisfied</p></div>
+<div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-500/10"><p class="text-2xl font-800 text-amber-600 dark:text-amber-400">20%</p><p class="text-xs text-amber-600 dark:text-amber-400 mt-1">Neutral</p></div>
+<div class="p-4 rounded-xl bg-red-50 dark:bg-red-500/10"><p class="text-2xl font-800 text-red-600 dark:text-red-400">8%</p><p class="text-xs text-red-600 dark:text-red-400 mt-1">Dissatisfied</p></div>
+</div>
+</div>
+`;
+});
+</script>
+</div></body></html>

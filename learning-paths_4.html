@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Paths - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Learning Paths','Structured learning journeys for skill development',
+  '<button onclick="HRM.openModal(\'create-path-modal\')" class="px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all"><i class="ri-add-line mr-1"></i>Create Path</button>')}
+
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-road-map-line','Total Paths',4,'2 in development','blue')}
+  ${HRM.statCard('ri-user-line','Total Enrolled',89,'+15 this month','green')}
+  ${HRM.statCard('ri-check-double-line','Completed',34,'38% completion rate','purple')}
+  ${HRM.statCard('ri-time-line','Avg Duration','6 weeks','Across all paths','amber')}
+</div>
+
+<!-- Learning Path Cards -->
+<div class="grid md:grid-cols-2 gap-6 mb-6">
+  ${[
+    {name:'Full-Stack Developer',level:'Intermediate',steps:8,duration:'12 weeks',enrolled:32,progress:65,color:'blue',icon:'ri-code-s-slash-line',
+      modules:['HTML/CSS Fundamentals','JavaScript Deep Dive','React Framework','Node.js & Express','Database Design','API Development','DevOps Basics','Capstone Project']},
+    {name:'Cloud Architecture',level:'Advanced',steps:6,duration:'10 weeks',enrolled:18,progress:42,color:'purple',icon:'ri-cloud-line',
+      modules:['Cloud Fundamentals','AWS Core Services','Serverless Architecture','Infrastructure as Code','Security & Compliance','Architecture Patterns']},
+    {name:'Leadership Excellence',level:'Intermediate',steps:5,duration:'8 weeks',enrolled:24,progress:78,color:'amber',icon:'ri-shield-star-line',
+      modules:['Self-Awareness','Communication Mastery','Team Dynamics','Strategic Thinking','Executive Presence']},
+    {name:'Data Science Foundations',level:'Beginner',steps:7,duration:'14 weeks',enrolled:15,progress:25,color:'emerald',icon:'ri-bar-chart-box-line',
+      modules:['Python Basics','Statistics Fundamentals','Data Wrangling','Visualization','Machine Learning Intro','Deep Learning Basics','Real-World Projects']}
+  ].map(p=>`
+    <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 fade-in">
+      <div class="flex items-start justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 bg-${p.color}-100 dark:bg-${p.color}-500/10 rounded-xl flex items-center justify-center"><i class="${p.icon} text-2xl text-${p.color}-500"></i></div>
+          <div>
+            <h3 class="text-base font-700 text-slate-900 dark:text-white">${p.name}</h3>
+            <div class="flex items-center gap-2 mt-1">
+              ${HRM.badge(p.level,p.level==='Beginner'?'active':p.level==='Intermediate'?'info':'purple')}
+              <span class="text-xs text-slate-500 dark:text-slate-400">${p.steps} steps</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 mb-4">
+        <div class="text-center p-2.5 bg-slate-50 dark:bg-slate-800 rounded-lg">
+          <p class="text-lg font-800 text-${p.color}-600 dark:text-${p.color}-400">${p.duration}</p>
+          <p class="text-[10px] text-slate-500">Duration</p>
+        </div>
+        <div class="text-center p-2.5 bg-slate-50 dark:bg-slate-800 rounded-lg">
+          <p class="text-lg font-800 text-slate-900 dark:text-white">${p.enrolled}</p>
+          <p class="text-[10px] text-slate-500">Enrolled</p>
+        </div>
+        <div class="text-center p-2.5 bg-slate-50 dark:bg-slate-800 rounded-lg">
+          <p class="text-lg font-800 text-slate-900 dark:text-white">${p.progress}%</p>
+          <p class="text-[10px] text-slate-500">Avg Progress</p>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full mb-4"><div class="h-2 bg-${p.color}-500 rounded-full" style="width:${p.progress}%"></div></div>
+
+      <!-- Module Steps -->
+      <div class="space-y-1.5 mb-4">
+        <p class="text-[10px] font-700 text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Modules</p>
+        ${p.modules.map((m,i)=>{
+          const done=i<Math.floor(p.steps*p.progress/100);
+          return `<div class="flex items-center gap-2 text-xs">
+            <div class="w-5 h-5 rounded-full ${done?'bg-'+p.color+'-500':'bg-slate-200 dark:bg-slate-700'} flex items-center justify-center flex-shrink-0">
+              ${done?'<i class="ri-check-line text-[10px] text-white"></i>':`<span class="text-[9px] text-slate-400 font-600">${i+1}</span>`}
+            </div>
+            <span class="${done?'text-slate-400 line-through':'text-slate-700 dark:text-slate-300 font-500'}">${m}</span>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <button onclick="HRM.toast('Opening ${p.name} details')" class="w-full text-center py-2 text-xs font-600 text-${p.color}-600 dark:text-${p.color}-400 bg-${p.color}-50 dark:bg-${p.color}-500/10 rounded-lg hover:bg-${p.color}-100 dark:hover:bg-${p.color}-500/20 transition-colors">View Full Path</button>
+    </div>
+  `).join('')}
+</div>
+
+<!-- Nav -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <a href="training-calendar.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-calendar-schedule-line text-lg text-blue-500"></i>Calendar</a>
+  <a href="training-materials.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-folder-video-line text-lg text-purple-500"></i>Materials</a>
+  <a href="training-certificates.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-award-line text-lg text-amber-500"></i>Certificates</a>
+  <a href="training-feedback.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-chat-smile-2-line text-lg text-rose-500"></i>Feedback</a>
+</div>
+
+${HRM.modalTemplate('create-path-modal','Create Learning Path',`
+  <div class="space-y-4">
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Path Name</label>
+      <input type="text" placeholder="e.g., DevOps Engineer" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Level</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Duration</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>4 weeks</option><option>6 weeks</option><option>8 weeks</option><option>12 weeks</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Description</label>
+      <textarea rows="2" placeholder="Describe the learning path..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></textarea>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Modules (one per line)</label>
+      <textarea rows="4" placeholder="Module 1&#10;Module 2&#10;Module 3" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></textarea>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Target Audience</label>
+      <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+        <option>All Employees</option><option>Engineering</option><option>Design</option><option>Management</option>
+      </select>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button onclick="HRM.closeModal('create-path-modal')" class="px-4 py-2.5 text-sm font-600 text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-xl">Cancel</button>
+      <button onclick="HRM.closeModal('create-path-modal');HRM.toast('Learning path created successfully')" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl">Create Path</button>
+    </div>
+  </div>
+`)}
+`;
+</script>
+</div></body></html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probation Review - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Probation Review','Track and manage employee probation periods',
+  '<button onclick="HRM.openModal(\'schedule-review-modal\')" class="px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all"><i class="ri-calendar-add-line mr-1"></i>Schedule Review</button>')}
+
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-user-follow-line','On Probation',8,'3 new this month','blue')}
+  ${HRM.statCard('ri-check-double-line','Confirmed',24,'95% confirm rate','green')}
+  ${HRM.statCard('ri-refresh-line','Extended',3,'12.5% extension rate','amber')}
+  ${HRM.statCard('ri-user-unfollow-line','Terminated',1,'4.2% termination rate','red')}
+</div>
+
+<!-- Probation Table -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden mb-6 fade-in">
+  <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <h3 class="font-700 text-slate-900 dark:text-white">Probation Employees</h3>
+    <div class="flex gap-2">
+      <select class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white">
+        <option>All Status</option><option>Pending Review</option><option>Confirmed</option><option>Extended</option><option>Terminated</option>
+      </select>
+    </div>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Employee</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Role</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Start Date</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">End Date</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Review Date</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">Mgr Rating</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">HR Rating</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">Recommendation</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">Status</th>
+      </tr></thead>
+      <tbody>
+        ${[
+          {name:'Alex Rivera',role:'Frontend Developer',start:'2024-09-01',end:'2024-12-01',review:'2024-11-25',mgr:4.5,hr:4,rec:'Confirm',status:'pending'},
+          {name:'Jordan Lee',role:'UX Designer',start:'2024-08-15',end:'2024-11-15',review:'2024-11-10',mgr:5,hr:5,rec:'Confirm',status:'confirmed'},
+          {name:'Casey Morgan',role:'Data Analyst',start:'2024-09-15',end:'2024-12-15',review:'2024-12-10',mgr:3,hr:3,rec:'Extend',status:'extended'},
+          {name:'Taylor Brooks',role:'Backend Developer',start:'2024-10-01',end:'2025-01-01',review:'2024-12-25',mgr:4,hr:null,rec:null,status:'pending'},
+          {name:'Morgan Scott',role:'DevOps Engineer',start:'2024-08-01',end:'2024-11-01',review:'2024-10-25',mgr:4,hr:4,rec:'Confirm',status:'confirmed'},
+          {name:'Jamie Foster',role:'QA Engineer',start:'2024-10-15',end:'2025-01-15',review:'2025-01-10',mgr:2,hr:null,rec:null,status:'pending'},
+          {name:'Riley Cooper',role:'Product Manager',start:'2024-09-01',end:'2024-12-01',review:'2024-11-20',mgr:1.5,hr:2,rec:'Terminate',status:'terminated'},
+          {name:'Quinn Hayes',role:'ML Engineer',start:'2024-10-01',end:'2025-01-01',review:'2024-12-20',mgr:4,hr:null,rec:null,status:'pending'}
+        ].map(e=>{
+          const rc=(v)=>{if(v===null)return'<span class="text-slate-400">—</span>';const c=v>=4?'text-emerald-600 dark:text-emerald-400':v>=3?'text-amber-600 dark:text-amber-400':'text-red-600 dark:text-red-400';return\`<span class="font-700 \${c}">\${v}</span>\`;};
+          const recMap={Confirm:'active',Extend:'pending',Terminate:'inactive'};
+          const stMap={pending:'pending',confirmed:'active',extended:'pending',terminated:'inactive'};
+          return \`<tr class="border-b border-slate-100 dark:border-slate-800 table-row-hover">
+            <td class="px-4 py-3"><div class="flex items-center gap-2">\${HRM.avatar(e.name)}<span class="font-600 text-slate-900 dark:text-white whitespace-nowrap">\${e.name}</span></div></td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-400">\${e.role}</td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">\${e.start}</td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">\${e.end}</td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">\${e.review}</td>
+            <td class="px-4 py-3 text-center">\${rc(e.mgr)}</td>
+            <td class="px-4 py-3 text-center">\${rc(e.hr)}</td>
+            <td class="px-4 py-3 text-center">\${e.rec?HRM.badge(e.rec,recMap[e.rec]):'<span class="text-slate-400">—</span>'}</td>
+            <td class="px-4 py-3 text-center">\${HRM.badge(e.status.charAt(0).toUpperCase()+e.status.slice(1),stMap[e.status])}</td>
+          </tr>\`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Upcoming Reviews Timeline -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in">
+  <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Upcoming Reviews</h3>
+  <div class="space-y-3">
+    ${[
+      {name:'Taylor Brooks',date:'Dec 25, 2024',days:18,role:'Backend Developer'},
+      {name:'Alex Rivera',date:'Nov 25, 2024',days:-12,role:'Frontend Developer'},
+      {name:'Quinn Hayes',date:'Dec 20, 2024',days:13,role:'ML Engineer'},
+      {name:'Jamie Foster',date:'Jan 10, 2025',days:34,role:'QA Engineer'}
+    ].map(r=>`
+      <div class="flex items-center gap-4 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="w-12 h-12 bg-rose-50 dark:bg-rose-500/10 rounded-xl flex flex-col items-center justify-center">
+          <span class="text-xs font-700 text-rose-600 dark:text-rose-400">${r.days>0?r.days+'d':Math.abs(r.days)+'d'}</span>
+          <span class="text-[8px] text-rose-500">${r.days>0?'left':'ago'}</span>
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-600 text-slate-900 dark:text-white">${r.name}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${r.role} • Review on ${r.date}</p>
+        </div>
+        <button onclick="HRM.toast('Opening review form')" class="px-3 py-1.5 text-xs font-600 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-lg">Start Review</button>
+      </div>
+    `).join('')}
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <a href="pip-tracker.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-error-warning-line text-lg text-red-500"></i>PIP Tracker</a>
+  <a href="employee-directory.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-team-line text-lg text-blue-500"></i>Employees</a>
+  <a href="onboarding.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-user-follow-line text-lg text-emerald-500"></i>Onboarding</a>
+  <a href="talent-pool.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-star-line text-lg text-yellow-500"></i>Talent Pool</a>
+</div>
+
+${HRM.modalTemplate('schedule-review-modal','Schedule Probation Review',`
+  <div class="space-y-4">
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Employee</label>
+      <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+        <option>Select Employee</option><option>Taylor Brooks - Backend Developer</option><option>Quinn Hayes - ML Engineer</option><option>Jamie Foster - QA Engineer</option>
+      </select>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Review Date</label>
+        <input type="date" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Review Type</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>30-Day Check-in</option><option>60-Day Review</option><option>90-Day Final</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Review Panel</label>
+      <div class="space-y-2">
+        <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded border-slate-300 text-rose-500"><span class="text-sm text-slate-700 dark:text-slate-300">Direct Manager</span></label>
+        <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded border-slate-300 text-rose-500"><span class="text-sm text-slate-700 dark:text-slate-300">HR Representative</span></label>
+        <label class="flex items-center gap-2"><input type="checkbox" class="rounded border-slate-300 text-rose-500"><span class="text-sm text-slate-700 dark:text-slate-300">Skip-Level Manager</span></label>
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Notes</label>
+      <textarea rows="2" placeholder="Any special considerations..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></textarea>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button onclick="HRM.closeModal('schedule-review-modal')" class="px-4 py-2.5 text-sm font-600 text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-xl">Cancel</button>
+      <button onclick="HRM.closeModal('schedule-review-modal');HRM.toast('Review scheduled successfully')" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl">Schedule Review</button>
+    </div>
+  </div>
+`)}
+`;
+</script>
+</div></body></html>

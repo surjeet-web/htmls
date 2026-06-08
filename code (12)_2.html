@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Screen Menu — SVG Wipe + Elastic Reveal</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://unpkg.com/split-type"></script>
+
+    <style>
+        /* ============================================
+           RESET
+           ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============================================
+           CUSTOM PROPERTIES
+           ============================================ */
+        :root {
+            --bg: #080808;
+            --accent: #e8c547;
+            --text: #0d0d0d;
+            --text-light: #f0ece4;
+        }
+
+        /* ============================================
+           BASE
+           ============================================ */
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--bg);
+            color: var(--text-light);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        img { display: block; max-width: 100%; }
+
+        /* ============================================
+           HERO — page content behind the menu
+           ============================================ */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(ellipse at 25% 50%, rgba(90, 40, 130, 0.35) 0%, transparent 55%),
+                radial-gradient(ellipse at 75% 25%, rgba(25, 80, 60, 0.25) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 90%, rgba(100, 60, 20, 0.15) 0%, transparent 40%),
+                var(--bg);
+        }
+
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 7rem);
+            letter-spacing: 0.04em;
+            text-align: center;
+            opacity: 0.12;
+        }
+
+        /* ============================================
+           NAV — fixed overlay container
+           ============================================ */
+        .nav {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .nav-logo {
+            position: absolute;
+            top: 2rem;
+            left: 2.5rem;
+            z-index: 10;
+            pointer-events: auto;
+        }
+
+        .nav-logo img {
+            height: 28px;
+            width: auto;
+            filter: invert(1);
+        }
+
+        .nav-toggle {
+            position: absolute;
+            top: 2rem;
+            right: 2.5rem;
+            z-index: 20;
+            cursor: pointer;
+            pointer-events: auto;
+            user-select: none;
+        }
+
+        .toggle-label {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            transition: color 0.4s ease;
+        }
+
+        .toggle-label--close {
+            position: absolute;
+            top: 0;
+            right: 0;
+            opacity: 0;
+            color: var(--text);
+        }
+
+        /* ============================================
+           MENU OVERLAY
+           ============================================ */
+        .menu {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .menu.is-open {
+            pointer-events: auto;
+            opacity: 1;
+        }
+
+        /* ============================================
+           SVG BACKGROUND — the wipe shape
+           ============================================ */
+        .menu-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .menu-svg path {
+            fill: var(--accent);
+        }
+
+        /* ============================================
+           MENU LOGO — appears inside open menu
+           ============================================ */
+        .menu-logo {
+            position: absolute;
+            top: 2rem;
+            left: 2.5rem;
+            z-index: 5;
+            opacity: 0;
+        }
+
+        .menu-logo img {
+            height: 28px;
+            width: auto;
+            filter: invert(1);
+        }
+
+        /* ============================================
+           MENU CONTENT COLUMNS
+           ============================================ */
+        .menu-content {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            padding: 0 2.5rem 4rem;
+        }
+
+        .menu-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        /* ============================================
+           NAVIGATION LINKS
+           ============================================ */
+        .menu-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .menu-links li {
+            overflow: visible;
+        }
+
+        .menu-links a {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3.2rem, 7.5vw, 7.5rem);
+            line-height: 0.92;
+            color: var(--text);
+            text-decoration: none;
+            display: inline-block;
+            cursor: pointer;
+            transition: letter-spacing 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .menu-links a:hover {
+            letter-spacing: 0.06em;
+        }
+
+        /* ============================================
+           INFO COLUMN
+           ============================================ */
+        .menu-info {
+            padding-left: 4rem;
+            padding-bottom: 0.6rem;
+        }
+
+        .menu-info .label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            margin-bottom: 1.8rem;
+        }
+
+        .menu-info h3 {
+            font-weight: 600;
+            font-size: clamp(1rem, 1.4vw, 1.2rem);
+            margin-bottom: 0.3rem;
+        }
+
+        .menu-info h6 {
+            font-weight: 400;
+            font-size: clamp(0.85rem, 1.1vw, 1rem);
+            opacity: 0.55;
+            margin-bottom: 2.2rem;
+        }
+
+        .menu-info address {
+            font-style: normal;
+            font-size: 0.85rem;
+            line-height: 1.9;
+            opacity: 0.6;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 768px) {
+            .nav-logo,
+            .menu-logo {
+                left: 1.5rem;
+                top: 1.5rem;
+            }
+
+            .nav-toggle {
+                right: 1.5rem;
+                top: 1.5rem;
+            }
+
+            .menu-content {
+                flex-direction: column-reverse;
+                padding: 0 1.5rem 2.5rem;
+            }
+
+            .menu-col {
+                flex: unset;
+            }
+
+            .menu-links {
+                flex: 1;
+                justify-content: flex-end;
+                margin-bottom: 1rem;
+            }
+
+            .menu-links a {
+                font-size: clamp(2.8rem, 13vw, 5rem);
+            }
+
+            .menu-info {
+                padding-left: 0;
+                padding-bottom: 0;
+            }
+
+            .menu-info .label {
+                margin-bottom: 1rem;
+            }
+
+            .menu-info h6 {
+                margin-bottom: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==========================================
+         PAGE CONTENT
+         ========================================== -->
+    <section class="hero">
+        <h1 class="hero-title">Portfolio</h1>
+    </section>
+
+    <!-- ==========================================
+         NAVIGATION
+         ========================================== -->
+    <nav class="nav">
+
+        <!-- Logo — always visible, top left -->
+        <a href="#" class="nav-logo">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/a/ae/Xperia_logo.svg" alt="Logo">
+        </a>
+
+        <!-- Toggle — always visible, top right -->
+        <div class="nav-toggle">
+            <span class="toggle-label toggle-label--menu">Menu</span>
+            <span class="toggle-label toggle-label--close">Close</span>
+        </div>
+
+        <!-- Full screen menu overlay -->
+        <div class="menu">
+
+            <!-- SVG background for wipe transition -->
+            <svg class="menu-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+                <path id="wipe-path" d="M0,0 C960,0 960,0 1920,0 L1920,0 L0,0 Z"></path>
+            </svg>
+
+            <!-- Logo inside open menu -->
+            <div class="menu-logo">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/a/ae/Xperia_logo.svg" alt="Logo">
+            </div>
+
+            <!-- Content columns -->
+            <div class="menu-content">
+
+                <!-- Navigation links -->
+                <div class="menu-col menu-col-links">
+                    <ul class="menu-links">
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Work</a></li>
+                        <li><a href="#">Studio</a></li>
+                        <li><a href="#">Journal</a></li>
+                        <li><a href="#">Services</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact info -->
+                <div class="menu-col menu-col-info">
+                    <div class="menu-info">
+                        <p class="label">Get in Touch</p>
+                        <h3>General Inquiries</h3>
+                        <h6>hello@studio.com</h6>
+                        <h3>New Business</h3>
+                        <h6>new@studio.com</h6>
+                        <address>
+                            123 Design Avenue<br>
+                            New York, NY 10013<br>
+                            +1 555 0123 456
+                        </address>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </nav>
+
+    <!-- ==========================================
+         JAVASCRIPT
+         ========================================== -->
+    <script>
+        // ==========================================
+        // DOM REFERENCES
+        // ==========================================
+        const navToggle    = document.querySelector('.nav-toggle');
+        const menuLabel    = document.querySelector('.toggle-label--menu');
+        const closeLabel   = document.querySelector('.toggle-label--close');
+        const menu         = document.querySelector('.menu');
+        const wipePath     = document.getElementById('wipe-path');
+        const menuLogo     = document.querySelector('.menu-logo');
+        const menuLinks    = document.querySelectorAll('.menu-links a');
+        const infoParagraph = document.querySelectorAll('.menu-info p');
+        const infoHeadings  = document.querySelectorAll('.menu-info h3, .menu-info h6');
+        const infoAddress   = document.querySelectorAll('.menu-info address');
+
+        // ==========================================
+        // SVG DIMENSIONS
+        // ==========================================
+        const svgEl   = document.querySelector('.menu-svg');
+        const viewBox = svgEl.viewBox.baseVal;
+        const VB_W    = viewBox.width;
+        const VB_H    = viewBox.height;
+        const VB_CX   = VB_W / 2;
+
+        // ==========================================
+        // SVG PATH STATES
+        // Each state has identical structure so GSAP
+        // can tween between them seamlessly.
+        //
+        // Path structure:
+        //   M0,0           — top-left corner
+        //   C cx1,cy1       — control point 1
+        //     cx2,cy2       — control point 2
+        //     1920,0        — top-right corner
+        //   L1920,VB_H      — bottom-right
+        //   L0,VB_H         — bottom-left
+        //   Z               — close
+        // ==========================================
+        const paths = {
+            // Open sequence
+            openHidden: `M0,0 C${VB_CX},0 ${VB_CX},0 1920,0 L1920,0 L0,0 Z`,
+            openBulge:  `M0,0 C${VB_CX},${VB_H * 0.85} ${VB_CX},${VB_H * 0.85} 1920,0 L1920,0 L0,0 Z`,
+            openFull:   `M0,0 C${VB_CX},${VB_H} ${VB_CX},${VB_H} 1920,0 L1920,${VB_H} L0,${VB_H} Z`,
+
+            // Close sequence
+            closeStart: `M0,0 C${VB_CX},${VB_H} ${VB_CX},${VB_H} 1920,0 L1920,${VB_H} L0,${VB_H} Z`,
+            closeBulge: `M0,0 C${VB_CX},${VB_H * 0.15} ${VB_CX},${VB_H * 0.15} 1920,0 L1920,${VB_H} L0,${VB_H} Z`,
+            closeHidden:`M0,0 C${VB_CX},0 ${VB_CX},0 1920,0 L1920,0 L0,0 Z`
+        };
+
+        // ==========================================
+        // SVG PATH MORPH ENGINE
+        // Extracts numbers from path string, creates
+        // animatable proxy, rebuilds string on update.
+        // ==========================================
+        const pathTemplate = paths.openHidden;
+        const numberRegex  = /-?\d+\.?\d*/g;
+        const pathNumbers  = pathTemplate.match(numberRegex).map(Number);
+        const segments     = pathTemplate.split(numberRegex);
+
+        // Build proxy object: { p0: 0, p1: 0, ... }
+        const proxy = { p0: 0 };
+        pathNumbers.forEach((_, i) => { proxy['p' + i] = pathNumbers[i]; });
+
+        // Interpolate numbers back into path template
+        function buildPath() {
+            let result = '';
+            for (let i = 0; i < segments.length - 1; i++) {
+                result += segments[i] + proxy['p' + i].toFixed(2);
+            }
+            return result + segments[segments.length - 1];
+        }
+
+        // Set initial path state
+        wipePath.setAttribute('d', pathTemplate);
+
+        // ==========================================
+        // SPLIT TEXT — break links into characters
+        // ==========================================
+        const splitInstances = [];
+        const allChars = [];
+
+        menuLinks.forEach(link => {
+            const split = new SplitType(link, { types: 'chars' });
+            splitInstances.push(split);
+
+            split.chars.forEach(char => {
+                allChars.push(char);
+                // Start: pushed far right, invisible
+                gsap.set(char, { x: 350, opacity: 0 });
+            });
+        });
+
+        // ==========================================
+        // SET INITIAL STATES
+        // ==========================================
+        gsap.set('.menu-info > *', { y: 35, opacity: 0 });
+        gsap.set(menuLogo, { opacity: 0 });
+
+        // ==========================================
+        // STATE FLAGS
+        // ==========================================
+        let isOpen     = false;
+        let isAnimating = false;
+
+        // ==========================================
+        // CLICK HANDLER
+        // ==========================================
+        navToggle.addEventListener('click', () => {
+            if (isAnimating) return;
+            isAnimating = true;
+            isOpen = !isOpen;
+            isOpen ? openMenu() : closeMenu();
+        });
+
+        // ==========================================
+        // OPEN MENU
+        // ==========================================
+        function openMenu() {
+            menu.classList.add('is-open');
+
+            // Cross-fade toggle labels
+            gsap.to(menuLabel, { opacity: 0, duration: 0.25 });
+            gsap.to(closeLabel, { opacity: 1, duration: 0.3, delay: 0.15 });
+
+            // Main timeline
+            const tl = gsap.timeline({
+                onComplete: () => { isAnimating = false; }
+            });
+
+            // --- SVG WIPE ---
+            // Hidden → Bulge (fast ease-in, accelerating drop)
+            tl.to(proxy, {
+                duration: 0.55,
+                ease: 'power2.in',
+                onUpdate() { wipePath.setAttribute('d', buildPath()); },
+                ...parseState(paths.openBulge)
+            })
+            // Bulge → Full (ease-out, satisfying snap into place)
+            .to(proxy, {
+                duration: 0.5,
+                ease: 'power3.out',
+                onUpdate() { wipePath.setAttribute('d', buildPath()); },
+                ...parseState(paths.openFull)
+            });
+
+            // --- MENU LOGO ---
+            // Fades in during the wipe, slightly before it finishes
+            tl.to(menuLogo, {
+                opacity: 1,
+                duration: 0.6,
+                ease: 'power2.out'
+            }, '-=0.75');
+
+            // --- INFO COLUMN ---
+            // Staggered fade + slide up
+            tl.to('.menu-info > *', {
+                y: 0,
+                opacity: 1,
+                duration: 0.65,
+                stagger: 0.06,
+                ease: 'power3.out'
+            }, '-=0.5');
+
+            // --- LINK CHARACTERS ---
+            // Elastic bounce on X position
+            tl.to(allChars, {
+                x: 0,
+                duration: 1.2,
+                ease: 'elastic.out(1, 0.4)',
+                stagger: 0.025
+            }, '-=1.0');
+
+            // Parallel fade-in with smoother ease
+            tl.to(allChars, {
+                opacity: 1,
+                duration: 0.45,
+                ease: 'power2.out',
+                stagger: 0.025
+            }, '-=1.2');
+        }
+
+        // ==========================================
+        // CLOSE MENU
+        // ==========================================
+        function closeMenu() {
+            // Instantly snap path to close start state
+            // (the filled state, identical to openFull)
+            gsap.set(proxy, parseState(paths.closeStart));
+            wipePath.setAttribute('d', buildPath());
+
+            // Cross-fade toggle labels
+            gsap.to(closeLabel, { opacity: 0, duration: 0.2 });
+            gsap.to(menuLabel, { opacity: 1, duration: 0.3, delay: 0.1 });
+
+            // Main timeline
+            const tl = gsap.timeline();
+
+            // --- CONTENT FADE OUT ---
+            // Logo, links, and info all exit together
+            tl.to(menuLogo, {
+                opacity: 0,
+                duration: 0.35,
+                ease: 'power2.in'
+            }, 0);
+
+            tl.to(allChars, {
+                opacity: 0,
+                duration: 0.3,
+                ease: 'power2.in',
+                stagger: 0.01
+            }, 0);
+
+            tl.to('.menu-info > *', {
+                y: 20,
+                opacity: 0,
+                duration: 0.3,
+                ease: 'power2.in',
+                stagger: 0.03
+            }, 0);
+
+            // --- SVG WIPE CLOSE ---
+            // CloseStart → CloseBulge (upward arch)
+            tl.to(proxy, {
+                duration: 0.5,
+                ease: 'power2.in',
+                onUpdate() { wipePath.setAttribute('d', buildPath()); },
+                ...parseState(paths.closeBulge)
+            }, 0);
+
+            // CloseBulge → CloseHidden (collapse off screen)
+            tl.to(proxy, {
+                duration: 0.45,
+                ease: 'power3.out',
+                onUpdate() { wipePath.setAttribute('d', buildPath()); },
+                ...parseState(paths.closeHidden)
+            });
+
+            // --- FULL RESET ---
+            // Critical: restores everything to initial state
+            // so the next open animation works perfectly
+            tl.call(() => {
+                menu.classList.remove('is-open');
+
+                // Reset path to openHidden
+                gsap.set(proxy, parseState(paths.openHidden));
+                wipePath.setAttribute('d', buildPath());
+
+                // Reset characters to off-screen
+                allChars.forEach(char => {
+                    gsap.set(char, { x: 350, opacity: 0 });
+                });
+
+                // Clear any inline styles added by SplitType
+                menuLinks.forEach(link => {
+                    link.style.cssText = '';
+                });
+
+                // Reset info items
+                gsap.set('.menu-info > *', { y: 35, opacity: 0 });
+
+                // Reset menu logo
+                gsap.set(menuLogo, { opacity: 0 });
+
+                isAnimating = false;
+            });
+        }
+
+        // ==========================================
+        // HELPER — parse path state into proxy keys
+        // ==========================================
+        function parseState(pathStr) {
+            const nums = pathStr.match(numberRegex).map(Number);
+            const obj  = {};
+            nums.forEach((n, i) => { obj['p' + i] = n; });
+            return obj;
+        }
+
+    </script>
+
+</body>
+</html>

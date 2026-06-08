@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Branding - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Company Branding','Customize the appearance of your HRM portal',`
+    <button onclick="HRM.toast('Branding saved successfully!')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-save-line"></i>Save Branding</button>
+  `)}
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Settings -->
+    <div class="lg:col-span-2 space-y-6">
+      <!-- Logo Upload -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-700 text-slate-900 dark:text-white mb-4">Company Logo</h3>
+        <div class="flex items-center gap-6">
+          <div class="w-24 h-24 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-700 cursor-pointer hover:border-rose-400" onclick="HRM.toast('Upload logo','info')">
+            <div class="text-center"><i class="ri-upload-2-line text-2xl text-slate-400"></i><p class="text-[10px] text-slate-500 mt-1">Upload</p></div>
+          </div>
+          <div class="flex-1">
+            <div class="w-16 h-16 bg-gradient-to-br from-rose-500 to-rose-600 rounded-xl flex items-center justify-center mb-2"><i class="ri-building-2-fill text-2xl text-white"></i></div>
+            <p class="text-sm font-600 text-slate-900 dark:text-white">Current Logo</p>
+            <p class="text-xs text-slate-500">PNG or SVG · Recommended 200×200px</p>
+            <button onclick="HRM.toast('Logo removed','warning')" class="text-xs text-red-500 hover:underline mt-1">Remove</button>
+          </div>
+        </div>
+      </div>
+      <!-- Primary Color -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-700 text-slate-900 dark:text-white mb-4">Primary Color</h3>
+        <div class="flex items-center gap-4 mb-4">
+          <div class="flex items-center gap-2">
+            <input type="color" value="#E11D48" class="w-12 h-12 rounded-xl cursor-pointer border-0" id="color-picker" onchange="updatePreviewColor(this.value)">
+            <div><p class="text-sm font-600 text-slate-900 dark:text-white">Brand Color</p><p class="text-xs text-slate-500">#E11D48</p></div>
+          </div>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          ${['#E11D48','#3B82F6','#10B981','#8B5CF6','#F59E0B','#EC4899','#06B6D4','#EF4444','#1E293B'].map(c=>`
+            <button onclick="document.getElementById('color-picker').value='${c}';updatePreviewColor('${c}')" class="w-8 h-8 rounded-lg border-2 border-white dark:border-slate-800 shadow-sm hover:scale-110 transition-transform" style="background:${c}"></button>
+          `).join('')}
+        </div>
+      </div>
+      <!-- Login Background -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-700 text-slate-900 dark:text-white mb-4">Login Page Background</h3>
+        <div class="grid grid-cols-3 gap-3">
+          ${['Solid Color','Gradient','Custom Image'].map((opt,i)=>`
+            <label class="cursor-pointer"><input type="radio" name="bg" value="${i}" ${i===1?'checked':''} class="hidden peer">
+              <div class="peer-checked:border-rose-500 peer-checked:ring-2 peer-checked:ring-rose-500/20 border-2 border-slate-200 dark:border-slate-700 rounded-xl p-4 text-center">
+                <div class="w-full h-16 rounded-lg mb-2 ${i===0?'bg-rose-500':i===1?'bg-gradient-to-br from-rose-500 to-purple-600':'bg-slate-100 dark:bg-slate-800 flex items-center justify-center'}">${i===2?'<i class="ri-image-line text-slate-400"></i>':''}</div>
+                <p class="text-xs font-600">${opt}</p>
+              </div>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+      <!-- Email Header -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-700 text-slate-900 dark:text-white mb-4">Email Header</h3>
+        <div class="space-y-3">
+          <div><label class="text-xs font-600 text-slate-500 block mb-1">Sender Name</label><input type="text" value="Acme HR Team" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+          <div><label class="text-xs font-600 text-slate-500 block mb-1">Sender Email</label><input type="email" value="hr@acme.com" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+          <div><label class="text-xs font-600 text-slate-500 block mb-1">Email Footer Text</label><textarea rows="2" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm">Acme Corporation · 123 Business Park, SF, CA 94105</textarea></div>
+        </div>
+      </div>
+      <!-- Favicon -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-700 text-slate-900 dark:text-white mb-4">Favicon</h3>
+        <div class="flex items-center gap-4">
+          <div class="flex gap-2">
+            ${[16,32,48].map(s=>`<div class="w-${s} h-${s} bg-rose-500 rounded flex items-center justify-center" style="width:${s}px;height:${s}px"><i class="ri-building-2-fill text-white" style="font-size:${s*0.5}px"></i></div>`).join('')}
+          </div>
+          <div class="flex-1"><p class="text-sm text-slate-600 dark:text-slate-400">Upload .ico or .png files</p><p class="text-xs text-slate-500 mt-1">16×16, 32×32, 48×48 px</p>
+            <button onclick="HRM.toast('Upload favicon','info')" class="text-xs text-rose-600 hover:underline mt-2">Upload New</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Preview Panel -->
+    <div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sticky top-20">
+        <h3 class="font-700 text-slate-900 dark:text-white mb-4">Preview</h3>
+        <!-- Login Preview -->
+        <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+          <div class="h-24 bg-gradient-to-br from-rose-500 to-purple-600 flex items-center justify-center" id="preview-bg">
+            <div class="text-center"><div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center mx-auto mb-1"><i class="ri-building-2-fill text-lg text-white"></i></div><p class="text-white text-xs font-700">Acme Corp</p></div>
+          </div>
+          <div class="p-4 bg-white dark:bg-slate-900">
+            <div class="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-lg mb-2"><p class="text-[10px] text-slate-400">Email</p></div>
+            <div class="p-2.5 bg-slate-100 dark:bg-slate-800 rounded-lg mb-3"><p class="text-[10px] text-slate-400">Password</p></div>
+            <div class="h-7 rounded-lg flex items-center justify-center text-white text-[10px] font-600" id="preview-btn" style="background:#E11D48">Sign In</div>
+          </div>
+        </div>
+        <!-- Email Preview -->
+        <div class="mt-4 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+          <div class="h-8 flex items-center px-3 gap-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            <div class="w-5 h-5 rounded-full bg-rose-500 flex items-center justify-center"><i class="ri-building-2-fill text-[8px] text-white"></i></div>
+            <span class="text-[10px] font-600 text-slate-700 dark:text-slate-300">Acme HR Team</span>
+          </div>
+          <div class="p-3"><p class="text-[10px] font-700 text-slate-900 dark:text-white mb-1">Leave Approved</p><p class="text-[9px] text-slate-500">Your leave request has been approved...</p></div>
+        </div>
+        <button onclick="HRM.toast('Branding saved successfully!')" class="w-full mt-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600"><i class="ri-save-line mr-1"></i>Save Branding</button>
+      </div>
+    </div>
+  </div>
+`;
+});
+function updatePreviewColor(c){document.getElementById('preview-btn').style.background=c;document.getElementById('preview-bg').style.background=`linear-gradient(135deg, ${c}, ${c}cc)`;}
+</script>
+</div></body></html>

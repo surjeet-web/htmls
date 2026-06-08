@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Professional Section Cropper v2</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        :root { --primary: #00f2ff; --bg: #0a0a0a; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: white; margin: 0; padding: 20px; }
+        .header { text-align: center; padding: 40px 0; border-bottom: 1px solid #222; }
+        .container { max-width: 1200px; margin: auto; display: grid; grid-template-columns: 300px 1fr; gap: 20px; margin-top: 20px; }
+        
+        /* Sidebar Controls */
+        .controls { background: #161616; padding: 20px; border-radius: 12px; height: fit-content; position: sticky; top: 20px; border: 1px solid #333; }
+        label { display: block; margin-top: 15px; font-size: 12px; color: #888; text-transform: uppercase; }
+        input[type="range"] { width: 100%; margin: 10px 0; accent-color: var(--primary); }
+        
+        /* Preview Area */
+        #preview-container { display: flex; flex-direction: column; gap: 15px; }
+        .section-card { background: #161616; border: 1px solid #333; border-radius: 8px; overflow: hidden; position: relative; }
+        .section-header { padding: 8px 15px; background: #222; font-size: 12px; display: flex; justify-content: space-between; }
+        canvas { width: 100%; height: auto; display: block; }
+        
+        .btn { background: var(--primary); color: #000; border: none; padding: 12px; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 10px; transition: 0.2s; }
+        .btn:hover { opacity: 0.8; transform: translateY(-1px); }
+        .btn-secondary { background: #333; color: white; }
+        
+        .upload-box { border: 2px dashed #444; padding: 40px; text-align: center; border-radius: 12px; margin-bottom: 20px; cursor: pointer; }
+        .upload-box:hover { border-color: var(--primary); }
+        #fileInput { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Landing Page Cropper <span style="color:var(--primary)">v2.0</span></h1>
+        <p>Uses Row-Density analysis to find logical sections in dark themes.</p>
+    </div>
+
+    <div id="main-ui" style="max-width: 1200px; margin: auto;">
+        <label for="fileInput" class="upload-box" id="drop-zone">
+            <span>Click or Drag Landing Page Image Here</span>
+            <input type="file" id="fileInput" accept="image/*">
+        </label>
+
+        <div class="container" id="editor-ui" style="display: none;">
+            <div class="controls">
+                <h3>Settings</h3>
+                
+                <label>Detection Sensitivity</label>
+                <input type="range" id="sensitivity" min="1" max="100" value="15">
+                <p style="font-size: 11px; color: #666;">Higher = detect more sections.</p>
+
+                <label>Min Section Height (px)</label>
+                <input type="range" id="minHeight" min="200" max="2000" value="600">
+                <p style="font-size: 11px; color: #666;">Prevents tiny slices.</p>
+
+                <button class="btn" onclick="processImage()">Refresh Slices</button>
+                <button class="btn btn-secondary" onclick="downloadAll()">Download ZIP</button>
+                
+                <div id="status" style="margin-top:20px; color: var(--primary); font-size: 14px;"></div>
+            </div>
+
+            <div id="preview-container">
+                <!-- Sections will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('preview-container');
+        const editorUi = document.getElementById('editor-ui');
+        const status = document.getElementById('status');
+        let originalImage = new Image();
+
+        fileInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                originalImage.onload = () => {
+                    editorUi.style.display = 'grid';
+                    document.getElementById('drop-zone').style.display = 'none';
+                    processImage();
+                };
+                originalImage.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        function processImage() {
+            previewContainer.innerHTML = '';
+            const sensitivity = parseInt(document.getElementById('sensitivity').value);
+            const minHeight = parseInt(document.getElementById('minHeight').value);
+            
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            canvas.width = originalImage.width;
+            canvas.height = originalImage.height;
+            ctx.drawImage(originalImage, 0, 0);
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const imgData = ctx.getImageData(0, 0, width, height).data;
+
+            let rowScores = [];
+            // Step 1: Calculate "Activity" of every row
+            for (let y = 0; y < height; y += 5) {
+                let diff = 0;
+                for (let x = 10; x < width - 10; x += 20) {
+                    const curr = (y * width + x) * 4;
+                    const prev = (y * width + (x - 5)) * 4;
+                    // Detect variance in the row
+                    diff += Math.abs(imgData[curr] - imgData[prev]);
+                }
+                rowScores.push({ y, score: diff / (width / 20) });
+            }
+
+            // Step 2: Find gaps (low score areas)
+            let cuts = [0];
+            let lastCut = 0;
+
+            for (let i = 0; i < rowScores.length; i++) {
+                if (rowScores[i].score < sensitivity) {
+                    if (rowScores[i].y - lastCut > minHeight) {
+                        cuts.push(rowScores[i].y);
+                        lastCut = rowScores[i].y;
+                    }
+                }
+            }
+            cuts.push(height);
+
+            // Step 3: Render previews
+            for (let i = 0; i < cuts.length - 1; i++) {
+                const sY = cuts[i];
+                const sH = cuts[i+1] - sY;
+                if (sH < 100) continue;
+
+                const sCanvas = document.createElement('canvas');
+                sCanvas.width = width;
+                sCanvas.height = sH;
+                sCanvas.getContext('2d').drawImage(originalImage, 0, sY, width, sH, 0, 0, width, sH);
+
+                const card = document.createElement('div');
+                card.className = 'section-card';
+                card.innerHTML = `<div class="section-header"><span>Section ${i+1}</span> <span>${sH}px Height</span></div>`;
+                card.appendChild(sCanvas);
+                previewContainer.appendChild(card);
+            }
+            status.innerText = `Found ${previewContainer.children.length} logical sections`;
+        }
+
+        async function downloadAll() {
+            status.innerText = "Zipping files...";
+            const zip = new JSZip();
+            const canvases = previewContainer.querySelectorAll('canvas');
+            
+            canvases.forEach((canvas, i) => {
+                const dataUrl = canvas.toDataURL('image/png', 0.9);
+                zip.file(`section-${i+1}.png`, dataUrl.split(',')[1], {base64: true});
+            });
+
+            const content = await zip.generateAsync({type:"blob"});
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(content);
+            link.download = "Landing_Sections.zip";
+            link.click();
+            status.innerText = "Download Ready!";
+        }
+    </script>
+</body>
+</html>

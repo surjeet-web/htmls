@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Editing Service Agreement - Graphic Stuzo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: #E2E3ED;
+    color: #111827;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+  .page { padding: 28px 20px 40px; }
+  .card {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+  }
+
+  /* Top Nav */
+  .top-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .logo { width: 36px; height: 36px; background: #111; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .pills { display: flex; gap: 4px; background: #F1F2F5; padding: 4px; border-radius: 12px; }
+  .pill { padding: 8px 16px; font-size: 14px; color: #4B5563; text-decoration: none; font-weight: 500; border-radius: 10px; white-space: nowrap; transition: all .15s; }
+  .pill:hover { color: #111; }
+  .pill.active { background: #111; color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .icon-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #6B7280; background: #F8F9FB; border-radius: 10px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+
+  /* Header */
+  .header-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 22px; border-bottom: 1px solid #EDEEF2; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
+  .header-bar h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .header-actions { display: flex; gap: 10px; }
+  .btn { padding: 10px 18px; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all .15s; white-space: nowrap; }
+  .btn-outline { background: #fff; border-color: #D9DAE3; color: #374151; }
+  .btn-outline:hover { background: #F9FAFB; border-color: #C7C9D3; }
+  .btn-black { background: #111; color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .btn-black:hover { background: #000; }
+  .btn-sm { padding: 7px 14px; font-size: 13px; border-radius: 10px; }
+
+  /* Main Layout */
+  .main { display: grid; grid-template-columns: 440px 1fr; gap: 28px; align-items: start; }
+  @media (max-width: 1080px) { .main { grid-template-columns: 1fr; } .right { order: -1; } }
+
+  .panel-title { font-size: 17px; font-weight: 600; margin: 0 0 18px; }
+
+  /* Left Form */
+  .left { padding-right: 4px; }
+  .form-group { margin-bottom: 16px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-size: 13px; color: #5B5E6B; margin-bottom: 6px; font-weight: 500; }
+  label .req { color: #EF4444; margin-left: 2px; }
+  input, textarea, select {
+    width: 100%; padding: 11px 12px; border: 1px solid #E1E3EA; border-radius: 8px;
+    font-size: 14px; background: #fff; color: #111; outline: none; transition: all .15s;
+    font-family: inherit;
+  }
+  input:focus, textarea:focus, select:focus { border-color: #B4B7C4; box-shadow: 0 0 0 3px rgba(17,17,17,0.06); }
+  textarea { resize: vertical; min-height: 74px; line-height: 1.45; }
+  input::placeholder, textarea::placeholder { color: #9AA0AA; }
+
+  .items { margin-top: 26px; }
+  .items h3 { font-size: 14px; font-weight: 600; margin: 0 0 10px; color: #111; }
+  .items-table { border: 1px solid #E6E7EF; border-radius: 12px; overflow: hidden; background: #fff; }
+  .items-head { display: grid; grid-template-columns: 1.6fr 80px 110px 110px; gap: 0; background: #F8F9FC; border-bottom: 1px solid #E6E7EF; padding: 10px 12px; font-size: 11.5px; color: #6B7280; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .items-row { display: grid; grid-template-columns: 1.6fr 80px 110px 110px; gap: 0; padding: 10px 12px; align-items: center; border-bottom: 1px solid #F1F2F6; }
+  .items-row:last-child { border-bottom: none; }
+  .items-row input { padding: 8px 10px; font-size: 14px; border-radius: 7px; border-color: #E5E7EB; background: #FCFCFD; }
+  .items-row input:focus { background: #fff; }
+  .item-name { font-size: 14px; color: #111; font-weight: 500; }
+  .amount { font-size: 14px; font-weight: 500; text-align: right; padding-right: 4px; color: #111; }
+
+  .totals { margin-top: 16px; padding: 14px 14px; background: #F9FAFB; border: 1px solid #EDEEF3; border-radius: 12px; }
+  .total-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 5px 0; }
+  .total-row .label { color: #5B5E6B; }
+  .total-row .value { font-weight: 500; color: #111; }
+  .total-row.grand { padding-top: 10px; margin-top: 8px; border-top: 1px solid #E2E3ED; }
+  .total-row.grand .label { font-weight: 600; color: #111; }
+  .total-row.grand .value { font-weight: 700; font-size: 17px; }
+  .inline-input { width: 100px; text-align: right; padding: 6px 8px; border: 1px solid #E1E3EA; border-radius: 7px; font-size: 13px; background: #fff; }
+
+  .notes { margin-top: 20px; }
+
+  /* Right Preview */
+  .right { background: #F7F8FA; border-radius: 18px; padding: 20px; }
+  .preview-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .preview-head h2 { font-size: 17px; font-weight: 600; }
+  .preview-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 36px 34px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+
+  .contract-title { text-align: center; font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 6px; color: #111; }
+  .contract-underline { width: 48px; height: 2px; background: #111; margin: 0 auto 24px; border-radius: 2px; }
+  .contract-meta { display: grid; grid-template-columns: 1.2fr 1.2fr 0.8fr; gap: 12px; font-size: 14px; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid #EDEEF2; }
+  .contract-meta b { font-weight: 600; color: #374151; margin-right: 4px; }
+
+  .section { margin-bottom: 22px; }
+  .section h4 { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px; color: #111; }
+  .scope-item { margin-bottom: 16px; }
+  .scope-title { font-weight: 600; font-size: 14px; margin-bottom: 6px; color: #111; }
+  .bullets { margin: 0; padding-left: 18px; font-size: 13.8px; color: #374151; line-height: 1.6; }
+  .bullets li { margin-bottom: 4px; }
+  .bullets b { color: #111; font-weight: 600; }
+
+  .cost-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #E5E7EB; border-radius: 10px; overflow: hidden; font-size: 13.8px; }
+  .cost-table th { background: #F9FAFB; padding: 10px 14px; text-align: left; font-weight: 600; color: #4B5563; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid #E5E7EB; }
+  .cost-table td { padding: 11px 14px; border-bottom: 1px solid #F1F2F6; color: #111; }
+  .cost-table tr:last-child td { border-bottom: none; }
+  .cost-table tfoot td { padding: 12px 14px; background: #F9FAFB; font-weight: 700; border-top: 1px solid #E5E7EB; }
+  .text-right { text-align: right; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .contract-meta { grid-template-columns: 1fr; } }
+
+  .accept { margin-top: 28px; padding-top: 22px; border-top: 1px solid #E5E7EB; }
+  .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 22px; }
+  .sig-line { height: 44px; border-bottom: 1px solid #9CA3AF; margin-bottom: 8px; display: flex; align-items: flex-end; }
+  .sig-label { font-size: 13px; color: #4B5563; line-height: 1.5; }
+  .sig-label b { color: #111; font-weight: 500; }
+  .sig-name { font-style: italic; font-weight: 500; color: #111; }
+
+  .thank { margin-top: 32px; padding-top: 14px; border-top: 1px dashed #E5E7EB; text-align: center; font-size: 12px; color: #6B7280; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px); background: #111; color: white; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,0.18); opacity: 0; pointer-events: none; transition: all .3s; z-index: 50; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Print */
+  @media print {
+    body { background: #fff !important; }
+    .page { padding: 0 !important; }
+    .card { box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .top-nav, .header-bar, .left, .preview-head, .toast { display: none !important; }
+    .main { display: block !important; }
+    .right { background: #fff !important; padding: 0 !important; border-radius: 0 !important; }
+    .preview-card { border: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+    @page { margin: 15mm; size: A4; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <!-- Top Nav -->
+      <div class="top-nav">
+        <div class="logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+            <path d="M2 12c2.5-3 5.5 3 8 0s5.5-3 8 0"/>
+          </svg>
+        </div>
+        <nav class="pills">
+          <a href="#" class="pill">Dashboard</a>
+          <a href="#" class="pill">Customers</a>
+          <a href="#" class="pill">Services</a>
+          <a href="#" class="pill active">Invoices</a>
+          <a href="#" class="pill">Reports</a>
+        </nav>
+        <div class="nav-right">
+          <div class="icon-btn" title="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M15 17h5l-1.5-1.5a2 2 0 0 1-.5-1.3V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.5 1.3L4 17h5m4 0v1a2 2 0 1 1-4 0v-1"/>
+            </svg>
+          </div>
+          <div class="avatar">S</div>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <div class="header-bar">
+        <h1>Create Service Agreement</h1>
+        <div class="header-actions">
+          <button class="btn btn-outline" id="saveBtn">Save as Draft</button>
+          <button class="btn btn-black" id="sendBtn">Send Agreement</button>
+        </div>
+      </div>
+
+      <div class="main">
+        <!-- LEFT -->
+        <div class="left">
+          <h2 class="panel-title">Agreement Details</h2>
+          
+          <div class="form-group">
+            <label>Customer <span class="req">*</span></label>
+            <input id="clientName" type="text" placeholder="Enter client name">
+          </div>
+
+          <div class="form-group">
+            <label>Billing Address <span class="req">*</span></label>
+            <textarea id="clientAddress" placeholder="Enter billing address"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Issue Date <span class="req">*</span></label>
+              <input id="issueDate" type="date" value="2026-06-06">
+            </div>
+            <div class="form-group">
+              <label>Due Date <span class="req">*</span></label>
+              <input id="dueDate" type="date">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Payment Terms <span class="req">*</span></label>
+            <select id="paymentTerms">
+              <option>Net 7</option>
+              <option selected>Net 14</option>
+              <option>Net 30</option>
+            </select>
+          </div>
+
+          <div class="items">
+            <h3>Items Details</h3>
+            <div class="items-table">
+              <div class="items-head">
+                <div>Item</div>
+                <div>QTY</div>
+                <div>Cost</div>
+                <div style="text-align:right">Amount</div>
+              </div>
+              <div class="items-row">
+                <div class="item-name">Standard Video Editing</div>
+                <div><input id="item1Qty" type="number" min="0" value="10"></div>
+                <div><input id="item1Cost" type="number" min="0" value="1500"></div>
+                <div class="amount" id="item1Amount">₹15,000</div>
+              </div>
+              <div class="items-row">
+                <div class="item-name">Motion Graphics Reels</div>
+                <div><input id="item2Qty" type="number" min="0" value="3"></div>
+                <div><input id="item2Cost" type="number" min="0" value="5000"></div>
+                <div class="amount" id="item2Amount">₹15,000</div>
+              </div>
+            </div>
+
+            <div class="totals">
+              <div class="total-row">
+                <span class="label">Subtotal</span>
+                <span class="value" id="subtotal">₹30,000</span>
+              </div>
+              <div class="total-row">
+                <span class="label">Discount</span>
+                <span class="value">₹ <input id="discount" class="inline-input" type="number" min="0" value="0"></span>
+              </div>
+              <div class="total-row">
+                <span class="label">Tax (%)</span>
+                <span class="value"><input id="tax" class="inline-input" type="number" min="0" max="100" step="0.1" value="0"></span>
+              </div>
+              <div class="total-row grand">
+                <span class="label">Total</span>
+                <span class="value" id="grandTotal">₹30,000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group notes">
+            <label>Notes to Customer</label>
+            <textarea id="notes" placeholder="Thank you for your business..."></textarea>
+          </div>
+        </div>
+
+        <!-- RIGHT PREVIEW -->
+        <div class="right">
+          <div class="preview-head">
+            <h2>Preview</h2>
+            <button class="btn btn-outline btn-sm" onclick="window.print()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Print / Download PDF
+            </button>
+          </div>
+
+          <div class="preview-card" id="preview">
+            <div class="contract-title">Video Editing Service Agreement</div>
+            <div class="contract-underline"></div>
+
+            <div class="contract-meta">
+              <div><b>Client:</b> <span id="prevClient">_________________</span></div>
+              <div><b>Editor:</b> Surjeet (Graphic Stuzo)</div>
+              <div><b>Date:</b> <span id="prevDate">—</span></div>
+            </div>
+
+            <div class="section">
+              <h4>Project Scope</h4>
+              <div class="scope-item">
+                <div class="scope-title">1. Standard Video Editing</div>
+                <ul class="bullets">
+                  <li>Total Videos: <b id="pVQty">10</b></li>
+                  <li>Includes: Cutting & trimming, Basic transitions, Text overlays, Background music integration, Color correction (basic), Export in required format</li>
+                  <li>Rate: <b id="pVRate">₹1,500</b> per video | Total: <b id="pVTotal">₹15,000</b></li>
+                </ul>
+              </div>
+              <div class="scope-item">
+                <div class="scope-title">2. Motion Graphics Reels</div>
+                <ul class="bullets">
+                  <li>Total Reels: <b id="pRQty">3</b></li>
+                  <li>Includes: Motion design elements, Animated text, Custom transitions, Visual effects as required</li>
+                  <li>Rate: <b id="pRRate">₹5,000</b> per reel | Total: <b id="pRTotal">₹15,000</b></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="section">
+              <h4>Project Cost Summary</h4>
+              <table class="cost-table">
+                <thead>
+                  <tr>
+                    <th>Service</th>
+                    <th>Quantity</th>
+                    <th>Rate</th>
+                    <th class="text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Standard Video Editing</td>
+                    <td id="tVQty">10 Videos</td>
+                    <td id="tVRate">₹1,500</td>
+                    <td class="text-right" id="tVTotal">₹15,000</td>
+                  </tr>
+                  <tr>
+                    <td>Motion Graphics Reels</td>
+                    <td id="tRQty">3 Reels</td>
+                    <td id="tRRate">₹5,000</td>
+                    <td class="text-right" id="tRTotal">₹15,000</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3" class="text-right">Grand Total:</td>
+                    <td class="text-right" id="tGrand">₹30,000</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div class="section">
+              <div class="grid-2">
+                <div>
+                  <h4>Payment Terms</h4>
+                  <ul class="bullets">
+                    <li>50% Advance Required Before Work Begins: <b id="payAdvance">₹15,000</b></li>
+                    <li>50% Due After Delivery of First 5 Videos: <b id="paySecond">₹15,000</b></li>
+                    <li>Work on remaining deliverables continues after second payment</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>Revision Policy</h4>
+                  <ul class="bullets">
+                    <li>Standard Videos: Up to 2 revision rounds per video</li>
+                    <li>Motion Graphics Reels: Up to 2 revision rounds per reel</li>
+                    <li>Additional revisions incur extra charges</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>Delivery Timeline</h4>
+                  <ul class="bullets">
+                    <li>Timeline begins after advance payment and receipt of all assets</li>
+                    <li>Schedule to be mutually agreed</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>Client Responsibilities</h4>
+                  <ul class="bullets">
+                    <li>Provide raw footage, branding assets, reference videos, necessary content and instructions</li>
+                    <li>Delays in assets may affect delivery</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="accept">
+              <h4>Acceptance</h4>
+              <div class="sig-grid">
+                <div>
+                  <div class="sig-line"></div>
+                  <div class="sig-label">Client Signature: <b id="sigClient">__________________</b></div>
+                </div>
+                <div>
+                  <div class="sig-line"><span class="sig-name">Surjeet</span></div>
+                  <div class="sig-label">
+                    <b>Editor:</b> Surjeet (Graphic Stuzo)<br>
+                    graphicstuzo@gmail.com • +91 9319360637
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="thank">Thank you for your trust. Please complete the payment before the due date.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Saved</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const clientName = $('clientName');
+  const issueDate = $('issueDate');
+  const dueDate = $('dueDate');
+  const item1Qty = $('item1Qty'), item1Cost = $('item1Cost'), item1Amount = $('item1Amount');
+  const item2Qty = $('item2Qty'), item2Cost = $('item2Cost'), item2Amount = $('item2Amount');
+  const discount = $('discount'), tax = $('tax');
+  const subtotalEl = $('subtotal'), grandTotalEl = $('grandTotal');
+
+  const prevClient = $('prevClient'), prevDate = $('prevDate'), sigClient = $('sigClient');
+  const pVQty = $('pVQty'), pVRate = $('pVRate'), pVTotal = $('pVTotal');
+  const pRQty = $('pRQty'), pRRate = $('pRRate'), pRTotal = $('pRTotal');
+  const tVQty = $('tVQty'), tVRate = $('tVRate'), tVTotal = $('tVTotal');
+  const tRQty = $('tRQty'), tRRate = $('tRRate'), tRTotal = $('tRTotal');
+  const tGrand = $('tGrand'), payAdvance = $('payAdvance'), paySecond = $('paySecond');
+
+  function formatINR(n) {
+    return '₹' + Number(n || 0).toLocaleString('en-IN');
+  }
+  function formatDate(d) {
+    if(!d) return '—';
+    const dt = new Date(d);
+    return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=> t.classList.remove('show'), 2000);
+  }
+
+  function update() {
+    const name = clientName.value.trim();
+    prevClient.textContent = name || '_________________';
+    sigClient.textContent = name || '__________________';
+    prevDate.textContent = formatDate(issueDate.value);
+
+    const vQ = parseInt(item1Qty.value) || 0;
+    const vC = parseInt(item1Cost.value) || 0;
+    const vT = vQ * vC;
+    const rQ = parseInt(item2Qty.value) || 0;
+    const rC = parseInt(item2Cost.value) || 0;
+    const rT = rQ * rC;
+
+    item1Amount.textContent = formatINR(vT);
+    item2Amount.textContent = formatINR(rT);
+
+    pVQty.textContent = vQ;
+    pVRate.textContent = formatINR(vC);
+    pVTotal.textContent = formatINR(vT);
+    pRQty.textContent = rQ;
+    pRRate.textContent = formatINR(rC);
+    pRTotal.textContent = formatINR(rT);
+
+    tVQty.textContent = vQ + ' Video' + (vQ!==1?'s':'');
+    tVRate.textContent = formatINR(vC);
+    tVTotal.textContent = formatINR(vT);
+    tRQty.textContent = rQ + ' Reel' + (rQ!==1?'s':'');
+    tRRate.textContent = formatINR(rC);
+    tRTotal.textContent = formatINR(rT);
+
+    const sub = vT + rT;
+    const disc = parseFloat(discount.value) || 0;
+    const taxP = parseFloat(tax.value) || 0;
+    const taxAmt = (sub - disc) * taxP / 100;
+    const grand = Math.max(0, sub - disc + taxAmt);
+
+    subtotalEl.textContent = formatINR(sub);
+    grandTotalEl.textContent = formatINR(grand);
+    tGrand.textContent = formatINR(grand);
+
+    const adv = Math.round(grand * 0.5);
+    payAdvance.textContent = formatINR(adv);
+    paySecond.textContent = formatINR(grand - adv);
+  }
+
+  // Init dates
+  const base = new Date('2026-06-06T00:00:00');
+  issueDate.valueAsDate = base;
+  const due = new Date(base);
+  due.setDate(due.getDate() + 14);
+  dueDate.valueAsDate = due;
+
+  // Listeners
+  [clientName, issueDate, dueDate, item1Qty, item1Cost, item2Qty, item2Cost, discount, tax].forEach(el=>{
+    el.addEventListener('input', update);
+    el.addEventListener('change', update);
+  });
+
+  $('saveBtn').addEventListener('click', () => {
+    const data = {
+      clientName: clientName.value,
+      clientAddress: $('clientAddress').value,
+      issueDate: issueDate.value,
+      dueDate: dueDate.value,
+      item1Qty: item1Qty.value, item1Cost: item1Cost.value,
+      item2Qty: item2Qty.value, item2Cost: item2Cost.value,
+      discount: discount.value, tax: tax.value,
+      notes: $('notes').value
+    };
+    localStorage.setItem('gs_agreement', JSON.stringify(data));
+    toast('Draft saved');
+  });
+
+  $('sendBtn').addEventListener('click', () => {
+    if(!clientName.value.trim()) { toast('Enter client name'); clientName.focus(); return; }
+    toast('Agreement sent to ' + clientName.value.trim());
+  });
+
+  // Load draft
+  try {
+    const saved = JSON.parse(localStorage.getItem('gs_agreement') || 'null');
+    if(saved) {
+      clientName.value = saved.clientName || '';
+      $('clientAddress').value = saved.clientAddress || '';
+      if(saved.issueDate) issueDate.value = saved.issueDate;
+      if(saved.dueDate) dueDate.value = saved.dueDate;
+      item1Qty.value = saved.item1Qty || 10;
+      item1Cost.value = saved.item1Cost || 1500;
+      item2Qty.value = saved.item2Qty || 3;
+      item2Cost.value = saved.item2Cost || 5000;
+      discount.value = saved.discount || 0;
+      tax.value = saved.tax || 0;
+      $('notes').value = saved.notes || '';
+    }
+  } catch(e){}
+
+  update();
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>

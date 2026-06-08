@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']},colors:{primary:{50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519'}}}}};
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--color-danger:#ef4444;--sidebar-bg:#fff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#fff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#fff;--header-border:#e2e8f0}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b}
+    *{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s ease;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}
+    .nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s ease}
+    .card-hover:hover{border-color:var(--color-primary);box-shadow:0 4px 24px rgba(225,29,72,.08);transform:translateY(-1px)}
+    .stat-card{position:relative;overflow:hidden}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}.sidebar-overlay.active{display:block}
+    .dropdown-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:200px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.12);opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .2s ease;z-index:50}.dark .dropdown-menu{box-shadow:0 12px 40px rgba(0,0,0,.4)}.dropdown-menu.open{opacity:1;visibility:visible;transform:translateY(0)}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    .avatar-ring{border:2px solid transparent;background-image:linear-gradient(var(--header-bg),var(--header-bg)),linear-gradient(135deg,var(--color-primary),#f59e0b);background-origin:border-box;background-clip:content-box,border-box}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}.animate-in{animation:fadeInUp .5s ease forwards;opacity:0}.delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}.delay-5{animation-delay:.25s}.delay-6{animation-delay:.3s}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+    .tab-btn{transition:all .15s ease}.tab-btn.active{color:var(--color-primary);border-color:var(--color-primary);background:var(--color-primary-light)}.dark .tab-btn.active{background:rgba(225,29,72,.15)}
+    .notif-item.read{opacity:.65}.notif-item.read .notif-dot{display:none}
+    .toggle-switch{position:relative;width:40px;height:22px;background:#cbd5e1;border-radius:11px;cursor:pointer;transition:background .2s ease}
+    .toggle-switch.active{background:var(--color-primary)}
+    .toggle-switch::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;background:white;border-radius:50%;transition:transform .2s ease;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+    .toggle-switch.active::after{transform:translateX(18px)}
+    .dark .toggle-switch{background:#475569}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)"><div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-building-2-fill text-white text-lg"></i></div><div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span><span class="block text-[0.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div><a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">Employees</div><a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Directory</span></a><a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Profile</span></a>
+      <div class="nav-section-title">Time</div><a href="attendance.html" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a><a href="leave-applications.html" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Money</div><a href="payroll-run.html" class="nav-item"><i class="ri-play-circle-line"></i><span>Run Payroll</span></a><a href="payslips.html" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Talent</div><a href="performance-cycles.html" class="nav-item"><i class="ri-trophy-line"></i><span>Performance</span></a><a href="training.html" class="nav-item"><i class="ri-book-open-line"></i><span>Training</span></a>
+      <div class="nav-section-title">Manage</div><a href="tickets.html" class="nav-item"><i class="ri-customer-service-2-line"></i><span>Tickets</span></a><a href="assets.html" class="nav-item"><i class="ri-computer-line"></i><span>Assets</span></a><a href="policies.html" class="nav-item"><i class="ri-shield-check-line"></i><span>Policies</span></a>
+      <div class="nav-section-title">Engage</div><a href="surveys.html" class="nav-item"><i class="ri-survey-line"></i><span>Surveys</span></a><a href="onboarding.html" class="nav-item"><i class="ri-user-follow-line"></i><span>Onboarding</span></a><a href="offboarding.html" class="nav-item"><i class="ri-user-unfollow-line"></i><span>Offboarding</span></a><a href="announcements.html" class="nav-item"><i class="ri-megaphone-line"></i><span>Announcements</span></a><a href="documents.html" class="nav-item"><i class="ri-folder-line"></i><span>Documents</span></a><a href="notifications.html" class="nav-item active"><i class="ri-notification-3-line"></i><span>Notifications</span></a>
+      <div class="nav-section-title">Admin</div><a href="reports.html" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a><a href="settings.html" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i><input type="text" placeholder="Search notifications..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"/></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i></button>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="relative"><button onclick="toggleUserDropdown()" class="flex items-center gap-2.5 py-1 pl-1 pr-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"><div class="avatar-ring w-8 h-8 rounded-full overflow-hidden flex-shrink-0"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin&backgroundColor=e11d48" class="w-full h-full rounded-full"/></div><div class="hidden sm:block text-left"><p class="text-xs font-semibold leading-tight" style="color:var(--text-primary)">Admin User</p><p class="text-[0.625rem]" style="color:var(--text-muted)">HR Manager</p></div><i class="ri-arrow-down-s-line text-sm" style="color:var(--text-muted)"></i></button>
+        <div id="userDropdown" class="dropdown-menu w-56"><div class="px-4 py-3 border-b" style="border-color:var(--card-border)"><p class="text-sm font-semibold" style="color:var(--text-primary)">Admin User</p></div><div class="py-1"><a href="#" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium hover:bg-gray-50 dark:hover:bg-gray-800/50" style="color:var(--text-secondary)"><i class="ri-user-line"></i>My Profile</a></div><div class="py-1 border-t" style="border-color:var(--card-border)"><a href="#" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium hover:bg-gray-50 dark:hover:bg-gray-800/50 text-red-500"><i class="ri-logout-box-r-line"></i>Sign Out</a></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 animate-in delay-1">
+      <div><h1 class="text-xl sm:text-2xl font-bold" style="color:var(--text-primary)">Notifications</h1><p class="text-sm mt-1" style="color:var(--text-muted)">Stay updated with your alerts and activities</p></div>
+      <div class="flex items-center gap-2">
+        <button onclick="markAllRead()" class="px-4 py-2 rounded-lg text-xs font-semibold transition-colors" style="background:var(--body-bg);color:var(--text-secondary);border:1px solid var(--card-border)"><i class="ri-check-double-line mr-1"></i>Mark All Read</button>
+        <button onclick="clearAll()" class="px-4 py-2 rounded-lg text-xs font-semibold text-red-500 transition-colors" style="background:var(--body-bg);border:1px solid var(--card-border)"><i class="ri-delete-bin-line mr-1"></i>Clear All</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6 animate-in delay-2">
+      <div class="card card-hover stat-card p-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff"><i class="ri-notification-badge-line text-xl text-blue-600 dark:text-blue-400"></i></div><div><p class="text-xl font-extrabold" style="color:var(--text-primary)">24</p><p class="text-xs" style="color:var(--text-muted)">Unread</p></div></div></div>
+      <div class="card card-hover stat-card p-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#f0fdf4"><i class="ri-calendar-today-line text-xl text-emerald-600 dark:text-emerald-400"></i></div><div><p class="text-xl font-extrabold" style="color:var(--text-primary)">12</p><p class="text-xs" style="color:var(--text-muted)">Today</p></div></div></div>
+      <div class="card card-hover stat-card p-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fef3c7"><i class="ri-calendar-line text-xl text-amber-600 dark:text-amber-400"></i></div><div><p class="text-xl font-extrabold" style="color:var(--text-primary)">48</p><p class="text-xs" style="color:var(--text-muted)">This Week</p></div></div></div>
+      <div class="card card-hover stat-card p-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fdf2f8"><i class="ri-inbox-line text-xl text-primary-600 dark:text-primary-400"></i></div><div><p class="text-xl font-extrabold" style="color:var(--text-primary)">234</p><p class="text-xs" style="color:var(--text-muted)">Total</p></div></div></div>
+    </div>
+
+    <!-- Notification Preferences -->
+    <div class="card p-5 mb-6 animate-in delay-3">
+      <h3 class="text-sm font-bold mb-4" style="color:var(--text-primary)"><i class="ri-settings-3-line mr-1.5"></i>Notification Preferences</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="flex items-center justify-between p-3 rounded-lg" style="background:var(--body-bg)">
+          <div class="flex items-center gap-2"><i class="ri-mail-line text-sm" style="color:var(--text-secondary)"></i><span class="text-xs font-medium" style="color:var(--text-secondary)">Email Notifications</span></div>
+          <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-lg" style="background:var(--body-bg)">
+          <div class="flex items-center gap-2"><i class="ri-smartphone-line text-sm" style="color:var(--text-secondary)"></i><span class="text-xs font-medium" style="color:var(--text-secondary)">Push Notifications</span></div>
+          <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-lg" style="background:var(--body-bg)">
+          <div class="flex items-center gap-2"><i class="ri-notification-3-line text-sm" style="color:var(--text-secondary)"></i><span class="text-xs font-medium" style="color:var(--text-secondary)">In-App Notifications</span></div>
+          <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-lg" style="background:var(--body-bg)">
+          <div class="flex items-center gap-2"><i class="ri-message-2-line text-sm" style="color:var(--text-secondary)"></i><span class="text-xs font-medium" style="color:var(--text-secondary)">SMS Alerts</span></div>
+          <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+        </div>
+      </div>
+      <div class="mt-4 pt-4 border-t" style="border-color:var(--card-border)">
+        <p class="text-[0.6875rem] font-semibold mb-3 uppercase tracking-wider" style="color:var(--text-muted)">Category Preferences</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="flex items-center justify-between p-2.5 rounded-lg" style="background:var(--body-bg)"><span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">Leave</span><div class="toggle-switch active" style="width:32px;height:18px" onclick="this.classList.toggle('active')"><style>.toggle-switch[style*="18px"]::after{width:14px;height:14px}</style></div></div>
+          <div class="flex items-center justify-between p-2.5 rounded-lg" style="background:var(--body-bg)"><span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">Attendance</span><div class="toggle-switch active" style="width:32px;height:18px" onclick="this.classList.toggle('active')"></div></div>
+          <div class="flex items-center justify-between p-2.5 rounded-lg" style="background:var(--body-bg)"><span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">Payroll</span><div class="toggle-switch active" style="width:32px;height:18px" onclick="this.classList.toggle('active')"></div></div>
+          <div class="flex items-center justify-between p-2.5 rounded-lg" style="background:var(--body-bg)"><span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">Performance</span><div class="toggle-switch active" style="width:32px;height:18px" onclick="this.classList.toggle('active')"></div></div>
+          <div class="flex items-center justify-between p-2.5 rounded-lg" style="background:var(--body-bg)"><span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">Announcements</span><div class="toggle-switch active" style="width:32px;height:18px" onclick="this.classList.toggle('active')"></div></div>
+          <div class="flex items-center justify-between p-2.5 rounded-lg" style="background:var(--body-bg)"><span class="text-[0.6875rem] font-medium" style="color:var(--text-secondary)">Tickets</span><div class="toggle-switch" style="width:32px;height:18px" onclick="this.classList.toggle('active')"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="flex gap-2 mb-4 animate-in delay-4">
+      <button onclick="filterNotifs('all')" id="nfilter-all" class="tab-btn active px-4 py-2 rounded-lg text-xs font-semibold border" style="border-color:var(--card-border)">All</button>
+      <button onclick="filterNotifs('unread')" id="nfilter-unread" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold border" style="border-color:var(--card-border);color:var(--text-secondary)">Unread</button>
+      <button onclick="filterNotifs('mentions')" id="nfilter-mentions" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold border" style="border-color:var(--card-border);color:var(--text-secondary)">Mentions</button>
+      <button onclick="filterNotifs('actions')" id="nfilter-actions" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold border" style="border-color:var(--card-border);color:var(--text-secondary)">Actions Required</button>
+    </div>
+
+    <!-- Notification List -->
+    <div class="card overflow-hidden animate-in delay-5" id="notifList">
+
+      <!-- 1. Leave Approved (unread) -->
+      <div class="notif-item flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="unread actions">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#f0fdf4"><i class="ri-checkbox-circle-line text-lg text-emerald-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-semibold" style="color:var(--text-primary)">Your leave request has been approved</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">Your 3-day casual leave request for Mar 28-30 has been approved by Jane Smith.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 font-medium">Leave</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">5 min ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0 transition-colors" style="background:var(--body-bg);color:var(--text-secondary)">View</button>
+      </div>
+
+      <!-- 2. Payroll Processed (unread) -->
+      <div class="notif-item flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="unread">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#fef3c7"><i class="ri-money-dollar-circle-line text-lg text-amber-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-semibold" style="color:var(--text-primary)">Payroll for March 2025 has been processed</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">Your salary has been credited to your bank account. Payslip is now available for download.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 font-medium">Payroll</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">1 hr ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--body-bg);color:var(--text-secondary)">View</button>
+      </div>
+
+      <!-- 3. New Announcement (unread) -->
+      <div class="notif-item flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="unread">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#eff6ff"><i class="ri-megaphone-line text-lg text-blue-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-semibold" style="color:var(--text-primary)">New announcement: Annual Company Meet 2025</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">HR Team posted a new company-wide announcement about the upcoming Annual Company Meet.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 font-medium">Announcements</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">2 hrs ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--body-bg);color:var(--text-secondary)">View</button>
+      </div>
+
+      <!-- 4. Performance Review (unread) -->
+      <div class="notif-item flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="unread actions">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#fdf2f8"><i class="ri-trophy-line text-lg text-primary-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-semibold" style="color:var(--text-primary)">Performance review reminder</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">Q1 performance self-assessment is due by March 31. Please complete your review on time.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400 font-medium">Performance</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">3 hrs ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--color-primary);color:white">Start Review</button>
+      </div>
+
+      <!-- 5. Timesheet Pending (unread) -->
+      <div class="notif-item flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="unread actions">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#fef3c7"><i class="ri-timer-line text-lg text-amber-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-semibold" style="color:var(--text-primary)">Your timesheet is pending submission</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">Timesheet for week ending Mar 22 has not been submitted yet. Please submit before deadline.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 font-medium">Timesheet</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">4 hrs ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--body-bg);color:var(--text-secondary)">Submit</button>
+      </div>
+
+      <!-- 6. Ticket Resolved (read) -->
+      <div class="notif-item read flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="actions">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#f0fdf4"><i class="ri-customer-service-2-line text-lg text-emerald-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-medium" style="color:var(--text-primary)">Ticket TKT-1234 has been resolved</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">Your IT support ticket regarding VPN access has been resolved by the IT team.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 font-medium">Tickets</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">5 hrs ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--body-bg);color:var(--text-secondary)">View</button>
+      </div>
+
+      <!-- 7. New Training (read) -->
+      <div class="notif-item read flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#eff6ff"><i class="ri-book-open-line text-lg text-blue-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-medium" style="color:var(--text-primary)">New training program available</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">"Leadership Excellence" training program is now open for enrollment. Limited to 20 participants.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 font-medium">Training</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">6 hrs ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--body-bg);color:var(--text-secondary)">Enroll</button>
+      </div>
+
+      <!-- 8. Mention by Sarah (read, mention) -->
+      <div class="notif-item read flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="mentions">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#fdf2f8"><i class="ri-at-line text-lg text-primary-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-medium" style="color:var(--text-primary)">Sarah Johnson mentioned you in a comment</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">"@Admin Can you review the updated onboarding checklist for Q2?" in the Onboarding discussion.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400 font-medium">Mention</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">8 hrs ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--body-bg);color:var(--text-secondary)">Reply</button>
+      </div>
+
+      <!-- 9. Expense Approved (read) -->
+      <div class="notif-item read flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#f0fdf4"><i class="ri-checkbox-circle-line text-lg text-emerald-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-medium" style="color:var(--text-primary)">Your expense claim has been approved</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">Expense claim EXP-4521 for $320.50 (Client Dinner - Mar 18) has been approved.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 font-medium">Expense</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">1 day ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--body-bg);color:var(--text-secondary)">View</button>
+      </div>
+
+      <!-- 10. Attendance Alert (read) -->
+      <div class="notif-item read flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#fef3c7"><i class="ri-calendar-check-line text-lg text-amber-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-medium" style="color:var(--text-primary)">You forgot to check in today</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">Your attendance was not recorded for today. Please check in or request a regularization.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 font-medium">Attendance</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">1 day ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--body-bg);color:var(--text-secondary)">Check In</button>
+      </div>
+
+      <!-- 11. Goal Update (read) -->
+      <div class="notif-item read flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#eff6ff"><i class="ri-target-line text-lg text-blue-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-medium" style="color:var(--text-primary)">Goal update required</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">Please update the progress on your Q1 OKR "Improve onboarding completion rate to 95%".</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 font-medium">Goals</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">1 day ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--body-bg);color:var(--text-secondary)">Update</button>
+      </div>
+
+      <!-- 12. New Policy (read) -->
+      <div class="notif-item read flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#fdf2f8"><i class="ri-shield-check-line text-lg text-primary-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-medium" style="color:var(--text-primary)">Updated remote work policy</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">The remote work policy has been updated. Please review and acknowledge the changes by April 5.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400 font-medium">Policy</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">2 days ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--body-bg);color:var(--text-secondary)">Review</button>
+      </div>
+
+      <!-- 13. Birthday (read) -->
+      <div class="notif-item read flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#fdf2f8"><i class="ri-cake-2-line text-lg text-primary-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-medium" style="color:var(--text-primary)">Birthday wishes 🎂</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">Wishing you a very happy birthday! The entire team sends their warmest wishes.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400 font-medium">Team</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">3 days ago</span></div>
+        </div>
+      </div>
+
+      <!-- 14. Survey (read) -->
+      <div class="notif-item read flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors border-b" style="border-color:var(--card-border)" data-type="">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#eff6ff"><i class="ri-survey-line text-lg text-blue-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-medium" style="color:var(--text-primary)">Employee satisfaction survey</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">Please participate in the Q1 employee satisfaction survey. Your feedback is valuable and confidential.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 font-medium">Survey</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">4 days ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--body-bg);color:var(--text-secondary)">Take Survey</button>
+      </div>
+
+      <!-- 15. Document Verified (read) -->
+      <div class="notif-item read flex items-start gap-4 p-4 hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors" data-type="">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#f0fdf4"><i class="ri-folder-check-line text-lg text-emerald-500"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><div class="notif-dot w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div><p class="text-sm font-medium" style="color:var(--text-primary)">Your document has been verified</p></div>
+          <p class="text-xs mt-1" style="color:var(--text-secondary)">Your "AWS Solutions Architect" certificate has been verified and added to your profile.</p>
+          <div class="flex items-center gap-3 mt-2"><span class="text-[0.6875rem] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 font-medium">Documents</span><span class="text-[0.6875rem]" style="color:var(--text-muted)">5 days ago</span></div>
+        </div>
+        <button class="text-[0.6875rem] font-semibold px-3 py-1.5 rounded-lg flex-shrink-0" style="background:var(--body-bg);color:var(--text-secondary)">View</button>
+      </div>
+
+    </div>
+
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border)">
+      <a href="index.html" class="inline-flex items-center gap-2 text-sm hover:text-primary transition-colors" style="color:var(--text-muted)"><i class="ri-arrow-left-line"></i>Back to Index</a>
+    </div>
+  </main>
+
+  <script>
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active');document.body.style.overflow=s.classList.contains('open')?'hidden':''}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('hrm-dark-mode',document.documentElement.classList.contains('dark'))}
+    if(localStorage.getItem('hrm-dark-mode')==='true'||(!localStorage.getItem('hrm-dark-mode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function toggleUserDropdown(){closeAllDropdowns('userDropdown');document.getElementById('userDropdown').classList.toggle('open')}
+    function closeAllDropdowns(ex){['userDropdown'].forEach(id=>{if(id!==ex)document.getElementById(id)?.classList.remove('open')})}
+    document.addEventListener('click',function(e){if(!e.target.closest('#userDropdown')&&!e.target.closest('[onclick*="toggleUserDropdown"]'))document.getElementById('userDropdown')?.classList.remove('open')});
+    function markAllRead(){document.querySelectorAll('.notif-item').forEach(n=>n.classList.add('read'));document.querySelectorAll('.notif-dot').forEach(d=>d.style.display='none')}
+    function clearAll(){document.getElementById('notifList').innerHTML='<div class="p-12 text-center"><i class="ri-notification-off-line text-4xl mb-3" style="color:var(--text-muted)"></i><p class="text-sm font-medium" style="color:var(--text-muted)">No notifications</p></div>'}
+    function filterNotifs(type){document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('active');b.style.color='var(--text-secondary)'});document.getElementById('nfilter-'+type).classList.add('active');document.getElementById('nfilter-'+type).style.color='';const items=document.querySelectorAll('.notif-item');items.forEach(item=>{item.style.display='flex';const dt=item.getAttribute('data-type')||'';if(type==='unread'&&!dt.includes('unread'))item.style.display='none';if(type==='mentions'&&!dt.includes('mentions'))item.style.display='none';if(type==='actions'&&!dt.includes('actions'))item.style.display='none'})}
+  </script>
+</body>
+</html>

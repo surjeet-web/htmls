@@ -1,0 +1,2829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<title>Flappy Bird - DOM Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CSS RESET & ROOT VARIABLES
+   ============================================================ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:root {
+  --sky-top: #4EC0CA;
+  --sky-bottom: #87CEEB;
+  --sky-mid: #6BBFCC;
+  --pipe-green: #73BF2E;
+  --pipe-dark: #558B22;
+  --pipe-light: #A8E063;
+  --pipe-cap-dark: #4A7A1E;
+  --pipe-cap-light: #8BC34A;
+  --bird-yellow: #F4D03F;
+  --bird-orange: #E67E22;
+  --bird-red: #E74C3C;
+  --bird-outline: #2C3E50;
+  --bird-white: #FFFFFF;
+  --bird-pupil: #2C3E50;
+  --bird-beak: #E67E22;
+  --bird-beak-dark: #D35400;
+  --bird-wing: #F39C12;
+  --ground-top: #DEB887;
+  --ground-mid: #D2B48C;
+  --ground-dark: #8B7355;
+  --ground-stripe: #C4A97D;
+  --ui-white: #FFFFFF;
+  --ui-gold: #FFD700;
+  --ui-silver: #C0C0C0;
+  --ui-bronze: #CD7F32;
+  --ui-platinum: #E5E4E2;
+  --ui-shadow: rgba(0, 0, 0, 0.3);
+  --ui-shadow-dark: rgba(0, 0, 0, 0.6);
+  --cloud-white: #F0F8FF;
+  --building-dark: #5D6D7E;
+  --building-mid: #85929E;
+  --building-light: #AEB6BF;
+  --particle-color: #F4D03F;
+  --score-text-shadow: #543E00;
+  --menu-bg: rgba(0, 0, 0, 0.4);
+  --gameover-bg: rgba(0, 0, 0, 0.55);
+  --panel-bg: #DEB887;
+  --panel-border: #8B6914;
+  --btn-green: #73BF2E;
+  --btn-green-dark: #558B22;
+  --btn-blue: #3498DB;
+  --btn-blue-dark: #2980B9;
+  --medal-glow: rgba(255, 215, 0, 0.5);
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #2C3E50;
+  font-family: 'Press Start 2P', monospace;
+}
+
+/* ============================================================
+   GAME CONTAINER
+   ============================================================ */
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  max-width: 480px;
+  max-height: 850px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 40%, var(--sky-bottom) 100%);
+  contain: layout style paint;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+@media (min-width: 501px) {
+  #game-container {
+    margin: 0 auto;
+    border: 4px solid #333;
+    border-radius: 8px;
+    box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (max-width: 500px) {
+  #game-container {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 0;
+  }
+}
+
+/* ============================================================
+   BACKGROUND LAYERS
+   ============================================================ */
+#bg-layer {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Sun */
+.sun {
+  position: absolute;
+  top: 8%;
+  right: 15%;
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(circle, #FFF9C4 0%, #FFEB3B 40%, rgba(255, 235, 59, 0) 70%);
+  border-radius: 50%;
+  opacity: 0.8;
+  z-index: 1;
+}
+
+/* Clouds */
+.cloud-layer {
+  position: absolute;
+  top: 0; left: 0;
+  width: 200%;
+  height: 60%;
+  z-index: 2;
+  will-change: transform;
+}
+
+.cloud {
+  position: absolute;
+  background: var(--cloud-white);
+  border-radius: 50%;
+  opacity: 0.7;
+  filter: blur(1px);
+}
+
+.cloud::before, .cloud::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+
+.cloud-1 { top: 8%; left: 10%; width: 80px; height: 30px; }
+.cloud-1::before { top: -15px; left: 15px; width: 40px; height: 40px; }
+.cloud-1::after { top: -10px; left: 40px; width: 35px; height: 35px; }
+
+.cloud-2 { top: 15%; left: 55%; width: 100px; height: 35px; }
+.cloud-2::before { top: -20px; left: 20px; width: 50px; height: 50px; }
+.cloud-2::after { top: -12px; left: 50px; width: 40px; height: 40px; }
+
+.cloud-3 { top: 5%; left: 85%; width: 70px; height: 25px; }
+.cloud-3::before { top: -12px; left: 10px; width: 35px; height: 35px; }
+.cloud-3::after { top: -8px; left: 30px; width: 30px; height: 30px; }
+
+.cloud-4 { top: 22%; left: 130%; width: 90px; height: 32px; }
+.cloud-4::before { top: -18px; left: 18px; width: 45px; height: 45px; }
+.cloud-4::after { top: -10px; left: 45px; width: 38px; height: 38px; }
+
+.cloud-5 { top: 12%; left: 165%; width: 75px; height: 28px; }
+.cloud-5::before { top: -14px; left: 12px; width: 38px; height: 38px; }
+.cloud-5::after { top: -9px; left: 35px; width: 32px; height: 32px; }
+
+/* Cityscape */
+.city-layer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 25%;
+  z-index: 3;
+  will-change: transform;
+}
+
+.building {
+  position: absolute;
+  bottom: 0;
+  background: var(--building-dark);
+  border-radius: 2px 2px 0 0;
+}
+
+.building::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 8px,
+    rgba(0,0,0,0.1) 8px,
+    rgba(0,0,0,0.1) 10px
+  );
+}
+
+.building-1 { left: 2%; width: 35px; height: 60%; background: var(--building-dark); }
+.building-2 { left: 8%; width: 25px; height: 45%; background: var(--building-mid); }
+.building-3 { left: 14%; width: 40px; height: 70%; background: var(--building-dark); }
+.building-4 { left: 22%; width: 30px; height: 50%; background: var(--building-light); }
+.building-5 { left: 28%; width: 20px; height: 35%; background: var(--building-mid); }
+.building-6 { left: 33%; width: 45px; height: 65%; background: var(--building-dark); }
+.building-7 { left: 42%; width: 28px; height: 55%; background: var(--building-mid); }
+.building-8 { left: 48%; width: 35px; height: 40%; background: var(--building-light); }
+.building-9 { left: 55%; width: 30px; height: 75%; background: var(--building-dark); }
+.building-10 { left: 62%; width: 25px; height: 48%; background: var(--building-mid); }
+.building-11 { left: 68%; width: 40px; height: 62%; background: var(--building-dark); }
+.building-12 { left: 76%; width: 22px; height: 38%; background: var(--building-light); }
+.building-13 { left: 82%; width: 38px; height: 58%; background: var(--building-mid); }
+.building-14 { left: 90%; width: 30px; height: 72%; background: var(--building-dark); }
+.building-15 { left: 96%; width: 28px; height: 44%; background: var(--building-mid); }
+/* Second half duplicates */
+.building-16 { left: 102%; width: 35px; height: 60%; background: var(--building-dark); }
+.building-17 { left: 108%; width: 25px; height: 45%; background: var(--building-mid); }
+.building-18 { left: 114%; width: 40px; height: 70%; background: var(--building-dark); }
+.building-19 { left: 122%; width: 30px; height: 50%; background: var(--building-light); }
+.building-20 { left: 128%; width: 20px; height: 35%; background: var(--building-mid); }
+
+/* Building windows */
+.window-pattern {
+  position: absolute;
+  top: 8px; left: 3px; right: 3px; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 6px,
+    rgba(255, 255, 200, 0.15) 6px,
+    rgba(255, 255, 200, 0.15) 8px
+  ),
+  repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 5px,
+    rgba(255, 255, 200, 0.1) 5px,
+    rgba(255, 255, 200, 0.1) 7px
+  );
+}
+
+/* ============================================================
+   GROUND
+   ============================================================ */
+#ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 100px;
+  z-index: 10;
+  will-change: transform;
+  background:
+    linear-gradient(180deg,
+      var(--ground-top) 0%,
+      var(--ground-mid) 15%,
+      var(--ground-dark) 15%,
+      var(--ground-dark) 100%
+    );
+}
+
+#ground::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 15px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ground-stripe) 0px,
+    var(--ground-stripe) 20px,
+    var(--ground-top) 20px,
+    var(--ground-top) 40px
+  );
+}
+
+#ground::after {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: 100%;
+  height: 85px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 60px,
+    rgba(0,0,0,0.05) 60px,
+    rgba(0,0,0,0.05) 62px
+  );
+}
+
+/* Ground grass tufts */
+.grass-tuft {
+  position: absolute;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  background: #6B8E23;
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  z-index: 11;
+}
+
+/* ============================================================
+   BIRD ENTITY
+   ============================================================ */
+#bird {
+  position: absolute;
+  left: 100px;
+  top: 250px;
+  width: 40px;
+  height: 30px;
+  z-index: 20;
+  will-change: transform;
+  transition: none;
+  transform-origin: center center;
+}
+
+/* Bird body */
+.bird-body {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 38px;
+  height: 26px;
+  background: radial-gradient(ellipse at 50% 40%, var(--bird-yellow) 0%, #F1C40F 60%, var(--bird-orange) 100%);
+  border-radius: 50% 50% 45% 45%;
+  border: 2.5px solid var(--bird-outline);
+  overflow: hidden;
+}
+
+/* Belly highlight */
+.bird-body::before {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 4px;
+  width: 26px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+}
+
+/* Eye white */
+.bird-eye {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 12px;
+  height: 12px;
+  background: var(--bird-white);
+  border-radius: 50%;
+  border: 2px solid var(--bird-outline);
+  z-index: 22;
+  overflow: hidden;
+}
+
+/* Pupil */
+.bird-pupil {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+  background: var(--bird-pupil);
+  border-radius: 50%;
+  z-index: 23;
+}
+
+/* Eyelid for blink */
+.bird-eyelid {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 14px;
+  height: 0px;
+  background: var(--bird-yellow);
+  border-radius: 50% 50% 0 0;
+  z-index: 24;
+  transition: height 0.05s ease;
+}
+
+.bird-eyelid.blinking {
+  height: 12px;
+}
+
+/* Beak */
+.bird-beak {
+  position: absolute;
+  top: 12px;
+  right: -10px;
+  width: 14px;
+  height: 10px;
+  background: var(--bird-beak);
+  clip-path: polygon(0% 20%, 100% 50%, 0% 80%);
+  border: 2px solid var(--bird-outline);
+  z-index: 21;
+}
+
+.bird-beak::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 14px;
+  height: 6px;
+  background: var(--bird-beak-dark);
+  clip-path: polygon(0% 0%, 100% 50%, 0% 100%);
+}
+
+/* Wing */
+.bird-wing {
+  position: absolute;
+  top: 10px;
+  left: 4px;
+  width: 18px;
+  height: 12px;
+  background: linear-gradient(180deg, var(--bird-wing) 0%, var(--bird-orange) 100%);
+  border-radius: 40% 60% 50% 50%;
+  border: 2px solid var(--bird-outline);
+  z-index: 19;
+  transform-origin: 80% 50%;
+  transition: transform 0.08s ease;
+}
+
+.bird-wing.flap-up {
+  transform: rotate(-35deg) translateY(-3px);
+}
+
+.bird-wing.flap-down {
+  transform: rotate(15deg) translateY(2px);
+}
+
+/* Tail */
+.bird-tail {
+  position: absolute;
+  top: 8px;
+  left: -6px;
+  width: 10px;
+  height: 14px;
+  background: var(--bird-orange);
+  clip-path: polygon(100% 20%, 0% 0%, 20% 50%, 0% 100%, 100% 80%);
+  border: 2px solid var(--bird-outline);
+  z-index: 18;
+}
+
+/* Bird shadow on ground */
+#bird-shadow {
+  position: absolute;
+  z-index: 9;
+  width: 30px;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 50%;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* ============================================================
+   PIPE SYSTEM
+   ============================================================ */
+.pipe-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 15;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pipe-pair {
+  position: absolute;
+  top: 0;
+  width: 62px;
+  height: 100%;
+  will-change: transform;
+  contain: layout style;
+}
+
+/* Upper pipe */
+.pipe-upper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 52px;
+  background: linear-gradient(90deg,
+    var(--pipe-dark) 0%,
+    var(--pipe-green) 15%,
+    var(--pipe-light) 40%,
+    var(--pipe-green) 60%,
+    var(--pipe-dark) 100%
+  );
+  border: 2.5px solid #3D5A1E;
+  border-radius: 4px 4px 0 0;
+  overflow: hidden;
+}
+
+.pipe-upper::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 14px,
+    rgba(0, 0, 0, 0.08) 14px,
+    rgba(0, 0, 0, 0.08) 16px
+  );
+}
+
+/* Upper pipe cap */
+.pipe-upper-cap {
+  position: absolute;
+  left: -5px;
+  width: 62px;
+  height: 26px;
+  background: linear-gradient(90deg,
+    var(--pipe-cap-dark) 0%,
+    var(--pipe-green) 15%,
+    var(--pipe-cap-light) 40%,
+    var(--pipe-green) 60%,
+    var(--pipe-cap-dark) 100%
+  );
+  border: 2.5px solid #3D5A1E;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pipe-upper-cap::before {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px; right: 2px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+}
+
+/* Lower pipe */
+.pipe-lower {
+  position: absolute;
+  left: 0;
+  width: 52px;
+  background: linear-gradient(90deg,
+    var(--pipe-dark) 0%,
+    var(--pipe-green) 15%,
+    var(--pipe-light) 40%,
+    var(--pipe-green) 60%,
+    var(--pipe-dark) 100%
+  );
+  border: 2.5px solid #3D5A1E;
+  border-radius: 0 0 4px 4px;
+  overflow: hidden;
+}
+
+.pipe-lower::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 14px,
+    rgba(0, 0, 0, 0.08) 14px,
+    rgba(0, 0, 0, 0.08) 16px
+  );
+}
+
+/* Lower pipe cap */
+.pipe-lower-cap {
+  position: absolute;
+  left: -5px;
+  width: 62px;
+  height: 26px;
+  background: linear-gradient(90deg,
+    var(--pipe-cap-dark) 0%,
+    var(--pipe-green) 15%,
+    var(--pipe-cap-light) 40%,
+    var(--pipe-green) 60%,
+    var(--pipe-cap-dark) 100%
+  );
+  border: 2.5px solid #3D5A1E;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pipe-lower-cap::before {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px; right: 2px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+}
+
+/* ============================================================
+   SCORE DISPLAY
+   ============================================================ */
+#score-display {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 48px;
+  color: var(--ui-white);
+  text-shadow:
+    0 3px 0 var(--score-text-shadow),
+    0 4px 0 var(--score-text-shadow),
+    0 5px 0 var(--score-text-shadow),
+    2px 2px 4px rgba(0,0,0,0.4);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  letter-spacing: 4px;
+}
+
+#score-display.visible {
+  opacity: 1;
+}
+
+#score-display.pop {
+  animation: scorePop 0.15s ease;
+}
+
+@keyframes scorePop {
+  0% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.3); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+/* ============================================================
+   MENU SCREEN
+   ============================================================ */
+#menu-screen {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--menu-bg);
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+#menu-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.menu-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 28px;
+  color: var(--ui-white);
+  text-shadow:
+    0 4px 0 var(--pipe-dark),
+    0 6px 0 var(--pipe-dark),
+    3px 3px 6px rgba(0,0,0,0.5);
+  text-align: center;
+  line-height: 1.6;
+  margin-bottom: 10px;
+  animation: titleBounce 2s ease-in-out infinite;
+}
+
+@keyframes titleBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.menu-bird-preview {
+  width: 80px;
+  height: 60px;
+  position: relative;
+  margin: 20px auto 30px;
+  animation: menuBirdFloat 1.5s ease-in-out infinite;
+}
+
+@keyframes menuBirdFloat {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-15px) rotate(5deg); }
+}
+
+.menu-bird-preview .bird-body {
+  width: 76px;
+  height: 52px;
+  top: 4px;
+  left: 0;
+}
+
+.menu-bird-preview .bird-eye {
+  top: 8px;
+  right: 12px;
+  width: 20px;
+  height: 20px;
+  border-width: 3px;
+}
+
+.menu-bird-preview .bird-pupil {
+  top: 4px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+}
+
+.menu-bird-preview .bird-beak {
+  top: 22px;
+  right: -18px;
+  width: 24px;
+  height: 16px;
+  border-width: 3px;
+}
+
+.menu-bird-preview .bird-beak::before {
+  top: 5px;
+  width: 24px;
+  height: 10px;
+}
+
+.menu-bird-preview .bird-wing {
+  top: 18px;
+  left: 8px;
+  width: 32px;
+  height: 20px;
+  border-width: 3px;
+  animation: menuWingFlap 0.4s ease-in-out infinite;
+}
+
+@keyframes menuWingFlap {
+  0%, 100% { transform: rotate(-20deg); }
+  50% { transform: rotate(20deg); }
+}
+
+.menu-bird-preview .bird-tail {
+  top: 14px;
+  left: -12px;
+  width: 18px;
+  height: 22px;
+  border-width: 3px;
+}
+
+.tap-prompt {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  color: var(--ui-white);
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  animation: tapPulse 1.5s ease-in-out infinite;
+  text-align: center;
+  line-height: 2;
+}
+
+@keyframes tapPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.95); }
+}
+
+.menu-high-score {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--ui-gold);
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  margin-top: 20px;
+}
+
+/* ============================================================
+   GET READY SCREEN
+   ============================================================ */
+#ready-screen {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 120px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+#ready-screen.visible {
+  opacity: 1;
+}
+
+.ready-text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 22px;
+  color: var(--ui-white);
+  text-shadow:
+    0 3px 0 var(--score-text-shadow),
+    2px 2px 4px rgba(0,0,0,0.5);
+  animation: readyPulse 1.2s ease-in-out infinite;
+  text-align: center;
+  line-height: 1.8;
+}
+
+@keyframes readyPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* ============================================================
+   GAME OVER SCREEN
+   ============================================================ */
+#gameover-screen {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+#gameover-screen.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.gameover-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--gameover-bg);
+}
+
+.gameover-content {
+  position: relative;
+  z-index: 71;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(30px);
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+}
+
+#gameover-screen.visible .gameover-content {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.gameover-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 24px;
+  color: var(--bird-red);
+  text-shadow:
+    0 3px 0 #922B21,
+    2px 2px 6px rgba(0,0,0,0.5);
+  margin-bottom: 25px;
+  letter-spacing: 2px;
+}
+
+/* Score Panel */
+.score-panel {
+  background: linear-gradient(180deg, var(--panel-bg) 0%, #C4A06A 100%);
+  border: 4px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 20px 30px;
+  width: 300px;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.2),
+    0 6px 20px rgba(0,0,0,0.4);
+  position: relative;
+}
+
+.score-panel::before {
+  content: '';
+  position: absolute;
+  top: 4px; left: 4px; right: 4px;
+  height: 2px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 8px;
+}
+
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.score-row + .score-row {
+  border-top: 2px solid rgba(0,0,0,0.1);
+}
+
+.score-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: #5D4E37;
+  text-shadow: 1px 1px 0 rgba(255,255,255,0.2);
+}
+
+.score-value {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 18px;
+  color: #3E2723;
+  text-shadow: 1px 1px 0 rgba(255,255,255,0.2);
+}
+
+.new-best {
+  color: var(--bird-red);
+  animation: newBestPulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes newBestPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.1); }
+}
+
+/* Medal */
+.medal-container {
+  position: absolute;
+  left: -15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 60px;
+  height: 60px;
+}
+
+.medal {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow:
+    inset 0 -3px 6px rgba(0,0,0,0.2),
+    0 3px 8px rgba(0,0,0,0.3);
+  position: relative;
+}
+
+.medal::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  width: 16px;
+  height: 8px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 50%;
+}
+
+.medal-bronze {
+  background: radial-gradient(circle at 40% 35%, #E8A87C 0%, var(--ui-bronze) 50%, #8B5E3C 100%);
+}
+
+.medal-silver {
+  background: radial-gradient(circle at 40% 35%, #E8E8E8 0%, var(--ui-silver) 50%, #808080 100%);
+}
+
+.medal-gold {
+  background: radial-gradient(circle at 40% 35%, #FFF5A0 0%, var(--ui-gold) 50%, #B8860B 100%);
+  box-shadow:
+    inset 0 -3px 6px rgba(0,0,0,0.2),
+    0 3px 8px rgba(0,0,0,0.3),
+    0 0 15px var(--medal-glow);
+}
+
+.medal-platinum {
+  background: radial-gradient(circle at 40% 35%, #FFFFFF 0%, var(--ui-platinum) 50%, #A0A0A0 100%);
+  box-shadow:
+    inset 0 -3px 6px rgba(0,0,0,0.2),
+    0 3px 8px rgba(0,0,0,0.3),
+    0 0 20px rgba(229, 228, 226, 0.6);
+}
+
+.medal-ribbon {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 16px;
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+}
+
+.ribbon-left, .ribbon-right {
+  width: 12px;
+  height: 16px;
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
+}
+
+.ribbon-left { background: #C0392B; }
+.ribbon-right { background: #E74C3C; }
+
+/* Restart Button */
+.restart-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  color: var(--ui-white);
+  background: linear-gradient(180deg, var(--btn-green) 0%, var(--btn-green-dark) 100%);
+  border: 3px solid #3D5A1E;
+  border-radius: 8px;
+  padding: 14px 28px;
+  margin-top: 25px;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 #2E4A10,
+    0 6px 12px rgba(0,0,0,0.3);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+  letter-spacing: 1px;
+}
+
+.restart-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #2E4A10,
+    0 8px 16px rgba(0,0,0,0.3);
+}
+
+.restart-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #2E4A10,
+    0 3px 6px rgba(0,0,0,0.3);
+}
+
+/* ============================================================
+   PARTICLE SYSTEM
+   ============================================================ */
+#particle-container {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 25;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.particle-square {
+  width: 8px;
+  height: 8px;
+  background: var(--bird-yellow);
+  border: 1px solid var(--bird-outline);
+}
+
+.particle-feather {
+  width: 12px;
+  height: 6px;
+  background: var(--bird-orange);
+  border-radius: 50% 50% 50% 0;
+  border: 1px solid var(--bird-outline);
+}
+
+.particle-star {
+  width: 10px;
+  height: 10px;
+  background: var(--ui-gold);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+/* Score popup */
+.score-popup {
+  position: absolute;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 16px;
+  color: var(--ui-white);
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  pointer-events: none;
+  z-index: 30;
+  will-change: transform, opacity;
+}
+
+/* ============================================================
+   SCREEN SHAKE
+   ============================================================ */
+.shake {
+  animation: screenShake 0.3s ease;
+}
+
+@keyframes screenShake {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(-4px, -3px); }
+  20% { transform: translate(4px, 2px); }
+  30% { transform: translate(-3px, 4px); }
+  40% { transform: translate(3px, -2px); }
+  50% { transform: translate(-2px, 3px); }
+  60% { transform: translate(2px, -3px); }
+  70% { transform: translate(-3px, 2px); }
+  80% { transform: translate(3px, -1px); }
+  90% { transform: translate(-1px, 2px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ============================================================
+   FLASH EFFECT
+   ============================================================ */
+#flash-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background: white;
+  opacity: 0;
+  z-index: 80;
+  pointer-events: none;
+  transition: opacity 0.1s ease;
+}
+
+#flash-overlay.flash {
+  opacity: 0.8;
+}
+
+/* ============================================================
+   DEBUG OVERLAY
+   ============================================================ */
+#debug-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 90;
+  pointer-events: none;
+  display: none;
+}
+
+#debug-overlay.visible {
+  display: block;
+}
+
+.debug-hitbox {
+  position: absolute;
+  border: 2px solid rgba(255, 0, 0, 0.6);
+  background: rgba(255, 0, 0, 0.1);
+  pointer-events: none;
+}
+
+#fps-counter {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: #00FF00;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 4px 8px;
+  border-radius: 4px;
+  z-index: 91;
+}
+
+#debug-info {
+  position: absolute;
+  top: 28px;
+  left: 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: #00FF00;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 6px 8px;
+  border-radius: 4px;
+  z-index: 91;
+  line-height: 1.8;
+}
+
+/* ============================================================
+   PAUSE OVERLAY
+   ============================================================ */
+#pause-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 65;
+  background: rgba(0, 0, 0, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+#pause-overlay.visible {
+  display: flex;
+}
+
+.pause-text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 20px;
+  color: var(--ui-white);
+  text-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+  animation: pausePulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pausePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.pause-hint {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: rgba(255,255,255,0.6);
+  margin-top: 20px;
+}
+
+/* ============================================================
+   INSTRUCTION ICONS
+   ============================================================ */
+.instruction-tap {
+  width: 50px;
+  height: 60px;
+  position: relative;
+  margin: 20px auto;
+}
+
+.tap-hand {
+  width: 30px;
+  height: 36px;
+  background: #FDBCB4;
+  border-radius: 8px 8px 4px 4px;
+  border: 2px solid #C0392B;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: tapAnim 1s ease-in-out infinite;
+}
+
+.tap-hand::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 3px;
+  width: 8px;
+  height: 14px;
+  background: #FDBCB4;
+  border: 2px solid #C0392B;
+  border-radius: 4px 4px 0 0;
+}
+
+.tap-hand::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 13px;
+  width: 7px;
+  height: 12px;
+  background: #FDBCB4;
+  border: 2px solid #C0392B;
+  border-radius: 4px 4px 0 0;
+}
+
+@keyframes tapAnim {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-8px); }
+}
+
+/* ============================================================
+   RESPONSIVE TWEAKS
+   ============================================================ */
+@media (max-height: 600px) {
+  .menu-title { font-size: 20px; }
+  .menu-bird-preview { margin: 10px auto 15px; transform: scale(0.7); }
+  .tap-prompt { font-size: 10px; }
+  .ready-text { font-size: 16px; padding-top: 80px; }
+  .gameover-title { font-size: 18px; margin-bottom: 15px; }
+  .score-panel { padding: 12px 20px; width: 260px; }
+  .score-value { font-size: 14px; }
+  .restart-btn { padding: 10px 20px; font-size: 10px; margin-top: 15px; }
+  #score-display { font-size: 36px; top: 40px; }
+}
+
+@media (max-height: 500px) {
+  .menu-title { font-size: 16px; }
+  .menu-bird-preview { transform: scale(0.55); margin: 5px auto 10px; }
+  .ready-text { font-size: 14px; padding-top: 60px; }
+  #score-display { font-size: 28px; top: 30px; }
+}
+
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+#loading-screen {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  background: #2C3E50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: opacity 0.5s ease;
+}
+
+#loading-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: var(--ui-white);
+  animation: loadPulse 1s ease-in-out infinite;
+}
+
+@keyframes loadPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.loading-bar {
+  width: 200px;
+  height: 8px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 4px;
+  margin-top: 20px;
+  overflow: hidden;
+}
+
+.loading-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--bird-yellow);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Focus styles for keyboard navigation */
+.restart-btn:focus-visible {
+  outline: 3px solid var(--ui-gold);
+  outline-offset: 3px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     GAME CONTAINER
+     ============================================================ -->
+<div id="game-container" role="application" aria-label="Flappy Bird Game" tabindex="0">
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" aria-live="polite">
+    <div class="loading-text">LOADING...</div>
+    <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
+  </div>
+
+  <!-- Background Layer -->
+  <div id="bg-layer" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud-layer" id="cloud-layer">
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+      <div class="cloud cloud-4"></div>
+      <div class="cloud cloud-5"></div>
+    </div>
+    <div class="city-layer" id="city-layer">
+      <div class="building building-1"><div class="window-pattern"></div></div>
+      <div class="building building-2"><div class="window-pattern"></div></div>
+      <div class="building building-3"><div class="window-pattern"></div></div>
+      <div class="building building-4"><div class="window-pattern"></div></div>
+      <div class="building building-5"><div class="window-pattern"></div></div>
+      <div class="building building-6"><div class="window-pattern"></div></div>
+      <div class="building building-7"><div class="window-pattern"></div></div>
+      <div class="building building-8"><div class="window-pattern"></div></div>
+      <div class="building building-9"><div class="window-pattern"></div></div>
+      <div class="building building-10"><div class="window-pattern"></div></div>
+      <div class="building building-11"><div class="window-pattern"></div></div>
+      <div class="building building-12"><div class="window-pattern"></div></div>
+      <div class="building building-13"><div class="window-pattern"></div></div>
+      <div class="building building-14"><div class="window-pattern"></div></div>
+      <div class="building building-15"><div class="window-pattern"></div></div>
+      <div class="building building-16"><div class="window-pattern"></div></div>
+      <div class="building building-17"><div class="window-pattern"></div></div>
+      <div class="building building-18"><div class="window-pattern"></div></div>
+      <div class="building building-19"><div class="window-pattern"></div></div>
+      <div class="building building-20"><div class="window-pattern"></div></div>
+    </div>
+  </div>
+
+  <!-- Pipe Container -->
+  <div class="pipe-container" id="pipe-container" aria-hidden="true"></div>
+
+  <!-- Particle Container -->
+  <div id="particle-container" aria-hidden="true"></div>
+
+  <!-- Bird -->
+  <div id="bird" aria-label="Bird character">
+    <div class="bird-tail"></div>
+    <div class="bird-body"></div>
+    <div class="bird-wing" id="bird-wing"></div>
+    <div class="bird-eye">
+      <div class="bird-pupil"></div>
+      <div class="bird-eyelid" id="bird-eyelid"></div>
+    </div>
+    <div class="bird-beak"></div>
+  </div>
+
+  <!-- Bird Shadow -->
+  <div id="bird-shadow" aria-hidden="true"></div>
+
+  <!-- Ground -->
+  <div id="ground" aria-hidden="true"></div>
+
+  <!-- Score Display -->
+  <div id="score-display" aria-live="polite" aria-atomic="true">0</div>
+
+  <!-- Flash Overlay -->
+  <div id="flash-overlay" aria-hidden="true"></div>
+
+  <!-- Menu Screen -->
+  <div id="menu-screen" role="dialog" aria-label="Start menu">
+    <div class="menu-title">FLAPPY<br>BIRD</div>
+    <div class="menu-bird-preview">
+      <div class="bird-body"></div>
+      <div class="bird-wing"></div>
+      <div class="bird-eye">
+        <div class="bird-pupil"></div>
+      </div>
+      <div class="bird-beak"></div>
+      <div class="bird-tail"></div>
+    </div>
+    <div class="tap-prompt">TAP TO START<br><span style="font-size:8px;opacity:0.7">OR PRESS SPACE</span></div>
+    <div class="menu-high-score" id="menu-high-score"></div>
+  </div>
+
+  <!-- Get Ready Screen -->
+  <div id="ready-screen" aria-hidden="true">
+    <div class="ready-text">GET<br>READY!</div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-screen" role="dialog" aria-label="Game over">
+    <div class="gameover-overlay"></div>
+    <div class="gameover-content">
+      <div class="gameover-title">GAME OVER</div>
+      <div class="score-panel" id="score-panel">
+        <div class="medal-container" id="medal-container"></div>
+        <div class="score-row">
+          <span class="score-label">SCORE</span>
+          <span class="score-value" id="final-score">0</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">BEST</span>
+          <span class="score-value" id="best-score">0</span>
+        </div>
+      </div>
+      <button class="restart-btn" id="restart-btn" aria-label="Restart game">
+        RESTART
+      </button>
+    </div>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pause-overlay" aria-label="Game paused">
+    <div class="pause-text">PAUSED</div>
+    <div class="pause-hint">PRESS P OR ESC TO RESUME</div>
+  </div>
+
+  <!-- Debug Overlay -->
+  <div id="debug-overlay" aria-hidden="true">
+    <div id="fps-counter">FPS: 60</div>
+    <div id="debug-info"></div>
+  </div>
+
+  <!-- Screen reader live region -->
+  <div class="sr-only" aria-live="assertive" id="sr-announce"></div>
+</div>
+
+<!-- ============================================================
+     GAME ENGINE
+     ============================================================ -->
+<script>
+(function() {
+  'use strict';
+
+  // ============================================================
+  // CONFIGURATION
+  // ============================================================
+  const CONFIG = {
+    // Physics
+    GRAVITY: 0.48,
+    JUMP_STRENGTH: -8.2,
+    TERMINAL_VELOCITY: 12,
+    BIRD_X: 100,
+    BIRD_WIDTH: 40,
+    BIRD_HEIGHT: 30,
+
+    // Pipes
+    PIPE_WIDTH: 52,
+    PIPE_CAP_WIDTH: 62,
+    PIPE_CAP_HEIGHT: 26,
+    PIPE_GAP: 150,
+    PIPE_SPEED: 2.8,
+    PIPE_SPAWN_INTERVAL: 1600, // ms
+    PIPE_MIN_GAP_Y: 0.18,      // fraction of game height
+    PIPE_MAX_GAP_Y: 0.65,
+
+    // Ground
+    GROUND_HEIGHT: 100,
+
+    // Collision
+    COLLISION_TOLERANCE: 6,
+
+    // Parallax
+    CLOUD_SPEED: 0.3,
+    CITY_SPEED: 0.8,
+    GROUND_SPEED: 2.8,
+
+    // Game
+    BIRD_BLINK_INTERVAL: 3500, // ms
+    SCORE_POPUP_DURATION: 600, // ms
+    DEATH_PAUSE: 400,          // ms before game over screen
+    FLASH_DURATION: 100,       // ms
+    INVINCIBILITY_FRAMES: 30,
+
+    // Medal thresholds
+    MEDAL_BRONZE: 10,
+    MEDAL_SILVER: 20,
+    MEDAL_GOLD: 30,
+    MEDAL_PLATINUM: 50,
+
+    // Debug
+    DEBUG: false,
+    DEBUG_SLOW_MO: false,
+    DEBUG_INVINCIBLE: false,
+  };
+
+  // Check for debug mode
+  if (window.location.search.includes('debug')) {
+    CONFIG.DEBUG = true;
+  }
+
+  // ============================================================
+  // DOM REFERENCES
+  // ============================================================
+  const dom = {
+    container: document.getElementById('game-container'),
+    bird: document.getElementById('bird'),
+    birdWing: document.getElementById('bird-wing'),
+    birdEyelid: document.getElementById('bird-eyelid'),
+    birdShadow: document.getElementById('bird-shadow'),
+    ground: document.getElementById('ground'),
+    pipeContainer: document.getElementById('pipe-container'),
+    particleContainer: document.getElementById('particle-container'),
+    scoreDisplay: document.getElementById('score-display'),
+    menuScreen: document.getElementById('menu-screen'),
+    menuHighScore: document.getElementById('menu-high-score'),
+    readyScreen: document.getElementById('ready-screen'),
+    gameoverScreen: document.getElementById('gameover-screen'),
+    finalScore: document.getElementById('final-score'),
+    bestScore: document.getElementById('best-score'),
+    medalContainer: document.getElementById('medal-container'),
+    restartBtn: document.getElementById('restart-btn'),
+    flashOverlay: document.getElementById('flash-overlay'),
+    pauseOverlay: document.getElementById('pause-overlay'),
+    debugOverlay: document.getElementById('debug-overlay'),
+    fpsCounter: document.getElementById('fps-counter'),
+    debugInfo: document.getElementById('debug-info'),
+    loadingScreen: document.getElementById('loading-screen'),
+    loadingFill: document.getElementById('loading-fill'),
+    cloudLayer: document.getElementById('cloud-layer'),
+    cityLayer: document.getElementById('city-layer'),
+    srAnnounce: document.getElementById('sr-announce'),
+  };
+
+  // ============================================================
+  // GAME STATE
+  // ============================================================
+  const GameState = {
+    MENU: 'MENU',
+    READY: 'READY',
+    PLAYING: 'PLAYING',
+    DYING: 'DYING',
+    GAMEOVER: 'GAMEOVER',
+    PAUSED: 'PAUSED',
+  };
+
+  let state = {
+    current: GameState.MENU,
+    previous: GameState.MENU,
+    score: 0,
+    highScore: 0,
+    frameCount: 0,
+    lastTime: 0,
+    deltaTime: 0,
+    fps: 60,
+    fpsFrames: 0,
+    fpsTime: 0,
+    isRunning: false,
+    containerWidth: 0,
+    containerHeight: 0,
+    groundY: 0,
+    parallaxX: 0,
+    cloudX: 0,
+    cityX: 0,
+    groundX: 0,
+    lastPipeSpawn: 0,
+    pipePool: [],
+    activePipes: [],
+    particles: [],
+    scorePopups: [],
+    invincibleTimer: 0,
+    isNewBest: false,
+  };
+
+  // ============================================================
+  // BIRD STATE
+  // ============================================================
+  let bird = {
+    x: CONFIG.BIRD_X,
+    y: 250,
+    velocity: 0,
+    rotation: 0,
+    wingState: 'neutral',
+    wingTimer: 0,
+    blinkTimer: 0,
+    isBlinking: false,
+    trailPositions: [],
+  };
+
+  // ============================================================
+  // AUDIO ENGINE
+  // ============================================================
+  class AudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.initialized = false;
+      this.muted = false;
+      this.masterGain = null;
+    }
+
+    init() {
+      if (this.initialized) return;
+      try {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.connect(this.ctx.destination);
+        this.masterGain.gain.value = 0.3;
+        this.initialized = true;
+      } catch (e) {
+        console.warn('Web Audio API not supported:', e);
+      }
+    }
+
+    resume() {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+
+    playTone(freq, type, duration, rampTo, volume) {
+      if (!this.initialized || this.muted) return;
+      this.resume();
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+
+      if (rampTo) {
+        osc.frequency.exponentialRampToValueAtTime(rampTo, this.ctx.currentTime + duration);
+      }
+
+      const vol = volume || 0.3;
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+      osc.start(this.ctx.currentTime);
+      osc.stop(this.ctx.currentTime + duration + 0.05);
+    }
+
+    playNoise(duration, volume) {
+      if (!this.initialized || this.muted) return;
+      this.resume();
+
+      const bufferSize = this.ctx.sampleRate * duration;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.5;
+      }
+
+      const source = this.ctx.createBufferSource();
+      source.buffer = buffer;
+
+      const gain = this.ctx.createGain();
+      source.connect(gain);
+      gain.connect(this.masterGain);
+
+      gain.gain.setValueAtTime(volume || 0.15, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+      source.start(this.ctx.currentTime);
+    }
+
+    jump() {
+      this.playTone(400, 'sine', 0.1, 600, 0.25);
+    }
+
+    score() {
+      this.playTone(600, 'square', 0.08, null, 0.15);
+      setTimeout(() => this.playTone(800, 'square', 0.1, null, 0.15), 80);
+    }
+
+    die() {
+      this.playTone(200, 'sawtooth', 0.3, 80, 0.2);
+      this.playNoise(0.25, 0.1);
+    }
+
+    swoosh() {
+      this.playNoise(0.15, 0.08);
+    }
+
+    hit() {
+      this.playTone(100, 'square', 0.15, 50, 0.3);
+      this.playNoise(0.1, 0.15);
+    }
+
+    toggleMute() {
+      this.muted = !this.muted;
+      return this.muted;
+    }
+  }
+
+  const audio = new AudioEngine();
+
+  // ============================================================
+  // PIPE POOL
+  // ============================================================
+  function createPipeElement() {
+    const pair = document.createElement('div');
+    pair.className = 'pipe-pair';
+    pair.style.display = 'none';
+
+    const upper = document.createElement('div');
+    upper.className = 'pipe-upper';
+
+    const upperCap = document.createElement('div');
+    upperCap.className = 'pipe-upper-cap';
+
+    const lower = document.createElement('div');
+    lower.className = 'pipe-lower';
+
+    const lowerCap = document.createElement('div');
+    lowerCap.className = 'pipe-lower-cap';
+
+    pair.appendChild(upper);
+    pair.appendChild(upperCap);
+    pair.appendChild(lower);
+    pair.appendChild(lowerCap);
+
+    dom.pipeContainer.appendChild(pair);
+
+    return {
+      el: pair,
+      upper: upper,
+      upperCap: upperCap,
+      lower: lower,
+      lowerCap: lowerCap,
+      x: 0,
+      gapY: 0,
+      scored: false,
+      active: false,
+    };
+  }
+
+  function initPipePool(count) {
+    for (let i = 0; i < count; i++) {
+      state.pipePool.push(createPipeElement());
+    }
+  }
+
+  function getPipeFromPool() {
+    for (let i = 0; i < state.pipePool.length; i++) {
+      if (!state.pipePool[i].active) {
+        return state.pipePool[i];
+      }
+    }
+    // Pool exhausted, create more
+    const newPipe = createPipeElement();
+    state.pipePool.push(newPipe);
+    return newPipe;
+  }
+
+  function spawnPipe() {
+    const pipe = getPipeFromPool();
+    const gameH = state.containerHeight - CONFIG.GROUND_HEIGHT;
+    const minY = gameH * CONFIG.PIPE_MIN_GAP_Y;
+    const maxY = gameH * CONFIG.PIPE_MAX_GAP_Y;
+    const gapY = minY + Math.random() * (maxY - minY);
+
+    pipe.x = state.containerWidth + 10;
+    pipe.gapY = gapY;
+    pipe.scored = false;
+    pipe.active = true;
+    pipe.el.style.display = 'block';
+
+    // Position upper pipe
+    const upperH = gapY;
+    pipe.upper.style.height = upperH + 'px';
+    pipe.upperCap.style.top = (upperH - CONFIG.PIPE_CAP_HEIGHT) + 'px';
+
+    // Position lower pipe
+    const lowerTop = gapY + CONFIG.PIPE_GAP;
+    const lowerH = state.groundY - lowerTop;
+    pipe.lower.style.top = lowerTop + 'px';
+    pipe.lower.style.height = lowerH + 'px';
+    pipe.lowerCap.style.top = lowerTop + 'px';
+
+    updatePipeTransform(pipe);
+    state.activePipes.push(pipe);
+  }
+
+  function updatePipeTransform(pipe) {
+    pipe.el.style.transform = 'translate3d(' + pipe.x + 'px, 0, 0)';
+  }
+
+  function recyclePipe(pipe) {
+    pipe.active = false;
+    pipe.el.style.display = 'none';
+    const idx = state.activePipes.indexOf(pipe);
+    if (idx > -1) {
+      state.activePipes.splice(idx, 1);
+    }
+  }
+
+  // ============================================================
+  // PARTICLE SYSTEM
+  // ============================================================
+  function createParticle(x, y, type, vx, vy, life) {
+    const el = document.createElement('div');
+    el.className = 'particle particle-' + type;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    dom.particleContainer.appendChild(el);
+
+    return {
+      el: el,
+      x: x,
+      y: y,
+      vx: vx,
+      vy: vy,
+      life: life,
+      maxLife: life,
+      rotation: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 15,
+      active: true,
+    };
+  }
+
+  function spawnDeathParticles(x, y) {
+    const types = ['square', 'square', 'square', 'square', 'feather', 'feather', 'feather', 'feather'];
+    for (let i = 0; i < types.length; i++) {
+      const angle = (Math.PI * 2 / types.length) * i + (Math.random() - 0.5) * 0.5;
+      const speed = 3 + Math.random() * 4;
+      const vx = Math.cos(angle) * speed;
+      const vy = Math.sin(angle) * speed - 2;
+      state.particles.push(createParticle(x, y, types[i], vx, vy, 40 + Math.random() * 20));
+    }
+  }
+
+  function spawnScoreParticles(x, y) {
+    for (let i = 0; i < 4; i++) {
+      const vx = (Math.random() - 0.5) * 4;
+      const vy = -2 - Math.random() * 3;
+      state.particles.push(createParticle(x, y, 'star', vx, vy, 20 + Math.random() * 10));
+    }
+  }
+
+  function updateParticles() {
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      if (!p.active) continue;
+
+      p.vy += 0.2; // gravity on particles
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rotation += p.rotSpeed;
+      p.life--;
+
+      const opacity = p.life / p.maxLife;
+      p.el.style.transform = 'translate3d(' + p.x + 'px, ' + p.y + 'px, 0) rotate(' + p.rotation + 'deg)';
+      p.el.style.opacity = opacity;
+
+      if (p.life <= 0 || p.y > state.containerHeight) {
+        p.el.remove();
+        p.active = false;
+        state.particles.splice(i, 1);
+      }
+    }
+  }
+
+  // ============================================================
+  // SCORE POPUP
+  // ============================================================
+  function createScorePopup(x, y, text) {
+    const el = document.createElement('div');
+    el.className = 'score-popup';
+    el.textContent = text;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    dom.particleContainer.appendChild(el);
+
+    state.scorePopups.push({
+      el: el,
+      y: y,
+      life: CONFIG.SCORE_POPUP_DURATION / 16.67,
+      maxLife: CONFIG.SCORE_POPUP_DURATION / 16.67,
+    });
+  }
+
+  function updateScorePopups() {
+    for (let i = state.scorePopups.length - 1; i >= 0; i--) {
+      const sp = state.scorePopups[i];
+      sp.life--;
+      sp.y -= 1.5;
+      const progress = 1 - (sp.life / sp.maxLife);
+      const opacity = 1 - progress;
+      const scale = 1 + progress * 0.3;
+      sp.el.style.transform = 'translate3d(0, ' + sp.y + 'px, 0) scale(' + scale + ')';
+      sp.el.style.opacity = opacity;
+
+      if (sp.life <= 0) {
+        sp.el.remove();
+        state.scorePopups.splice(i, 1);
+      }
+    }
+  }
+
+  // ============================================================
+  // COLLISION DETECTION
+  // ============================================================
+  function checkCollisions() {
+    if (CONFIG.DEBUG_INVINCIBLE) return false;
+    if (state.invincibleTimer > 0) {
+      state.invincibleTimer--;
+      return false;
+    }
+
+    const bx = bird.x;
+    const by = bird.y;
+    const bw = CONFIG.BIRD_WIDTH;
+    const bh = CONFIG.BIRD_HEIGHT;
+    const tol = CONFIG.COLLISION_TOLERANCE;
+
+    const birdBox = {
+      left: bx - bw / 2 + tol,
+      right: bx + bw / 2 - tol,
+      top: by - bh / 2 + tol,
+      bottom: by + bh / 2 - tol,
+    };
+
+    // Ground collision
+    if (birdBox.bottom >= state.groundY) {
+      return true;
+    }
+
+    // Ceiling collision
+    if (birdBox.top <= 0) {
+      return true;
+    }
+
+    // Pipe collision
+    for (let i = 0; i < state.activePipes.length; i++) {
+      const pipe = state.activePipes[i];
+      const pipeLeft = pipe.x;
+      const pipeRight = pipe.x + CONFIG.PIPE_WIDTH;
+
+      // Check horizontal overlap
+      if (birdBox.right > pipeLeft && birdBox.left < pipeRight) {
+        // Upper pipe
+        if (birdBox.top < pipe.gapY) {
+          return true;
+        }
+        // Lower pipe
+        if (birdBox.bottom > pipe.gapY + CONFIG.PIPE_GAP) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  // ============================================================
+  // BIRD PHYSICS & RENDERING
+  // ============================================================
+  function updateBird() {
+    bird.velocity += CONFIG.GRAVITY;
+    bird.velocity = Math.min(bird.velocity, CONFIG.TERMINAL_VELOCITY);
+    bird.y += bird.velocity;
+
+    // Rotation based on velocity
+    if (bird.velocity < 0) {
+      bird.rotation = Math.max(-30, bird.velocity * 3.5);
+    } else {
+      bird.rotation = Math.min(90, bird.velocity * 4);
+    }
+
+    // Wing animation
+    bird.wingTimer--;
+    if (bird.wingTimer <= 0) {
+      if (bird.velocity < 0) {
+        bird.wingState = bird.wingState === 'flap-up' ? 'flap-down' : 'flap-up';
+        bird.wingTimer = 4;
+      } else {
+        bird.wingState = 'flap-down';
+        bird.wingTimer = 8;
+      }
+    }
+
+    // Blink
+    bird.blinkTimer -= 16.67;
+    if (bird.blinkTimer <= 0 && !bird.isBlinking) {
+      bird.isBlinking = true;
+      bird.blinkTimer = 100;
+      dom.birdEyelid.classList.add('blinking');
+    }
+    if (bird.isBlinking) {
+      bird.blinkTimer -= 16.67;
+      if (bird.blinkTimer <= 0) {
+        bird.isBlinking = false;
+        bird.blinkTimer = CONFIG.BIRD_BLINK_INTERVAL + Math.random() * 1000;
+        dom.birdEyelid.classList.remove('blinking');
+      }
+    }
+
+    renderBird();
+  }
+
+  function renderBird() {
+    dom.bird.style.transform = 'translate3d(' + (bird.x - CONFIG.BIRD_WIDTH / 2) + 'px, ' + (bird.y - CONFIG.BIRD_HEIGHT / 2) + 'px, 0) rotate(' + bird.rotation + 'deg)';
+
+    // Wing
+    dom.birdWing.className = 'bird-wing';
+    if (bird.wingState === 'flap-up') {
+      dom.birdWing.classList.add('flap-up');
+    } else if (bird.wingState === 'flap-down') {
+      dom.birdWing.classList.add('flap-down');
+    }
+
+    // Shadow
+    const shadowScale = Math.max(0.3, 1 - (state.groundY - bird.y) / 400);
+    const shadowOpacity = Math.max(0.05, 0.2 * shadowScale);
+    dom.birdShadow.style.transform = 'translate3d(' + (bird.x - 15) + 'px, ' + (state.groundY - 4) + 'px, 0) scaleX(' + shadowScale + ')';
+    dom.birdShadow.style.opacity = shadowOpacity;
+  }
+
+  function birdJump() {
+    if (state.current !== GameState.PLAYING) return;
+    bird.velocity = CONFIG.JUMP_STRENGTH;
+    bird.wingState = 'flap-up';
+    bird.wingTimer = 4;
+    audio.jump();
+  }
+
+  function resetBird() {
+    bird.x = CONFIG.BIRD_X;
+    bird.y = state.containerHeight * 0.4;
+    bird.velocity = 0;
+    bird.rotation = 0;
+    bird.wingState = 'neutral';
+    bird.wingTimer = 0;
+    bird.blinkTimer = CONFIG.BIRD_BLINK_INTERVAL;
+    bird.isBlinking = false;
+    bird.trailPositions = [];
+    dom.birdEyelid.classList.remove('blinking');
+    renderBird();
+  }
+
+  // ============================================================
+  // PARALLAX
+  // ============================================================
+  function updateParallax() {
+    if (state.current !== GameState.PLAYING && state.current !== GameState.READY) return;
+
+    state.cloudX -= CONFIG.CLOUD_SPEED;
+    state.cityX -= CONFIG.CITY_SPEED;
+    state.groundX -= CONFIG.GROUND_SPEED;
+
+    // Wrap clouds
+    const cloudWidth = state.containerWidth;
+    if (state.cloudX <= -cloudWidth) state.cloudX += cloudWidth;
+
+    // Wrap city
+    const cityWidth = state.containerWidth;
+    if (state.cityX <= -cityWidth) state.cityX += cityWidth;
+
+    // Wrap ground
+    const groundWidth = state.containerWidth;
+    if (state.groundX <= -groundWidth) state.groundX += groundWidth;
+
+    dom.cloudLayer.style.transform = 'translate3d(' + state.cloudX + 'px, 0, 0)';
+    dom.cityLayer.style.transform = 'translate3d(' + state.cityX + 'px, 0, 0)';
+    dom.ground.style.transform = 'translate3d(' + state.groundX + 'px, 0, 0)';
+  }
+
+  // ============================================================
+  // SCORING
+  // ============================================================
+  function checkScoring() {
+    for (let i = 0; i < state.activePipes.length; i++) {
+      const pipe = state.activePipes[i];
+      if (!pipe.scored && pipe.x + CONFIG.PIPE_WIDTH < bird.x) {
+        pipe.scored = true;
+        state.score++;
+        updateScoreDisplay();
+        audio.score();
+        spawnScoreParticles(bird.x + 20, bird.y - 20);
+        createScorePopup(bird.x + 30, bird.y - 30, '+1');
+      }
+    }
+  }
+
+  function updateScoreDisplay() {
+    dom.scoreDisplay.textContent = state.score;
+    dom.scoreDisplay.classList.remove('pop');
+    void dom.scoreDisplay.offsetWidth; // trigger reflow
+    dom.scoreDisplay.classList.add('pop');
+  }
+
+  // ============================================================
+  // MEDAL
+  // ============================================================
+  function getMedalClass(score) {
+    if (score >= CONFIG.MEDAL_PLATINUM) return 'medal-platinum';
+    if (score >= CONFIG.MEDAL_GOLD) return 'medal-gold';
+    if (score >= CONFIG.MEDAL_SILVER) return 'medal-silver';
+    if (score >= CONFIG.MEDAL_BRONZE) return 'medal-bronze';
+    return null;
+  }
+
+  function getMedalEmoji(score) {
+    if (score >= CONFIG.MEDAL_PLATINUM) return '&#x2B50;';
+    if (score >= CONFIG.MEDAL_GOLD) return '&#x1F947;';
+    if (score >= CONFIG.MEDAL_SILVER) return '&#x1F948;';
+    if (score >= CONFIG.MEDAL_BRONZE) return '&#x1F949;';
+    return '';
+  }
+
+  function renderMedal(score) {
+    const medalClass = getMedalClass(score);
+    if (!medalClass) {
+      dom.medalContainer.innerHTML = '';
+      return;
+    }
+
+    const emoji = getMedalEmoji(score);
+    dom.medalContainer.innerHTML = `
+      <div class="medal ${medalClass}">
+        ${emoji}
+        <div class="medal-ribbon">
+          <div class="ribbon-left"></div>
+          <div class="ribbon-right"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ============================================================
+  // HIGH SCORE
+  // ============================================================
+  function loadHighScore() {
+    try {
+      const saved = localStorage.getItem('flappyHighScore');
+      state.highScore = saved ? parseInt(saved, 10) : 0;
+    } catch (e) {
+      state.highScore = 0;
+    }
+  }
+
+  function saveHighScore() {
+    try {
+      localStorage.setItem('flappyHighScore', state.highScore.toString());
+    } catch (e) {
+      // localStorage not available
+    }
+  }
+
+  function checkHighScore() {
+    if (state.score > state.highScore) {
+      state.highScore = state.score;
+      state.isNewBest = true;
+      saveHighScore();
+    } else {
+      state.isNewBest = false;
+    }
+  }
+
+  // ============================================================
+  // SCREEN EFFECTS
+  // ============================================================
+  function screenShake() {
+    dom.container.classList.remove('shake');
+    void dom.container.offsetWidth;
+    dom.container.classList.add('shake');
+    setTimeout(() => dom.container.classList.remove('shake'), 300);
+  }
+
+  function flashScreen() {
+    dom.flashOverlay.classList.add('flash');
+    setTimeout(() => dom.flashOverlay.classList.remove('flash'), CONFIG.FLASH_DURATION);
+  }
+
+  // ============================================================
+  // STATE TRANSITIONS
+  // ============================================================
+  function setState(newState) {
+    state.previous = state.current;
+    state.current = newState;
+
+    switch (newState) {
+      case GameState.MENU:
+        showMenu();
+        break;
+      case GameState.READY:
+        showReady();
+        break;
+      case GameState.PLAYING:
+        startPlaying();
+        break;
+      case GameState.DYING:
+        handleDying();
+        break;
+      case GameState.GAMEOVER:
+        showGameOver();
+        break;
+      case GameState.PAUSED:
+        showPause();
+        break;
+    }
+  }
+
+  function showMenu() {
+    dom.menuScreen.classList.remove('hidden');
+    dom.readyScreen.classList.remove('visible');
+    dom.gameoverScreen.classList.remove('visible');
+    dom.scoreDisplay.classList.remove('visible');
+    dom.pauseOverlay.classList.remove('visible');
+
+    // Update high score display
+    if (state.highScore > 0) {
+      dom.menuHighScore.textContent = 'BEST: ' + state.highScore;
+    } else {
+      dom.menuHighScore.textContent = '';
+    }
+
+    // Reset pipes
+    clearAllPipes();
+
+    // Reset bird to idle
+    resetBird();
+    bird.y = state.containerHeight * 0.4;
+
+    // Start idle animation
+    startIdleAnimation();
+  }
+
+  function showReady() {
+    dom.menuScreen.classList.add('hidden');
+    dom.readyScreen.classList.add('visible');
+    dom.gameoverScreen.classList.remove('visible');
+    dom.scoreDisplay.classList.remove('visible');
+    dom.pauseOverlay.classList.remove('visible');
+
+    state.score = 0;
+    state.isNewBest = false;
+    updateScoreDisplay();
+
+    clearAllPipes();
+    resetBird();
+
+    audio.swoosh();
+
+    // Auto-transition to playing after a moment
+    setTimeout(() => {
+      if (state.current === GameState.READY) {
+        setState(GameState.PLAYING);
+      }
+    }, 1200);
+  }
+
+  function startPlaying() {
+    dom.readyScreen.classList.remove('visible');
+    dom.scoreDisplay.classList.add('visible');
+    state.lastPipeSpawn = performance.now() - CONFIG.PIPE_SPAWN_INTERVAL + 500; // first pipe sooner
+    state.invincibleTimer = CONFIG.INVINCIBILITY_FRAMES;
+  }
+
+  function handleDying() {
+    audio.hit();
+    audio.die();
+    screenShake();
+    flashScreen();
+
+    // Death particles
+    spawnDeathParticles(bird.x, bird.y);
+
+    // Stop bird
+    bird.velocity = -6;
+
+    // Announce to screen reader
+    announce('Game Over! Score: ' + state.score);
+
+    // Transition to game over after pause
+    setTimeout(() => {
+      if (state.current === GameState.DYING) {
+        setState(GameState.GAMEOVER);
+      }
+    }, CONFIG.DEATH_PAUSE);
+  }
+
+  function showGameOver() {
+    checkHighScore();
+
+    dom.finalScore.textContent = state.score;
+    dom.bestScore.textContent = state.highScore;
+
+    if (state.isNewBest) {
+      dom.bestScore.classList.add('new-best');
+    } else {
+      dom.bestScore.classList.remove('new-best');
+    }
+
+    renderMedal(state.score);
+
+    dom.gameoverScreen.classList.add('visible');
+    dom.scoreDisplay.classList.remove('visible');
+
+    audio.swoosh();
+  }
+
+  function showPause() {
+    dom.pauseOverlay.classList.add('visible');
+  }
+
+  function hidePause() {
+    dom.pauseOverlay.classList.remove('visible');
+  }
+
+  function clearAllPipes() {
+    for (let i = state.activePipes.length - 1; i >= 0; i--) {
+      recyclePipe(state.activePipes[i]);
+    }
+    state.activePipes = [];
+  }
+
+  // ============================================================
+  // IDLE ANIMATION (MENU)
+  // ============================================================
+  let idleAnimId = null;
+
+  function startIdleAnimation() {
+    if (idleAnimId) cancelAnimationFrame(idleAnimId);
+
+    function idleLoop() {
+      if (state.current !== GameState.MENU) return;
+
+      // Gentle floating
+      const t = performance.now() / 1000;
+      bird.y = state.containerHeight * 0.4 + Math.sin(t * 2) * 20;
+      bird.rotation = Math.sin(t * 1.5) * 10;
+      renderBird();
+
+      // Parallax
+      state.cloudX -= CONFIG.CLOUD_SPEED * 0.5;
+      state.cityX -= CONFIG.CITY_SPEED * 0.3;
+      state.groundX -= CONFIG.GROUND_SPEED * 0.5;
+
+      const cloudWidth = state.containerWidth;
+      if (state.cloudX <= -cloudWidth) state.cloudX += cloudWidth;
+      const cityWidth = state.containerWidth;
+      if (state.cityX <= -cityWidth) state.cityX += cityWidth;
+      const groundWidth = state.containerWidth;
+      if (state.groundX <= -groundWidth) state.groundX += groundWidth;
+
+      dom.cloudLayer.style.transform = 'translate3d(' + state.cloudX + 'px, 0, 0)';
+      dom.cityLayer.style.transform = 'translate3d(' + state.cityX + 'px, 0, 0)';
+      dom.ground.style.transform = 'translate3d(' + state.groundX + 'px, 0, 0)';
+
+      idleAnimId = requestAnimationFrame(idleLoop);
+    }
+
+    idleAnimId = requestAnimationFrame(idleLoop);
+  }
+
+  function stopIdleAnimation() {
+    if (idleAnimId) {
+      cancelAnimationFrame(idleAnimId);
+      idleAnimId = null;
+    }
+  }
+
+  // ============================================================
+  // ACCESSIBILITY
+  // ============================================================
+  function announce(text) {
+    dom.srAnnounce.textContent = '';
+    setTimeout(() => {
+      dom.srAnnounce.textContent = text;
+    }, 50);
+  }
+
+  // ============================================================
+  // INPUT HANDLING
+  // ============================================================
+  function handleInput(action) {
+    audio.init();
+
+    switch (state.current) {
+      case GameState.MENU:
+        if (action === 'jump') {
+          stopIdleAnimation();
+          setState(GameState.READY);
+        }
+        break;
+
+      case GameState.READY:
+        // Input during ready just starts immediately
+        if (action === 'jump') {
+          setState(GameState.PLAYING);
+          birdJump();
+        }
+        break;
+
+      case GameState.PLAYING:
+        if (action === 'jump') {
+          birdJump();
+        } else if (action === 'pause') {
+          setState(GameState.PAUSED);
+        }
+        break;
+
+      case GameState.PAUSED:
+        if (action === 'pause' || action === 'jump') {
+          hidePause();
+          state.current = GameState.PLAYING;
+          state.lastTime = performance.now();
+        }
+        break;
+
+      case GameState.GAMEOVER:
+        if (action === 'jump') {
+          setState(GameState.READY);
+        }
+        break;
+    }
+  }
+
+  // Keyboard
+  document.addEventListener('keydown', function(e) {
+    if (e.repeat) return;
+
+    switch (e.code) {
+      case 'Space':
+      case 'ArrowUp':
+      case 'KeyW':
+        e.preventDefault();
+        handleInput('jump');
+        break;
+      case 'KeyP':
+      case 'Escape':
+        e.preventDefault();
+        handleInput('pause');
+        break;
+      case 'KeyM':
+        audio.toggleMute();
+        break;
+      // Debug controls
+      case 'KeyD':
+        if (CONFIG.DEBUG) {
+          CONFIG.DEBUG_INVINCIBLE = !CONFIG.DEBUG_INVINCIBLE;
+          updateDebugInfo();
+        }
+        break;
+      case 'KeyS':
+        if (CONFIG.DEBUG) {
+          CONFIG.DEBUG_SLOW_MO = !CONFIG.DEBUG_SLOW_MO;
+          updateDebugInfo();
+        }
+        break;
+    }
+  });
+
+  // Touch / Mouse
+  dom.container.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    handleInput('jump');
+  }, { passive: false });
+
+  dom.container.addEventListener('mousedown', function(e) {
+    if (e.target === dom.restartBtn) return;
+    handleInput('jump');
+  });
+
+  // Restart button
+  dom.restartBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    handleInput('jump');
+  });
+
+  dom.restartBtn.addEventListener('touchstart', function(e) {
+    e.stopPropagation();
+    e.preventDefault();
+    handleInput('jump');
+  }, { passive: false });
+
+  // Visibility change (pause when tab hidden)
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden && state.current === GameState.PLAYING) {
+      setState(GameState.PAUSED);
+    }
+  });
+
+  // ============================================================
+  // RESIZE HANDLER
+  // ============================================================
+  let resizeTimeout = null;
+
+  function handleResize() {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(recalculateDimensions, 100);
+  }
+
+  function recalculateDimensions() {
+    const rect = dom.container.getBoundingClientRect();
+    state.containerWidth = rect.width;
+    state.containerHeight = rect.height;
+    state.groundY = state.containerHeight - CONFIG.GROUND_HEIGHT;
+
+    // Update bird position if in menu
+    if (state.current === GameState.MENU) {
+      bird.y = state.containerHeight * 0.4;
+      renderBird();
+    }
+  }
+
+  window.addEventListener('resize', handleResize);
+  window.addEventListener('orientationchange', function() {
+    setTimeout(recalculateDimensions, 200);
+  });
+
+  // ============================================================
+  // DEBUG
+  // ============================================================
+  function updateDebugInfo() {
+    if (!CONFIG.DEBUG) return;
+
+    dom.debugOverlay.classList.add('visible');
+
+    let info = '';
+    info += 'State: ' + state.current + '\n';
+    info += 'Bird Y: ' + bird.y.toFixed(1) + '\n';
+    info += 'Bird VY: ' + bird.velocity.toFixed(2) + '\n';
+    info += 'Pipes: ' + state.activePipes.length + '\n';
+    info += 'Particles: ' + state.particles.length + '\n';
+    info += 'Invincible: ' + (CONFIG.DEBUG_INVINCIBLE ? 'ON' : 'OFF') + '\n';
+    info += 'SlowMo: ' + (CONFIG.DEBUG_SLOW_MO ? 'ON' : 'OFF');
+
+    dom.debugInfo.textContent = info;
+  }
+
+  function updateFPS(timestamp) {
+    state.fpsFrames++;
+    if (timestamp - state.fpsTime >= 1000) {
+      state.fps = state.fpsFrames;
+      state.fpsFrames = 0;
+      state.fpsTime = timestamp;
+      if (CONFIG.DEBUG) {
+        dom.fpsCounter.textContent = 'FPS: ' + state.fps;
+      }
+    }
+  }
+
+  // ============================================================
+  // MAIN GAME LOOP
+  // ============================================================
+  function gameLoop(timestamp) {
+    if (!state.isRunning) return;
+
+    // Delta time
+    state.deltaTime = timestamp - state.lastTime;
+    state.lastTime = timestamp;
+
+    // Cap delta to prevent spiral of death
+    if (state.deltaTime > 50) state.deltaTime = 50;
+
+    // FPS tracking
+    updateFPS(timestamp);
+
+    // Slow motion debug
+    const timeScale = CONFIG.DEBUG_SLOW_MO ? 0.3 : 1;
+
+    switch (state.current) {
+      case GameState.PLAYING:
+        updatePlaying(timestamp, timeScale);
+        break;
+
+      case GameState.DYING:
+        updateDying(timeScale);
+        break;
+
+      case GameState.READY:
+        updateParallax();
+        updateBird();
+        break;
+    }
+
+    // Always update particles and popups
+    updateParticles();
+    updateScorePopups();
+
+    // Debug
+    if (CONFIG.DEBUG) {
+      updateDebugInfo();
+    }
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  function updatePlaying(timestamp, timeScale) {
+    // Pipe spawning
+    if (timestamp - state.lastPipeSpawn >= CONFIG.PIPE_SPAWN_INTERVAL * (1 / timeScale)) {
+      spawnPipe();
+      state.lastPipeSpawn = timestamp;
+    }
+
+    // Move pipes
+    for (let i = state.activePipes.length - 1; i >= 0; i--) {
+      const pipe = state.activePipes[i];
+      pipe.x -= CONFIG.PIPE_SPEED * timeScale;
+      updatePipeTransform(pipe);
+
+      // Recycle off-screen pipes
+      if (pipe.x < -CONFIG.PIPE_CAP_WIDTH) {
+        recyclePipe(pipe);
+      }
+    }
+
+    // Update bird
+    updateBird();
+
+    // Check scoring
+    checkScoring();
+
+    // Parallax
+    updateParallax();
+
+    // Collision
+    if (checkCollisions()) {
+      setState(GameState.DYING);
+    }
+
+    state.frameCount++;
+  }
+
+  function updateDying(timeScale) {
+    // Bird falls
+    bird.velocity += CONFIG.GRAVITY * timeScale;
+    bird.velocity = Math.min(bird.velocity, CONFIG.TERMINAL_VELOCITY);
+    bird.y += bird.velocity * timeScale;
+    bird.rotation = Math.min(90, bird.rotation + 5 * timeScale);
+
+    // Stop at ground
+    if (bird.y >= state.groundY - CONFIG.BIRD_HEIGHT / 2) {
+      bird.y = state.groundY - CONFIG.BIRD_HEIGHT / 2;
+      bird.velocity = 0;
+    }
+
+    renderBird();
+
+    // Continue moving pipes slightly
+    for (let i = state.activePipes.length - 1; i >= 0; i--) {
+      const pipe = state.activePipes[i];
+      pipe.x -= CONFIG.PIPE_SPEED * 0.3 * timeScale;
+      updatePipeTransform(pipe);
+    }
+  }
+
+  // ============================================================
+  // GRASS TUFTS
+  // ============================================================
+  function createGrassTufts() {
+    const count = Math.floor(state.containerWidth / 25);
+    for (let i = 0; i < count; i++) {
+      const tuft = document.createElement('div');
+      tuft.className = 'grass-tuft';
+      tuft.style.left = (i * 25 + Math.random() * 15) + 'px';
+      tuft.style.top = (-3 - Math.random() * 3) + 'px';
+      tuft.style.opacity = 0.5 + Math.random() * 0.5;
+      dom.ground.appendChild(tuft);
+    }
+  }
+
+  // ============================================================
+  // LOADING
+  // ============================================================
+  function simulateLoading() {
+    let progress = 0;
+    const interval = setInterval(function() {
+      progress += Math.random() * 25 + 10;
+      if (progress >= 100) {
+        progress = 100;
+        clearInterval(interval);
+        dom.loadingFill.style.width = '100%';
+        setTimeout(function() {
+          dom.loadingScreen.classList.add('hidden');
+          initGame();
+        }, 300);
+      } else {
+        dom.loadingFill.style.width = progress + '%';
+      }
+    }, 150);
+  }
+
+  // ============================================================
+  // INITIALIZATION
+  // ============================================================
+  function initGame() {
+    // Calculate dimensions
+    recalculateDimensions();
+
+    // Load high score
+    loadHighScore();
+
+    // Initialize pipe pool
+    initPipePool(8);
+
+    // Create grass tufts
+    createGrassTufts();
+
+    // Reset bird
+    resetBird();
+
+    // Set initial parallax positions
+    state.cloudX = 0;
+    state.cityX = 0;
+    state.groundX = 0;
+
+    // Show menu
+    setState(GameState.MENU);
+
+    // Start game loop
+    state.isRunning = true;
+    state.lastTime = performance.now();
+    state.fpsTime = state.lastTime;
+    requestAnimationFrame(gameLoop);
+  }
+
+  // ============================================================
+  // START
+  // ============================================================
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', simulateLoading);
+  } else {
+    simulateLoading();
+  }
+
+})();
+</script>
+</body>
+</html>

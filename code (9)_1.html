@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bottom Navbar Design System — Documentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fafbfc;
+            --surface: #ffffff;
+            --surface-alt: #f4f6f8;
+            --border: #e2e8f0;
+            --border-light: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent: #0d9488;
+            --accent-light: #ccfbf1;
+            --accent-dark: #0f766e;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --success: #10b981;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+            --shadow-lg: 0 12px 40px rgba(0,0,0,0.08);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ============================================
+           LAYOUT
+           ============================================ */
+        .docs-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 32px 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            padding: 0 24px 32px;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 24px;
+        }
+
+        .sidebar-logo span {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .sidebar-logo small {
+            display: block;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .nav-section {
+            padding: 0 16px;
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0 8px;
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            border-radius: var(--radius-sm);
+            transition: all 0.15s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--surface-alt);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background: var(--accent-light);
+            color: var(--accent-dark);
+            font-weight: 500;
+        }
+
+        .nav-link svg {
+            width: 18px;
+            height: 18px;
+            opacity: 0.6;
+        }
+
+        .nav-link.active svg {
+            opacity: 1;
+        }
+
+        /* Main Content */
+        .main-content {
+            grid-column: 2;
+            padding: 48px 64px 100px;
+            max-width: 960px;
+        }
+
+        /* ============================================
+           HEADER
+           ============================================ */
+        .doc-header {
+            margin-bottom: 56px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .doc-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--accent-light);
+            color: var(--accent-dark);
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 100px;
+            margin-bottom: 20px;
+        }
+
+        .doc-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .doc-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.2;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .doc-header p {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.7;
+        }
+
+        .doc-meta {
+            display: flex;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .doc-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .doc-meta-item svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* ============================================
+           SECTIONS
+           ============================================ */
+        .section {
+            margin-bottom: 56px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .section-desc {
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            font-size: 0.95rem;
+        }
+
+        /* ============================================
+           SPEC TABLE
+           ============================================ */
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .spec-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            transition: all 0.2s ease;
+        }
+
+        .spec-card:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
+        }
+
+        .spec-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .spec-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.75rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .spec-unit {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* ============================================
+           VISUAL SPEC DIAGRAM
+           ============================================ */
+        .spec-diagram {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 48px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .spec-diagram::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        .diagram-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 32px;
+        }
+
+        /* Navbar Visualization */
+        .navbar-viz {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .navbar-mock {
+            width: 375px;
+            background: #f8fafc;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .mock-screen {
+            height: 200px;
+            background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mock-screen span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .mock-navbar {
+            height: 72px;
+            background: var(--surface);
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 20px;
+        }
+
+        .mock-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mock-icon {
+            width: 24px;
+            height: 24px;
+            background: #e2e8f0;
+            border-radius: 6px;
+        }
+
+        .mock-icon.active {
+            background: var(--accent);
+        }
+
+        .mock-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .mock-label.active {
+            color: var(--accent);
+        }
+
+        .mock-center {
+            width: 52px;
+            height: 52px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+            position: relative;
+        }
+
+        .mock-center::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border: 2px dashed rgba(13, 148, 136, 0.2);
+            border-radius: 50%;
+        }
+
+        .mock-center svg {
+            width: 24px;
+            height: 24px;
+            color: white;
+        }
+
+        /* Dimension Lines */
+        .dimensions {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .dim-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .dim-line {
+            width: 60px;
+            height: 2px;
+            background: var(--accent);
+            position: relative;
+        }
+
+        .dim-line::before,
+        .dim-line::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .dim-line::before { left: -4px; }
+        .dim-line::after { right: -4px; }
+
+        .dim-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dim-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .dim-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* ============================================
+           COMPONENT TABLE
+           ============================================ */
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .spec-table thead {
+            background: var(--surface-alt);
+        }
+
+        .spec-table th {
+            text-align: left;
+            padding: 14px 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .spec-table td {
+            padding: 16px 20px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .spec-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .spec-table code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            background: var(--surface-alt);
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: var(--accent-dark);
+        }
+
+        /* ============================================
+           CODE BLOCK
+           ============================================ */
+        .code-block {
+            background: #1e293b;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: #0f172a;
+            border-bottom: 1px solid #334155;
+        }
+
+        .code-header span {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .code-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .code-dots span:nth-child(1) { background: #ef4444; }
+        .code-dots span:nth-child(2) { background: #f59e0b; }
+        .code-dots span:nth-child(3) { background: #10b981; }
+
+        .code-body {
+            padding: 24px;
+            overflow-x: auto;
+        }
+
+        .code-body pre {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.8;
+            color: #e2e8f0;
+        }
+
+        .code-body .keyword { color: #c084fc; }
+        .code-body .property { color: #38bdf8; }
+        .code-body .value { color: #4ade80; }
+        .code-body .comment { color: #64748b; }
+
+        /* ============================================
+           COLOR SWATCHES
+           ============================================ */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .color-swatch {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .color-preview {
+            height: 80px;
+        }
+
+        .color-info {
+            padding: 12px;
+        }
+
+        .color-name {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .color-hex {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* ============================================
+           ANNOTATION CALLOUTS
+           ============================================ */
+        .callout {
+            display: flex;
+            gap: 16px;
+            padding: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: var(--radius-md);
+            margin-bottom: 24px;
+        }
+
+        .callout-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            background: var(--accent-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .callout-icon svg {
+            width: 14px;
+            height: 14px;
+            color: var(--accent);
+        }
+
+        .callout-content h4 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .callout-content p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================
+           SPACING VISUALIZATION
+           ============================================ */
+        .spacing-demo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            padding: 40px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 40px;
+        }
+
+        .spacing-item {
+            width: 48px;
+            height: 48px;
+            background: var(--surface-alt);
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .spacing-item svg {
+            width: 20px;
+            height: 20px;
+            color: var(--text-muted);
+        }
+
+        .spacing-gap {
+            width: 74px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .spacing-gap::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: repeating-linear-gradient(90deg, var(--accent) 0, var(--accent) 4px, transparent 4px, transparent 8px);
+        }
+
+        .spacing-gap span {
+            background: var(--accent-light);
+            color: var(--accent-dark);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        .doc-footer {
+            margin-top: 80px;
+            padding-top: 40px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-decoration: none;
+            padding: 16px 20px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease;
+            min-width: 200px;
+        }
+
+        .footer-nav:hover {
+            border-color: var(--accent);
+            background: var(--surface);
+        }
+
+        .footer-nav span {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .footer-nav strong {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 1024px) {
+            .docs-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                grid-column: 1;
+                padding: 32px 24px 80px;
+            }
+
+            .spec-diagram {
+                padding: 24px;
+            }
+
+            .navbar-viz {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="docs-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span>Design System</span>
+                <small>Mobile Components v2.0</small>
+            </div>
+
+            <nav class="nav-section">
+                <div class="nav-section-title">Getting Started</div>
+                <a href="#overview" class="nav-link active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                    Overview
+                </a>
+                <a href="#specs" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                    Specifications
+                </a>
+            </nav>
+
+            <nav class="nav-section">
+                <div class="nav-section-title">Components</div>
+                <a href="#navbar" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="16" x2="22" y2="16"/></svg>
+                    Bottom Navbar
+                </a>
+                <a href="#icons" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                    Icons
+                </a>
+                <a href="#typography" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                    Typography
+                </a>
+            </nav>
+
+            <nav class="nav-section">
+                <div class="nav-section-title">Guidelines</div>
+                <a href="#spacing" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3H3v18h18V3zM9 3v18M15 3v18"/></svg>
+                    Spacing
+                </a>
+                <a href="#colors" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg>
+                    Colors
+                </a>
+                <a href="#code" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    Code
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="doc-header" id="overview">
+                <div class="doc-badge">Stable Release</div>
+                <h1>Bottom Navigation Bar</h1>
+                <p>A comprehensive specification for implementing consistent, accessible bottom navigation components across mobile applications.</p>
+                <div class="doc-meta">
+                    <div class="doc-meta-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        Updated 5 days ago
+                    </div>
+                    <div class="doc-meta-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        v2.0.0
+                    </div>
+                </div>
+            </header>
+
+            <!-- Specifications Section -->
+            <section class="section" id="specs">
+                <h2 class="section-title">Core Specifications</h2>
+                <p class="section-desc">All measurements are defined in pixels for consistent rendering across devices. Use these values as the foundation for your implementation.</p>
+
+                <div class="spec-grid">
+                    <div class="spec-card">
+                        <div class="spec-label">Navbar Height</div>
+                        <div class="spec-value">72</div>
+                        <div class="spec-unit">pixels total height</div>
+                    </div>
+                    <div class="spec-card">
+                        <div class="spec-label">Item Width</div>
+                        <div class="spec-value">74</div>
+                        <div class="spec-unit">pixels per tab</div>
+                    </div>
+                    <div class="spec-card">
+                        <div class="spec-label">Icon Size</div>
+                        <div class="spec-value">24</div>
+                        <div class="spec-unit">pixels square</div>
+                    </div>
+                    <div class="spec-card">
+                        <div class="spec-label">Font Size</div>
+                        <div class="spec-value">12</div>
+                        <div class="spec-unit">pixels for labels</div>
+                    </div>
+                    <div class="spec-card">
+                        <div class="spec-label">Center Button</div>
+                        <div class="spec-value">72/52</div>
+                        <div class="spec-unit">outer/inner diameter</div>
+                    </div>
+                    <div class="spec-card">
+                        <div class="spec-label">Label Gap</div>
+                        <div class="spec-value">2</div>
+                        <div class="spec-unit">pixels icon to text</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Visual Diagram -->
+            <section class="section" id="navbar">
+                <h2 class="section-title">Visual Reference</h2>
+                <p class="section-desc">Annotated diagram showing all measurement points and their relationships within the component.</p>
+
+                <div class="spec-diagram">
+                    <div class="diagram-title">Component Anatomy</div>
+                    
+                    <div class="navbar-viz">
+                        <div class="navbar-mock">
+                            <div class="mock-screen">
+                                <span>App Content Area</span>
+                            </div>
+                            <div class="mock-navbar">
+                                <div class="mock-item">
+                                    <div class="mock-icon active"></div>
+                                    <span class="mock-label active">Home</span>
+                                </div>
+                                <div class="mock-item">
+                                    <div class="mock-icon"></div>
+                                    <span class="mock-label">Status</span>
+                                </div>
+                                <div class="mock-item">
+                                    <div class="mock-center">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                    </div>
+                                </div>
+                                <div class="mock-item">
+                                    <div class="mock-icon"></div>
+                                    <span class="mock-label">Budget</span>
+                                </div>
+                                <div class="mock-item">
+                                    <div class="mock-icon"></div>
+                                    <span class="mock-label">Profile</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dimensions">
+                            <div class="dim-item">
+                                <div class="dim-line"></div>
+                                <div class="dim-info">
+                                    <span class="dim-value">72px</span>
+                                    <span class="dim-label">Total navbar height</span>
+                                </div>
+                            </div>
+                            <div class="dim-item">
+                                <div class="dim-line"></div>
+                                <div class="dim-info">
+                                    <span class="dim-value">74px</span>
+                                    <span class="dim-label">Individual item width</span>
+                                </div>
+                            </div>
+                            <div class="dim-item">
+                                <div class="dim-line"></div>
+                                <div class="dim-info">
+                                    <span class="dim-value">24px</span>
+                                    <span class="dim-label">Icon dimensions</span>
+                                </div>
+                            </div>
+                            <div class="dim-item">
+                                <div class="dim-line"></div>
+                                <div class="dim-info">
+                                    <span class="dim-value">12px</span>
+                                    <span class="dim-label">Label font size</span>
+                                </div>
+                            </div>
+                            <div class="dim-item">
+                                <div class="dim-line"></div>
+                                <div class="dim-info">
+                                    <span class="dim-value">2px</span>
+                                    <span class="dim-label">Icon-label spacing</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="callout">
+                    <div class="callout-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                    </div>
+                    <div class="callout-content">
+                        <h4>Center-Aligned Layout</h4>
+                        <p>The center floating button breaks the grid alignment. It should extend beyond the navbar bounds by approximately 10px on top and bottom for visual prominence.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Component Table -->
+            <section class="section">
+                <h2 class="section-title">Navigation Items</h2>
+                <p class="section-desc">Standard navigation items and their specifications. The center action button uses different dimensions.</p>
+
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Type</th>
+                            <th>Dimensions</th>
+                            <th>Icon</th>
+                            <th>Label</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Home</strong></td>
+                            <td>Standard Tab</td>
+                            <td><code>74 × 72px</code></td>
+                            <td><code>24px</code></td>
+                            <td><code>12px</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status</strong></td>
+                            <td>Standard Tab</td>
+                            <td><code>74 × 72px</code></td>
+                            <td><code>24px</code></td>
+                            <td><code>12px</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Add New</strong></td>
+                            <td>Floating Action</td>
+                            <td><code>72px Ø (outer)</code></td>
+                            <td><code>28px</code></td>
+                            <td>—</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Budget</strong></td>
+                            <td>Standard Tab</td>
+                            <td><code>74 × 72px</code></td>
+                            <td><code>24px</code></td>
+                            <td><code>12px</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Profile</strong></td>
+                            <td>Standard Tab</td>
+                            <td><code>74 × 72px</code></td>
+                            <td><code>24px</code></td>
+                            <td><code>12px</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Spacing Section -->
+            <section class="section" id="spacing">
+                <h2 class="section-title">Spacing System</h2>
+                <p class="section-desc">Consistent spacing between navigation items ensures visual rhythm and touch target clarity.</p>
+
+                <div class="spacing-demo">
+                    <div class="spacing-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    </div>
+                    <div class="spacing-gap"><span>74px</span></div>
+                    <div class="spacing-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+                    </div>
+                    <div class="spacing-gap"><span>74px</span></div>
+                    <div class="spacing-item" style="width: 56px; height: 56px; border-radius: 50%; background: var(--accent); border: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </div>
+                    <div class="spacing-gap"><span>74px</span></div>
+                    <div class="spacing-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    </div>
+                    <div class="spacing-gap"><span>74px</span></div>
+                    <div class="spacing-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                </div>
+
+                <div class="callout">
+                    <div class="callout-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <div class="callout-content">
+                        <h4>Touch Target Minimum</h4>
+                        <p>Each navigation item must maintain a minimum touch target of 48×48dp per Material Design guidelines, even if the visual element is smaller.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Colors Section -->
+            <section class="section" id="colors">
+                <h2 class="section-title">Color Tokens</h2>
+                <p class="section-desc">Recommended color palette for the bottom navigation component with semantic naming.</p>
+
+                <div class="color-grid">
+                    <div class="color-swatch">
+                        <div class="color-preview" style="background: #0d9488;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Primary</div>
+                            <div class="color-hex">#0D9488</div>
+                        </div>
+                    </div>
+                    <div class="color-swatch">
+                        <div class="color-preview" style="background: #ffffff; border-bottom: 1px solid #e2e8f0;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Surface</div>
+                            <div class="color-hex">#FFFFFF</div>
+                        </div>
+                    </div>
+                    <div class="color-swatch">
+                        <div class="color-preview" style="background: #64748b;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Inactive</div>
+                            <div class="color-hex">#64748B</div>
+                        </div>
+                    </div>
+                    <div class="color-swatch">
+                        <div class="color-preview" style="background: #0f172a;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Text Primary</div>
+                            <div class="color-hex">#0F172A</div>
+                        </div>
+                    </div>
+                    <div class="color-swatch">
+                        <div class="color-preview" style="background: #94a3b8;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Text Muted</div>
+                            <div class="color-hex">#94A3B8</div>
+                        </div>
+                    </div>
+                    <div class="color-swatch">
+                        <div class="color-preview" style="background: rgba(13, 148, 136, 0.1);"></div>
+                        <div class="color-info">
+                            <div class="color-name">Active BG</div>
+                            <div class="color-hex">rgba(13,148,136,0.1)</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Code Section -->
+            <section class="section" id="code">
+                <h2 class="section-title">Implementation</h2>
+                <p class="section-desc">Reference CSS custom properties for implementing the navbar component.</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <div class="code-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <span>navbar.css</span>
+                    </div>
+                    <div class="code-body">
+<pre><span class="comment">/* Bottom Navbar Specifications */</span>
+<span class="keyword">:root</span> {
+  <span class="property">--navbar-height</span>: <span class="value">72px</span>;
+  <span class="property">--navbar-item-width</span>: <span class="value">74px</span>;
+  <span class="property">--navbar-icon-size</span>: <span class="value">24px</span>;
+  <span class="property">--navbar-label-size</span>: <span class="value">12px</span>;
+  <span class="property">--navbar-icon-gap</span>: <span class="value">2px</span>;
+  
+  <span class="comment">/* Center FAB */</span>
+  <span class="property">--fab-outer-size</span>: <span class="value">72px</span>;
+  <span class="property">--fab-inner-size</span>: <span class="value">52px</span>;
+  <span class="property">--fab-icon-size</span>: <span class="value">28px</span>;
+  
+  <span class="comment">/* Colors */</span>
+  <span class="property">--nav-primary</span>: <span class="value">#0D9488</span>;
+  <span class="property">--nav-surface</span>: <span class="value">#FFFFFF</span>;
+  <span class="property">--nav-inactive</span>: <span class="value">#64748B</span>;
+}</pre>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <div class="code-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <span>navbar.component.html</span>
+                    </div>
+                    <div class="code-body">
+<pre><span class="keyword">&lt;nav</span> <span class="property">class</span>=<span class="value">"bottom-navbar"</span><span class="keyword">&gt;</span>
+  <span class="keyword">&lt;div</span> <span class="property">class</span>=<span class="value">"nav-item"</span> <span class="property">data-active</span><span class="keyword">&gt;</span>
+    <span class="keyword">&lt;svg</span> <span class="property">class</span>=<span class="value">"nav-icon"</span><span class="keyword">&gt;</span>...<span class="keyword">&lt;/svg&gt;</span>
+    <span class="keyword">&lt;span</span> <span class="property">class</span>=<span class="value">"nav-label"</span><span class="keyword">&gt;</span>Home<span class="keyword">&lt;/span&gt;</span>
+  <span class="keyword">&lt;/div&gt;</span>
+  
+  <span class="keyword">&lt;div</span> <span class="property">class</span>=<span class="value">"nav-center-fab"</span><span class="keyword">&gt;</span>
+    <span class="keyword">&lt;div</span> <span class="property">class</span>=<span class="value">"fab-outer"</span><span class="keyword">&gt;</span>
+      <span class="keyword">&lt;div</span> <span class="property">class</span>=<span class="value">"fab-inner"</span><span class="keyword">&gt;</span>
+        <span class="keyword">&lt;svg</span> <span class="property">class</span>=<span class="value">"fab-icon"</span><span class="keyword">&gt;</span>...<span class="keyword">&lt;/svg&gt;</span>
+      <span class="keyword">&lt;/div&gt;</span>
+    <span class="keyword">&lt;/div&gt;</span>
+  <span class="keyword">&lt;/div&gt;</span>
+<span class="keyword">&lt;/nav&gt;</span></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer Navigation -->
+            <footer class="doc-footer">
+                <a href="#" class="footer-nav">
+                    <span>Previous</span>
+                    <strong>← Top App Bar</strong>
+                </a>
+                <a href="#" class="footer-nav" style="text-align: right;">
+                    <span>Next</span>
+                    <strong>Bottom Sheet →</strong>
+                </a>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

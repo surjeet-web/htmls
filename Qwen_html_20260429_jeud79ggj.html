@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Error Log Analyzer</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #161922;
+      --surface-hover: #1c202b;
+      --border: #2a2f3a;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --info: #0ea5e9;
+      --code-bg: #0d1117;
+      --radius: 8px;
+      --shadow: 0 4px 12px rgba(0,0,0,0.4);
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      
+      /* Category Colors */
+      --cat-ts: #3178c6;
+      --cat-react: #61dafb;
+      --cat-prisma: #2d3748;
+      --cat-eslint: #4b32c3;
+      --cat-other: #94a3b8;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --code-bg: #f1f5f9;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.2s, color 0.2s;
+    }
+    
+    /* Header & Toolbar */
+    header {
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .brand span { color: var(--primary); }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    
+    button, .btn {
+      background: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s;
+    }
+    button:hover, .btn:hover { background: var(--border); }
+    button.primary { background: var(--primary); border-color: var(--primary); color: white; }
+    button.primary:hover { background: var(--primary-hover); }
+    
+    input, textarea {
+      background: var(--code-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.15s;
+    }
+    input:focus, textarea:focus { border-color: var(--primary); }
+    .search-input { width: 220px; }
+    .stats { font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 12px; }
+    .stats b { color: var(--text); }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      flex: 1;
+      overflow: hidden;
+    }
+    @media (max-width: 768px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .sidebar.active { display: flex; position: fixed; inset: 0; z-index: 50; background: var(--bg); }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-header { padding: 10px 12px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 0.9rem; }
+    .file-list { flex: 1; overflow-y: auto; padding: 8px; }
+    .file-item {
+      padding: 8px 10px;
+      margin-bottom: 4px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      transition: background 0.15s;
+    }
+    .file-item:hover { background: var(--surface-hover); }
+    .file-item.active { background: var(--primary); color: white; }
+    .file-item .path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+    .file-item .count { background: var(--border); padding: 2px 6px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; }
+    .file-item.active .count { background: rgba(255,255,255,0.2); }
+
+    /* Content Area */
+    .content { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .empty-state { margin: auto; text-align: center; color: var(--text-muted); max-width: 600px; }
+    .empty-state h3 { margin-bottom: 8px; color: var(--text); }
+    .paste-area { width: 100%; min-height: 120px; resize: vertical; margin-bottom: 10px; }
+
+    /* Tabs for Categories */
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .tab-badge {
+      margin-left: 6px;
+      background: rgba(0,0,0,0.2);
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+    }
+
+    /* Error Cards */
+    .error-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      position: relative;
+      border-left: 4px solid transparent;
+    }
+    /* Category Borders */
+    .error-card[data-cat="typescript"] { border-left-color: var(--cat-ts); }
+    .error-card[data-cat="react"] { border-left-color: var(--cat-react); }
+    .error-card[data-cat="prisma"] { border-left-color: var(--cat-prisma); }
+    .error-card[data-cat="eslint"] { border-left-color: var(--cat-eslint); }
+    .error-card[data-cat="other"] { border-left-color: var(--cat-other); }
+
+    .error-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .error-meta { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
+    .error-code { 
+      padding: 2px 6px; 
+      border-radius: 4px; 
+      font-size: 0.75rem; 
+      font-weight: 600; 
+      color: white;
+    }
+    .code-ts { background: var(--cat-ts); }
+    .code-react { background: var(--cat-react); color: #000; }
+    .code-prisma { background: var(--cat-prisma); }
+    .code-eslint { background: var(--cat-eslint); }
+    .code-other { background: var(--cat-other); }
+
+    .error-msg { font-weight: 500; margin-bottom: 8px; line-height: 1.4; }
+    .error-context { 
+      background: var(--code-bg); 
+      padding: 8px; 
+      border-radius: 6px; 
+      font-family: var(--font-mono); 
+      font-size: 0.8rem; 
+      overflow-x: auto; 
+      white-space: pre; 
+      color: var(--text-muted); 
+      margin-top: 8px;
+    }
+    .highlight { background: rgba(59, 130, 246, 0.3); border-radius: 2px; padding: 0 2px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: var(--radius);
+      box-shadow: var(--shadow); transform: translateY(20px); opacity: 0;
+      transition: all 0.2s; pointer-events: none; z-index: 100;
+      display: flex; align-items: center; gap: 8px; font-size: 0.9rem;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.error { border-left: 4px solid var(--danger); }
+
+    .mobile-toggle { display: none; }
+    @media (max-width: 768px) { .mobile-toggle { display: inline-flex; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🛠 <span>Error Analyst</span></div>
+    <div class="toolbar">
+      <input type="text" id="search" class="search-input" placeholder="🔍 Search...">
+      <button id="parseBtn" class="primary">⚡ Parse Log</button>
+      <button id="copyAllBtn">📋 Copy All</button>
+      <button id="exportBtn">💾 Export JSON</button>
+      <button id="themeBtn">🌙 Theme</button>
+      <button id="clearBtn">🗑 Clear</button>
+      <div class="stats" id="stats"></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">📁 Files <span id="fileCount"></span></div>
+      <div class="file-list" id="fileList"></div>
+    </aside>
+    <section class="content" id="content">
+      <div class="empty-state" id="emptyState">
+        <h3>Paste Error Log</h3>
+        <textarea id="pasteArea" class="paste-area" placeholder="Paste raw tsc, vite, webpack, or prisma output here..."></textarea>
+        <p>Auto-detects TypeScript, React Hydration, Prisma, and ESLint errors.</p>
+      </div>
+      
+      <div id="resultsContainer" style="display:none;">
+        <div class="category-tabs" id="categoryTabs"></div>
+        <div id="errorContainer"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // --- Configuration & State ---
+    const CATEGORIES = {
+      typescript: { label: 'TypeScript', color: 'var(--cat-ts)', regex: /TS\d+/i },
+      react: { label: 'React/Hydration', color: 'var(--cat-react)', regex: /(hydration|react-dom|useEffect|useState|jsx)/i },
+      prisma: { label: 'Prisma', color: 'var(--cat-prisma)', regex: /(prisma|@prisma\/client|query engine)/i },
+      eslint: { label: 'ESLint', color: 'var(--cat-eslint)', regex: /(eslint|no-unused-vars|prettier)/i },
+      other: { label: 'Other', color: 'var(--cat-other)', regex: /.*/ }
+    };
+
+    const state = {
+      raw: '',
+      parsed: [], // Array of error objects
+      selectedFile: null,
+      activeCategory: 'all',
+      search: '',
+      theme: localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    };
+
+    // --- DOM Elements ---
+    const $ = id => document.getElementById(id);
+    const pasteArea = $('pasteArea');
+    const parseBtn = $('parseBtn');
+    const copyAllBtn = $('copyAllBtn');
+    const exportBtn = $('exportBtn');
+    const themeBtn = $('themeBtn');
+    const clearBtn = $('clearBtn');
+    const searchInput = $('search');
+    const fileList = $('fileList');
+    const errorContainer = $('errorContainer');
+    const emptyState = $('emptyState');
+    const resultsContainer = $('resultsContainer');
+    const statsEl = $('stats');
+    const fileCountEl = $('fileCount');
+    const toastEl = $('toast');
+    const sidebar = $('sidebar');
+    const categoryTabs = $('categoryTabs');
+
+    // --- Initialization ---
+    document.documentElement.setAttribute('data-theme', state.theme);
+    updateThemeBtn();
+
+    // --- Parser Logic ---
+    function categorizeError(errorObj) {
+      const text = `${errorObj.message} ${errorObj.code} ${errorObj.context.join(' ')}`;
+      if (CATEGORIES.typescript.regex.test(text)) return 'typescript';
+      if (CATEGORIES.react.regex.test(text)) return 'react';
+      if (CATEGORIES.prisma.regex.test(text)) return 'prisma';
+      if (CATEGORIES.eslint.regex.test(text)) return 'eslint';
+      return 'other';
+    }
+
+    function parseLog(text) {
+      const lines = text.split('\n');
+      const errors = [];
+      let currentFile = null;
+      let currentError = null;
+      
+      // Regex for standard TS/Vite/Webpack error headers
+      // Matches: src/file.ts:10:5 - error TS2304: Cannot find name...
+      // Or: ERROR in ./src/file.ts Module not found...
+      const headerRegex = /^([^\s:]+):(\d+):(\d+)\s*-\s*error\s+(TS\d+):\s*(.+)$/;
+      const altHeaderRegex = /^(ERROR|Error)\s+in\s+(.+?):\s*(.+)$/;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        
+        // Check for summary lines to stop parsing noise
+        if (/^Found \d+ errors|^Errors\s+Files/.test(line)) break;
+
+        const match = line.match(headerRegex);
+        const altMatch = line.match(altHeaderRegex);
+
+        if (match) {
+          saveCurrentError();
+          currentFile = match[1];
+          currentError = {
+            file: currentFile,
+            line: parseInt(match[2]),
+            col: parseInt(match[3]),
+            code: match[4],
+            message: match[5],
+            context: [],
+            rawIndex: i
+          };
+        } else if (altMatch) {
+          saveCurrentError();
+          currentFile = altMatch[2];
+          currentError = {
+            file: currentFile,
+            line: 0,
+            col: 0,
+            code: 'BUILD_ERROR',
+            message: altMatch[3],
+            context: [],
+            rawIndex: i
+          };
+        } else if (currentError) {
+          // Collect context lines until we hit an empty line or new error
+          const trimmed = line.trim();
+          if (trimmed === '') {
+            saveCurrentError();
+          } else {
+            currentError.context.push(line);
+          }
+        }
+      }
+      saveCurrentError(); // Save last one
+
+      function saveCurrentError() {
+        if (currentError) {
+          currentError.category = categorizeError(currentError);
+          errors.push(currentError);
+          currentError = null;
+        }
+      }
+      return errors;
+    }
+
+    // --- Rendering ---
+    function render() {
+      const filtered = getFilteredErrors();
+      renderSidebar(filtered);
+      renderCategories(filtered);
+      renderContent(filtered);
+      updateStats(filtered);
+    }
+
+    function getFilteredErrors() {
+      return state.parsed.filter(err => {
+        const q = state.search.toLowerCase();
+        const matchesSearch = !q || 
+          err.file.toLowerCase().includes(q) || 
+          err.message.toLowerCase().includes(q) || 
+          err.code.toLowerCase().includes(q);
+        
+        const matchesCategory = state.activeCategory === 'all' || err.category === state.activeCategory;
+        
+        const matchesFile = !state.selectedFile || err.file === state.selectedFile;
+
+        return matchesSearch && matchesCategory && matchesFile;
+      });
+    }
+
+    function renderCategories(errors) {
+      categoryTabs.innerHTML = '';
+      
+      // Calculate counts
+      const counts = { all: errors.length };
+      Object.keys(CATEGORIES).forEach(cat => counts[cat] = 0);
+      errors.forEach(e => counts[e.category]++);
+
+      // Create "All" tab
+      createTab('all', 'All', counts.all);
+
+      // Create specific category tabs
+      Object.entries(CATEGORIES).forEach(([key, config]) => {
+        if (counts[key] > 0) {
+          createTab(key, config.label, counts[key]);
+        }
+      });
+    }
+
+    function createTab(id, label, count) {
+      const btn = document.createElement('button');
+      btn.className = `tab-btn ${state.activeCategory === id ? 'active' : ''}`;
+      btn.innerHTML = `${label} <span class="tab-badge">${count}</span>`;
+      btn.onclick = () => {
+        state.activeCategory = id;
+        state.selectedFile = null; // Reset file selection when changing category
+        render();
+      };
+      categoryTabs.appendChild(btn);
+    }
+
+    function renderSidebar(errors) {
+      fileList.innerHTML = '';
+      // Group by file
+      const files = {};
+      errors.forEach(e => {
+        files[e.file] = (files[e.file] || 0) + 1;
+      });
+      
+      const sortedFiles = Object.entries(files).sort((a, b) => b[1] - a[1]);
+      fileCountEl.textContent = `(${sortedFiles.length})`;
+
+      sortedFiles.forEach(([file, count]) => {
+        const div = document.createElement('div');
+        div.className = `file-item ${state.selectedFile === file ? 'active' : ''}`;
+        div.innerHTML = `<span class="path" title="${file}">${file}</span><span class="count">${count}</span>`;
+        div.onclick = () => { 
+          state.selectedFile = file; 
+          render(); 
+        };
+        fileList.appendChild(div);
+      });
+    }
+
+    function renderContent(errors) {
+      if (errors.length === 0) {
+        errorContainer.innerHTML = '<div class="empty-state"><h3>No errors found matching filters</h3></div>';
+        return;
+      }
+
+      errorContainer.innerHTML = '';
+      errors.forEach(err => {
+        const card = document.createElement('div');
+        card.className = 'error-card';
+        card.dataset.cat = err.category;
+        
+        const ctx = err.context.join('\n');
+        const highlightedMsg = highlightText(err.message, state.search);
+        const highlightedCtx = highlightText(ctx, state.search);
+        
+        // Determine badge class
+        let badgeClass = 'code-other';
+        if (err.category === 'typescript') badgeClass = 'code-ts';
+        if (err.category === 'react') badgeClass = 'code-react';
+        if (err.category === 'prisma') badgeClass = 'code-prisma';
+        if (err.category === 'eslint') badgeClass = 'code-eslint';
+
+        card.innerHTML = `
+          <div class="error-header">
+            <span class="error-meta">${err.file}:${err.line}:${err.col}</span>
+            <span class="error-code ${badgeClass}">${err.code}</span>
+          </div>
+          <div class="error-msg">${highlightedMsg}</div>
+          ${ctx ? `<pre class="error-context">${highlightedCtx}</pre>` : ''}
+          <div style="margin-top:8px; display:flex; gap:8px;">
+            <button class="btn copy-single" data-err='${JSON.stringify(err).replace(/'/g, "&#39;")}'>📋 Copy This</button>
+          </div>
+        `;
+        errorContainer.appendChild(card);
+      });
+
+      // Attach copy listeners
+      document.querySelectorAll('.copy-single').forEach(btn => {
+        btn.onclick = () => {
+          const err = JSON.parse(btn.dataset.err);
+          copyToClipboard(formatError(err), 'single');
+        };
+      });
+    }
+
+    // --- Utilities ---
+    function highlightText(text, query) {
+      if (!query) return escapeHtml(text);
+      const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+      return escapeHtml(text).replace(regex, '<span class="highlight">$1</span>');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function escapeRegex(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+    
+    function formatError(err) {
+      return `${err.file}:${err.line}:${err.col} - error ${err.code}: ${err.message}\n${err.context.join('\n')}`;
+    }
+    function formatAll(errors) {
+      return errors.map(formatError).join('\n\n');
+    }
+
+    async function copyToClipboard(text, type) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(type === 'all' ? 'Copied all visible errors' : 'Copied error', 'success');
+      } catch {
+        showToast('Copy failed', 'error');
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      toastEl.textContent = msg;
+      toastEl.className = `toast ${type} show`;
+      setTimeout(() => toastEl.classList.remove('show'), 2000);
+    }
+
+    function updateThemeBtn() {
+      themeBtn.textContent = state.theme === 'dark' ? '🌙 Dark' : '☀️ Light';
+    }
+
+    function updateStats(errors) {
+      const uniqueFiles = new Set(errors.map(e => e.file)).size;
+      statsEl.innerHTML = `📊 <b>${uniqueFiles}</b> files | <b>${errors.length}</b> errors`;
+    }
+
+    // --- Event Listeners ---
+    parseBtn.onclick = () => {
+      const text = pasteArea.value.trim();
+      if (!text) return showToast('Paste error log first', 'error');
+      state.raw = text;
+      state.parsed = parseLog(text);
+      state.selectedFile = null;
+      state.activeCategory = 'all';
+      localStorage.setItem('lastLog', text);
+      emptyState.style.display = 'none';
+      resultsContainer.style.display = 'block';
+      render();
+      showToast(`Parsed ${state.parsed.length} errors`, 'success');
+    };
+
+    copyAllBtn.onclick = () => {
+      const filtered = getFilteredErrors();
+      if (!filtered.length) return showToast('Nothing to copy', 'error');
+      copyToClipboard(formatAll(filtered), 'all');
+    };
+
+    exportBtn.onclick = () => {
+      const filtered = getFilteredErrors();
+      if (!filtered.length) return showToast('Nothing to export', 'error');
+      const blob = new Blob([JSON.stringify(filtered, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'errors.json'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON', 'success');
+    };
+
+    themeBtn.onclick = () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      localStorage.setItem('theme', state.theme);
+      updateThemeBtn();
+    };
+
+    clearBtn.onclick = () => {
+      pasteArea.value = '';
+      state.raw = ''; state.parsed = []; state.selectedFile = null; state.search = ''; state.activeCategory = 'all';
+      searchInput.value = '';
+      localStorage.removeItem('lastLog');
+      emptyState.style.display = 'block';
+      resultsContainer.style.display = 'none';
+      render();
+      showToast('Cleared', 'success');
+    };
+
+    searchInput.oninput = (e) => { state.search = e.target.value; render(); };
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { parseBtn.click(); e.preventDefault(); }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'f') { searchInput.focus(); e.preventDefault(); }
+      if (e.key === 'Escape') { state.selectedFile = null; render(); }
+    });
+
+    // Load last log
+    const saved = localStorage.getItem('lastLog');
+    if (saved) { 
+      pasteArea.value = saved; 
+      parseBtn.click(); 
+    }
+
+    // Mobile sidebar toggle
+    document.querySelector('.brand').onclick = () => {
+      if (window.innerWidth <= 768) sidebar.classList.toggle('active');
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflow Executions - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const executions=[
+  ['Leave Approval','Sarah Wilson','Jan 15, 2025','Manager Review',HRM.badge('Completed','active'),'2h 15m','<button class="text-xs text-rose-600 hover:underline" onclick="toggleSteps(0)">Details</button>'],
+  ['Expense Claim','Mike Chen','Jan 15, 2025','Finance Approval',HRM.badge('In Progress','info'),'1h 30m','<button class="text-xs text-rose-600 hover:underline" onclick="toggleSteps(1)">Details</button>'],
+  ['Onboarding','HR System','Jan 14, 2025','Document Upload',HRM.badge('Pending','pending'),'45m','<button class="text-xs text-rose-600 hover:underline" onclick="toggleSteps(2)">Details</button>'],
+  ['Leave Approval','John Davis','Jan 14, 2025','Completed',HRM.badge('Completed','active'),'3h 10m','<button class="text-xs text-rose-600 hover:underline">Details</button>'],
+  ['Purchase Request','Lisa Park','Jan 13, 2025','Manager Approval',HRM.badge('Failed','inactive'),'0h 45m','<button class="text-xs text-rose-600 hover:underline">Details</button>'],
+  ['Leave Approval','Amy Brown','Jan 13, 2025','HR Review',HRM.badge('In Progress','info'),'4h 20m','<button class="text-xs text-rose-600 hover:underline">Details</button>'],
+  ['Expense Claim','Tom Harris','Jan 12, 2025','Completed',HRM.badge('Completed','active'),'1h 55m','<button class="text-xs text-rose-600 hover:underline">Details</button>'],
+  ['Onboarding','HR System','Jan 12, 2025','IT Setup',HRM.badge('In Progress','info'),'18h 30m','<button class="text-xs text-rose-600 hover:underline">Details</button>'],
+  ['Leave Approval','Chris Lee','Jan 11, 2025','Completed',HRM.badge('Completed','active'),'0h 50m','<button class="text-xs text-rose-600 hover:underline">Details</button>'],
+  ['Salary Change','HR Admin','Jan 11, 2025','Director Approval',HRM.badge('Pending','pending'),'12h 0m','<button class="text-xs text-rose-600 hover:underline">Details</button>'],
+  ['Expense Claim','Diana Ross','Jan 10, 2025','Completed',HRM.badge('Completed','active'),'2h 40m','<button class="text-xs text-rose-600 hover:underline">Details</button>'],
+  ['Leave Approval','Eve Johnson','Jan 10, 2025','Completed',HRM.badge('Completed','active'),'1h 20m','<button class="text-xs text-rose-600 hover:underline">Details</button>'],
+];
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Workflow Executions','Monitor & manage workflow instances',`
+    <select class="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-300"><option>All Workflows</option><option>Leave Approval</option><option>Expense Claim</option><option>Onboarding</option></select>
+    <button onclick="HRM.openModal('trigger-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-play-circle-line"></i>Manual Trigger</button>
+  `)}
+  ${HRM.statCard('ri-play-circle-line','Total Executions','1,247','+12% this month','blue')}
+  ${HRM.statCard('ri-check-line','Completed','1,089','87.3% success','green')}
+  ${HRM.statCard('ri-loader-line','In Progress','124','Avg 3.2h','amber')}
+  ${HRM.statCard('ri-error-warning-line','Failed','34','2.7% failure rate','rose')}
+  <div class="mt-6">
+    ${HRM.tableHTML(['Workflow','Triggered By','Date','Current Step','Status','Duration','Actions'],executions.map(e=>e.map(c=>`<td class="px-4 py-3 whitespace-nowrap">${c}</td>`).join('')))}
+  </div>
+  <div id="steps-detail-0" class="hidden mt-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <h3 class="font-700 text-slate-900 dark:text-white mb-3">Step Details - Leave Approval</h3>
+    <div class="space-y-2">${['Applied → Manager Review → HR Review → Approved'].map(s=>`<div class="flex items-center gap-2 text-sm"><i class="ri-checkbox-circle-fill text-emerald-500"></i><span class="text-slate-600 dark:text-slate-400">${s}</span></div>`).join('')}</div>
+  </div>
+  ${HRM.modalTemplate('trigger-modal','Manual Trigger',`
+    <div class="space-y-4">
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Workflow</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>Leave Approval</option><option>Expense Claim</option><option>Onboarding</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Employee</label><input type="text" placeholder="Search employee..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Notes</label><textarea rows="3" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" placeholder="Optional notes..."></textarea></div>
+      <button onclick="HRM.closeModal('trigger-modal');HRM.toast('Workflow triggered!')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Trigger Workflow</button>
+    </div>
+  `)}
+`;
+});
+function toggleSteps(i){const d=document.getElementById('steps-detail-'+i);d&&d.classList.toggle('hidden');}
+</script>
+</div></body></html>

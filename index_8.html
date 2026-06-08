@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMARTECH ENTERPRISES - Invoice Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f0f1f5;--card:#ffffff;--text:#0f172a;
+  --muted:#64748b;--muted-light:#94a3b8;
+  --border:#e2e8f0;--soft:#f8fafc;
+  --accent:#6366f1;--accent-light:#eef2ff;
+  --accent-glow:rgba(99,102,241,.15);
+  --danger:#ef4444;--success:#10b981;
+  --warn:#f59e0b;
+}
+body{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;line-height:1.55;}
+
+/* ── LAYOUT ── */
+.layout{display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:320px;background:#fff;border-right:1px solid var(--border);
+  height:100vh;position:fixed;left:0;top:0;overflow-y:auto;z-index:30;
+  scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent;
+  transition:transform .3s ease;
+}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+
+.sb-head{
+  padding:16px 18px;border-bottom:1px solid #f1f5f9;
+  display:flex;align-items:center;gap:12px;position:sticky;top:0;background:#fff;z-index:5;
+}
+.sb-logo{
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  display:flex;align-items:center;justify-content:center;
+  color:white;font-weight:700;font-size:13px;
+  box-shadow:0 4px 12px rgba(99,102,241,.3);flex-shrink:0;
+}
+.sb-head h2{font-size:14px;font-weight:700}
+.sb-head p{font-size:11px;color:var(--muted)}
+
+/* ── LAYOUT PANEL inside sidebar ── */
+.layout-panel{
+  background:#f8fafc;border-bottom:1px solid var(--border);padding:14px 18px;
+}
+.layout-panel-title{
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:6px;
+}
+.layout-panel-title svg{width:13px;height:13px}
+
+/* Spacing Slider */
+.spacing-control{margin-bottom:10px}
+.spacing-label{font-size:11px;color:#475569;margin-bottom:5px;display:flex;justify-content:space-between}
+.spacing-label span{font-weight:600;color:var(--accent)}
+.range-row{display:flex;align-items:center;gap:8px}
+.range-row input[type=range]{
+  flex:1;-webkit-appearance:none;height:4px;border-radius:99px;
+  background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--pct,50%),#e2e8f0 var(--pct,50%),#e2e8f0 100%);
+  outline:none;cursor:pointer;
+}
+.range-row input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:#fff;border:2px solid var(--accent);box-shadow:0 2px 6px rgba(99,102,241,.3);cursor:pointer;
+}
+.range-icon{font-size:11px;color:var(--muted);width:14px;text-align:center}
+
+/* Component visibility toggles */
+.comp-toggles{display:flex;flex-direction:column;gap:4px}
+.comp-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 10px;border-radius:8px;background:#fff;border:1px solid var(--border);
+  font-size:12px;color:#334155;cursor:pointer;transition:.15s;user-select:none;
+}
+.comp-row:hover{background:var(--accent-light);border-color:#c7d2fe}
+.comp-row.active{background:#f0fdf4;border-color:#86efac;color:#166534}
+.comp-row .cr-name{display:flex;align-items:center;gap:6px;font-weight:500}
+.comp-row .cr-name svg{width:13px;height:13px;color:var(--muted)}
+.toggle-pill{
+  width:30px;height:17px;border-radius:99px;background:#e2e8f0;
+  position:relative;transition:.2s;flex-shrink:0;
+}
+.toggle-pill.on{background:var(--success)}
+.toggle-pill::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:13px;height:13px;border-radius:50%;background:#fff;
+  transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.15);
+}
+.toggle-pill.on::after{left:15px}
+
+/* Reorder arrows */
+.comp-actions{display:flex;gap:2px}
+.arr-btn{
+  width:22px;height:22px;border-radius:6px;border:1px solid var(--border);
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--muted);font-size:10px;transition:.15s;
+}
+.arr-btn:hover{background:var(--accent-light);color:var(--accent);border-color:#c7d2fe}
+
+.sb-section{padding:14px 18px;border-bottom:1px solid #f1f5f9}
+.sb-section-label{
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);margin-bottom:11px;display:block;
+}
+.input-group{margin-bottom:8px;position:relative}
+.input-group label{font-size:11.5px;color:#475569;margin-bottom:4px;display:block;font-weight:500}
+.input-group input,.input-group textarea,.input-group select{
+  width:100%;padding:8px 11px;border:1px solid var(--border);
+  border-radius:9px;font-size:13px;background:var(--soft);
+  transition:all .2s;font-family:inherit;color:var(--text);
+}
+.input-group input:focus,.input-group textarea:focus,.input-group select:focus{
+  outline:none;border-color:var(--accent);background:#fff;
+  box-shadow:0 0 0 3px var(--accent-glow);
+}
+.input-group textarea{min-height:56px;resize:vertical}
+
+/* Logo upload */
+.logo-upload-zone{
+  display:flex;align-items:center;gap:12px;padding:12px;
+  border:2px dashed var(--border);border-radius:12px;background:var(--soft);
+  cursor:pointer;transition:all .2s;position:relative;
+}
+.logo-upload-zone:hover{border-color:var(--accent);background:var(--accent-light)}
+.logo-upload-zone.has-logo{border-style:solid;border-color:var(--border);padding:9px}
+.logo-preview{
+  width:48px;height:48px;border-radius:10px;background:#f1f5f9;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:1px solid var(--border);
+}
+.logo-preview img{width:100%;height:100%;object-fit:contain}
+.logo-preview svg{width:22px;height:22px;color:var(--muted-light)}
+.logo-upload-info{flex:1;min-width:0}
+.logo-upload-info .lu-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px}
+.logo-upload-info .lu-sub{font-size:11px;color:var(--muted)}
+.logo-upload-info .lu-filename{font-size:11px;color:var(--accent);font-weight:500;word-break:break-all}
+.logo-remove{
+  width:26px;height:26px;border-radius:7px;border:1px solid var(--border);
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--muted);transition:.2s;flex-shrink:0;
+}
+.logo-remove:hover{background:#fee2e2;border-color:#fecaca;color:var(--danger)}
+#logoInput,#sigInput{display:none}
+
+/* Signature upload (same style as logo) */
+.sig-upload-zone{
+  display:flex;align-items:center;gap:12px;padding:12px;
+  border:2px dashed var(--border);border-radius:12px;background:var(--soft);
+  cursor:pointer;transition:all .2s;position:relative;
+}
+.sig-upload-zone:hover{border-color:var(--accent);background:var(--accent-light)}
+.sig-upload-zone.has-sig{border-style:solid;border-color:var(--border);padding:9px}
+.sig-preview{
+  width:80px;height:40px;border-radius:8px;background:#f1f5f9;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:1px solid var(--border);
+}
+.sig-preview img{width:100%;height:100%;object-fit:contain}
+.sig-preview svg{width:20px;height:20px;color:var(--muted-light)}
+.sig-remove{
+  width:26px;height:26px;border-radius:7px;border:1px solid var(--border);
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--muted);transition:.2s;flex-shrink:0;margin-left:auto;
+}
+.sig-remove:hover{background:#fee2e2;border-color:#fecaca;color:var(--danger)}
+
+/* Autocomplete */
+.autocomplete-list{
+  position:absolute;top:100%;left:0;right:0;z-index:50;
+  background:#fff;border:1px solid var(--border);border-radius:9px;
+  box-shadow:0 12px 32px rgba(0,0,0,.1);max-height:160px;overflow-y:auto;display:none;margin-top:3px;
+}
+.autocomplete-list.show{display:block}
+.autocomplete-item{
+  padding:9px 12px;cursor:pointer;font-size:12.5px;border-bottom:1px solid #f1f5f9;transition:background .15s;
+}
+.autocomplete-item:hover{background:var(--accent-light)}
+.autocomplete-item:last-child{border-bottom:none}
+.autocomplete-item .ac-name{font-weight:600;color:var(--text)}
+.autocomplete-item .ac-detail{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* Catalog */
+.catalog-wrap{position:relative;width:100%}
+.catalog-list{
+  position:absolute;top:100%;left:0;right:0;z-index:50;
+  background:#fff;border:1px solid var(--border);border-radius:9px;
+  box-shadow:0 12px 32px rgba(0,0,0,.1);max-height:180px;overflow-y:auto;display:none;margin-top:3px;
+}
+.catalog-list.show{display:block}
+.catalog-item{
+  padding:8px 12px;cursor:pointer;font-size:12.5px;display:flex;
+  justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;transition:background .15s;
+}
+.catalog-item:hover{background:var(--accent-light)}
+.catalog-item:last-child{border-bottom:none}
+.catalog-item .ci-name{font-weight:500}
+.catalog-item .ci-rate{color:var(--muted);font-size:11.5px}
+
+/* Items builder */
+.item-row-builder{
+  display:grid;grid-template-columns:1fr 50px 74px 28px;gap:5px;margin-bottom:5px;align-items:center;
+}
+.item-row-builder input{padding:7px 9px;font-size:12px;background:#fff}
+.btn-icon{
+  width:28px;height:28px;border-radius:7px;border:1px solid var(--border);
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--muted);transition:.2s;
+}
+.btn-icon:hover{background:#fee2e2;border-color:#fecaca;color:var(--danger)}
+.btn-add{
+  width:100%;padding:8px;border:1px dashed #cbd5e1;border-radius:9px;
+  background:var(--soft);color:#475569;font-size:12px;font-weight:500;
+  cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;
+}
+.btn-add:hover{background:#f1f5f9;border-color:#94a3b8}
+
+/* ── MAIN AREA ── */
+.main{margin-left:320px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
+
+/* Top bar */
+.topbar{
+  background:#fff;border-bottom:1px solid var(--border);padding:10px 24px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:20;
+}
+.actions-left,.actions-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.btn{
+  padding:8px 14px;border-radius:10px;border:1px solid var(--border);
+  background:#fff;font-size:12.5px;font-weight:600;color:#334155;
+  cursor:pointer;transition:.2s;display:flex;align-items:center;gap:6px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);white-space:nowrap;
+}
+.btn:hover{background:var(--soft);border-color:#cbd5e1;transform:translateY(-1px)}
+.btn.primary{background:var(--text);color:#fff;border-color:var(--text)}
+.btn.primary:hover{background:#1e293b}
+.btn.danger-btn{background:#fee2e2;color:var(--danger);border-color:#fecaca}
+.btn.danger-btn:hover{background:#fecaca}
+.btn svg{width:14px;height:14px;flex-shrink:0}
+#savedSelect{
+  padding:8px 11px;border-radius:10px;border:1px solid var(--border);
+  background:#fff;font-size:12.5px;color:#334155;min-width:170px;font-weight:500;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;
+}
+.currency-toggle{
+  display:flex;background:#fff;border:1px solid var(--border);border-radius:10px;padding:3px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+.currency-btn{
+  padding:5px 11px;border-radius:7px;font-size:12px;font-weight:600;
+  border:none;background:transparent;color:var(--muted);cursor:pointer;transition:.2s;
+}
+.currency-btn.active{background:var(--text);color:#fff}
+
+/* PREVIEW AREA — scrollable with full-page view */
+.preview-area{flex:1;padding:24px;overflow-y:auto}
+.preview-info{
+  max-width:860px;margin:0 auto 16px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:12px;color:var(--muted);
+}
+.preview-info .page-indicator{
+  background:#fff;border:1px solid var(--border);border-radius:8px;
+  padding:5px 12px;font-weight:600;color:#334155;font-size:12px;
+  display:flex;align-items:center;gap:6px;
+}
+.preview-info .page-indicator svg{width:13px;height:13px}
+.page-warn{
+  background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;
+  padding:5px 12px;font-weight:600;color:#92400e;font-size:11.5px;
+  display:flex;align-items:center;gap:5px;
+}
+.page-warn svg{width:13px;height:13px;flex-shrink:0}
+
+/* ── INVOICE CARD ── */
+.invoice-wrap{max-width:860px;margin:0 auto}
+.invoice-card{
+  background:var(--card);border-radius:20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.06);
+  overflow:hidden;position:relative;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+
+/* Dynamic spacing — controlled by CSS vars */
+.invoice-inner{
+  --sp-header: 28px;
+  --sp-parties: 22px;
+  --sp-divider: 22px;
+  --sp-items: 20px;
+  --sp-totals: 18px;
+  --sp-bottom: 28px;
+  --sp-padding: 40px;
+  padding:var(--sp-padding) var(--sp-padding);
+}
+
+/* Header */
+.inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--sp-header);gap:20px}
+.header-left{display:flex;align-items:flex-start;gap:12px}
+.avatar{
+  width:48px;height:48px;border-radius:14px;
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:15px;flex-shrink:0;
+  box-shadow:0 6px 18px rgba(99,102,241,.25);overflow:hidden;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.avatar img{width:100%;height:100%;object-fit:contain}
+.company-info h1{font-size:19px;font-weight:700;color:var(--text);margin:0;letter-spacing:-.02em;line-height:1.15}
+.company-info .tag1{font-size:12px;color:var(--muted);margin-top:3px;font-weight:500}
+.company-info .tag2{font-size:11.5px;color:var(--muted-light);font-style:italic;margin-top:1px}
+.header-right{text-align:right;flex-shrink:0}
+.inv-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted-light);font-weight:700;margin-bottom:3px}
+.bill-no{font-size:23px;font-weight:700;color:var(--text);letter-spacing:-.03em;line-height:1;font-family:'Instrument Serif',Georgia,serif;}
+.bill-date{font-size:12.5px;color:var(--muted);margin-top:5px;font-weight:500}
+
+/* Parties */
+.inv-parties{display:grid;grid-template-columns:1.1fr 0.9fr;gap:40px;margin-bottom:var(--sp-parties)}
+.party-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-light);font-weight:700;margin-bottom:6px}
+.party-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px;line-height:1.4}
+.party-details{font-size:12.5px;color:#475569;line-height:1.5}
+.party-contact{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:12px;color:var(--muted)}
+.party-contact svg{width:13px;height:13px;stroke-width:2;color:var(--muted-light);flex-shrink:0}
+
+.divider{height:1px;background:#eef2f7;margin:var(--sp-divider) 0}
+
+/* Items */
+.items-title{font-size:11px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.items-table{width:100%;border-collapse:separate;border-spacing:0}
+.items-table th{
+  text-align:left;padding:0 0 8px;font-size:10px;font-weight:700;
+  color:var(--muted);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);
+}
+.items-table th:last-child,.items-table td:last-child{text-align:right}
+.items-table td{
+  padding:var(--sp-items) 0 0;border-bottom:1px solid #f1f5f9;
+  font-size:12.5px;color:var(--text);
+  padding-top:calc(var(--sp-items) * 0.6);
+  padding-bottom:calc(var(--sp-items) * 0.6);
+}
+.items-table tbody tr:hover td{background:var(--soft)}
+.items-table tbody tr td:first-child{padding-left:10px;border-radius:8px 0 0 8px}
+.items-table tbody tr td:last-child{padding-right:10px;border-radius:0 8px 8px 0;font-weight:600}
+.items-table .qty{color:#475569;text-align:left;width:60px}
+.items-table .rate{color:#475569;width:100px}
+.items-table .amount{width:110px}
+
+/* Totals */
+.totals-wrap{display:flex;justify-content:flex-end;margin-top:var(--sp-totals)}
+.totals-box{width:300px}
+.total-row{display:flex;justify-content:space-between;padding:6px 4px;font-size:12.5px;color:#475569}
+.total-row.subtotal{font-weight:600;color:var(--text)}
+.grand-total{
+  background:var(--soft);border-radius:12px;padding:14px 18px;
+  display:flex;justify-content:space-between;align-items:center;margin-top:8px;border:1px solid #eef2f7;
+}
+.grand-total .label{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.grand-total .value{font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.02em;font-family:'Instrument Serif',Georgia,serif;}
+.amount-words{
+  margin-top:8px;padding:9px 14px;background:#f0fdf4;border:1px solid #bbf7d0;
+  border-radius:9px;font-size:12px;color:#166534;font-weight:500;line-height:1.5;
+}
+.amount-words span{font-weight:700}
+
+/* Bottom panels */
+.inv-bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:var(--sp-bottom)}
+.info-card{background:var(--soft);border:1px solid #eef2f7;border-radius:14px;padding:18px}
+.info-card h4{
+  font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+  font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:7px;
+}
+.info-card h4 svg{width:14px;height:14px;stroke-width:2;color:var(--accent)}
+.bank-row{display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;color:#1e293b;gap:10px}
+.bank-row span:first-child{color:var(--muted);flex-shrink:0}
+.bank-row span:last-child{font-weight:500;text-align:right;word-break:break-all}
+.signature-box{text-align:center;padding-top:6px}
+.signature-img-wrap{height:60px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:0}
+.signature-img-wrap img{max-height:56px;max-width:160px;object-fit:contain}
+.signature-img-wrap .sig-placeholder{
+  height:56px;border-bottom:1px dashed #cbd5e1;width:100%;display:flex;align-items:flex-end;
+  justify-content:center;padding-bottom:8px;
+}
+.signature-img-wrap .sig-placeholder span{font-size:11px;color:var(--muted-light);font-style:italic}
+.signature-line{height:1px;background:#cbd5e1;margin-top:10px;margin-bottom:10px;border:none;border-top:1px dashed #cbd5e1}
+.signature-text{font-size:12.5px;color:var(--text);font-weight:600}
+.signature-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* Status badge */
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.status-badge.paid{background:#ecfdf5;color:#059669}
+.status-badge.pending{background:#fef3c7;color:#d97706}
+.status-badge.overdue{background:#fee2e2;color:#dc2626}
+.status-badge .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:20px;right:20px;z-index:999;
+  padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;
+  box-shadow:0 8px 32px rgba(0,0,0,.12);pointer-events:none;
+  opacity:0;transform:translateY(8px);transition:all .25s;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{background:#059669;color:#fff}
+.toast.error{background:var(--danger);color:#fff}
+.toast.info{background:var(--text);color:#fff}
+
+/* Notes */
+#pvNotesSection{margin-top:var(--sp-totals)}
+.notes-inner{font-size:12.5px;color:#475569;line-height:1.6;background:var(--soft);padding:12px 16px;border-radius:10px;border:1px solid #eef2f7}
+.notes-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-bottom:5px}
+
+/* ── PRINT ── */
+@media print{
+  body{background:#fff}
+  .sidebar,.topbar,.preview-info,.toast{display:none!important}
+  .main{margin-left:0}
+  .preview-area{padding:0}
+  .invoice-wrap{max-width:100%}
+  .invoice-card{box-shadow:none;border-radius:0}
+}
+
+/* Responsive */
+@media(max-width:1000px){
+  .sidebar{transform:translateX(-100%);position:fixed}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="sb-logo">AE</div>
+    <div>
+      <h2>Invoice Builder</h2>
+      <p>AMARTECH Enterprises</p>
+    </div>
+  </div>
+
+  <!-- LAYOUT PANEL -->
+  <div class="layout-panel">
+    <div class="layout-panel-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Layout Controls
+    </div>
+
+    <!-- Spacing range -->
+    <div class="spacing-control">
+      <div class="spacing-label">Global Spacing <span id="spacingVal">5</span></div>
+      <div class="range-row">
+        <span class="range-icon">—</span>
+        <input type="range" id="globalSpacing" min="1" max="10" value="5" step="1">
+        <span class="range-icon">≡</span>
+      </div>
+    </div>
+    <div class="spacing-control">
+      <div class="spacing-label">Page Padding <span id="paddingVal">5</span></div>
+      <div class="range-row">
+        <span class="range-icon">◫</span>
+        <input type="range" id="globalPadding" min="1" max="10" value="5" step="1">
+        <span class="range-icon">□</span>
+      </div>
+    </div>
+
+    <!-- Component visibility -->
+    <div class="spacing-label" style="margin-top:10px">Visible Components</div>
+    <div class="comp-toggles" id="compToggles"></div>
+  </div>
+
+  <!-- Logo Upload -->
+  <div class="sb-section">
+    <span class="sb-section-label">Company Logo</span>
+    <div class="logo-upload-zone" id="logoZone">
+      <div class="logo-preview" id="logoPreviewBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      </div>
+      <div class="logo-upload-info">
+        <div class="lu-title" id="logoTitle">Upload logo</div>
+        <div class="lu-sub" id="logoSub">PNG, JPG or SVG · max 2MB</div>
+      </div>
+      <button class="logo-remove" id="logoRemove" title="Remove" style="display:none">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <input type="file" id="logoInput" accept="image/png,image/jpeg,image/svg+xml,image/webp">
+  </div>
+
+  <!-- Company -->
+  <div class="sb-section">
+    <span class="sb-section-label">Company</span>
+    <div class="input-group"><label>Name</label><input id="companyName" autocomplete="off"></div>
+    <div class="input-group"><label>Tagline 1</label><input id="companyTag1" autocomplete="off"></div>
+    <div class="input-group"><label>Tagline 2</label><input id="companyTag2" autocomplete="off"></div>
+  </div>
+
+  <!-- Invoice Details -->
+  <div class="sb-section">
+    <span class="sb-section-label">Invoice Details</span>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="input-group"><label>Bill No.</label><input id="billNo" autocomplete="off"></div>
+      <div class="input-group"><label>Date</label><input id="billDate" type="date"></div>
+    </div>
+    <div class="input-group">
+      <label>Status</label>
+      <select id="invStatus">
+        <option value="pending">Pending</option>
+        <option value="paid">Paid</option>
+        <option value="overdue">Overdue</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Bill To -->
+  <div class="sb-section">
+    <span class="sb-section-label">Bill To</span>
+    <div class="input-group" style="position:relative">
+      <label>Customer Name</label>
+      <input id="custName" autocomplete="off" placeholder="Type to search…">
+      <div class="autocomplete-list" id="custAutoComplete"></div>
+    </div>
+    <div class="input-group"><label>Address</label><textarea id="custAddress"></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="input-group"><label>Mobile</label><input id="custMobile" type="tel" autocomplete="off"></div>
+      <div class="input-group"><label>Email</label><input id="custEmail" type="email" autocomplete="off"></div>
+    </div>
+  </div>
+
+  <!-- From -->
+  <div class="sb-section">
+    <span class="sb-section-label">From Address</span>
+    <div class="input-group"><textarea id="fromAddress"></textarea></div>
+  </div>
+
+  <!-- Items -->
+  <div class="sb-section">
+    <span class="sb-section-label">Items</span>
+    <div class="catalog-wrap" style="margin-bottom:8px">
+      <input type="text" id="catalogSearch" placeholder="Quick-add from catalog…" autocomplete="off"
+        style="width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:9px;font-size:13px;background:var(--soft);font-family:inherit;color:var(--text)">
+      <div class="catalog-list" id="catalogList"></div>
+    </div>
+    <div id="itemsList"></div>
+    <button class="btn-add" id="addItem">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      Add Item
+    </button>
+  </div>
+
+  <!-- Discount & Tax -->
+  <div class="sb-section">
+    <span class="sb-section-label">Discount &amp; Tax</span>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="input-group"><label>Discount (₹)</label><input id="discountAmt" type="number" min="0" value="0" autocomplete="off"></div>
+      <div class="input-group"><label>Tax (%)</label><input id="taxPct" type="number" min="0" max="100" value="0" autocomplete="off"></div>
+    </div>
+    <div class="input-group"><label>Notes</label><textarea id="invNotes" placeholder="Thank you for your business!" style="min-height:44px"></textarea></div>
+  </div>
+
+  <!-- Bank -->
+  <div class="sb-section">
+    <span class="sb-section-label">Bank Details</span>
+    <div class="input-group"><label>Account Name</label><input id="bankName" autocomplete="off"></div>
+    <div class="input-group"><label>Bank Name</label><input id="bankBank" autocomplete="off"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="input-group"><label>A/C No.</label><input id="bankAc" autocomplete="off"></div>
+      <div class="input-group"><label>IFSC</label><input id="bankIfsc" autocomplete="off"></div>
+    </div>
+  </div>
+
+  <!-- Signature Upload -->
+  <div class="sb-section">
+    <span class="sb-section-label">Signature Image</span>
+    <div class="sig-upload-zone" id="sigZone">
+      <div class="sig-preview" id="sigPreviewBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+      </div>
+      <div class="logo-upload-info">
+        <div class="lu-title" id="sigTitle">Upload signature</div>
+        <div class="lu-sub" id="sigSub">PNG with transparent bg</div>
+      </div>
+      <button class="sig-remove" id="sigRemove" title="Remove" style="display:none">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <input type="file" id="sigInput" accept="image/png,image/jpeg,image/svg+xml,image/webp">
+    <div style="font-size:11px;color:var(--muted);margin-top:6px;padding:0 2px">Signature is saved globally and appears on all invoices.</div>
+  </div>
+
+  <div style="height:50px"></div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="actions-left">
+      <button class="btn" id="btnNew">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        New
+      </button>
+      <button class="btn primary" id="btnSave">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save
+      </button>
+      <button class="btn danger-btn" id="btnDelete" title="Delete invoice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        Delete
+      </button>
+      <select id="savedSelect"><option value="">Saved invoices…</option></select>
+    </div>
+    <div class="actions-right">
+      <div class="currency-toggle">
+        <button class="currency-btn active" data-currency="₹">₹ INR</button>
+        <button class="currency-btn" data-currency="$">$ USD</button>
+      </div>
+      <button class="btn" id="btnDuplicate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Duplicate
+      </button>
+      <button class="btn" id="btnPrint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print
+      </button>
+    </div>
+  </div>
+
+  <!-- Preview area -->
+  <div class="preview-area">
+    <div class="preview-info">
+      <div class="page-indicator" id="pageIndicator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Page height: checking…
+      </div>
+      <div id="pageWarn" class="page-warn" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        May overflow to 2 pages — reduce spacing
+      </div>
+    </div>
+
+    <div class="invoice-wrap">
+      <div class="invoice-card">
+        <div class="invoice-inner" id="invoiceInner">
+
+          <!-- Header -->
+          <header class="inv-header" id="sec-header">
+            <div class="header-left">
+              <div class="avatar" id="pvAvatar">AE</div>
+              <div class="company-info">
+                <h1 id="pvCompanyName">AMARTECH ENTERPRISES</h1>
+                <div class="tag1" id="pvTag1">RO + UV WATER PURIFIER SPECIALIST</div>
+                <div class="tag2" id="pvTag2">sales &amp; services</div>
+              </div>
+            </div>
+            <div class="header-right">
+              <div class="inv-label">Invoice</div>
+              <div class="bill-no">Bill No. <span id="pvBillNo">2035</span></div>
+              <div class="bill-date">Date: <span id="pvDate">11 Jun 2024</span></div>
+              <div style="margin-top:7px"><span class="status-badge pending" id="pvStatus"><span class="dot"></span> Pending</span></div>
+            </div>
+          </header>
+
+          <!-- Parties -->
+          <div class="inv-parties" id="sec-parties">
+            <div>
+              <div class="party-label">Bill To</div>
+              <div class="party-name" id="pvCustName">Customer Name</div>
+              <div class="party-details" id="pvCustAddress"></div>
+              <div class="party-contact" id="pvCustMobile" style="display:none">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.19 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.12 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span id="pvMobileText"></span>
+              </div>
+              <div class="party-contact" id="pvCustEmail" style="display:none">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <span id="pvEmailText"></span>
+              </div>
+            </div>
+            <div>
+              <div class="party-label">From</div>
+              <div class="party-details" id="pvFromAddress"></div>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="divider" id="sec-divider"></div>
+
+          <!-- Items -->
+          <div class="inv-items" id="sec-items">
+            <div class="items-title">Items</div>
+            <table class="items-table">
+              <thead><tr><th>Item</th><th class="qty">Qty</th><th class="rate">Rate</th><th class="amount">Amount</th></tr></thead>
+              <tbody id="pvItemsBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Totals -->
+          <div class="totals-wrap" id="sec-totals">
+            <div class="totals-box">
+              <div class="total-row subtotal"><span>Subtotal</span><span id="pvSubtotal">₹0</span></div>
+              <div class="total-row" id="pvDiscountRow" style="display:none">
+                <span>Discount</span><span id="pvDiscount" style="color:var(--success)">−₹0</span>
+              </div>
+              <div class="total-row" id="pvTaxRow" style="display:none">
+                <span>Tax (<span id="pvTaxPct">0</span>%)</span><span id="pvTax">₹0</span>
+              </div>
+              <div class="grand-total">
+                <span class="label">Grand Total</span>
+                <span class="value" id="pvGrand">₹0.00</span>
+              </div>
+              <div class="amount-words" id="pvAmountWords" style="display:none">
+                <span id="pvWordsText"></span> Only
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div id="sec-notes" style="display:none">
+            <div class="notes-label">Notes</div>
+            <div class="notes-inner" id="pvNotes"></div>
+          </div>
+
+          <!-- Bottom -->
+          <div class="inv-bottom" id="sec-bottom">
+            <div class="info-card" id="sec-bank">
+              <h4>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                Bank Details
+              </h4>
+              <div class="bank-row"><span>Account Name</span><span id="pvBankName"></span></div>
+              <div class="bank-row"><span>Bank</span><span id="pvBankBank"></span></div>
+              <div class="bank-row"><span>A/C</span><span id="pvBankAc"></span></div>
+              <div class="bank-row"><span>IFSC</span><span id="pvBankIfsc"></span></div>
+            </div>
+            <div class="info-card" id="sec-signature">
+              <h4>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+                For <span id="pvSignLabel">AMARTECH ENTERPRISES</span>
+              </h4>
+              <div class="signature-box">
+                <div class="signature-img-wrap" id="pvSigImgWrap">
+                  <div class="sig-placeholder"><span>awaiting signature</span></div>
+                </div>
+                <hr class="signature-line">
+                <div class="signature-text" id="pvSignCompany">For AMARTECH ENTERPRISES</div>
+                <div class="signature-sub">Authorised Signatory</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Helpers ──────────────────────────────────────────────────────────────────
+const q=s=>document.querySelector(s);
+
+function showToast(msg,type='success',ms=2000){
+  const t=q('#toast');t.textContent=msg;t.className='toast show '+type;
+  clearTimeout(t._tid);t._tid=setTimeout(()=>{t.className='toast'},ms);
+}
+
+function parseLocalDate(iso){
+  if(!iso)return new Date();
+  const[y,m,d]=iso.split('-').map(Number);
+  return new Date(y,m-1,d);
+}
+function formatDisplayDate(iso){
+  if(!iso)return'';
+  return parseLocalDate(iso).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+function getInitials(n){
+  if(!n)return'AE';
+  return n.split(' ').filter(Boolean).map(w=>w[0]).join('').substring(0,2).toUpperCase();
+}
+function formatNumber(v,decimals=false){
+  const locale=state.invoice.currency==='₹'?'en-IN':'en-US';
+  return Number(v||0).toLocaleString(locale,{minimumFractionDigits:decimals?2:0,maximumFractionDigits:decimals?2:0});
+}
+
+function amountToWords(amount){
+  const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  function two(n){if(n<20)return ones[n];return tens[Math.floor(n/10)]+(n%10?' '+ones[n%10]:'')}
+  function three(n){if(n>=100)return ones[Math.floor(n/100)]+' Hundred'+(n%100?' '+two(n%100):'');return two(n)}
+  const n=Math.floor(amount);
+  const paise=Math.round((amount-n)*100);
+  if(n===0&&paise===0)return'Zero';
+  let result='',rem=n;
+  if(rem>=10000000){result+=three(Math.floor(rem/10000000))+' Crore ';rem=rem%10000000}
+  if(rem>=100000){result+=three(Math.floor(rem/100000))+' Lakh ';rem=rem%100000}
+  if(rem>=1000){result+=three(Math.floor(rem/1000))+' Thousand ';rem=rem%1000}
+  if(rem>0)result+=three(rem);
+  result=result.trim();
+  if(paise>0)result+=' and '+two(paise)+' Paise';
+  return result;
+}
+
+// ── Component definitions ────────────────────────────────────────────────────
+const COMPONENTS=[
+  {id:'header',   label:'Company Header',   icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',          defaultOn:true},
+  {id:'parties',  label:'Bill To / From',   icon:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',  defaultOn:true},
+  {id:'divider',  label:'Divider Line',     icon:'<line x1="5" y1="12" x2="19" y2="12"/>',                                defaultOn:true},
+  {id:'items',    label:'Items Table',      icon:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',  defaultOn:true},
+  {id:'totals',   label:'Totals',           icon:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',  defaultOn:true},
+  {id:'notes',    label:'Notes',            icon:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',  defaultOn:false},
+  {id:'bank',     label:'Bank Details',     icon:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',   defaultOn:true},
+  {id:'signature',label:'Signature',        icon:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>',  defaultOn:true},
+];
+
+// ── Default State ────────────────────────────────────────────────────────────
+const defaultState={
+  company:{name:'AMARTECH ENTERPRISES',tag1:'RO + UV WATER PURIFIER SPECIALIST',tag2:'sales & services',logo:''},
+  invoice:{number:'2035',date:'2024-06-11',currency:'₹',status:'pending',discount:0,tax:0,notes:'Thank you for your business!'},
+  customer:{name:'Brennan IT (india) private limited.',address:'1417, Rupa Solitare, Millenium Business Park, bld A-1, TTC ind. Area, Mahape',mobile:'7045994276',email:''},
+  from:{address:'Devki Appt. Shop no.6, Plot no.115, Sector-50E, Nerul, Navi Mumbai-400706'},
+  items:[{id:1,name:'Sediment',qty:3,rate:550},{id:2,name:'Carbon',qty:1,rate:650},{id:3,name:'Pree filter set',qty:1,rate:1800},{id:4,name:'Service',qty:2,rate:400}],
+  bank:{accountName:'AMRENDRA KUMAR VASUDEVSHAHA',bankName:'AXIS BANK, ULWE SEC-19',ac:'914010024850101',ifsc:'UTIB0002573'},
+  layout:{spacing:5,padding:5,components:{}},
+};
+// fill default component visibility
+COMPONENTS.forEach(c=>{defaultState.layout.components[c.id]=c.defaultOn});
+
+const productCatalog=[
+  {name:'Sediment Filter',rate:550},{name:'Carbon Filter',rate:650},{name:'RO Membrane',rate:2200},
+  {name:'UV Lamp',rate:1500},{name:'Pree filter set',rate:1800},{name:'Mineral Cartridge',rate:900},
+  {name:'Service Charge',rate:400},{name:'Installation',rate:800},{name:'TDS Controller',rate:350},
+  {name:'Solenoid Valve',rate:450},{name:'Booster Pump',rate:2800},{name:'SMPS Adapter',rate:600}
+];
+
+let state=JSON.parse(localStorage.getItem('amartech_current')||'null')||JSON.parse(JSON.stringify(defaultState));
+// Ensure layout exists on old saved states
+if(!state.layout)state.layout=JSON.parse(JSON.stringify(defaultState.layout));
+if(!state.layout.components)state.layout.components={};
+COMPONENTS.forEach(c=>{if(state.layout.components[c.id]===undefined)state.layout.components[c.id]=c.defaultOn});
+
+let invoices=JSON.parse(localStorage.getItem('amartech_invoices')||'[]');
+
+// Signature is GLOBAL (not per-invoice)
+let globalSignature=localStorage.getItem('amartech_signature')||'';
+
+function saveCurrent(){localStorage.setItem('amartech_current',JSON.stringify(state))}
+function saveInvoices(){localStorage.setItem('amartech_invoices',JSON.stringify(invoices))}
+function saveSignature(data){globalSignature=data;localStorage.setItem('amartech_signature',data)}
+
+function getCustomerDB(){
+  const map=new Map();
+  invoices.forEach(inv=>{
+    if(!inv.customer?.name)return;
+    const k=inv.customer.name.toLowerCase().trim();
+    if(!map.has(k))map.set(k,{...inv.customer,lastBill:inv.invoice.number});
+  });
+  return Array.from(map.values());
+}
+
+// ── Spacing helpers ───────────────────────────────────────────────────────────
+// map 1–10 to px ranges
+const spacingMap={1:4,2:7,3:10,4:14,5:18,6:22,7:28,8:34,9:40,10:48};
+const paddingMap={1:16,2:20,3:26,4:32,5:40,6:48,7:56,8:64,9:72,10:80};
+
+function applySpacing(){
+  const inner=q('#invoiceInner');if(!inner)return;
+  const sp=spacingMap[state.layout.spacing]||18;
+  const pd=paddingMap[state.layout.padding]||40;
+  inner.style.setProperty('--sp-header',sp+'px');
+  inner.style.setProperty('--sp-parties',Math.round(sp*0.85)+'px');
+  inner.style.setProperty('--sp-divider',Math.round(sp*0.85)+'px');
+  inner.style.setProperty('--sp-items',Math.round(sp*0.7)+'px');
+  inner.style.setProperty('--sp-totals',Math.round(sp*0.8)+'px');
+  inner.style.setProperty('--sp-bottom',sp+'px');
+  inner.style.setProperty('--sp-padding',pd+'px');
+  // Update slider fill
+  updateRangeFill(q('#globalSpacing'),state.layout.spacing,1,10);
+  updateRangeFill(q('#globalPadding'),state.layout.padding,1,10);
+  q('#spacingVal').textContent=state.layout.spacing;
+  q('#paddingVal').textContent=state.layout.padding;
+  checkPageHeight();
+}
+
+function updateRangeFill(el,val,min,max){
+  const pct=((val-min)/(max-min))*100;
+  el.style.setProperty('--pct',pct+'%');
+}
+
+function checkPageHeight(){
+  const card=document.querySelector('.invoice-card');
+  const indicator=q('#pageIndicator');
+  const warn=q('#pageWarn');
+  if(!card)return;
+  const h=card.scrollHeight;
+  // A4 at 96dpi ≈ 1122px
+  const A4=1122;
+  const pgs=Math.ceil(h/A4);
+  indicator.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> ~${pgs} page${pgs>1?'s':''} · ${h}px`;
+  warn.style.display=pgs>1?'flex':'none';
+}
+
+// ── Component toggles ────────────────────────────────────────────────────────
+function renderCompToggles(){
+  const container=q('#compToggles');container.innerHTML='';
+  COMPONENTS.forEach(c=>{
+    const on=!!state.layout.components[c.id];
+    const row=document.createElement('div');
+    row.className='comp-row'+(on?' active':'');
+    row.innerHTML=`
+      <div class="cr-name">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${c.icon}</svg>
+        ${c.label}
+      </div>
+      <div class="toggle-pill${on?' on':''}"></div>`;
+    row.onclick=()=>{
+      state.layout.components[c.id]=!state.layout.components[c.id];
+      saveCurrent();renderCompToggles();applyComponentVisibility();
+    };
+    container.appendChild(row);
+  });
+}
+
+function applyComponentVisibility(){
+  COMPONENTS.forEach(c=>{
+    const el=document.getElementById('sec-'+c.id);
+    if(!el)return;
+    const on=!!state.layout.components[c.id];
+    if(c.id==='bank'||c.id==='signature'){
+      // these live inside .inv-bottom, handle them
+      el.style.display=on?'':'none';
+      // if both off, hide the parent grid
+      const bank=!!state.layout.components['bank'];
+      const sig=!!state.layout.components['signature'];
+      const bottom=q('#sec-bottom');
+      if(bottom)bottom.style.display=(bank||sig)?'':'none';
+      if(bottom&&bank&&!sig)bottom.style.gridTemplateColumns='1fr';
+      else if(bottom&&!bank&&sig)bottom.style.gridTemplateColumns='1fr';
+      else if(bottom)bottom.style.gridTemplateColumns='';
+    } else {
+      el.style.display=on?'':'none';
+    }
+  });
+  checkPageHeight();
+}
+
+// ── Preview Render ────────────────────────────────────────────────────────────
+function renderPreview(){
+  const avatar=q('#pvAvatar');
+  if(state.company.logo){
+    avatar.innerHTML=`<img src="${state.company.logo}" alt="Logo">`;
+    avatar.style.background='#fff';avatar.style.border='1px solid #eef2f7';
+  }else{
+    avatar.textContent=getInitials(state.company.name);
+    avatar.style.background='';avatar.style.border='';
+  }
+  q('#pvCompanyName').textContent=state.company.name||'Company Name';
+  q('#pvTag1').textContent=state.company.tag1||'';
+  q('#pvTag2').textContent=state.company.tag2||'';
+  q('#pvBillNo').textContent=state.invoice.number||'';
+  q('#pvDate').textContent=formatDisplayDate(state.invoice.date);
+  const st=state.invoice.status||'pending';
+  const badge=q('#pvStatus');badge.className='status-badge '+st;
+  const labels={paid:'Paid',pending:'Pending',overdue:'Overdue'};
+  badge.innerHTML=`<span class="dot"></span> ${labels[st]||'Pending'}`;
+  q('#pvCustName').textContent=state.customer.name||'Customer Name';
+  q('#pvCustAddress').textContent=state.customer.address||'';
+  const mob=state.customer.mobile||'';
+  q('#pvCustMobile').style.display=mob?'flex':'none';q('#pvMobileText').textContent=mob;
+  const email=state.customer.email||'';
+  q('#pvCustEmail').style.display=email?'flex':'none';q('#pvEmailText').textContent=email;
+  q('#pvFromAddress').textContent=state.from.address||'';
+
+  const tbody=q('#pvItemsBody');tbody.innerHTML='';let subtotal=0;
+  state.items.forEach(item=>{
+    const qty=Math.max(0,Number(item.qty)||0),rate=Math.max(0,Number(item.rate)||0),amt=qty*rate;subtotal+=amt;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${item.name||'—'}</td><td class="qty">${qty}</td><td class="rate">${state.invoice.currency}${formatNumber(rate)}</td><td class="amount">${state.invoice.currency}${formatNumber(amt)}</td>`;
+    tbody.appendChild(tr);
+  });
+  q('#pvSubtotal').textContent=state.invoice.currency+formatNumber(subtotal);
+  const disc=Math.max(0,Number(state.invoice.discount)||0);
+  const taxPct=Math.min(100,Math.max(0,Number(state.invoice.tax)||0));
+  const afterDisc=Math.max(0,subtotal-disc);
+  const taxAmt=afterDisc*(taxPct/100);
+  const grand=afterDisc+taxAmt;
+  q('#pvDiscountRow').style.display=disc>0?'flex':'none';
+  q('#pvDiscount').textContent='−'+state.invoice.currency+formatNumber(disc);
+  q('#pvTaxRow').style.display=taxPct>0?'flex':'none';
+  q('#pvTaxPct').textContent=taxPct;
+  q('#pvTax').textContent='+'+state.invoice.currency+formatNumber(taxAmt);
+  q('#pvGrand').textContent=state.invoice.currency+formatNumber(grand,true);
+  const wordsEl=q('#pvAmountWords'),wordsText=q('#pvWordsText');
+  if(grand>0){
+    const sym=state.invoice.currency==='₹'?'Rupees':'Dollars';
+    wordsText.textContent=sym+': '+amountToWords(grand);
+    wordsEl.style.display='block';
+  }else{wordsEl.style.display='none'}
+  const notes=state.invoice.notes||'';
+  q('#sec-notes').style.display=(notes.trim()&&state.layout.components['notes']!==false)?'block':'none';
+  q('#pvNotes').textContent=notes;
+  q('#pvBankName').textContent=state.bank.accountName||'';
+  q('#pvBankBank').textContent=state.bank.bankName||'';
+  q('#pvBankAc').textContent=state.bank.ac||'';
+  q('#pvBankIfsc').textContent=state.bank.ifsc||'';
+  q('#pvSignCompany').textContent='For '+(state.company.name||'');
+  q('#pvSignLabel').textContent=state.company.name||'';
+
+  // Signature image
+  renderSignaturePreview();
+  applyComponentVisibility();
+  applySpacing();
+}
+
+function renderSignaturePreview(){
+  const wrap=q('#pvSigImgWrap');
+  if(globalSignature){
+    wrap.innerHTML=`<img src="${globalSignature}" alt="Signature">`;
+  }else{
+    wrap.innerHTML=`<div class="sig-placeholder"><span>awaiting signature</span></div>`;
+  }
+}
+
+// ── Builder Render ────────────────────────────────────────────────────────────
+function renderBuilderItems(){
+  const container=q('#itemsList');container.innerHTML='';
+  state.items.forEach((item,idx)=>{
+    const div=document.createElement('div');div.className='item-row-builder';
+    div.innerHTML=`
+      <input type="text" placeholder="Item name" value="${(item.name||'').replace(/"/g,'&quot;')}" data-idx="${idx}" data-field="name">
+      <input type="number" min="0" step="1" value="${Math.max(0,item.qty||0)}" data-idx="${idx}" data-field="qty">
+      <input type="number" min="0" step="1" value="${Math.max(0,item.rate||0)}" data-idx="${idx}" data-field="rate">
+      <button class="btn-icon" data-del="${idx}" title="Remove">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </button>`;
+    container.appendChild(div);
+  });
+  container.querySelectorAll('input').forEach(inp=>{
+    inp.oninput=e=>{
+      const i=+e.target.dataset.idx,f=e.target.dataset.field;
+      let v=e.target.value;
+      if(f==='qty'||f==='rate')v=Math.max(0,Number(v)||0);
+      state.items[i][f]=v;saveCurrent();renderPreview();
+    };
+  });
+  container.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.onclick=()=>{
+      const i=+btn.dataset.del;
+      if(state.items.length>1)state.items.splice(i,1);
+      else state.items[0]={id:Date.now(),name:'',qty:1,rate:0};
+      saveCurrent();renderBuilderItems();renderPreview();
+    };
+  });
+}
+
+// ── Bind builder inputs ───────────────────────────────────────────────────────
+function bindBuilder(){
+  const map={
+    companyName:['company','name'],companyTag1:['company','tag1'],companyTag2:['company','tag2'],
+    billNo:['invoice','number'],billDate:['invoice','date'],invStatus:['invoice','status'],
+    discountAmt:['invoice','discount'],taxPct:['invoice','tax'],invNotes:['invoice','notes'],
+    custName:['customer','name'],custAddress:['customer','address'],
+    custMobile:['customer','mobile'],custEmail:['customer','email'],
+    fromAddress:['from','address'],
+    bankName:['bank','accountName'],bankBank:['bank','bankName'],bankAc:['bank','ac'],bankIfsc:['bank','ifsc']
+  };
+  Object.entries(map).forEach(([id,path])=>{
+    const el=document.getElementById(id);if(!el)return;
+    const val=path.reduce((o,k)=>o?.[k],state);
+    el.value=val??'';
+    const evtName=el.tagName==='SELECT'?'onchange':'oninput';
+    el[evtName]=e=>{
+      let o=state;
+      for(let i=0;i<path.length-1;i++)o=o[path[i]];
+      let v=e.target.value;
+      if(id==='discountAmt')v=Math.max(0,Number(v)||0);
+      if(id==='taxPct')v=Math.min(100,Math.max(0,Number(v)||0));
+      o[path[path.length-1]]=v;saveCurrent();renderPreview();
+    };
+  });
+}
+
+// ── Currency ──────────────────────────────────────────────────────────────────
+function updateCurrencyUI(){
+  document.querySelectorAll('.currency-btn').forEach(b=>{
+    b.classList.toggle('active',b.dataset.currency===state.invoice.currency);
+  });
+}
+
+// ── Saved invoices ────────────────────────────────────────────────────────────
+function populateSaved(){
+  const sel=q('#savedSelect');
+  const sorted=[...invoices].sort((a,b)=>(+b.invoice.number||0)-(+a.invoice.number||0));
+  sel.innerHTML='<option value="">Saved invoices…</option>'+
+    sorted.map(inv=>`<option value="${inv.invoice.number}">#${inv.invoice.number} · ${inv.customer?.name||'Untitled'}</option>`).join('');
+}
+
+// ── Logo upload ───────────────────────────────────────────────────────────────
+function setupLogoUpload(){
+  const zone=q('#logoZone'),input=q('#logoInput'),
+        preview=q('#logoPreviewBox'),title=q('#logoTitle'),sub=q('#logoSub'),removeBtn=q('#logoRemove');
+  function renderLogo(){
+    if(state.company.logo){
+      zone.classList.add('has-logo');
+      preview.innerHTML=`<img src="${state.company.logo}" alt="">`;
+      title.textContent='Logo uploaded';sub.innerHTML='<span class="lu-filename">Click to replace</span>';
+      removeBtn.style.display='flex';
+    }else{
+      zone.classList.remove('has-logo');
+      preview.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+      title.textContent='Upload logo';sub.textContent='PNG, JPG or SVG · max 2MB';
+      removeBtn.style.display='none';
+    }
+  }
+  zone.onclick=e=>{if(e.target.closest('.logo-remove'))return;input.click()};
+  removeBtn.onclick=e=>{e.stopPropagation();state.company.logo='';saveCurrent();renderLogo();renderPreview()};
+  function handleFile(file){
+    if(!file)return;
+    if(!file.type.startsWith('image/')){showToast('Please upload an image file','error');return}
+    if(file.size>2*1024*1024){showToast('File too large. Max 2MB.','error');return}
+    const r=new FileReader();
+    r.onload=ev=>{state.company.logo=ev.target.result;input.value='';saveCurrent();renderLogo();renderPreview()};
+    r.readAsDataURL(file);
+  }
+  input.onchange=()=>handleFile(input.files[0]);
+  zone.ondragover=e=>{e.preventDefault();zone.style.borderColor='var(--accent)'};
+  zone.ondragleave=()=>{zone.style.borderColor=''};
+  zone.ondrop=e=>{e.preventDefault();zone.style.borderColor='';handleFile(e.dataTransfer.files[0])};
+  renderLogo();
+}
+
+// ── Signature upload (global) ────────────────────────────────────────────────
+function setupSigUpload(){
+  const zone=q('#sigZone'),input=q('#sigInput'),
+        preview=q('#sigPreviewBox'),title=q('#sigTitle'),sub=q('#sigSub'),removeBtn=q('#sigRemove');
+  function renderSigZone(){
+    if(globalSignature){
+      zone.classList.add('has-sig');
+      preview.innerHTML=`<img src="${globalSignature}" alt="">`;
+      title.textContent='Signature saved';sub.innerHTML='<span class="lu-filename" style="color:var(--success)">Saved globally ✓</span>';
+      removeBtn.style.display='flex';
+    }else{
+      zone.classList.remove('has-sig');
+      preview.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>';
+      title.textContent='Upload signature';sub.textContent='PNG with transparent bg';
+      removeBtn.style.display='none';
+    }
+  }
+  zone.onclick=e=>{if(e.target.closest('.sig-remove'))return;input.click()};
+  removeBtn.onclick=e=>{
+    e.stopPropagation();saveSignature('');renderSigZone();renderSignaturePreview();
+    showToast('Signature removed','info');
+  };
+  function handleFile(file){
+    if(!file)return;
+    if(!file.type.startsWith('image/')){showToast('Please upload an image file','error');return}
+    if(file.size>2*1024*1024){showToast('File too large. Max 2MB.','error');return}
+    const r=new FileReader();
+    r.onload=ev=>{
+      saveSignature(ev.target.result);input.value='';
+      renderSigZone();renderSignaturePreview();
+      showToast('Signature saved globally ✓','success');
+    };
+    r.readAsDataURL(file);
+  }
+  input.onchange=()=>handleFile(input.files[0]);
+  zone.ondragover=e=>{e.preventDefault();zone.style.borderColor='var(--accent)'};
+  zone.ondragleave=()=>{zone.style.borderColor=''};
+  zone.ondrop=e=>{e.preventDefault();zone.style.borderColor='';handleFile(e.dataTransfer.files[0])};
+  renderSigZone();
+}
+
+// ── Customer autocomplete ────────────────────────────────────────────────────
+function setupCustomerAutocomplete(){
+  const input=q('#custName'),list=q('#custAutoComplete');let t;
+  input.oninput=()=>{
+    clearTimeout(t);t=setTimeout(()=>{
+      const v=input.value.toLowerCase().trim();
+      if(v.length<1){list.classList.remove('show');return}
+      const m=getCustomerDB().filter(c=>c.name.toLowerCase().includes(v));
+      if(!m.length){list.classList.remove('show');return}
+      list.innerHTML=m.map(c=>`<div class="autocomplete-item" data-name="${(c.name||'').replace(/"/g,'&quot;')}" data-address="${(c.address||'').replace(/"/g,'&quot;')}" data-mobile="${c.mobile||''}" data-email="${c.email||''}"><div class="ac-name">${c.name}</div><div class="ac-detail">${c.mobile||''}${c.email?' · '+c.email:''}${c.lastBill?' · #'+c.lastBill:''}</div></div>`).join('');
+      list.classList.add('show');
+      list.querySelectorAll('.autocomplete-item').forEach(it=>{
+        it.onclick=()=>{
+          state.customer.name=it.dataset.name;state.customer.address=it.dataset.address;
+          state.customer.mobile=it.dataset.mobile;state.customer.email=it.dataset.email;
+          saveCurrent();bindBuilder();renderPreview();list.classList.remove('show');
+        };
+      });
+    },150);
+  };
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#custAutoComplete')&&!e.target.closest('#custName'))list.classList.remove('show');
+  });
+}
+
+// ── Catalog search ────────────────────────────────────────────────────────────
+function setupCatalogSearch(){
+  const input=q('#catalogSearch'),list=q('#catalogList');
+  input.oninput=()=>{
+    const v=input.value.toLowerCase().trim();
+    if(v.length<1){list.classList.remove('show');return}
+    const m=productCatalog.filter(p=>p.name.toLowerCase().includes(v));
+    if(!m.length){list.classList.remove('show');return}
+    list.innerHTML=m.map(p=>`<div class="catalog-item" data-name="${p.name}" data-rate="${p.rate}"><span class="ci-name">${p.name}</span><span class="ci-rate">${state.invoice.currency}${p.rate}</span></div>`).join('');
+    list.classList.add('show');
+    list.querySelectorAll('.catalog-item').forEach(it=>{
+      it.onclick=()=>{
+        state.items.push({id:Date.now(),name:it.dataset.name,qty:1,rate:Number(it.dataset.rate)});
+        saveCurrent();renderBuilderItems();renderPreview();input.value='';list.classList.remove('show');
+      };
+    });
+  };
+  document.addEventListener('click',e=>{if(!e.target.closest('.catalog-wrap'))list.classList.remove('show')});
+}
+
+// ── Spacing sliders ───────────────────────────────────────────────────────────
+function setupSpacingSliders(){
+  const sp=q('#globalSpacing'),pd=q('#globalPadding');
+  sp.value=state.layout.spacing;pd.value=state.layout.padding;
+  sp.oninput=()=>{
+    state.layout.spacing=+sp.value;saveCurrent();applySpacing();
+  };
+  pd.oninput=()=>{
+    state.layout.padding=+pd.value;saveCurrent();applySpacing();
+  };
+  updateRangeFill(sp,state.layout.spacing,1,10);
+  updateRangeFill(pd,state.layout.padding,1,10);
+  sp.addEventListener('input',()=>updateRangeFill(sp,+sp.value,1,10));
+  pd.addEventListener('input',()=>updateRangeFill(pd,+pd.value,1,10));
+}
+
+// ── Render all ────────────────────────────────────────────────────────────────
+function renderAll(){bindBuilder();renderBuilderItems();renderPreview();updateCurrencyUI();populateSaved();renderCompToggles();applySpacing();}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!invoices.length){invoices.push(JSON.parse(JSON.stringify(defaultState)));saveInvoices()}
+
+  setupLogoUpload();
+  setupSigUpload();
+  setupCustomerAutocomplete();
+  setupCatalogSearch();
+  setupSpacingSliders();
+
+  q('#addItem').onclick=()=>{
+    state.items.push({id:Date.now(),name:'',qty:1,rate:0});
+    saveCurrent();renderBuilderItems();renderPreview();
+  };
+
+  q('#btnNew').onclick=()=>{
+    if(!confirm('Create a new invoice? Unsaved changes will be lost.'))return;
+    const nextNum=String((invoices.reduce((mx,inv)=>Math.max(mx,parseInt(inv.invoice.number)||0),parseInt(state.invoice.number)||2035))+1);
+    state.invoice={number:nextNum,date:new Date().toISOString().split('T')[0],currency:state.invoice.currency,status:'pending',discount:0,tax:0,notes:''};
+    state.customer={name:'',address:'',mobile:'',email:''};
+    state.items=[{id:Date.now(),name:'',qty:1,rate:0}];
+    saveCurrent();renderAll();
+  };
+
+  q('#btnSave').onclick=()=>{
+    const c=JSON.parse(JSON.stringify(state));
+    const i=invoices.findIndex(x=>x.invoice.number===state.invoice.number);
+    if(i>=0)invoices[i]=c;else invoices.unshift(c);
+    saveInvoices();populateSaved();showToast('Invoice #'+state.invoice.number+' saved!','success');
+  };
+
+  q('#btnDelete').onclick=()=>{
+    const num=state.invoice.number;
+    const i=invoices.findIndex(x=>x.invoice.number===num);
+    if(i<0){showToast('Invoice not saved yet','error');return}
+    if(!confirm(`Delete invoice #${num}?`))return;
+    invoices.splice(i,1);saveInvoices();populateSaved();showToast('Invoice #'+num+' deleted','info');
+  };
+
+  q('#savedSelect').onchange=e=>{
+    const n=e.target.value;if(!n)return;
+    const inv=invoices.find(x=>x.invoice.number===n);
+    if(inv){state=JSON.parse(JSON.stringify(inv));saveCurrent();renderAll();}
+    e.target.value='';
+  };
+
+  q('#btnDuplicate').onclick=()=>{
+    if(!confirm('Duplicate this invoice?'))return;
+    const c=JSON.parse(JSON.stringify(state));
+    const nextNum=String((invoices.reduce((mx,inv)=>Math.max(mx,parseInt(inv.invoice.number)||0),parseInt(state.invoice.number)||2035))+1);
+    c.invoice.number=nextNum;c.invoice.date=new Date().toISOString().split('T')[0];c.invoice.status='pending';
+    invoices.unshift(c);state=c;saveInvoices();saveCurrent();renderAll();showToast('Duplicated as #'+nextNum,'success');
+  };
+
+  q('#btnPrint').onclick=()=>window.print();
+
+  document.querySelectorAll('.currency-btn').forEach(b=>{
+    b.onclick=()=>{state.invoice.currency=b.dataset.currency;saveCurrent();updateCurrencyUI();renderPreview()};
+  });
+
+  // ResizeObserver for live page height check
+  const ro=new ResizeObserver(()=>checkPageHeight());
+  const card=document.querySelector('.invoice-card');
+  if(card)ro.observe(card);
+
+  renderAll();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rewards - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+const programs=[
+  {name:'Employee of the Month',icon:'ri-award-line',color:'rose',pts:500,active:12,desc:'Monthly recognition for outstanding performance'},
+  {name:'Spot Bonus',icon:'ri-star-line',color:'amber',pts:250,active:34,desc:'Immediate rewards for exceptional contributions'},
+  {name:'Referral Bonus',icon:'ri-share-forward-line',color:'emerald',pts:1000,active:8,desc:'Earn points for successful employee referrals'},
+  {name:'Innovation Award',icon:'ri-lightbulb-line',color:'blue',pts:750,active:5,desc:'Reward creative solutions and new ideas'},
+  {name:'Team Excellence',icon:'ri-team-line',color:'purple',pts:2000,active:3,desc:'Collective reward for team achievements'}
+];
+const catalog=[
+  {name:'Gift Card ($25)',icon:'ri-gift-line',pts:500,color:'rose'},
+  {name:'Extra Day Off',icon:'ri-calendar-line',pts:750,color:'emerald'},
+  {name:'Movie Tickets',icon:'ri-film-line',pts:300,color:'blue'},
+  {name:'Meal Voucher',icon:'ri-restaurant-line',pts:200,color:'amber'},
+  {name:'Headphones',icon:'ri-headphone-line',pts:2000,color:'purple'},
+  {name:'Gym Membership',icon:'ri-heart-pulse-line',pts:1500,color:'cyan'},
+  {name:'Books ($50)',icon:'ri-book-line',pts:600,color:'indigo'},
+  {name:'Conference Ticket',icon:'ri-presentation-line',pts:3000,color:'rose'}
+];
+const leaderboard=[
+  {name:'Sarah Chen',pts:4850,max:5000},
+  {name:'James Wilson',pts:4200,max:5000},
+  {name:'Priya Patel',pts:3900,max:5000},
+  {name:'David Kim',pts:3650,max:5000},
+  {name:'Emma Rodriguez',pts:3400,max:5000},
+  {name:'Alex Thompson',pts:3100,max:5000},
+  {name:'Lisa Wang',pts:2850,max:5000},
+  {name:'Mark Johnson',pts:2600,max:5000},
+  {name:'Anna Kowalski',pts:2300,max:5000},
+  {name:'Ryan O\'Brien',pts:2100,max:5000}
+];
+document.getElementById('app').innerHTML = `
+${HRM.pageHeader('Rewards & Recognition','Manage reward programs and points catalog',`
+<button onclick="HRM.openModal('reward-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2 transition-colors"><i class="ri-gift-line"></i>Give Reward</button>`)}
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+  ${HRM.statCard('ri-trophy-line','Total Points Given','142,500','+12% this month','rose')}
+  ${HRM.statCard('ri-user-line','Active Participants','156','+8 new this week','blue')}
+  ${HRM.statCard('ri-gift-line','Redemptions','89','15 pending','emerald')}
+  ${HRM.statCard('ri-star-line','Avg Points/Employee','914','+5% vs last quarter','amber')}
+  ${HRM.statCard('ri-vip-crown-line','Programs Active','5','1 new launched','purple')}
+</div>
+<h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Reward Programs</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+  ${programs.map(p=>`<div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <div class="flex items-center justify-between mb-3">
+      <div class="w-11 h-11 bg-gradient-to-br from-${p.color}-500 to-${p.color}-600 rounded-xl flex items-center justify-center"><i class="${p.icon} text-xl text-white"></i></div>
+      <span class="text-xs font-700 text-${p.color}-600 dark:text-${p.color}-400 bg-${p.color}-50 dark:bg-${p.color}-500/10 px-2 py-1 rounded-lg">${p.pts} pts</span>
+    </div>
+    <h3 class="font-700 text-slate-900 dark:text-white">${p.name}</h3>
+    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${p.desc}</p>
+    <p class="text-xs text-slate-400 mt-3"><span class="font-600 text-slate-700 dark:text-slate-300">${p.active}</span> awarded this quarter</p>
+  </div>`).join('')}
+</div>
+<h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Points Catalog</h2>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+  ${catalog.map(c=>`<div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 text-center fade-in">
+    <div class="w-12 h-12 mx-auto bg-${c.color}-100 dark:bg-${c.color}-500/10 rounded-xl flex items-center justify-center mb-3"><i class="${c.icon} text-2xl text-${c.color}-600 dark:text-${c.color}-400"></i></div>
+    <p class="font-600 text-sm text-slate-900 dark:text-white">${c.name}</p>
+    <p class="text-xs font-700 text-rose-600 dark:text-rose-400 mt-1">${c.pts} pts</p>
+    <button onclick="HRM.toast('Redeemed: ${c.name}','success')" class="mt-3 w-full py-1.5 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-lg text-xs font-600 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors">Redeem</button>
+  </div>`).join('')}
+</div>
+<h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Leaderboard</h2>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+  <div class="space-y-3">
+    ${leaderboard.map((l,i)=>`<div class="flex items-center gap-3">
+      <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-700 ${i<3?'bg-gradient-to-br from-amber-400 to-amber-600 text-white':'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${i+1}</span>
+      ${HRM.avatar(l.name,'w-8 h-8')}
+      <span class="flex-1 text-sm font-600 text-slate-900 dark:text-white">${l.name}</span>
+      <div class="w-32 hidden sm:block">${HRM.progressBar(l.pts,l.max,'rose')}</div>
+      <span class="text-sm font-700 text-rose-600 dark:text-rose-400 w-16 text-right">${l.pts.toLocaleString()}</span>
+    </div>`).join('')}
+  </div>
+</div>
+${HRM.modalTemplate('reward-modal','Give Reward',`
+<div class="space-y-4">
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Employee</label>
+  <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>Sarah Chen</option><option>James Wilson</option><option>Priya Patel</option></select></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Program</label>
+  <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>Employee of the Month</option><option>Spot Bonus</option><option>Innovation Award</option><option>Team Excellence</option></select></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Points</label>
+  <input type="number" value="500" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Reason</label>
+  <textarea rows="3" placeholder="Describe the achievement..." class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></textarea></div>
+  <button onclick="HRM.closeModal('reward-modal');HRM.toast('Reward given successfully!','success')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors">Give Reward</button>
+</div>`)}
+`;
+</script>
+</div></body></html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talent Pool - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Talent Pool','High-potential employees and succession candidates',
+  '<button onclick="HRM.openModal(\'add-pool-modal\')" class="px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all"><i class="ri-add-line mr-1"></i>Add to Pool</button>')}
+
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-star-line','Total in Pool',12,'+2 this quarter','purple')}
+  ${HRM.statCard('ri-flight-takeoff-line','Flight Risk',3,'Requires attention','red')}
+  ${HRM.statCard('ri-arrow-up-circle-line','Ready for Promotion',5,'1 per quarter','green')}
+  ${HRM.statCard('ri-error-warning-line','Needs Development',4,'2 critical','amber')}
+</div>
+
+<!-- Talent Cards -->
+<div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+  ${[
+    {name:'Sarah Chen',role:'Sr. Developer',potential:5,perf:5,skills:['React','Node.js','AWS'],tag:'Ready for Promotion',tagType:'active'},
+    {name:'James Wilson',role:'Tech Lead',potential:5,perf:4,skills:['System Design','K8s','Python'],tag:'High Potential',tagType:'info'},
+    {name:'Priya Sharma',role:'Developer',potential:4,perf:4,skills:['Java','Spring','Microservices'],tag:'Flight Risk',tagType:'inactive'},
+    {name:'Emily Davis',role:'Developer',potential:4,perf:5,skills:['Python','ML','Data Eng'],tag:'Ready for Promotion',tagType:'active'},
+    {name:'Nina Patel',role:'Sr. Developer',potential:5,perf:5,skills:['Go','DevOps','Terraform'],tag:'High Potential',tagType:'info'},
+    {name:'Ryan Martinez',role:'DevOps Eng.',potential:4,perf:4,skills:['AWS','Docker','CI/CD'],tag:'Flight Risk',tagType:'inactive'},
+    {name:'Lisa Park',role:'Sr. Designer',potential:4,perf:4,skills:['Figma','UX Research','Design Systems'],tag:'Ready for Promotion',tagType:'active'},
+    {name:'Ahmed Hassan',role:'Sr. Developer',potential:3,perf:3,skills:['Java','Spring Boot','SQL'],tag:'Needs Development',tagType:'pending'},
+    {name:'Marcus Brown',role:'Developer',potential:4,perf:4,skills:['React','TypeScript','GraphQL'],tag:'High Potential',tagType:'info'},
+    {name:'Sophie Turner',role:'Analyst',potential:3,perf:4,skills:['SQL','Python','Tableau'],tag:'Needs Development',tagType:'pending'},
+    {name:'David Kim',role:'Developer',potential:4,perf:3,skills:['Angular','RxJS','NgRx'],tag:'Needs Development',tagType:'pending'},
+    {name:'Tom Anderson',role:'Jr. Developer',potential:3,perf:2,skills:['JavaScript','HTML','CSS'],tag:'Flight Risk',tagType:'inactive'}
+  ].map(t=>`
+    <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+      <div class="flex items-start justify-between mb-3">
+        <div class="flex items-center gap-2.5">${HRM.avatar(t.name)}<div><p class="text-sm font-700 text-slate-900 dark:text-white">${t.name}</p><p class="text-xs text-slate-500 dark:text-slate-400">${t.role}</p></div></div>
+        ${HRM.badge(t.tag,t.tagType)}
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div class="text-center p-2 bg-slate-50 dark:bg-slate-800 rounded-lg">
+          <p class="text-lg font-800 text-blue-600 dark:text-blue-400">${t.potential}</p>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">Potential</p>
+        </div>
+        <div class="text-center p-2 bg-slate-50 dark:bg-slate-800 rounded-lg">
+          <p class="text-lg font-800 text-emerald-600 dark:text-emerald-400">${t.perf}</p>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">Performance</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-1.5 mb-3">
+        ${t.skills.map(s=>`<span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-md text-[10px] font-500">${s}</span>`).join('')}
+      </div>
+      <div class="flex gap-2">
+        <button onclick="HRM.navigate('employee-profile',{name:'${t.name}'})" class="flex-1 text-xs font-600 text-center py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700">View Profile</button>
+        <button onclick="HRM.toast('Succession plan updated')" class="text-xs font-600 px-3 py-1.5 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-lg">Plan</button>
+      </div>
+    </div>
+  `).join('')}
+</div>
+
+<!-- Insights -->
+<div class="grid md:grid-cols-3 gap-4 mb-6">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <div class="flex items-center gap-2 mb-3"><div class="w-10 h-10 bg-red-100 dark:bg-red-500/10 rounded-xl flex items-center justify-center"><i class="ri-flight-takeoff-line text-lg text-red-500"></i></div><h3 class="font-700 text-slate-900 dark:text-white">Flight Risk</h3></div>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">3 employees at high risk of leaving</p>
+    <div class="space-y-2">
+      ${['Priya Sharma - Low engagement score','Ryan Martinez - Below market comp.','Tom Anderson - Performance concerns'].map(f=>`
+        <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400"><i class="ri-alert-line text-red-400"></i>${f}</div>
+      `).join('')}
+    </div>
+  </div>
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <div class="flex items-center gap-2 mb-3"><div class="w-10 h-10 bg-emerald-100 dark:bg-emerald-500/10 rounded-xl flex items-center justify-center"><i class="ri-arrow-up-circle-line text-lg text-emerald-500"></i></div><h3 class="font-700 text-slate-900 dark:text-white">Ready for Promotion</h3></div>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">5 employees ready for next level</p>
+    <div class="space-y-2">
+      ${['Sarah Chen → Tech Lead','Emily Davis → Sr. Developer','Lisa Park → Design Lead'].map(f=>`
+        <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400"><i class="ri-arrow-right-up-line text-emerald-500"></i>${f}</div>
+      `).join('')}
+    </div>
+  </div>
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <div class="flex items-center gap-2 mb-3"><div class="w-10 h-10 bg-amber-100 dark:bg-amber-500/10 rounded-xl flex items-center justify-center"><i class="ri-error-warning-line text-lg text-amber-500"></i></div><h3 class="font-700 text-slate-900 dark:text-white">Needs Development</h3></div>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">4 employees need improvement plans</p>
+    <div class="space-y-2">
+      ${['Ahmed Hassan - Technical skills gap','Sophie Turner - Leadership training','David Kim - Performance review','Tom Anderson - PIP consideration'].map(f=>`
+        <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400"><i class="ri-book-open-line text-amber-500"></i>${f}</div>
+      `).join('')}
+    </div>
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <a href="calibration.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-scales-3-line text-lg text-amber-500"></i>Calibration</a>
+  <a href="competency-framework.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-bar-chart-grouped-line text-lg text-purple-500"></i>Competencies</a>
+  <a href="pip-tracker.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-error-warning-line text-lg text-red-500"></i>PIP Tracker</a>
+  <a href="nine-box.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-grid-line text-lg text-cyan-500"></i>Nine Box</a>
+</div>
+
+${HRM.modalTemplate('add-pool-modal','Add to Talent Pool',`
+  <div class="space-y-4">
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Employee</label>
+      <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+        <option>Select Employee</option><option>Alex Rivera - Developer</option><option>Jordan Lee - Designer</option><option>Casey Morgan - Analyst</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Category</label>
+      <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+        <option>High Potential</option><option>Flight Risk</option><option>Ready for Promotion</option><option>Succession Candidate</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Potential Rating</label>
+      <div class="flex gap-2">
+        ${[1,2,3,4,5].map(v=>`<label class="flex-1 cursor-pointer"><input type="radio" name="pot" value="${v}" class="peer hidden"><div class="text-center py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-600 text-slate-500 peer-checked:border-rose-500 peer-checked:bg-rose-50 peer-checked:text-rose-600 dark:peer-checked:bg-rose-500/10 dark:peer-checked:text-rose-400">${v}</div></label>`).join('')}
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Notes</label>
+      <textarea rows="2" placeholder="Why is this employee being added?" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></textarea>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button onclick="HRM.closeModal('add-pool-modal')" class="px-4 py-2.5 text-sm font-600 text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-xl">Cancel</button>
+      <button onclick="HRM.closeModal('add-pool-modal');HRM.toast('Employee added to talent pool')" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl">Add to Pool</button>
+    </div>
+  </div>
+`)}
+`;
+</script>
+</div></body></html>

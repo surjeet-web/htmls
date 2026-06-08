@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Skill Marketplace</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c27;
+    --surface3: #252535;
+    --accent: #7c6af7;
+    --accent2: #f76a8c;
+    --accent3: #6af7c8;
+    --text: #f0f0ff;
+    --text2: #9090b0;
+    --text3: #5050708;
+    --border: rgba(255,255,255,0.07);
+    --glow: rgba(124,106,247,0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  /* TOP NAV */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center; gap: 16px;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    white-space: nowrap;
+  }
+  .nav-tabs {
+    display: flex; gap: 4px; flex: 1;
+  }
+  .nav-tab {
+    padding: 6px 14px; border-radius: 8px; border: none;
+    background: transparent; color: var(--text2);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { background: var(--surface2); color: var(--text); }
+  .nav-tab.active { background: var(--accent); color: white; }
+
+  .nav-right { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text2); cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-size: 16px;
+    transition: all 0.2s;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* LAYOUT */
+  .app { display: flex; height: calc(100vh - 60px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px; min-width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-section { padding: 16px 12px 8px; }
+  .sidebar-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--text2);
+    padding: 0 8px; margin-bottom: 6px;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; color: var(--text2); font-weight: 500;
+    transition: all 0.15s; border: 1px solid transparent;
+    position: relative;
+  }
+  .sidebar-item:hover { background: var(--surface2); color: var(--text); }
+  .sidebar-item.active { background: rgba(124,106,247,0.15); color: var(--accent); border-color: rgba(124,106,247,0.2); }
+  .sidebar-item .icon { font-size: 15px; width: 20px; text-align: center; }
+  .sidebar-badge {
+    margin-left: auto; background: var(--accent);
+    color: white; font-size: 10px; font-weight: 700;
+    padding: 2px 6px; border-radius: 10px;
+  }
+
+  .folder-list { display: flex; flex-direction: column; gap: 2px; }
+  .folder-color {
+    width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0;
+  }
+
+  .sidebar-divider { height: 1px; background: var(--border); margin: 8px 12px; }
+
+  /* MAIN */
+  .main { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* SEARCH BAR */
+  .search-bar {
+    display: flex; gap: 10px; margin-bottom: 24px; align-items: center;
+  }
+  .search-input-wrap {
+    flex: 1; position: relative;
+  }
+  .search-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text2); font-size: 16px; pointer-events: none;
+  }
+  .search-input {
+    width: 100%; padding: 10px 14px 10px 42px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    outline: none; transition: all 0.2s;
+  }
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+  .search-input::placeholder { color: var(--text2); }
+
+  .filter-chips {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .chip {
+    padding: 5px 12px; border-radius: 20px;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text2); font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700; color: var(--text);
+  }
+  .section-count { font-size: 12px; color: var(--text2); margin-left: 8px; }
+  .section-action {
+    font-size: 12px; color: var(--accent); cursor: pointer;
+    background: none; border: none; font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+  }
+  .section-action:hover { text-decoration: underline; }
+
+  /* GRID */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px; margin-bottom: 32px;
+  }
+
+  /* SKILL CARD */
+  .skill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .skill-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--card-color1, var(--accent)), var(--card-color2, var(--accent2)));
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .skill-card:hover {
+    border-color: rgba(124,106,247,0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 1px rgba(124,106,247,0.1);
+  }
+  .skill-card:hover::before { opacity: 1; }
+  .skill-card.selected {
+    border-color: var(--accent);
+    background: rgba(124,106,247,0.08);
+  }
+
+  .card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+  .card-emoji { font-size: 28px; line-height: 1; }
+  .card-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.2s; }
+  .skill-card:hover .card-actions { opacity: 1; }
+
+  .card-action-btn {
+    width: 26px; height: 26px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text2); cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-size: 13px;
+    transition: all 0.15s;
+  }
+  .card-action-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .card-action-btn.fav.active { color: #f76a8c; border-color: #f76a8c; }
+
+  .card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    color: var(--text); margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .card-desc {
+    font-size: 11px; color: var(--text2); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  .card-footer {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .card-tag {
+    font-size: 10px; font-weight: 600; padding: 2px 7px;
+    border-radius: 5px; color: white;
+  }
+  .card-folder {
+    margin-left: auto; font-size: 10px; color: var(--text2);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .card-folder-dot {
+    width: 6px; height: 6px; border-radius: 2px;
+  }
+
+  /* CHECKBOX */
+  .card-checkbox {
+    position: absolute; top: 10px; left: 10px;
+    width: 18px; height: 18px; border-radius: 4px;
+    border: 2px solid var(--border); background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; transition: all 0.15s;
+    opacity: 0;
+  }
+  .select-mode .card-checkbox { opacity: 1; }
+  .skill-card.selected .card-checkbox {
+    background: var(--accent); border-color: var(--accent); color: white; opacity: 1;
+  }
+
+  /* FEATURED ROW */
+  .featured-row {
+    display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px;
+    margin-bottom: 32px; scrollbar-width: thin;
+  }
+  .featured-card {
+    min-width: 280px; height: 140px;
+    border-radius: 14px; padding: 20px;
+    position: relative; overflow: hidden; cursor: pointer;
+    flex-shrink: 0; border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .featured-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.1); }
+  .featured-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--f-from), var(--f-to));
+    opacity: 0.15;
+  }
+  .featured-emoji { font-size: 36px; margin-bottom: 8px; }
+  .featured-name {
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .featured-count { font-size: 12px; color: var(--text2); }
+
+  /* BULK BAR */
+  .bulk-bar {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--surface2); border: 1px solid var(--accent);
+    border-radius: 14px; padding: 12px 20px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px var(--glow);
+    z-index: 200;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { transform: translateX(-50%) translateY(20px); opacity: 0; } }
+  .bulk-count {
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    color: var(--accent);
+  }
+  .bulk-actions { display: flex; gap: 8px; }
+  .bulk-btn {
+    padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface3); color: var(--text2);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s; display: flex; align-items: center; gap: 6px;
+  }
+  .bulk-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .bulk-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .bulk-btn.danger { border-color: #f76a8c; color: #f76a8c; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px); z-index: 300;
+    display: flex; align-items: center; justify-content: center;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 28px; width: 460px; max-width: 95vw;
+    animation: scaleIn 0.2s ease;
+  }
+  @keyframes scaleIn { from { transform: scale(0.95); opacity: 0; } }
+  .modal-title {
+    font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800;
+    margin-bottom: 20px;
+  }
+  .modal-label { font-size: 12px; color: var(--text2); font-weight: 500; margin-bottom: 6px; }
+  .modal-input {
+    width: 100%; padding: 10px 14px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    outline: none; margin-bottom: 16px;
+    transition: all 0.2s;
+  }
+  .modal-input:focus { border-color: var(--accent); }
+  .modal-colors { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .color-dot {
+    width: 28px; height: 28px; border-radius: 7px; cursor: pointer;
+    transition: all 0.15s; border: 2px solid transparent;
+  }
+  .color-dot.selected { border-color: white; transform: scale(1.15); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .modal-btn {
+    padding: 9px 20px; border-radius: 9px; font-size: 13px;
+    font-weight: 600; cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text2);
+    font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .modal-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .modal-btn:hover { opacity: 0.85; }
+
+  /* SKILL DETAIL PANEL */
+  .detail-panel {
+    width: 340px; min-width: 340px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+  }
+  .detail-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-close {
+    width: 28px; height: 28px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text2); cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    margin-bottom: 14px; font-size: 14px;
+  }
+  .detail-emoji { font-size: 48px; margin-bottom: 12px; }
+  .detail-name {
+    font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .detail-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .detail-body { padding: 20px; flex: 1; }
+  .detail-section { margin-bottom: 20px; }
+  .detail-section-title {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text2); margin-bottom: 8px;
+  }
+  .detail-tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .detail-tag {
+    padding: 4px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text2);
+  }
+  .detail-actions {
+    padding: 16px 20px; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .detail-btn {
+    padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .detail-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .detail-btn:hover { opacity: 0.85; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; top: 80px; right: 24px; z-index: 500;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 18px;
+    font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 10px;
+    animation: toastIn 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+  @keyframes toastIn { from { transform: translateX(20px); opacity: 0; } }
+  .toast-icon { font-size: 16px; }
+
+  /* EMPTY */
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--text2);
+  }
+  .empty-state .e-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state .e-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .empty-state .e-desc { font-size: 13px; line-height: 1.6; }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: 14px;
+    padding: 32px; text-align: center;
+    cursor: pointer; transition: all 0.2s; margin-bottom: 24px;
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: rgba(124,106,247,0.05); }
+  .upload-icon { font-size: 32px; margin-bottom: 10px; }
+  .upload-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .upload-desc { font-size: 12px; color: var(--text2); }
+
+  /* SCROLLABLE HORIZONTAL */
+  .hscroll::-webkit-scrollbar { height: 3px; }
+  .hscroll { scrollbar-width: thin; }
+
+  /* TAGS CATEGORY COLORS */
+  .tag-doc { background: rgba(100,160,255,0.2); color: #64a0ff; }
+  .tag-ui { background: rgba(247,106,140,0.2); color: #f76a8c; }
+  .tag-code { background: rgba(106,247,200,0.2); color: #6af7c8; }
+  .tag-data { background: rgba(255,200,100,0.2); color: #ffc864; }
+  .tag-ai { background: rgba(124,106,247,0.2); color: #7c6af7; }
+  .tag-mobile { background: rgba(255,140,60,0.2); color: #ff8c3c; }
+  .tag-design { background: rgba(180,106,247,0.2); color: #b46af7; }
+
+  /* SELECT MODE indicator */
+  .select-mode-banner {
+    background: rgba(124,106,247,0.1); border: 1px solid rgba(124,106,247,0.2);
+    border-radius: 10px; padding: 8px 14px; margin-bottom: 14px;
+    font-size: 12px; color: var(--accent); font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .view-toggle { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .view-btn {
+    padding: 6px 10px; border: none; background: transparent;
+    color: var(--text2); cursor: pointer; font-size: 14px; transition: all 0.15s;
+  }
+  .view-btn.active { background: var(--accent); color: white; }
+
+  /* LIST VIEW */
+  .skills-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 32px; }
+  .skill-list-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .skill-list-item:hover { border-color: rgba(124,106,247,0.3); }
+  .skill-list-item.selected { background: rgba(124,106,247,0.08); border-color: var(--accent); }
+  .list-emoji { font-size: 22px; width: 32px; text-align: center; }
+  .list-info { flex: 1; }
+  .list-name { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .list-desc { font-size: 11px; color: var(--text2); }
+  .list-right { display: flex; align-items: center; gap: 8px; }
+
+  .sort-btn {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text2); font-size: 12px;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sort-btn:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ---- DATA ----
+const INITIAL_SKILLS = [
+  { id: 1, name: 'Frontend Design', emoji: '🎨', desc: 'Create stunning, production-grade UI with bold aesthetics and creative flair.', tags: ['UI', 'Design'], category: 'design', folder: 'Frontend', triggers: ['design','UI','frontend','component'], file: 'frontend-design.md' },
+  { id: 2, name: 'DOCX Builder', emoji: '📄', desc: 'Create, read, edit Word documents with full formatting control.', tags: ['Doc', 'Files'], category: 'doc', folder: 'Documents', triggers: ['word','docx','document'], file: 'docx.md' },
+  { id: 3, name: 'PDF Toolkit', emoji: '🔖', desc: 'Merge, split, extract, watermark, encrypt PDFs. Full toolkit.', tags: ['Doc', 'Files'], category: 'doc', folder: 'Documents', triggers: ['pdf','document'], file: 'pdf.md' },
+  { id: 4, name: 'PowerPoint Pro', emoji: '📊', desc: 'Build polished slide decks, pitch decks, and presentations.', tags: ['Doc', 'Design'], category: 'design', folder: 'Documents', triggers: ['pptx','slides','deck'], file: 'pptx.md' },
+  { id: 5, name: 'Excel Wizard', emoji: '📈', desc: 'Create, edit, fix spreadsheets. Formulas, charts, data cleaning.', tags: ['Data', 'Files'], category: 'data', folder: 'Data', triggers: ['excel','xlsx','spreadsheet'], file: 'xlsx.md' },
+  { id: 6, name: 'React Native Architect', emoji: '📱', desc: 'Full-stack RN team orchestrator. 50k-100k lines. Auth, APIs, screens.', tags: ['Mobile', 'Code'], category: 'mobile', folder: 'Mobile', triggers: ['react native','expo','mobile app'], file: 'react-native-architect.md' },
+  { id: 7, name: 'RN UI Polish', emoji: '✨', desc: 'Transform RN apps into AAA polished experiences.', tags: ['Mobile', 'UI'], category: 'mobile', folder: 'Mobile', triggers: ['react native','polish','mobile ui'], file: 'rn-ui-polish.md' },
+  { id: 8, name: 'Mobile UI Design', emoji: '🖌️', desc: 'Expert mobile design guidance from 1000+ top apps analyzed.', tags: ['Mobile', 'Design'], category: 'design', folder: 'Mobile', triggers: ['mobile design','ux','navigation'], file: 'mobile-ui-design.md' },
+  { id: 9, name: 'Onboarding Designer', emoji: '🚀', desc: 'Design world-class onboarding flows backed by deep research.', tags: ['Design', 'UI'], category: 'design', folder: 'Frontend', triggers: ['onboarding','ftue','signup'], file: 'onboarding-designer.md' },
+  { id: 10, name: 'Screenshot to UI', emoji: '📸', desc: 'Turn any screenshot into a fully working, polished UI.', tags: ['UI', 'AI'], category: 'ai', folder: 'Frontend', triggers: ['screenshot','clone','build ui'], file: 'screenshot-to-ui.md' },
+  { id: 11, name: 'UIUX Coder', emoji: '💻', desc: 'Pixel-perfect conversion of any design to production code.', tags: ['UI', 'Code'], category: 'code', folder: 'Frontend', triggers: ['figma','pixel perfect','code ui'], file: 'uiux-coder.md' },
+  { id: 12, name: 'Backend Production', emoji: '⚙️', desc: 'Production-grade backend code. APIs, auth, DB, deployment.', tags: ['Code', 'AI'], category: 'code', folder: 'Backend', triggers: ['backend','api','server'], file: 'backend-production.md' },
+  { id: 13, name: 'RN Reviewer', emoji: '🔍', desc: 'Audit RN code for bugs, perf, security, accessibility, platform issues.', tags: ['Mobile', 'Code'], category: 'code', folder: 'Mobile', triggers: ['review','audit','react native'], file: 'react-native-reviewer.md' },
+  { id: 14, name: 'HRMS QA Tester', emoji: '🧪', desc: 'Multi-agent QA system for HRMS and role-based web apps.', tags: ['AI', 'Code'], category: 'ai', folder: 'Backend', triggers: ['hrms','qa','testing'], file: 'hrms-qa-tester.md' },
+  { id: 15, name: 'ERP Research Team', emoji: '🏢', desc: '4 specialized agents for deep ERP product research.', tags: ['AI', 'Data'], category: 'ai', folder: 'Research', triggers: ['erp','research','market'], file: 'erp-research-team.md' },
+  { id: 16, name: 'Mobile Design Rescue', emoji: '🆘', desc: 'Transform rejected or weak mobile UI into professional designs.', tags: ['Mobile', 'Design'], category: 'design', folder: 'Mobile', triggers: ['rejected design','redesign','mobile fix'], file: 'mobile-design-rescue.md' },
+  { id: 17, name: 'Skill Creator', emoji: '🛠️', desc: 'Create, modify, optimize and benchmark skills themselves.', tags: ['AI', 'Code'], category: 'ai', folder: 'Meta', triggers: ['create skill','skill editor'], file: 'skill-creator.md' },
+  { id: 18, name: 'File Reading', emoji: '📂', desc: 'Router for reading any uploaded file type optimally.', tags: ['Files', 'AI'], category: 'doc', folder: 'Documents', triggers: ['upload','read file'], file: 'file-reading.md' },
+  { id: 19, name: 'Product Knowledge', emoji: '🧠', desc: 'Self-knowledge about Anthropic products, API, pricing.', tags: ['AI', 'Data'], category: 'ai', folder: 'Meta', triggers: ['claude api','pricing','anthropic'], file: 'product-self-knowledge.md' },
+  { id: 20, name: 'PDF Reader', emoji: '👁️', desc: 'Deep reading and extraction from PDFs, scanned or native.', tags: ['Doc', 'Files'], category: 'doc', folder: 'Documents', triggers: ['read pdf','extract pdf'], file: 'pdf-reading.md' },
+];
+
+const FOLDER_COLORS = ['#7c6af7','#f76a8c','#6af7c8','#ffc864','#64a0ff','#ff8c3c','#b46af7','#6af7a0'];
+const TAG_CLASS = { UI:'tag-ui', Doc:'tag-doc', Code:'tag-code', Data:'tag-data', AI:'tag-ai', Mobile:'tag-mobile', Design:'tag-design', Files:'tag-doc' };
+const CATEGORY_FILTERS = ['All','UI','Code','Mobile','Design','Doc','Data','AI','Files'];
+
+const FOLDER_PRESETS = [
+  { name: 'Frontend', color: '#7c6af7', icon: '🎨' },
+  { name: 'Mobile', color: '#ff8c3c', icon: '📱' },
+  { name: 'Documents', color: '#64a0ff', icon: '📄' },
+  { name: 'Backend', color: '#6af7c8', icon: '⚙️' },
+  { name: 'Data', color: '#ffc864', icon: '📊' },
+  { name: 'Research', color: '#f76a8c', icon: '🔬' },
+  { name: 'Meta', color: '#b46af7', icon: '🧠' },
+];
+
+// ---- UTILS ----
+function useLocalStorage(key, init) {
+  const [val, setVal] = useState(() => {
+    try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : init; } catch { return init; }
+  });
+  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }, [key, val]);
+  return [val, setVal];
+}
+
+// ---- COMPONENTS ----
+function Toast({ msg, icon, onDone }) {
+  useEffect(() => { const t = setTimeout(onDone, 2500); return () => clearTimeout(t); }, []);
+  return React.createElement('div', { className: 'toast' },
+    React.createElement('span', { className: 'toast-icon' }, icon),
+    msg
+  );
+}
+
+function ColorPicker({ value, onChange }) {
+  return React.createElement('div', { className: 'modal-colors' },
+    FOLDER_COLORS.map(c =>
+      React.createElement('div', {
+        key: c, className: `color-dot ${value === c ? 'selected' : ''}`,
+        style: { background: c }, onClick: () => onChange(c)
+      })
+    )
+  );
+}
+
+function FolderModal({ onClose, onCreate, existingFolders }) {
+  const [name, setName] = useState('');
+  const [color, setColor] = useState(FOLDER_COLORS[0]);
+  const [icon, setIcon] = useState('📁');
+  const icons = ['📁','🎨','📱','⚙️','📊','🔬','🧠','🚀','💻','🔖','🗂️','⭐'];
+  return React.createElement('div', { className: 'modal-overlay', onClick: onClose },
+    React.createElement('div', { className: 'modal', onClick: e => e.stopPropagation() },
+      React.createElement('div', { className: 'modal-title' }, '✨ New Folder'),
+      React.createElement('div', { className: 'modal-label' }, 'Folder Name'),
+      React.createElement('input', { className: 'modal-input', placeholder: 'e.g. My AI Skills', value: name, onChange: e => setName(e.target.value) }),
+      React.createElement('div', { className: 'modal-label' }, 'Icon'),
+      React.createElement('div', { style: { display:'flex', gap:8, flexWrap:'wrap', marginBottom:16 } },
+        icons.map(ic => React.createElement('span', {
+          key: ic, onClick: () => setIcon(ic),
+          style: { fontSize:22, cursor:'pointer', padding:4, borderRadius:6, background: icon===ic ? 'rgba(124,106,247,0.2)' : 'transparent', border: icon===ic ? '1px solid var(--accent)' : '1px solid transparent' }
+        }, ic))
+      ),
+      React.createElement('div', { className: 'modal-label' }, 'Color'),
+      React.createElement(ColorPicker, { value: color, onChange: setColor }),
+      React.createElement('div', { className: 'modal-actions' },
+        React.createElement('button', { className: 'modal-btn', onClick: onClose }, 'Cancel'),
+        React.createElement('button', { className: 'modal-btn primary', onClick: () => { if(name.trim()) { onCreate({ name: name.trim(), color, icon }); onClose(); } } }, 'Create Folder')
+      )
+    )
+  );
+}
+
+function MoveToFolderModal({ onClose, onMove, folders, count }) {
+  return React.createElement('div', { className: 'modal-overlay', onClick: onClose },
+    React.createElement('div', { className: 'modal', onClick: e => e.stopPropagation() },
+      React.createElement('div', { className: 'modal-title' }, `Move ${count} skill${count>1?'s':''} to...`),
+      React.createElement('div', { style:{ display:'flex', flexDirection:'column', gap:8, marginBottom:20 } },
+        folders.map(f => React.createElement('div', {
+          key: f.name,
+          onClick: () => { onMove(f.name); onClose(); },
+          style: { padding:'12px 16px', borderRadius:10, background:'var(--surface2)', border:'1px solid var(--border)', cursor:'pointer', display:'flex', alignItems:'center', gap:12, transition:'all 0.15s' },
+          onMouseEnter: e => e.currentTarget.style.borderColor = f.color,
+          onMouseLeave: e => e.currentTarget.style.borderColor = 'var(--border)',
+        },
+          React.createElement('span', { style:{ fontSize:20 } }, f.icon),
+          React.createElement('span', { style:{ fontWeight:600, fontSize:14 } }, f.name),
+          React.createElement('div', { style:{ width:8, height:8, borderRadius:2, background:f.color, marginLeft:'auto' } })
+        ))
+      ),
+      React.createElement('button', { className: 'modal-btn', onClick: onClose }, 'Cancel')
+    )
+  );
+}
+
+function SkillDetailPanel({ skill, folders, onClose, onToggleFav, favorites, onAddToFolder, onInstall }) {
+  const isFav = favorites.includes(skill.id);
+  return React.createElement('div', { className: 'detail-panel' },
+    React.createElement('div', { className: 'detail-header' },
+      React.createElement('button', { className: 'detail-close', onClick: onClose }, '✕'),
+      React.createElement('div', { className: 'detail-emoji' }, skill.emoji),
+      React.createElement('div', { className: 'detail-name' }, skill.name),
+      React.createElement('div', { className: 'detail-desc' }, skill.desc)
+    ),
+    React.createElement('div', { className: 'detail-body' },
+      React.createElement('div', { className: 'detail-section' },
+        React.createElement('div', { className: 'detail-section-title' }, 'Tags'),
+        React.createElement('div', { className: 'detail-tag-row' },
+          skill.tags.map(t => React.createElement('span', { key: t, className: `detail-tag card-tag ${TAG_CLASS[t]||''}` }, t))
+        )
+      ),
+      React.createElement('div', { className: 'detail-section' },
+        React.createElement('div', { className: 'detail-section-title' }, 'Trigger Keywords'),
+        React.createElement('div', { className: 'detail-tag-row' },
+          skill.triggers.map(t => React.createElement('span', { key: t, className: 'detail-tag', style:{ fontFamily:'monospace', fontSize:10 } }, t))
+        )
+      ),
+      React.createElement('div', { className: 'detail-section' },
+        React.createElement('div', { className: 'detail-section-title' }, 'Folder'),
+        React.createElement('div', { style:{ fontSize:13, color:'var(--text)' } }, skill.folder || '—')
+      ),
+      React.createElement('div', { className: 'detail-section' },
+        React.createElement('div', { className: 'detail-section-title' }, 'File'),
+        React.createElement('div', { style:{ fontSize:12, color:'var(--accent)', fontFamily:'monospace' } }, skill.file)
+      ),
+    ),
+    React.createElement('div', { className: 'detail-actions' },
+      React.createElement('button', { className: 'detail-btn primary', onClick: () => onInstall(skill) }, '⚡ Use This Skill'),
+      React.createElement('button', { className: 'detail-btn', onClick: () => onToggleFav(skill.id) }, isFav ? '💔 Remove Favorite' : '⭐ Add to Favorites'),
+    )
+  );
+}
+
+// ---- MAIN APP ----
+function App() {
+  const [skills, setSkills] = useLocalStorage('sm_skills', INITIAL_SKILLS);
+  const [favorites, setFavorites] = useLocalStorage('sm_favs', []);
+  const [folders, setFolders] = useLocalStorage('sm_folders', FOLDER_PRESETS);
+  const [skillFolders, setSkillFolders] = useLocalStorage('sm_skill_folders', {});
+  const [search, setSearch] = useState('');
+  const [activeTab, setActiveTab] = useState('all');
+  const [activeFilter, setActiveFilter] = useState('All');
+  const [activeFolder, setActiveFolder] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [selectMode, setSelectMode] = useState(false);
+  const [viewMode, setViewMode] = useState('grid');
+  const [sortBy, setSortBy] = useState('name');
+  const [detailSkill, setDetailSkill] = useState(null);
+  const [showFolderModal, setShowFolderModal] = useState(false);
+  const [showMoveModal, setShowMoveModal] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [dragOver, setDragOver] = useState(false);
+  const fileRef = useRef();
+
+  const showToast = useCallback((msg, icon='✅') => {
+    setToast({ msg, icon, id: Date.now() });
+  }, []);
+
+  function getSkillFolder(skill) {
+    return skillFolders[skill.id] || skill.folder;
+  }
+
+  const filtered = skills.filter(s => {
+    const q = search.toLowerCase();
+    const matchQ = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.tags.some(t => t.toLowerCase().includes(q)) || s.triggers.some(t => t.toLowerCase().includes(q)) || getSkillFolder(s).toLowerCase().includes(q);
+    const matchFilter = activeFilter === 'All' || s.tags.includes(activeFilter);
+    const matchFolder = !activeFolder || getSkillFolder(s) === activeFolder;
+    const matchFav = activeTab !== 'favorites' || favorites.includes(s.id);
+    return matchQ && matchFilter && matchFolder && matchFav;
+  }).sort((a,b) => {
+    if(sortBy === 'name') return a.name.localeCompare(b.name);
+    if(sortBy === 'category') return a.category.localeCompare(b.category);
+    if(sortBy === 'folder') return getSkillFolder(a).localeCompare(getSkillFolder(b));
+    return 0;
+  });
+
+  const folderCounts = {};
+  folders.forEach(f => { folderCounts[f.name] = skills.filter(s => getSkillFolder(s) === f.name).length; });
+
+  function toggleFav(id) {
+    setFavorites(f => f.includes(id) ? f.filter(x=>x!==id) : [...f,id]);
+    showToast(favorites.includes(id) ? 'Removed from favorites' : 'Added to favorites ⭐', favorites.includes(id) ? '💔' : '⭐');
+  }
+
+  function toggleSelect(id) {
+    if(!selectMode) setSelectMode(true);
+    setSelectedIds(s => s.includes(id) ? s.filter(x=>x!==id) : [...s,id]);
+  }
+
+  function clearSelection() { setSelectedIds([]); setSelectMode(false); }
+
+  function selectAll() { setSelectedIds(filtered.map(s => s.id)); }
+
+  function handleFavSelected() {
+    setFavorites(f => {
+      const newF = [...new Set([...f, ...selectedIds])];
+      return newF;
+    });
+    showToast(`${selectedIds.length} skills added to favorites!`, '⭐');
+    clearSelection();
+  }
+
+  function handleMoveSelected(folderName) {
+    const updates = {};
+    selectedIds.forEach(id => { updates[id] = folderName; });
+    setSkillFolders(sf => ({ ...sf, ...updates }));
+    showToast(`${selectedIds.length} skills moved to ${folderName}`, '📁');
+    clearSelection();
+  }
+
+  function handleRemoveSelected() {
+    if(window.confirm(`Remove ${selectedIds.length} skill(s)?`)) {
+      setSkills(s => s.filter(x => !selectedIds.includes(x.id)));
+      showToast(`${selectedIds.length} skills removed`, '🗑️');
+      clearSelection();
+    }
+  }
+
+  function handleUpload(files) {
+    Array.from(files).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const content = e.target.result;
+        const nameLine = content.match(/name:\s*(.+)/);
+        const descLine = content.match(/description:\s*(.+)/);
+        const name = nameLine ? nameLine[1].trim() : file.name.replace(/\.(md|skill)$/,'');
+        const desc = descLine ? descLine[1].trim().slice(0,200) : 'Uploaded skill.';
+        const newSkill = {
+          id: Date.now() + Math.random(),
+          name, emoji: '⭐', desc,
+          tags: ['AI'], category: 'ai',
+          folder: 'Uploaded',
+          triggers: [], file: file.name
+        };
+        setSkills(s => [...s, newSkill]);
+        showToast(`Imported: ${name}`, '📥');
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  function handleInstall(skill) {
+    showToast(`Skill "${skill.name}" is ready! Ask Claude to use it.`, '⚡');
+  }
+
+  function renderCard(s) {
+    const isSelected = selectedIds.includes(s.id);
+    const isFav = favorites.includes(s.id);
+    const folder = folders.find(f => f.name === getSkillFolder(s));
+    return React.createElement('div', {
+      key: s.id,
+      className: `skill-card ${isSelected ? 'selected' : ''} ${selectMode ? 'select-mode' : ''}`,
+      style: { '--card-color1': folder?.color || 'var(--accent)', '--card-color2': 'var(--accent2)' },
+      onClick: e => {
+        if(selectMode) { toggleSelect(s.id); return; }
+        setDetailSkill(s);
+      }
+    },
+      React.createElement('div', { className: 'card-checkbox', onClick: e => { e.stopPropagation(); toggleSelect(s.id); } }, isSelected ? '✓' : ''),
+      React.createElement('div', { className: 'card-header' },
+        React.createElement('div', { className: 'card-emoji' }, s.emoji),
+        React.createElement('div', { className: 'card-actions' },
+          React.createElement('button', {
+            className: `card-action-btn fav ${isFav ? 'active' : ''}`,
+            onClick: e => { e.stopPropagation(); toggleFav(s.id); },
+            title: isFav ? 'Unfavorite' : 'Favorite'
+          }, isFav ? '⭐' : '☆'),
+          React.createElement('button', {
+            className: 'card-action-btn',
+            onClick: e => { e.stopPropagation(); setSelectedIds([s.id]); setShowMoveModal(true); },
+            title: 'Move to folder'
+          }, '📁'),
+        )
+      ),
+      React.createElement('div', { className: 'card-name' }, s.name),
+      React.createElement('div', { className: 'card-desc' }, s.desc),
+      React.createElement('div', { className: 'card-footer' },
+        s.tags.slice(0,2).map(t => React.createElement('span', { key:t, className:`card-tag ${TAG_CLASS[t]||''}` }, t)),
+        React.createElement('div', { className: 'card-folder' },
+          folder && React.createElement('div', { className:'card-folder-dot', style:{background:folder.color} }),
+          getSkillFolder(s)
+        )
+      )
+    );
+  }
+
+  function renderListItem(s) {
+    const isSelected = selectedIds.includes(s.id);
+    const isFav = favorites.includes(s.id);
+    const folder = folders.find(f => f.name === getSkillFolder(s));
+    return React.createElement('div', {
+      key: s.id,
+      className: `skill-list-item ${isSelected ? 'selected' : ''}`,
+      onClick: () => { if(selectMode) { toggleSelect(s.id); return; } setDetailSkill(s); }
+    },
+      React.createElement('div', { className: 'list-emoji' }, s.emoji),
+      React.createElement('div', { className: 'list-info' },
+        React.createElement('div', { className: 'list-name' }, s.name),
+        React.createElement('div', { className: 'list-desc' }, s.desc)
+      ),
+      React.createElement('div', { className: 'list-right' },
+        s.tags.slice(0,1).map(t => React.createElement('span', { key:t, className:`card-tag ${TAG_CLASS[t]||''}` }, t)),
+        folder && React.createElement('div', { style:{width:8,height:8,borderRadius:2,background:folder.color} }),
+        React.createElement('button', { className:`card-action-btn fav ${isFav?'active':''}`, onClick:e=>{e.stopPropagation();toggleFav(s.id);} }, isFav?'⭐':'☆'),
+      )
+    );
+  }
+
+  // Featured folder groups
+  const featuredFolders = folders.filter(f => folderCounts[f.name] > 0).slice(0,8);
+
+  return React.createElement(React.Fragment, null,
+    // NAV
+    React.createElement('nav', { className: 'nav' },
+      React.createElement('div', { className: 'nav-logo' }, '⚡ SkillVault'),
+      React.createElement('div', { className: 'nav-tabs' },
+        ['all','favorites','upload'].map(tab =>
+          React.createElement('button', {
+            key: tab, className: `nav-tab ${activeTab===tab?'active':''}`,
+            onClick: () => { setActiveTab(tab); setActiveFolder(null); }
+          }, tab === 'all' ? '🗂 All Skills' : tab === 'favorites' ? `⭐ Favorites (${favorites.length})` : '📥 Import')
+        )
+      ),
+      React.createElement('div', { className: 'nav-right' },
+        React.createElement('button', { className: 'icon-btn', title: 'Select mode', onClick: () => { setSelectMode(s=>!s); if(selectMode) clearSelection(); } }, selectMode ? '✕' : '☑️'),
+        React.createElement('button', { className: 'icon-btn', title: 'New folder', onClick: () => setShowFolderModal(true) }, '📁'),
+      )
+    ),
+
+    // APP BODY
+    React.createElement('div', { className: 'app' },
+      // SIDEBAR
+      React.createElement('div', { className: 'sidebar' },
+        React.createElement('div', { className: 'sidebar-section' },
+          React.createElement('div', { className: 'sidebar-label' }, 'Browse'),
+          React.createElement('div', {
+            className: `sidebar-item ${!activeFolder && activeTab==='all' ? 'active' : ''}`,
+            onClick: () => { setActiveFolder(null); setActiveTab('all'); setActiveFilter('All'); }
+          }, React.createElement('span', { className:'icon' }, '🏠'), 'Home',
+            React.createElement('span', { className:'sidebar-badge' }, skills.length)
+          ),
+          React.createElement('div', {
+            className: `sidebar-item ${activeTab==='favorites' ? 'active' : ''}`,
+            onClick: () => { setActiveTab('favorites'); setActiveFolder(null); }
+          }, React.createElement('span', { className:'icon' }, '⭐'), 'Favorites',
+            favorites.length > 0 && React.createElement('span', { className:'sidebar-badge' }, favorites.length)
+          ),
+        ),
+        React.createElement('div', { className: 'sidebar-divider' }),
+        React.createElement('div', { className: 'sidebar-section' },
+          React.createElement('div', { className: 'sidebar-label' }, 'Folders'),
+          React.createElement('div', { className: 'folder-list' },
+            folders.map(f => React.createElement('div', {
+              key: f.name,
+              className: `sidebar-item ${activeFolder===f.name ? 'active' : ''}`,
+              onClick: () => { setActiveFolder(f.name); setActiveTab('all'); }
+            },
+              React.createElement('span', { className:'icon' }, f.icon || '📁'),
+              f.name,
+              folderCounts[f.name] > 0 && React.createElement('span', { className:'sidebar-badge', style:{background:f.color} }, folderCounts[f.name])
+            ))
+          ),
+          React.createElement('div', {
+            className: 'sidebar-item', onClick: () => setShowFolderModal(true),
+            style: { marginTop:4, opacity:0.6 }
+          }, React.createElement('span', { className:'icon' }, '+'), 'New Folder')
+        ),
+        React.createElement('div', { className: 'sidebar-divider' }),
+        React.createElement('div', { className: 'sidebar-section' },
+          React.createElement('div', { className: 'sidebar-label' }, 'Tags'),
+          ['UI','Code','Mobile','Design','Doc','AI'].map(tag =>
+            React.createElement('div', {
+              key: tag,
+              className: `sidebar-item ${activeFilter===tag && !activeFolder ? 'active' : ''}`,
+              onClick: () => { setActiveFilter(tag); setActiveFolder(null); setActiveTab('all'); }
+            },
+              React.createElement('span', { className:`card-tag ${TAG_CLASS[tag]||''}`, style:{padding:'2px 6px',borderRadius:4,fontSize:10} }, tag),
+              React.createElement('span', { style:{marginLeft:6} }, skills.filter(s=>s.tags.includes(tag)).length + ' skills')
+            )
+          )
+        )
+      ),
+
+      // MAIN CONTENT
+      React.createElement('div', { className: 'main' },
+        activeTab === 'upload' ? (
+          // UPLOAD TAB
+          React.createElement('div', null,
+            React.createElement('div', { className: 'section-header', style:{marginBottom:16} },
+              React.createElement('div', { className:'section-title' }, '📥 Import Skills'),
+            ),
+            React.createElement('div', {
+              className: `upload-zone ${dragOver ? 'drag' : ''}`,
+              onClick: () => fileRef.current.click(),
+              onDragOver: e => { e.preventDefault(); setDragOver(true); },
+              onDragLeave: () => setDragOver(false),
+              onDrop: e => { e.preventDefault(); setDragOver(false); handleUpload(e.dataTransfer.files); }
+            },
+              React.createElement('div', { className:'upload-icon' }, '📂'),
+              React.createElement('div', { className:'upload-title' }, 'Drop .md or .skill files here'),
+              React.createElement('div', { className:'upload-desc' }, 'Or click to browse — supports multiple files at once, or entire folders'),
+              React.createElement('input', { ref:fileRef, type:'file', accept:'.md,.skill,.txt', multiple:true, style:{display:'none'}, onChange:e=>handleUpload(e.target.files) })
+            ),
+            React.createElement('div', { className:'section-title', style:{marginBottom:12} }, 'Recently Imported'),
+            React.createElement('div', { className:'skills-grid' },
+              skills.filter(s=>s.folder==='Uploaded').map(renderCard)
+            ),
+            skills.filter(s=>s.folder==='Uploaded').length === 0 &&
+            React.createElement('div', { className:'empty-state' },
+              React.createElement('div', { className:'e-icon' }, '📭'),
+              React.createElement('div', { className:'e-title' }, 'No imported skills yet'),
+              React.createElement('div', { className:'e-desc' }, 'Upload .md or .skill files to see them here')
+            )
+          )
+        ) : (
+          React.createElement('div', null,
+            // SELECT MODE BANNER
+            selectMode && React.createElement('div', { className:'select-mode-banner' },
+              '☑️ Select mode active — click cards to select. ',
+              React.createElement('span', { style:{cursor:'pointer',textDecoration:'underline',marginLeft:6}, onClick:selectAll }, 'Select all'),
+              React.createElement('span', { style:{cursor:'pointer',marginLeft:8,opacity:0.6}, onClick:clearSelection }, 'Cancel')
+            ),
+
+            // SEARCH + CONTROLS
+            React.createElement('div', { className:'search-bar' },
+              React.createElement('div', { className:'search-input-wrap' },
+                React.createElement('span', { className:'search-icon' }, '🔍'),
+                React.createElement('input', {
+                  className:'search-input',
+                  placeholder: 'Search by name, tag, keyword, folder...',
+                  value: search, onChange: e => setSearch(e.target.value)
+                })
+              ),
+              React.createElement('div', { className:'view-toggle' },
+                React.createElement('button', { className:`view-btn ${viewMode==='grid'?'active':''}`, onClick:()=>setViewMode('grid') }, '⊞'),
+                React.createElement('button', { className:`view-btn ${viewMode==='list'?'active':''}`, onClick:()=>setViewMode('list') }, '≡')
+              ),
+              React.createElement('button', { className:'sort-btn', onClick:()=>setSortBy(s=>s==='name'?'folder':'name') },
+                '↕ Sort: ', sortBy === 'name' ? 'A–Z' : 'Folder'
+              )
+            ),
+
+            // FILTER CHIPS
+            !activeFolder && React.createElement('div', { className:'filter-chips' },
+              CATEGORY_FILTERS.map(f =>
+                React.createElement('div', {
+                  key:f, className:`chip ${activeFilter===f?'active':''}`,
+                  onClick: () => setActiveFilter(f)
+                }, f)
+              )
+            ),
+
+            // FEATURED FOLDERS ROW (only on home)
+            !activeFolder && activeTab === 'all' && !search && activeFilter === 'All' &&
+            React.createElement('div', null,
+              React.createElement('div', { className:'section-header' },
+                React.createElement('div', { className:'section-title' }, '📂 Folders'),
+              ),
+              React.createElement('div', { className:'featured-row hscroll' },
+                featuredFolders.map(f => React.createElement('div', {
+                  key:f.name, className:'featured-card',
+                  style:{'--f-from':f.color,'--f-to':'#0a0a0f'},
+                  onClick:()=>setActiveFolder(f.name)
+                },
+                  React.createElement('div', { className:'featured-bg' }),
+                  React.createElement('div', { className:'featured-emoji' }, f.icon || '📁'),
+                  React.createElement('div', { className:'featured-name' }, f.name),
+                  React.createElement('div', { className:'featured-count' }, `${folderCounts[f.name]||0} skills`)
+                )),
+                React.createElement('div', {
+                  className:'featured-card',
+                  style:{border:'2px dashed var(--border)',cursor:'pointer'},
+                  onClick:()=>setShowFolderModal(true)
+                },
+                  React.createElement('div', { style:{fontSize:32,marginBottom:8} }, '➕'),
+                  React.createElement('div', { className:'featured-name' }, 'New Folder'),
+                  React.createElement('div', { className:'featured-count' }, 'Create custom folder')
+                )
+              )
+            ),
+
+            // SKILLS SECTION HEADER
+            React.createElement('div', { className:'section-header' },
+              React.createElement('div', null,
+                React.createElement('span', { className:'section-title' }, activeFolder ? `📁 ${activeFolder}` : activeTab==='favorites' ? '⭐ Favorites' : '⚡ All Skills'),
+                React.createElement('span', { className:'section-count' }, `${filtered.length} skill${filtered.length!==1?'s':''}`),
+              ),
+            ),
+
+            // GRID or LIST
+            filtered.length > 0 ? (
+              viewMode === 'grid'
+                ? React.createElement('div', { className:'skills-grid' }, filtered.map(renderCard))
+                : React.createElement('div', { className:'skills-list' }, filtered.map(renderListItem))
+            ) : React.createElement('div', { className:'empty-state' },
+              React.createElement('div', { className:'e-icon' }, '🔍'),
+              React.createElement('div', { className:'e-title' }, 'No skills found'),
+              React.createElement('div', { className:'e-desc' }, search ? `No results for "${search}"` : 'Try a different filter or folder')
+            )
+          )
+        )
+      ),
+
+      // DETAIL PANEL
+      detailSkill && React.createElement(SkillDetailPanel, {
+        skill: detailSkill,
+        folders,
+        onClose: () => setDetailSkill(null),
+        onToggleFav: toggleFav,
+        favorites,
+        onInstall: handleInstall,
+      })
+    ),
+
+    // BULK BAR
+    selectedIds.length > 0 && React.createElement('div', { className:'bulk-bar' },
+      React.createElement('div', { className:'bulk-count' }, `${selectedIds.length} selected`),
+      React.createElement('div', { className:'bulk-actions' },
+        React.createElement('button', { className:'bulk-btn', onClick:handleFavSelected }, '⭐ Favorite All'),
+        React.createElement('button', { className:'bulk-btn', onClick:()=>setShowMoveModal(true) }, '📁 Move to Folder'),
+        React.createElement('button', { className:'bulk-btn danger', onClick:handleRemoveSelected }, '🗑 Remove'),
+        React.createElement('button', { className:'bulk-btn', onClick:clearSelection }, '✕ Clear'),
+      )
+    ),
+
+    // MODALS
+    showFolderModal && React.createElement(FolderModal, {
+      onClose: () => setShowFolderModal(false),
+      onCreate: f => { setFolders(fs => [...fs, f]); showToast(`Folder "${f.name}" created!`, '📁'); },
+      existingFolders: folders,
+    }),
+
+    showMoveModal && React.createElement(MoveToFolderModal, {
+      onClose: () => setShowMoveModal(false),
+      onMove: handleMoveSelected,
+      folders,
+      count: selectedIds.length,
+    }),
+
+    // TOAST
+    toast && React.createElement(Toast, {
+      key: toast.id, msg: toast.msg, icon: toast.icon,
+      onDone: () => setToast(null)
+    })
+  );
+}
+
+ReactDOM.render(React.createElement(App), document.getElementById('root'));
+</script>
+</body>
+</html>

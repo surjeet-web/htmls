@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offer Letter Preview - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Offer Letter Preview','Preview and manage offer letters',`
+    <button onclick="HRM.toast('Downloading PDF...','info')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-download-line"></i>Download PDF</button>
+    <button onclick="HRM.navigate('offer-management')" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600">All Offers</button>
+  `)}
+  <div class="max-w-3xl mx-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 print:shadow-none" id="offer-letter">
+      <!-- Company Header -->
+      <div class="text-center border-b border-slate-200 dark:border-slate-700 pb-6 mb-6">
+        <div class="w-16 h-16 bg-gradient-to-br from-rose-500 to-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-3"><i class="ri-building-2-fill text-3xl text-white"></i></div>
+        <h1 class="text-xl font-800 text-slate-900 dark:text-white">Acme Corporation</h1>
+        <p class="text-sm text-slate-500">123 Business Park, Tech District<br>San Francisco, CA 94105<br>Tel: +1 (555) 123-4567</p>
+      </div>
+      <!-- Letter Title & Date -->
+      <div class="text-right mb-8"><p class="text-sm text-slate-500">Date: January 15, 2025</p><p class="text-sm text-slate-500">Ref: OFFER/2025/0089</p></div>
+      <h2 class="text-xl font-700 text-slate-900 dark:text-white mb-1">OFFER OF EMPLOYMENT</h2>
+      <div class="w-16 h-1 bg-rose-500 rounded-full mb-6"></div>
+      <!-- Candidate Details -->
+      <p class="text-sm text-slate-700 dark:text-slate-300 mb-6">Dear <strong>Alex Morgan</strong>,</p>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">We are delighted to extend this offer of employment for the position of <strong class="text-slate-900 dark:text-white">Senior Software Engineer</strong> in our <strong class="text-slate-900 dark:text-white">Engineering</strong> department. We believe your skills and experience will be a valuable addition to our team.</p>
+      <!-- Position Info -->
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        ${[['Position','Senior Software Engineer'],['Department','Engineering'],['Reports To','VP of Engineering'],['Start Date','February 1, 2025'],['Location','San Francisco, CA (Hybrid)'],['Employment Type','Full-Time']].map(([l,v])=>`
+          <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl"><p class="text-xs text-slate-500">${l}</p><p class="text-sm font-600 text-slate-900 dark:text-white">${v}</p></div>
+        `).join('')}
+      </div>
+      <!-- Compensation Table -->
+      <h3 class="font-700 text-slate-900 dark:text-white mb-3">Compensation & Benefits</h3>
+      <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden mb-6">
+        <table class="w-full text-sm">
+          <thead><tr class="bg-slate-50 dark:bg-slate-800"><th class="px-4 py-2.5 text-left font-600 text-slate-500">Component</th><th class="px-4 py-2.5 text-right font-600 text-slate-500">Annual</th><th class="px-4 py-2.5 text-right font-600 text-slate-500">Monthly</th></tr></thead>
+          <tbody>
+            ${[['Basic Salary','$120,000','$10,000'],['HRA','$48,000','$4,000'],['Performance Bonus','$18,000','$1,500'],['Health Insurance','$6,000','$500'],['401k Match','$6,000','$500'],['Stock Options (RSU)','$24,000','$2,000']].map(([c,a,m],i)=>`
+              <tr class="${i%2?'bg-slate-50/50 dark:bg-slate-800/30':''} border-t border-slate-100 dark:border-slate-800"><td class="px-4 py-2.5 text-slate-700 dark:text-slate-300">${c}</td><td class="px-4 py-2.5 text-right font-600 text-slate-900 dark:text-white">${a}</td><td class="px-4 py-2.5 text-right text-slate-600 dark:text-slate-400">${m}</td></tr>
+            `).join('')}
+            <tr class="border-t-2 border-slate-300 dark:border-slate-600 bg-rose-50 dark:bg-rose-500/5"><td class="px-4 py-3 font-700 text-rose-700 dark:text-rose-400">Total CTC</td><td class="px-4 py-3 text-right font-800 text-rose-700 dark:text-rose-400 text-lg">$222,000</td><td class="px-4 py-3 text-right font-700 text-rose-700 dark:text-rose-400">$18,500</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Terms -->
+      <h3 class="font-700 text-slate-900 dark:text-white mb-3">Terms & Conditions</h3>
+      <ol class="space-y-2 text-sm text-slate-600 dark:text-slate-400 mb-6 list-decimal list-inside">
+        <li>This offer is contingent upon successful completion of background verification.</li>
+        <li>A probation period of 90 days applies from the date of joining.</li>
+        <li>Either party must provide 30 days written notice for termination during probation.</li>
+        <li>You will be subject to the company's policies, including the employee handbook and code of conduct.</li>
+        <li>This offer expires if not accepted within 7 business days of the issue date.</li>
+        <li>Stock options vest over 4 years with a 1-year cliff.</li>
+      </ol>
+      <!-- Signature Lines -->
+      <div class="grid grid-cols-2 gap-8 mt-10 pt-6 border-t border-slate-200 dark:border-slate-700">
+        <div><div class="border-b border-slate-300 dark:border-slate-600 pb-2 mb-2 text-sm font-600 text-slate-900 dark:text-white">Sarah Johnson</div><p class="text-xs text-slate-500">VP Human Resources</p><p class="text-xs text-slate-500">Acme Corporation</p></div>
+        <div><div class="border-b border-slate-300 dark:border-slate-600 pb-2 mb-2 text-sm font-600 text-slate-900 dark:text-white italic">Alex Morgan</div><p class="text-xs text-slate-500">Candidate Signature</p><p class="text-xs text-slate-500">Date: _____________</p></div>
+      </div>
+    </div>
+    <!-- Action Bar -->
+    <div class="flex gap-3 mt-6 justify-center">
+      <button onclick="HRM.toast('Sent to candidate','info')" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-send-plane-line"></i>Send to Candidate</button>
+      <button onclick="HRM.toast('Draft saved')" class="px-6 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600">Save Draft</button>
+    </div>
+  </div>
+`;
+});
+</script>
+</div></body></html>

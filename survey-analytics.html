@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Survey Analytics - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+<style>.progress-bar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden}.dark .progress-bar{background:#334155}.progress-fill{height:100%;border-radius:999px;transition:width .6s ease}</style>
+</head><body><div id="page-content">
+<script>
+const qAnalysis = [
+  {q:'How satisfied are you with work-life balance?',type:'Multiple Choice',responses:[{l:'Very Satisfied',p:35,c:'bg-emerald-500'},{l:'Satisfied',p:42,c:'bg-blue-500'},{l:'Neutral',p:15,c:'bg-amber-500'},{l:'Dissatisfied',p:6,c:'bg-orange-500'},{l:'Very Dissatisfied',p:2,c:'bg-red-500'}]},
+  {q:'Rate your manager (1-5)',type:'Rating',avg:4.1,dist:[{l:'5 ⭐',p:30,c:'bg-emerald-500'},{l:'4 ⭐',p:38,c:'bg-blue-500'},{l:'3 ⭐',p:20,c:'bg-amber-500'},{l:'2 ⭐',p:8,c:'bg-orange-500'},{l:'1 ⭐',p:4,c:'bg-red-500'}]},
+  {q:'Do you feel recognized for contributions?',type:'Yes/No',responses:[{l:'Yes',p:72,c:'bg-emerald-500'},{l:'No',p:28,c:'bg-red-500'}]},
+  {q:'I have the resources to do my job (Likert)',type:'Likert',responses:[{l:'Strongly Agree',p:25,c:'bg-emerald-500'},{l:'Agree',p:35,c:'bg-blue-500'},{l:'Neutral',p:22,c:'bg-amber-500'},{l:'Disagree',p:12,c:'bg-orange-500'},{l:'Strongly Disagree',p:6,c:'bg-red-500'}]},
+  {q:'Rate company culture (1-5)',type:'Rating',avg:4.2,dist:[{l:'5 ⭐',p:35,c:'bg-emerald-500'},{l:'4 ⭐',p:40,c:'bg-blue-500'},{l:'3 ⭐',p:15,c:'bg-amber-500'},{l:'2 ⭐',p:7,c:'bg-orange-500'},{l:'1 ⭐',p:3,c:'bg-red-500'}]}
+];
+const deptComp = [{d:'Engineering',score:4.4,c:'bg-blue-500'},{d:'Sales',score:3.9,c:'bg-emerald-500'},{d:'Marketing',score:4.1,c:'bg-amber-500'},{d:'HR',score:4.3,c:'bg-purple-500'},{d:'Finance',score:3.8,c:'bg-cyan-500'}];
+let html = HRM.pageHeader('Survey Analytics','Employee Satisfaction Survey - Q1 2024 Results',
+  `<button class="px-4 py-2.5 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600 flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800"><i class="ri-download-line"></i>Export Report</button>`);
+html += `<div class="flex flex-wrap gap-3 mb-6 fade-in">
+  <select class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-300"><option>Employee Satisfaction - Q1 2024</option><option>Onboarding Feedback - Dec 2023</option><option>Training Evaluation - Nov 2023</option></select>
+  <select class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-300"><option>All Departments</option><option>Engineering</option><option>Sales</option><option>Marketing</option><option>HR</option></select>
+</div>`;
+html += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">';
+html += HRM.statCard('ri-user-line','Total Responses','142','of 180 invited','blue');
+html += HRM.statCard('ri-percent-line','Response Rate','78.9%','+5.2% vs Q4','green');
+html += HRM.statCard('ri-star-line','Overall Score','4.2 / 5','+0.3 vs Q4','amber');
+html += HRM.statCard('ri-time-line','Avg. Completion','4m 32s','-30s vs Q4','purple');
+html += '</div>';
+html += '<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">';
+html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-2">Response Rate</h3>
+  <div class="flex items-center gap-6 mt-6">
+    <div class="relative w-32 h-32 flex-shrink-0">
+      <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#E2E8F0" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#E11D48" stroke-width="12" stroke-dasharray="${78.9*3.14} ${100*3.14}" stroke-linecap="round"/></svg>
+      <div class="absolute inset-0 flex items-center justify-center"><span class="text-2xl font-800 text-slate-900 dark:text-white">78.9%</span></div>
+    </div>
+    <div class="space-y-3 text-sm">
+      <div><span class="text-slate-500">Completed</span><p class="font-700 text-emerald-600">142 responses</p></div>
+      <div><span class="text-slate-500">Pending</span><p class="font-700 text-amber-600">38 invited</p></div>
+      <div><span class="text-slate-500">Declined</span><p class="font-700 text-red-600">0 responses</p></div>
+    </div>
+  </div>
+</div>`;
+html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-2">Sentiment Analysis</h3>
+  <div class="grid grid-cols-3 gap-4 mt-6">
+    <div class="text-center p-4 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl"><i class="ri-emotion-happy-line text-3xl text-emerald-500 mb-2"></i><p class="text-2xl font-800 text-emerald-700 dark:text-emerald-400">68%</p><p class="text-xs text-emerald-600 dark:text-emerald-400/80">Positive</p></div>
+    <div class="text-center p-4 bg-amber-50 dark:bg-amber-500/10 rounded-xl"><i class="ri-emotion-normal-line text-3xl text-amber-500 mb-2"></i><p class="text-2xl font-800 text-amber-700 dark:text-amber-400">24%</p><p class="text-xs text-amber-600 dark:text-amber-400/80">Neutral</p></div>
+    <div class="text-center p-4 bg-red-50 dark:bg-red-500/10 rounded-xl"><i class="ri-emotion-unhappy-line text-3xl text-red-500 mb-2"></i><p class="text-2xl font-800 text-red-700 dark:text-red-400">8%</p><p class="text-xs text-red-600 dark:text-red-400/80">Negative</p></div>
+  </div>
+</div></div>`;
+html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-6">Question-by-Question Analysis</h3>
+  <div class="space-y-8">`;
+qAnalysis.forEach((qa,i) => {
+  const data = qa.responses || qa.dist;
+  html += `<div class="${i>0?'pt-6 border-t border-slate-100 dark:border-slate-800':''}">
+    <div class="flex items-start justify-between mb-3"><div><span class="text-xs font-700 text-rose-600 dark:text-rose-400 uppercase">Q${i+1} &middot; ${qa.type}</span><p class="font-600 text-slate-900 dark:text-white mt-1">${qa.q}</p></div>
+    ${qa.avg?`<div class="text-right"><p class="text-2xl font-800 text-slate-900 dark:text-white">${qa.avg}</p><p class="text-xs text-slate-500">/5 avg</p></div>`:''}</div>
+    <div class="space-y-2">${data.map(d=>`<div class="flex items-center gap-3"><span class="w-32 text-sm text-slate-600 dark:text-slate-400 flex-shrink-0 text-right">${d.l}</span><div class="flex-1 progress-bar" style="height:10px;border-radius:5px"><div class="progress-fill ${d.c}" style="width:${d.p}%;border-radius:5px"></div></div><span class="w-10 text-sm font-600 text-slate-900 dark:text-white">${d.p}%</span></div>`).join('')}</div>
+  </div>`;
+});
+html += '</div></div>';
+html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-4">Department Comparison</h3>
+  <div class="flex items-end justify-between gap-4 h-48 mt-6">
+    ${deptComp.map(d=>`<div class="flex-1 flex flex-col items-center gap-2">
+      <span class="text-sm font-700 text-slate-900 dark:text-white">${d.score}</span>
+      <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg relative" style="height:140px"><div class="absolute bottom-0 w-full ${d.c} rounded-t-lg" style="height:${d.score/5*100}%"></div></div>
+      <span class="text-xs text-slate-500 text-center">${d.d}</span>
+    </div>`).join('')}
+  </div>
+</div>`;
+document.getElementById('page-content').innerHTML = html;
+</script>
+</div></body></html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cursor-Driven Card Physics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *,
+  *::before,
+  *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  body {
+    background: #050505;
+    overflow: hidden;
+    cursor: default;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* --- grain overlay --- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-size: 180px;
+    opacity: 0.035;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* --- ambient glow --- */
+  .spotlight::after {
+    content: '';
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    width: 900px;
+    height: 900px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(180, 140, 80, 0.06) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .spotlight {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    background: #050505;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* --- top-left label --- */
+  .label {
+    position: absolute;
+    top: 40px;
+    left: 48px;
+    z-index: 10;
+    opacity: 0;
+    animation: fadeLabel 1s ease 0.6s forwards;
+  }
+
+  .label h1 {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: clamp(28px, 4vw, 44px);
+    color: #e8e2d6;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .label p {
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+    font-size: 11px;
+    color: #5a5548;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    margin-top: 10px;
+  }
+
+  @keyframes fadeLabel {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* --- hint line --- */
+  .hint {
+    position: absolute;
+    bottom: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+    font-size: 10px;
+    color: #3a3832;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    opacity: 0;
+    animation: fadeLabel 1s ease 1.2s forwards;
+    z-index: 10;
+  }
+
+  /* --- cards container --- */
+  .cards {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+  }
+
+  .card {
+    position: absolute;
+    width: 260px;
+    height: 360px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.4),
+      0 12px 48px rgba(0, 0, 0, 0.25);
+    will-change: transform;
+    transform-origin: center center;
+    opacity: 0;
+    animation: cardReveal 0.7s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .card:nth-child(1) { animation-delay: 0.15s; }
+  .card:nth-child(2) { animation-delay: 0.28s; }
+  .card:nth-child(3) { animation-delay: 0.41s; }
+  .card:nth-child(4) { animation-delay: 0.54s; }
+
+  @keyframes cardReveal {
+    from {
+      opacity: 0;
+      transform: scale(0.85) translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  .card img {
+    transition: transform 0.4s ease;
+  }
+
+  .card:hover img {
+    transform: scale(1.03);
+  }
+</style>
+</head>
+<body>
+
+<section class="spotlight">
+
+  <div class="label">
+    <h1>Hover your cursor<br><em>across the cards</em></h1>
+    <p>Cursor-driven spring physics</p>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=800&fit=crop&crop=center" alt="Alpine mountain range at golden hour">
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600&h=800&fit=crop&crop=center" alt="Sunlit valley with dramatic light rays">
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&h=800&fit=crop&crop=center" alt="Misty forest at dawn">
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?w=600&h=800&fit=crop&crop=center" alt="Reflection on a still lake">
+    </div>
+  </div>
+
+  <div class="hint">move your cursor across the cards</div>
+
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(() => {
+  // ── DOM ──────────────────────────────────────────────
+  const spotlight     = document.querySelector('.spotlight');
+  const cardsContainer = document.querySelector('.cards');
+  const cards         = document.querySelectorAll('.card');
+
+  // ── Configuration ────────────────────────────────────
+  const PROXIMITY_RADIUS   = 500;
+  const PUSH_FORCE         = 0.4;
+  const TILT_AMOUNT        = 0.15;
+  const NEIGHBOR_INFLUENCE = 0.2;
+  const SPRING_STIFFNESS   = 0.06;
+  const BOUNCE_FRICTION    = 0.82;
+  const CURSOR_SMOOTHING   = 0.2;
+
+  // ── Layout (organic, asymmetric fan) ─────────────────
+  const layout = {
+    rotations: [-4, 5, -2.5, 6],
+    x:        [-150, -25, 110, 230],
+    y:        [25,  -35, 15,  -10],
+    z:        [4,    2,   3,   1]
+  };
+
+  // ── Cursor state ─────────────────────────────────────
+  const cursor = { x: 0, y: 0, vx: 0, vy: 0 };
+  let prevX = 0;
+  let prevY = 0;
+
+  // ── Card physics states ──────────────────────────────
+  const cardStates = Array.from(cards).map((el, i) => {
+    gsap.set(el, {
+      x:        layout.x[i],
+      y:        layout.y[i],
+      rotation: layout.rotations[i],
+      xPercent: -50,
+      yPercent: -50,
+      zIndex:   layout.z[i]
+    });
+
+    return {
+      el,
+      restX: layout.x[i],
+      restY: layout.y[i],
+      restRot: layout.rotations[i],
+      x: layout.x[i],
+      y: layout.y[i],
+      rot: layout.rotations[i],
+      vx: 0,
+      vy: 0,
+      vr: 0
+    };
+  });
+
+  // ── Mouse tracking ───────────────────────────────────
+  spotlight.addEventListener('mousemove', (e) => {
+    const rawVx = e.clientX - prevX;
+    const rawVy = e.clientY - prevY;
+
+    cursor.vx += (rawVx - cursor.vx) * CURSOR_SMOOTHING;
+    cursor.vy += (rawVy - cursor.vy) * CURSOR_SMOOTHING;
+    cursor.x = e.clientX;
+    cursor.y = e.clientY;
+
+    prevX = e.clientX;
+    prevY = e.clientY;
+  });
+
+  spotlight.addEventListener('mouseleave', () => {
+    cursor.vx = 0;
+    cursor.vy = 0;
+  });
+
+  // ── Force calculation ────────────────────────────────
+  function getPushForce(state) {
+    const speed = Math.sqrt(cursor.vx * cursor.vx + cursor.vy * cursor.vy);
+    if (speed < 0.5) return { x: 0, y: 0 };
+
+    const rect = cardsContainer.getBoundingClientRect();
+    const cx = rect.left + rect.width  / 2 + state.restX;
+    const cy = rect.top  + rect.height / 2 + state.restY;
+
+    const dx = cursor.x - cx;
+    const dy = cursor.y - cy;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist > PROXIMITY_RADIUS) return { x: 0, y: 0 };
+
+    const weight = Math.pow(1 - dist / PROXIMITY_RADIUS, 3);
+
+    return {
+      x: cursor.vx * PUSH_FORCE * weight,
+      y: cursor.vy * PUSH_FORCE * weight
+    };
+  }
+
+  function blendNeighborForce(forces, idx) {
+    const result = { x: forces[idx].x, y: forces[idx].y };
+
+    for (let i = 0; i < forces.length; i++) {
+      if (i === idx) continue;
+      const gap = Math.abs(i - idx);
+      const influence = Math.pow(NEIGHBOR_INFLUENCE, gap);
+      result.x += forces[i].x * influence;
+      result.y += forces[i].y * influence * 0.6;
+    }
+
+    return result;
+  }
+
+  // ── Animation loop ───────────────────────────────────
+  gsap.ticker.add(() => {
+    const forces = cardStates.map(getPushForce);
+
+    cardStates.forEach((s, i) => {
+      const f = blendNeighborForce(forces, i);
+
+      // Target positions
+      const tx = s.restX + f.x;
+      const ty = s.restY + f.y;
+      const tr = s.restRot + f.x * TILT_AMOUNT;
+
+      // Spring X
+      s.vx += (tx - s.x) * SPRING_STIFFNESS;
+      s.vx *= BOUNCE_FRICTION;
+      s.x  += s.vx;
+
+      // Spring Y
+      s.vy += (ty - s.y) * SPRING_STIFFNESS;
+      s.vy *= BOUNCE_FRICTION;
+      s.y  += s.vy;
+
+      // Spring rotation
+      s.vr += (tr - s.rot) * SPRING_STIFFNESS;
+      s.vr *= BOUNCE_FRICTION;
+      s.rot += s.vr;
+
+      // Apply
+      gsap.set(s.el, {
+        x: s.x,
+        y: s.y,
+        rotation: s.rot
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

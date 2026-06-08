@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leave Approvals - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<div id="la-content"></div>
+<script>
+const pending = [
+  {id:'LV-289',emp:'Emily Davis',dept:'Engineering',type:'Casual Leave',from:'Mar 28',to:'Mar 30',days:3,reason:'Family vacation',impact:'Low',team:'3 members available'},
+  {id:'LV-288',emp:'David Lee',dept:'Sales',type:'Sick Leave',from:'Mar 27',to:'Mar 27',days:1,reason:'Not feeling well',impact:'Medium',team:'2 members available'},
+  {id:'LV-287',emp:'Rachel Green',dept:'Sales',type:'Earned Leave',from:'Mar 31',to:'Apr 04',days:5,reason:'International travel',impact:'High',team:'1 member covering'},
+  {id:'LV-286',emp:'Priya Sharma',dept:'HR',type:'Casual Leave',from:'Apr 01',to:'Apr 01',days:1,reason:'Personal work',impact:'Low',team:'5 members available'},
+  {id:'LV-285',emp:'Robert Taylor',dept:'Engineering',type:'Compensatory Off',from:'Mar 29',to:'Mar 29',days:1,reason:'Comp off for weekend work',impact:'Low',team:'6 members available'},
+  {id:'LV-284',emp:'Sophie Liu',dept:'Support',type:'Sick Leave',from:'Mar 26',to:'Mar 27',days:2,reason:'Doctor appointment + recovery',impact:'Medium',team:'2 members available'},
+  {id:'LV-283',emp:'Amy Chen',dept:'Marketing',type:'Casual Leave',from:'Apr 02',to:'Apr 03',days:2,reason:'Moving to new apartment',impact:'Low',team:'4 members available'},
+  {id:'LV-282',emp:'Tom Richards',dept:'Operations',type:'Earned Leave',from:'Apr 07',to:'Apr 11',days:5,reason:'Family reunion',impact:'Medium',team:'2 members covering'},
+];
+const history = [
+  {id:'LV-281',emp:'James Wilson',dept:'Engineering',type:'Casual Leave',from:'Mar 24',to:'Mar 24',days:1,approvedBy:'VP Eng',date:'Mar 22',status:'Approved'},
+  {id:'LV-280',emp:'Lisa Wang',dept:'Engineering',type:'Earned Leave',from:'Mar 20',to:'Mar 21',days:2,approvedBy:'VP Eng',date:'Mar 17',status:'Approved'},
+  {id:'LV-279',emp:'Sarah Chen',dept:'Marketing',type:'Sick Leave',from:'Mar 18',to:'Mar 18',days:1,approvedBy:'VP Mkt',date:'Mar 17',status:'Approved'},
+  {id:'LV-278',emp:'Ahmad Khan',dept:'Engineering',type:'Casual Leave',from:'Mar 17',to:'Mar 19',days:3,approvedBy:'VP Eng',date:'Mar 13',status:'Rejected'},
+  {id:'LV-277',emp:'Michael Brown',dept:'Finance',type:'Earned Leave',from:'Mar 14',to:'Mar 16',days:3,approvedBy:'CFO',date:'Mar 10',status:'Approved'},
+  {id:'LV-276',emp:'Thomas Anderson',dept:'Finance',type:'Casual Leave',from:'Mar 13',to:'Mar 13',days:1,approvedBy:'CFO',date:'Mar 11',status:'Approved'},
+  {id:'LV-275',emp:'Chris Johnson',dept:'Operations',type:'Sick Leave',from:'Mar 12',to:'Mar 12',days:1,approvedBy:'VP Ops',date:'Mar 11',status:'Approved'},
+  {id:'LV-274',emp:'Jake Foster',dept:'Operations',type:'Casual Leave',from:'Mar 10',to:'Mar 14',days:5,approvedBy:'VP Ops',date:'Mar 06',status:'Rejected'},
+  {id:'LV-273',emp:'Nathan Park',dept:'Support',type:'Earned Leave',from:'Mar 10',to:'Mar 11',days:2,approvedBy:'VP Sup',date:'Mar 07',status:'Approved'},
+  {id:'LV-272',emp:'Maria Garcia',dept:'Marketing',type:'Casual Leave',from:'Mar 07',to:'Mar 08',days:2,approvedBy:'VP Mkt',date:'Mar 04',status:'Approved'},
+  {id:'LV-271',emp:'Jessica Martinez',dept:'HR',type:'Earned Leave',from:'Mar 05',to:'Mar 07',days:3,approvedBy:'CHRO',date:'Mar 01',status:'Approved'},
+  {id:'LV-270',emp:'Daniel Kim',dept:'Engineering',type:'Sick Leave',from:'Mar 04',to:'Mar 05',days:2,approvedBy:'VP Eng',date:'Mar 03',status:'Approved'},
+];
+const impactColor = i => i==='High'?'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400':i==='Medium'?'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400':'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400';
+const typeColor = t => t==='Casual Leave'?'#3b82f6':t==='Sick Leave'?'#10b981':t==='Earned Leave'?'#8b5cf6':'#f59e0b';
+
+document.getElementById('la-content').innerHTML = `
+  ${HRM.pageHeader('Leave Approvals','Review and manage team leave requests')}
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    ${HRM.statCard('ri-hourglass-line','Pending Approval',pending.length+' requests','Needs your action','amber')}
+    ${HRM.statCard('ri-check-double-line','Approved This Week',4,null,'green')}
+    ${HRM.statCard('ri-close-circle-line','Rejected This Week',1,null,'rose')}
+  </div>
+
+  <!-- Tabs -->
+  <div id="la-tabs" class="flex items-center gap-2 mb-5">
+    <button data-tab="pending-tab" class="px-4 py-2 rounded-xl text-sm font-600 border-2 border-rose-500 text-rose-600 dark:text-rose-400 transition-colors">Pending (${pending.length})</button>
+    <button data-tab="history-tab" class="px-4 py-2 rounded-xl text-sm font-600 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-2 border-transparent transition-colors">History</button>
+  </div>
+
+  <!-- Pending Tab -->
+  <div id="pending-tab">
+    <div class="flex items-center gap-2 mb-4">
+      <select class="px-3 py-1.5 bg-white dark:bg-slate-900 rounded-lg text-xs font-600 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+        <option>All Departments</option><option>Engineering</option><option>Sales</option><option>Marketing</option><option>HR</option><option>Finance</option><option>Operations</option><option>Support</option></select>
+      <button onclick="HRM.toast('All pending approved!')" class="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-500/10 rounded-lg text-xs font-600 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20"><i class="ri-check-double-line mr-1"></i>Bulk Approve</button>
+      <button onclick="HRM.toast('All pending rejected','warning')" class="px-3 py-1.5 bg-red-50 dark:bg-red-500/10 rounded-lg text-xs font-600 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/20"><i class="ri-close-line mr-1"></i>Bulk Reject</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      ${pending.map(p=>`
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 card-hover fade-in">
+        <div class="flex items-start justify-between mb-3">
+          <div class="flex items-center gap-3">
+            ${HRM.avatar(p.emp,'w-10 h-10')}
+            <div><p class="text-sm font-700 text-slate-900 dark:text-white">${p.emp}</p><p class="text-xs text-slate-500">${p.dept}</p></div>
+          </div>
+          <span class="text-xs font-600 text-rose-500">${p.id}</span>
+        </div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="inline-flex items-center gap-1 text-xs font-600" style="color:${typeColor(p.type)}"><span class="w-2 h-2 rounded-full" style="background:${typeColor(p.type)}"></span>${p.type}</span>
+          <span class="text-xs text-slate-400">·</span>
+          <span class="text-xs text-slate-600 dark:text-slate-300">${p.from} → ${p.to}</span>
+          <span class="text-xs font-700 text-slate-900 dark:text-white">${p.days}d</span>
+        </div>
+        <p class="text-xs text-slate-500 mb-3"><i class="ri-chat-quote-line mr-1"></i>"${p.reason}"</p>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-600 ${impactColor(p.impact)}">Impact: ${p.impact}</span>
+            <span class="text-[10px] text-slate-400">${p.team}</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="HRM.toast('Approved: ${p.id}')" class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-500 hover:bg-emerald-100 transition-colors"><i class="ri-check-line"></i></button>
+            <button onclick="HRM.toast('Rejected: ${p.id}','warning')" class="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-500/10 flex items-center justify-center text-red-500 hover:bg-red-100 transition-colors"><i class="ri-close-line"></i></button>
+          </div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <!-- History Tab -->
+  <div id="history-tab" class="hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-700 text-slate-900 dark:text-white">Approval History</h3>
+        <select class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-600 border-0 text-slate-600 dark:text-slate-300">
+          <option>This Month</option><option>Last Month</option><option>Last 3 Months</option></select>
+      </div>
+      ${HRM.tableHTML(['ID','Employee','Department','Type','From','To','Days','Approved By','Date','Status'],
+        history.map(h=>`<td class="px-3 py-3 text-xs font-600 text-rose-500">${h.id}</td>
+          <td class="px-3 py-3"><div class="flex items-center gap-2">${HRM.avatar(h.emp,'w-6 h-6')}<span class="text-xs font-600 text-slate-900 dark:text-white">${h.emp}</span></div></td>
+          <td class="px-3 py-3 text-xs text-slate-500">${h.dept}</td>
+          <td class="px-3 py-3"><span class="text-xs font-600" style="color:${typeColor(h.type)}">${h.type}</span></td>
+          <td class="px-3 py-3 text-xs text-slate-500">${h.from}</td>
+          <td class="px-3 py-3 text-xs text-slate-500">${h.to}</td>
+          <td class="px-3 py-3 text-xs font-700 text-slate-900 dark:text-white">${h.days}</td>
+          <td class="px-3 py-3 text-xs text-slate-500">${h.approvedBy}</td>
+          <td class="px-3 py-3 text-xs text-slate-400">${h.date}</td>
+          <td class="px-3 py-3">${HRM.badge(h.status, h.status==='Approved'?'active':'inactive')}</td>`))}
+    </div>
+  </div>`;
+
+HRM.initTabs('la-tabs');
+</script>
+</div>
+</body></html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contingent Workers - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+const contractors=[
+  {name:'Mike Torres',role:'DevOps Engineer',vendor:'TechStaff Inc',start:'Jan 15',end:'Jul 15',rate:'$95/hr',comp:'Compliant',status:'Active'},
+  {name:'Nina Patel',role:'UX Designer',vendor:'DesignPro',start:'Mar 01',end:'Sep 01',rate:'$85/hr',comp:'Compliant',status:'Active'},
+  {name:'Carlos Mendez',role:'Data Analyst',vendor:'DataHire',start:'Feb 10',end:'Jun 10',rate:'$75/hr',comp:'Expiring',status:'Expiring'},
+  {name:'Aisha Rahman',role:'QA Engineer',vendor:'TechStaff Inc',start:'Apr 01',end:'Oct 01',rate:'$70/hr',comp:'Compliant',status:'Active'},
+  {name:'Tom Baker',role:'Project Manager',vendor:'PMLink',start:'Dec 01',end:'Jun 01',rate:'$110/hr',comp:'Expired',status:'Expired'},
+  {name:'Yuki Tanaka',role:'Frontend Dev',vendor:'CodeBridge',start:'May 01',end:'Nov 01',rate:'$90/hr',comp:'Compliant',status:'Active'},
+  {name:'Hassan Ali',role:'Backend Dev',vendor:'TechStaff Inc',start:'Jan 20',end:'Jul 20',rate:'$95/hr',comp:'Compliant',status:'Active'},
+  {name:'Elena Volkov',role:'Security Analyst',vendor:'SecureOps',start:'Mar 15',end:'Jun 15',rate:'$105/hr',comp:'Expiring',status:'Expiring'},
+  {name:'Raj Sharma',role:'Mobile Dev',vendor:'AppWorks',start:'Feb 01',end:'Aug 01',rate:'$88/hr',comp:'Compliant',status:'Active'},
+  {name:'Sophie Martin',role:'Technical Writer',vendor:'ContentPro',start:'Apr 15',end:'Oct 15',rate:'$65/hr',comp:'Compliant',status:'Active'},
+  {name:'John Clark',role:'Cloud Architect',vendor:'CloudHire',start:'Nov 01',end:'May 01',rate:'$120/hr',comp:'Expired',status:'Expired'},
+  {name:'Maria Santos',role:'Scrum Master',vendor:'AgilePro',start:'Jan 10',end:'Jul 10',rate:'$80/hr',comp:'Compliant',status:'Active'},
+  {name:'Lee Wei',role:'ML Engineer',vendor:'TechStaff Inc',start:'Mar 20',end:'Jun 20',rate:'$100/hr',comp:'Expiring',status:'Expiring'},
+  {name:'Fatima Khan',role:'Product Owner',vendor:'PMLink',start:'Apr 01',end:'Oct 01',rate:'$95/hr',comp:'Compliant',status:'Active'},
+  {name:'Chris Evans',role:'DevOps Lead',vendor:'CodeBridge',start:'Feb 15',end:'Aug 15',rate:'$115/hr',comp:'Compliant',status:'Active'}
+];
+const vendors=[
+  {name:'TechStaff Inc',active:4,rate:'$96/hr',rating:4.8},
+  {name:'DesignPro',active:1,rate:'$85/hr',rating:4.5},
+  {name:'DataHire',active:1,rate:'$75/hr',rating:4.2},
+  {name:'CodeBridge',active:2,rate:'$103/hr',rating:4.7},
+  {name:'PMLink',active:2,rate:'$88/hr',rating:4.6}
+];
+const compMap={Compliant:'active',Expiring:'pending',Expired:'inactive'};
+const statusMap={Active:'active',Expiring:'pending',Expired:'inactive'};
+document.getElementById('app').innerHTML=`
+${HRM.pageHeader('Contingent Workers','Manage contractors, freelancers and vendors',`
+<button onclick="HRM.openModal('contractor-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2 transition-colors"><i class="ri-user-add-line"></i>Add Contractor</button>`)}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-user-line','Total Contractors','15','3 new this month','rose')}
+  ${HRM.statCard('ri-checkbox-circle-line','Compliant','11','3 expiring soon','emerald')}
+  ${HRM.statCard('ri-alarm-warning-line','Expiring Soon','3','Within 30 days','amber')}
+  ${HRM.statCard('ri-building-line','Active Vendors','5','Avg rating 4.6','blue')}
+</div>
+${contractors.filter(c=>c.comp==='Expiring').length?`
+<div class="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-2xl p-4 mb-6 fade-in">
+  <div class="flex items-center gap-2 mb-2"><i class="ri-alarm-warning-line text-amber-600 dark:text-amber-400"></i><span class="font-600 text-amber-800 dark:text-amber-300 text-sm">Expiring Contracts Alert</span></div>
+  <p class="text-sm text-amber-700 dark:text-amber-400">${contractors.filter(c=>c.comp==='Expiring').map(c=>`${c.name} (${c.end})`).join(' · ')}</p>
+</div>`:''}
+<h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Vendor Overview</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+  ${vendors.map(v=>`<div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 fade-in">
+    <h3 class="font-600 text-sm text-slate-900 dark:text-white">${v.name}</h3>
+    <div class="flex items-center gap-1 mt-2 text-amber-500">${'<i class="ri-star-fill text-xs"></i>'.repeat(Math.floor(v.rating))}</div>
+    <div class="mt-3 space-y-1 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex justify-between"><span>Active</span><span class="font-600 text-slate-900 dark:text-white">${v.active}</span></div>
+      <div class="flex justify-between"><span>Avg Rate</span><span class="font-600 text-slate-900 dark:text-white">${v.rate}</span></div>
+    </div>
+  </div>`).join('')}
+</div>
+${HRM.tableHTML(
+  ['Name','Role','Vendor','Start','End','Rate','Compliance','Status'],
+  contractors.map(c=>`<td class="px-4 py-3 whitespace-nowrap"><div class="flex items-center gap-2">${HRM.avatar(c.name,'w-7 h-7')}<span class="text-sm font-500 text-slate-900 dark:text-white">${c.name}</span></div></td>
+  <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">${c.role}</td>
+  <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">${c.vendor}</td>
+  <td class="px-4 py-3 text-sm text-slate-500">${c.start}</td>
+  <td class="px-4 py-3 text-sm text-slate-500">${c.end}</td>
+  <td class="px-4 py-3 text-sm font-600 text-slate-900 dark:text-white">${c.rate}</td>
+  <td class="px-4 py-3">${HRM.badge(c.comp,compMap[c.comp])}</td>
+  <td class="px-4 py-3">${HRM.badge(c.status,statusMap[c.status])}</td>`)
+)}
+${HRM.modalTemplate('contractor-modal','Add Contractor',`
+<div class="space-y-4">
+  <div class="grid grid-cols-2 gap-3">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Full Name</label>
+    <input type="text" placeholder="Name" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Role</label>
+    <input type="text" placeholder="Role" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  </div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Vendor</label>
+  <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>TechStaff Inc</option><option>DesignPro</option><option>CodeBridge</option><option>PMLink</option></select></div>
+  <div class="grid grid-cols-3 gap-3">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Start Date</label>
+    <input type="date" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">End Date</label>
+    <input type="date" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Rate</label>
+    <input type="text" placeholder="$95/hr" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+  </div>
+  <button onclick="HRM.closeModal('contractor-modal');HRM.toast('Contractor added!','success')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors">Add Contractor</button>
+</div>`)}
+`;
+</script>
+</div></body></html>

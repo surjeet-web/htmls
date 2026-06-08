@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recognition Wall - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+const badges={Star:{icon:'ri-star-fill',color:'amber'},Champion:{icon:'ri-trophy-fill',color:'rose'},Helper:{icon:'ri-heart-fill',color:'emerald'},Innovator:{icon:'ri-lightbulb-flash-fill',color:'blue'}};
+const recs=[
+  {from:'Alex Thompson',to:'Sarah Chen',msg:'Sarah went above and beyond on the Q2 migration project. Her attention to detail saved us countless hours!',badge:'Star',date:'Jun 10',likes:24,dept:'Engineering'},
+  {from:'Priya Patel',to:'James Wilson',msg:'James is always the first to help with onboarding new team members. Your patience is truly appreciated!',badge:'Helper',date:'Jun 09',likes:18,dept:'Sales'},
+  {from:'David Kim',to:'Emma Rodriguez',msg:'Emma\'s innovative approach to the customer feedback system transformed our entire workflow.',badge:'Innovator',date:'Jun 08',likes:31,dept:'Product'},
+  {from:'Lisa Wang',to:'Alex Thompson',msg:'Alex led the team through a challenging sprint with incredible grace and determination. True champion!',badge:'Champion',date:'Jun 07',likes:22,dept:'Engineering'},
+  {from:'Mark Johnson',to:'Priya Patel',msg:'Priya closed the biggest deal of the quarter. Your dedication to client success is unmatched!',badge:'Star',date:'Jun 06',likes:27,dept:'Sales'},
+  {from:'Anna Kowalski',to:'David Kim',msg:'David mentored three junior developers this quarter and they all received outstanding reviews.',badge:'Helper',date:'Jun 05',likes:19,dept:'Engineering'},
+  {from:'Ryan O\'Brien',to:'Lisa Wang',msg:'Lisa redesigned our entire dashboard and it looks absolutely stunning. Creative genius!',badge:'Innovator',date:'Jun 04',likes:35,dept:'Design'},
+  {from:'Sarah Chen',to:'Mark Johnson',msg:'Mark single-handedly resolved the critical production issue during the weekend. Hero status!',badge:'Champion',date:'Jun 03',likes:42,dept:'DevOps'},
+  {from:'Emma Rodriguez',to:'Anna Kowalski',msg:'Anna\'s data analysis revealed insights that shaped our entire product roadmap for H2.',badge:'Star',date:'Jun 02',likes:16,dept:'Analytics'},
+  {from:'James Wilson',to:'Ryan O\'Brien',msg:'Ryan built an amazing internal tool that automated our reporting process. Saved us 10+ hours/week!',badge:'Innovator',date:'Jun 01',likes:28,dept:'Engineering'}
+];
+function likeRec(el,evt){
+  const span=el.querySelector('span');
+  const curr=parseInt(span.textContent);
+  span.textContent=curr+1;
+  el.classList.add('text-rose-500');
+  el.classList.remove('text-slate-400');
+  evt.stopPropagation();
+}
+document.getElementById('app').innerHTML=`
+${HRM.pageHeader('Recognition Wall','Celebrate peer achievements and milestones',`
+<button onclick="HRM.openModal('recognize-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2 transition-colors"><i class="ri-heart-3-line"></i>Give Recognition</button>`)}
+<div class="flex flex-wrap items-center gap-2 mb-6">
+  <span class="text-sm text-slate-500 dark:text-slate-400 mr-2">Filter:</span>
+  ${['All','Star','Champion','Helper','Innovator'].map(f=>`<button onclick="HRM.toast('Filter: ${f}','info')" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg text-xs font-600 text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">${f}</button>`).join('')}
+  <span class="mx-2 text-slate-300">|</span>
+  <select onchange="HRM.toast('Filter applied','info')" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-lg text-xs font-600 text-slate-600 dark:text-slate-400 focus:outline-none">
+    <option>All Departments</option><option>Engineering</option><option>Sales</option><option>Product</option><option>Design</option></select>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  ${recs.map(r=>{const b=badges[r.badge];return`
+  <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <div class="flex items-start justify-between mb-3">
+      <div class="flex items-center gap-3">
+        ${HRM.avatar(r.from,'w-10 h-10')}
+        <div>
+          <p class="text-sm font-600 text-slate-900 dark:text-white">${r.from}</p>
+          <p class="text-xs text-slate-400">→ ${r.to}</p>
+        </div>
+      </div>
+      <span class="flex items-center gap-1 px-2 py-1 bg-${b.color}-50 dark:bg-${b.color}-500/10 rounded-lg">
+        <i class="${b.icon} text-sm text-${b.color}-500"></i>
+        <span class="text-xs font-600 text-${b.color}-600 dark:text-${b.color}-400">${r.badge}</span>
+      </span>
+    </div>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">${r.msg}</p>
+    <div class="flex items-center justify-between">
+      <span class="text-xs text-slate-400">${r.date} · ${r.dept}</span>
+      <button onclick="likeRec(this,event)" class="flex items-center gap-1 text-slate-400 hover:text-rose-500 transition-colors">
+        <i class="ri-heart-line"></i><span>${r.likes}</span>
+      </button>
+    </div>
+  </div>`;}).join('')}
+</div>
+${HRM.modalTemplate('recognize-modal','Give Recognition',`
+<div class="space-y-4">
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Recognize</label>
+  <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"><option>Sarah Chen</option><option>James Wilson</option><option>Priya Patel</option><option>David Kim</option><option>Emma Rodriguez</option></select></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Badge Type</label>
+  <div class="grid grid-cols-4 gap-2">
+    ${Object.entries(badges).map(([n,b])=>`<label class="flex flex-col items-center gap-1 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl cursor-pointer hover:bg-${b.color}-50 dark:hover:bg-${b.color}-500/10 transition-colors">
+      <input type="radio" name="badge" value="${n}" class="accent-rose-600"><i class="${b.icon} text-lg text-${b.color}-500"></i><span class="text-xs font-600">${n}</span>
+    </label>`).join('')}
+  </div></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Message</label>
+  <textarea rows="3" placeholder="Tell them why they are amazing..." class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white"></textarea></div>
+  <button onclick="HRM.closeModal('recognize-modal');HRM.toast('Recognition posted!','success')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors">Post Recognition</button>
+</div>`)}
+`;
+</script>
+</div></body></html>

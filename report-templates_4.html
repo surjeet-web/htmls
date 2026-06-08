@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report Templates - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<div id="modals"></div>
+
+<script>
+const templates=[
+  {name:'Headcount Summary',icon:'ri-team-line',desc:'Total employees by department, location, and status with trend analysis.',cat:'People',catType:'info',last:'2 hours ago',color:'rose'},
+  {name:'Monthly Attendance',icon:'ri-calendar-check-line',desc:'Attendance rates, late arrivals, early departures, and absence patterns.',cat:'Time',catType:'green',last:'Yesterday',color:'blue'},
+  {name:'Leave Analysis',icon:'ri-leaf-line',desc:'Leave usage trends, balance distribution, and policy utilization rates.',cat:'Leave',catType:'purple',last:'3 days ago',color:'green'},
+  {name:'Payroll Cost',icon:'ri-money-dollar-circle-line',desc:'Total compensation breakdown including salaries, benefits, and statutory costs.',cat:'Payroll',catType:'amber',last:'Last week',color:'amber'},
+  {name:'Recruitment Pipeline',icon:'ri-user-add-line',desc:'Open positions, candidates in stages, time-to-hire, and source effectiveness.',cat:'Recruitment',catType:'info',last:'5 days ago',color:'cyan'},
+  {name:'Performance Overview',icon:'ri-trophy-line',desc:'Review completion rates, rating distributions, and goal achievement progress.',cat:'Performance',catType:'purple',last:'Yesterday',color:'purple'},
+  {name:'Training Completion',icon:'ri-book-open-line',desc:'Training program enrollment, completion rates, and cost per employee trained.',cat:'Training',catType:'green',last:'4 days ago',color:'emerald'},
+  {name:'Asset Inventory',icon:'ri-computer-line',desc:'Asset allocation, depreciation status, maintenance schedules, and utilization.',cat:'Assets',catType:'gray',last:'1 week ago',color:'slate'},
+  {name:'Expense Summary',icon:'ri-receipt-line',desc:'Department-wise expense breakdown, approval rates, and reimbursement trends.',cat:'Finance',catType:'amber',last:'3 days ago',color:'orange'},
+  {name:'Employee Turnover',icon:'ri-user-unfollow-line',desc:'Attrition rates by department, tenure, and reason analysis with retention metrics.',cat:'Analytics',catType:'inactive',last:'Yesterday',color:'red'},
+  {name:'Diversity Report',icon:'ri-group-line',desc:'Workforce diversity metrics across gender, age, ethnicity, and disability status.',cat:'Compliance',catType:'info',last:'2 weeks ago',color:'indigo'},
+  {name:'Compliance Report',icon:'ri-shield-check-line',desc:'Statutory compliance status, document expiry alerts, and audit readiness score.',cat:'Compliance',catType:'info',last:'6 days ago',color:'teal'}
+];
+
+function catBadge(type,text){
+  const m={info:'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',green:'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400',purple:'bg-purple-50 text-purple-700 dark:bg-purple-500/10 dark:text-purple-400',amber:'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400',gray:'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',inactive:'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400'};
+  return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-700 uppercase tracking-wider ${m[type]||m.info}">${text}</span>`;
+}
+
+const colorMap={rose:'from-rose-500 to-rose-600',blue:'from-blue-500 to-blue-600',green:'from-emerald-500 to-emerald-600',amber:'from-amber-500 to-amber-600',cyan:'from-cyan-500 to-cyan-600',purple:'from-purple-500 to-purple-600',emerald:'from-teal-500 to-teal-600',slate:'from-slate-500 to-slate-600',orange:'from-orange-500 to-orange-600',red:'from-red-500 to-red-600',indigo:'from-indigo-500 to-indigo-600',teal:'from-teal-500 to-teal-600'};
+
+function render(){
+  document.getElementById('app').innerHTML=`
+    ${HRM.pageHeader('Report Templates','Pre-built report templates for quick insights',
+      `<button onclick="HRM.navigate('report-builder')" class="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"><i class="ri-tools-line mr-1.5"></i>Custom Builder</button>
+      <button onclick="HRM.toast('New template created!')" class="px-4 py-2 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 hover:shadow-lg hover:shadow-rose-500/25 transition-all"><i class="ri-add-line mr-1.5"></i>Create Template</button>`)}
+    <!-- Search & Filter -->
+    <div class="flex flex-col sm:flex-row gap-3 mb-6">
+      <div class="relative flex-1"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i><input type="text" placeholder="Search templates..." class="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+      <div class="flex gap-2 flex-wrap">
+        <button class="px-3 py-2 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-xl text-xs font-600">All</button>
+        <button class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-xs font-600 hover:bg-slate-50 dark:hover:bg-slate-800">People</button>
+        <button class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-xs font-600 hover:bg-slate-50 dark:hover:bg-slate-800">Finance</button>
+        <button class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-xs font-600 hover:bg-slate-50 dark:hover:bg-slate-800">Compliance</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      ${templates.map(t=>`
+        <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col fade-in">
+          <div class="flex items-start justify-between mb-3">
+            <div class="w-10 h-10 bg-gradient-to-br ${colorMap[t.color]} rounded-xl flex items-center justify-center"><i class="${t.icon} text-lg text-white"></i></div>
+            ${catBadge(t.catType,t.cat)}
+          </div>
+          <h4 class="text-sm font-700 text-slate-900 dark:text-white mb-1">${t.name}</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3 flex-1 leading-relaxed">${t.desc}</p>
+          <div class="flex items-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500 mb-3"><i class="ri-time-line"></i><span>Last generated: ${t.last}</span></div>
+          <div class="flex gap-2">
+            <button onclick="HRM.toast('Generating ${t.name}...','info')" class="flex-1 px-3 py-1.5 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-lg text-xs font-600 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors">Use</button>
+            <button onclick="HRM.openModal('schedule-tmpl-modal')" class="px-3 py-1.5 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-lg text-xs font-600 hover:bg-blue-100 dark:hover:bg-blue-500/20 transition-colors">Schedule</button>
+            <button onclick="HRM.navigate('report-builder')" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg text-xs font-600 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"><i class="ri-settings-3-line"></i></button>
+          </div>
+        </div>`).join('')}
+    </div>
+  `;
+
+  document.getElementById('modals').innerHTML=HRM.modalTemplate('schedule-tmpl-modal','Schedule Template',`
+    <div class="space-y-4">
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Template</label><select class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50"><option>Headcount Summary</option><option>Monthly Attendance</option><option>Leave Analysis</option><option>Payroll Cost</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Frequency</label><select class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50"><option>Weekly</option><option selected>Monthly</option><option>Quarterly</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Email To</label><input type="text" placeholder="hr-team@company.com" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="HRM.closeModal('schedule-tmpl-modal');HRM.toast('Template scheduled!')" class="flex-1 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600">Schedule</button>
+        <button onclick="HRM.closeModal('schedule-tmpl-modal')" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-sm font-600">Cancel</button>
+      </div>
+    </div>`);
+}
+
+document.addEventListener('DOMContentLoaded',()=>{setTimeout(render,50);});
+</script>
+</div></body></html>

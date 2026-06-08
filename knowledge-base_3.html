@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Base - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const cats=[
+  {name:'HR Policies',icon:'ri-shield-check-line',count:24,color:'rose'},
+  {name:'Onboarding',icon:'ri-user-follow-line',count:18,color:'blue'},
+  {name:'Benefits',icon:'ri-gift-line',count:15,color:'emerald'},
+  {name:'IT & Security',icon:'ri-lock-line',count:12,color:'amber'},
+  {name:'Compliance',icon:'ri-government-line',count:10,color:'purple'},
+  {name:'General',icon:'ri-question-line',count:32,color:'slate'},
+];
+const articles=[
+  ['Employee Handbook 2025','HR Policies','HR Admin','2,456','Jan 12','Published'],
+  ['Remote Work Policy','HR Policies','Sarah Wilson','1,890','Jan 10','Published'],
+  ['New Hire Onboarding Guide','Onboarding','HR Team','1,654','Jan 8','Published'],
+  ['Health Benefits Overview','Benefits','Benefits Team','1,432','Jan 5','Published'],
+  ['Data Security Guidelines','IT & Security','IT Admin','1,234','Dec 28','Draft'],
+  ['Anti-Harassment Policy','Compliance','Legal','1,123','Dec 22','Published'],
+  ['Performance Review Guide','HR Policies','HR Admin','987','Dec 18','Published'],
+  ['Expense Policy 2025','HR Policies','Finance','876','Dec 15','Published'],
+  ['401k Plan Details','Benefits','Finance Team','845','Dec 12','Published'],
+  ['Password Policy Update','IT & Security','IT Admin','756','Dec 10','Published'],
+  ['Leave Policy Changes','HR Policies','HR Admin','698','Dec 8','Published'],
+  ['Travel & Expense Guide','General','Admin','654','Dec 5','Published'],
+];
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Knowledge Base','Company articles & documentation',`
+    <button onclick="HRM.openModal('article-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-add-line"></i>Create Article</button>
+  `)}
+  <!-- Search -->
+  <div class="relative mb-6"><i class="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-xl text-slate-400"></i><input type="text" placeholder="Search articles..." class="w-full pl-12 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50" oninput="filterArticles(this.value)"></div>
+  <!-- Categories -->
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+    ${cats.map(c=>`
+      <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 cursor-pointer text-center" onclick="filterByCat('${c.name}')">
+        <div class="w-10 h-10 bg-${c.color}-50 dark:bg-${c.color}-500/10 rounded-xl flex items-center justify-center mx-auto mb-2"><i class="${c.icon} text-lg text-${c.color}-500"></i></div>
+        <p class="text-xs font-600 text-slate-900 dark:text-white">${c.name}</p>
+        <p class="text-[10px] text-slate-500">${c.count} articles</p>
+      </div>
+    `).join('')}
+  </div>
+  <!-- Articles Table -->
+  <div id="articles-list">
+    ${HRM.tableHTML(['Title','Category','Author','Views','Updated','Status'],
+      articles.map(a=>`<td class="px-4 py-3 text-sm">
+        <div class="flex items-center gap-2"><i class="ri-file-text-line text-slate-400"></i><span class="font-600 text-slate-900 dark:text-white cursor-pointer hover:text-rose-600" onclick="HRM.toast('Opening article...','info')">${a[0]}</span></div>
+      </td><td class="px-4 py-3 text-sm">${HRM.badge(a[1],'info')}</td><td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">${a[2]}</td><td class="px-4 py-3 text-sm text-slate-500">${a[3]}</td><td class="px-4 py-3 text-sm text-slate-500">${a[4]}</td><td class="px-4 py-3 text-sm">${HRM.badge(a[5],a[5]==='Published'?'active':'pending')}</td>`).join(''))
+    }
+  </div>
+  ${HRM.modalTemplate('article-modal','Create Article',`
+    <div class="space-y-4">
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Title</label><input type="text" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" placeholder="Article title"></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Category</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>HR Policies</option><option>Onboarding</option><option>Benefits</option><option>IT & Security</option><option>Compliance</option><option>General</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Tags</label><input type="text" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" placeholder="Comma separated"></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Content</label>
+        <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+          <div class="flex items-center gap-1 p-2 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+            ${['B','I','U','Link','Image','List','Code'].map(t=>`<button class="px-2 py-1 text-xs font-600 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 rounded">${t}</button>`).join('')}
+          </div>
+          <textarea rows="6" class="w-full px-3 py-2 bg-white dark:bg-slate-900 text-sm resize-none focus:outline-none" placeholder="Write your article content here..."></textarea>
+        </div>
+      </div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Attachments</label><div class="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-4 text-center cursor-pointer hover:border-rose-300 transition-colors"><i class="ri-upload-2-line text-2xl text-slate-400"></i><p class="text-sm text-slate-500 mt-1">Drop files here or click to upload</p></div></div>
+      <div class="flex gap-3">
+        <button onclick="HRM.closeModal('article-modal');HRM.toast('Article published!')" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Publish</button>
+        <button onclick="HRM.closeModal('article-modal');HRM.toast('Draft saved')" class="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600">Save Draft</button>
+      </div>
+    </div>
+  `)}
+`;
+});
+function filterArticles(q){document.querySelectorAll('#articles-list tbody tr').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});}
+function filterByCat(c){document.querySelectorAll('#articles-list tbody tr').forEach(r=>{r.style.display=r.textContent.includes(c)?'':'none';});}
+</script>
+</div></body></html>

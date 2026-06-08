@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluid Ink Simulation - Multiple Variations</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@300;500;700&family=Playfair+Display:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow-x: hidden;
+            background: #0a0a0a;
+        }
+
+        /* ===== VARIATION 1: EDITORIAL MINIMAL (Original Style) ===== */
+        .variation-1 {
+            background: #ffffff;
+            color: #000000;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .variation-1 nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .variation-1 .logo {
+            font-family: 'Inter', sans-serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: #000;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+        }
+
+        .variation-1 .nav-links {
+            display: flex;
+            gap: 3rem;
+        }
+
+        .variation-1 .nav-links a {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: #000;
+            letter-spacing: 0.05em;
+        }
+
+        .variation-1 .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0 4rem;
+            position: relative;
+        }
+
+        .variation-1 .hero-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .variation-1 h1 {
+            font-weight: 900;
+            font-size: clamp(3rem, 12vw, 10rem);
+            text-transform: uppercase;
+            line-height: 0.9;
+            letter-spacing: -0.03em;
+        }
+
+        .variation-1 h1:nth-child(2) {
+            align-self: flex-end;
+        }
+
+        .variation-1 h1:nth-child(3) {
+            align-self: center;
+        }
+
+        /* ===== VARIATION 2: DARK NEON ===== */
+        .variation-2 {
+            background: #050505;
+            color: #00ff88;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .variation-2 nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .variation-2 .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: #00ff88;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+        .variation-2 .nav-links {
+            display: flex;
+            gap: 3rem;
+        }
+
+        .variation-2 .nav-links a {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: #00ff88;
+            letter-spacing: 0.1em;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+
+        .variation-2 .nav-links a:hover {
+            opacity: 1;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        .variation-2 .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 0 4rem;
+            position: relative;
+        }
+
+        .variation-2 .hero-header {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .variation-2 h1 {
+            font-weight: 700;
+            font-size: clamp(2.5rem, 10vw, 8rem);
+            text-transform: uppercase;
+            line-height: 1;
+            letter-spacing: 0.05em;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .variation-2 h1:nth-child(2) {
+            padding-left: 10vw;
+            color: #ff0066;
+            text-shadow: 0 0 30px rgba(255, 0, 102, 0.3);
+        }
+
+        .variation-2 h1:nth-child(3) {
+            padding-left: 20vw;
+            color: #00ccff;
+            text-shadow: 0 0 30px rgba(0, 204, 255, 0.3);
+        }
+
+        /* ===== VARIATION 3: ELEGANT SERIF ===== */
+        .variation-3 {
+            background: #f5f0e8;
+            color: #1a1a1a;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .variation-3 nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2;
+            mix-blend-mode: difference;
+        }
+
+        .variation-3 .logo {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            text-decoration: none;
+            color: #1a1a1a;
+            font-style: italic;
+        }
+
+        .variation-3 .nav-links {
+            display: flex;
+            gap: 3rem;
+        }
+
+        .variation-3 .nav-links a {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: #1a1a1a;
+            letter-spacing: 0.15em;
+            position: relative;
+        }
+
+        .variation-3 .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: #1a1a1a;
+            transition: width 0.3s ease;
+        }
+
+        .variation-3 .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .variation-3 .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0 4rem;
+            position: relative;
+        }
+
+        .variation-3 .hero-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+        }
+
+        .variation-3 h1 {
+            font-weight: 900;
+            font-size: clamp(3rem, 11vw, 9rem);
+            text-transform: uppercase;
+            line-height: 0.95;
+            letter-spacing: -0.02em;
+        }
+
+        .variation-3 h1:nth-child(2) {
+            font-weight: 400;
+            font-style: italic;
+            font-size: clamp(2rem, 8vw, 6rem);
+            margin: 1rem 0;
+        }
+
+        .variation-3 h1:nth-child(3) {
+            font-weight: 700;
+        }
+
+        /* ===== VARIATION 4: BRUTALIST ===== */
+        .variation-4 {
+            background: #ff3300;
+            color: #000;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .variation-4 nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2;
+            background: #000;
+        }
+
+        .variation-4 .logo {
+            font-family: 'Inter', sans-serif;
+            font-weight: 900;
+            font-size: 1.2rem;
+            text-decoration: none;
+            color: #ff3300;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .variation-4 .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .variation-4 .nav-links a {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: #fff;
+            letter-spacing: 0.05em;
+        }
+
+        .variation-4 .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 0 2rem;
+            position: relative;
+            border: 20px solid #000;
+        }
+
+        .variation-4 .hero-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            width: 100%;
+        }
+
+        .variation-4 h1 {
+            font-weight: 900;
+            font-size: clamp(4rem, 15vw, 12rem);
+            text-transform: uppercase;
+            line-height: 0.85;
+            letter-spacing: -0.05em;
+            background: #000;
+            color: #ff3300;
+            padding: 0 1rem;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+
+        .variation-4 h1:nth-child(2) {
+            background: #fff;
+            color: #000;
+        }
+
+        .variation-4 h1:nth-child(3) {
+            background: #000;
+            color: #fff;
+            font-size: clamp(2rem, 8vw, 6rem);
+        }
+
+        /* ===== VARIATION 5: GRADIENT DREAM ===== */
+        .variation-5 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .variation-5 nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .variation-5 .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: #fff;
+            text-transform: lowercase;
+            letter-spacing: 0.1em;
+        }
+
+        .variation-5 .nav-links {
+            display: flex;
+            gap: 3rem;
+        }
+
+        .variation-5 .nav-links a {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.85rem;
+            text-transform: lowercase;
+            text-decoration: none;
+            color: #fff;
+            letter-spacing: 0.05em;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .variation-5 .nav-links a:hover {
+            opacity: 1;
+        }
+
+        .variation-5 .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0 4rem;
+            position: relative;
+        }
+
+        .variation-5 .hero-header {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1400px;
+            text-align: center;
+        }
+
+        .variation-5 h1 {
+            font-weight: 300;
+            font-size: clamp(3rem, 10vw, 8rem);
+            text-transform: lowercase;
+            line-height: 1.1;
+            letter-spacing: 0.02em;
+        }
+
+        .variation-5 h1:nth-child(2) {
+            font-weight: 700;
+            font-size: clamp(4rem, 14vw, 11rem);
+        }
+
+        .variation-5 h1:nth-child(3) {
+            font-weight: 500;
+            font-size: clamp(2rem, 6vw, 5rem);
+            opacity: 0.8;
+        }
+
+        /* ===== CANVAS STYLES ===== */
+        .fluid-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .variation-1 .fluid-canvas {
+            mix-blend-mode: difference;
+        }
+
+        .variation-2 .fluid-canvas {
+            mix-blend-mode: screen;
+            opacity: 0.8;
+        }
+
+        .variation-3 .fluid-canvas {
+            mix-blend-mode: multiply;
+            opacity: 0.6;
+        }
+
+        .variation-4 .fluid-canvas {
+            mix-blend-mode: exclusion;
+        }
+
+        .variation-5 .fluid-canvas {
+            mix-blend-mode: overlay;
+            opacity: 0.7;
+        }
+
+        /* ===== VARIATION SELECTOR ===== */
+        .variation-selector {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+            z-index: 200;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 0.75rem 1.5rem;
+            border-radius: 100px;
+            backdrop-filter: blur(10px);
+        }
+
+        .variation-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .variation-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .variation-btn.active {
+            border-color: #fff;
+            transform: scale(1.15);
+        }
+
+        .btn-1 { background: #fff; color: #000; }
+        .btn-2 { background: #00ff88; color: #000; }
+        .btn-3 { background: #f5f0e8; color: #1a1a1a; }
+        .btn-4 { background: #ff3300; color: #000; }
+        .btn-5 { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+
+        /* ===== MOBILE RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .variation-1 nav,
+            .variation-2 nav,
+            .variation-3 nav,
+            .variation-4 nav,
+            .variation-5 nav {
+                padding: 1.5rem 1.5rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .variation-1 .nav-links,
+            .variation-2 .nav-links,
+            .variation-3 .nav-links,
+            .variation-4 .nav-links,
+            .variation-5 .nav-links {
+                flex-direction: column;
+                gap: 0.75rem;
+                text-align: center;
+            }
+
+            .variation-1 h1,
+            .variation-2 h1,
+            .variation-3 h1,
+            .variation-4 h1,
+            .variation-5 h1 {
+                align-self: center !important;
+                padding-left: 0 !important;
+                text-align: center;
+            }
+
+            .variation-1 .hero,
+            .variation-2 .hero,
+            .variation-3 .hero,
+            .variation-4 .hero,
+            .variation-5 .hero {
+                padding: 0 1.5rem;
+            }
+
+            .variation-selector {
+                bottom: 1rem;
+                padding: 0.5rem 1rem;
+            }
+
+            .variation-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 0.65rem;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- VARIATION 1: EDITORIAL MINIMAL -->
+    <div class="variation-1" id="var1">
+        <nav>
+            <a href="#" class="logo">Capon</a>
+            <div class="nav-links">
+                <a href="#">Work</a>
+                <a href="#">About</a>
+                <a href="#">Contact</a>
+            </div>
+        </nav>
+        <section class="hero">
+            <div class="hero-header">
+                <h1>Fluid</h1>
+                <h1>Dynamics</h1>
+                <h1>Reimagined</h1>
+            </div>
+        </section>
+        <canvas class="fluid-canvas" id="fluid1"></canvas>
+    </div>
+
+    <!-- VARIATION 2: DARK NEON -->
+    <div class="variation-2 hidden" id="var2">
+        <nav>
+            <a href="#" class="logo">NeonFlux</a>
+            <div class="nav-links">
+                <a href="#">Systems</a>
+                <a href="#">Protocol</a>
+                <a href="#">Terminal</a>
+            </div>
+        </nav>
+        <section class="hero">
+            <div class="hero-header">
+                <h1>Digital</h1>
+                <h1>Ether</h1>
+                <h1>Flow</h1>
+            </div>
+        </section>
+        <canvas class="fluid-canvas" id="fluid2"></canvas>
+    </div>
+
+    <!-- VARIATION 3: ELEGANT SERIF -->
+    <div class="variation-3 hidden" id="var3">
+        <nav>
+            <a href="#" class="logo">Maison</a>
+            <div class="nav-links">
+                <a href="#">Collections</a>
+                <a href="#">Atelier</a>
+                <a href="#">Journal</a>
+            </div>
+        </nav>
+        <section class="hero">
+            <div class="hero-header">
+                <h1>Art of</h1>
+                <h1>Motion</h1>
+                <h1>Design</h1>
+            </div>
+        </section>
+        <canvas class="fluid-canvas" id="fluid3"></canvas>
+    </div>
+
+    <!-- VARIATION 4: BRUTALIST -->
+    <div class="variation-4 hidden" id="var4">
+        <nav>
+            <a href="#" class="logo">RAW//DATA</a>
+            <div class="nav-links">
+                <a href="#">INPUT</a>
+                <a href="#">PROCESS</a>
+                <a href="#">OUTPUT</a>
+            </div>
+        </nav>
+        <section class="hero">
+            <div class="hero-header">
+                <h1>NOISE</h1>
+                <h1> SIGNAL</h1>
+                <h1>VOID</h1>
+            </div>
+        </section>
+        <canvas class="fluid-canvas" id="fluid4"></canvas>
+    </div>
+
+    <!-- VARIATION 5: GRADIENT DREAM -->
+    <div class="variation-5 hidden" id="var5">
+        <nav>
+            <a href="#" class="logo">dreamscape</a>
+            <div class="nav-links">
+                <a href="#">visions</a>
+                <a href="#">realms</a>
+                <a href="#">awaken</a>
+            </div>
+        </nav>
+        <section class="hero">
+            <div class="hero-header">
+                <h1>ethereal</h1>
+                <h1>waves</h1>
+                <h1>of light</h1>
+            </div>
+        </section>
+        <canvas class="fluid-canvas" id="fluid5"></canvas>
+    </div>
+
+    <!-- Variation Selector -->
+    <div class="variation-selector">
+        <button class="variation-btn btn-1 active" data-var="1" title="Editorial Minimal">1</button>
+        <button class="variation-btn btn-2" data-var="2" title="Dark Neon">2</button>
+        <button class="variation-btn btn-3" data-var="3" title="Elegant Serif">3</button>
+        <button class="variation-btn btn-4" data-var="4" title="Brutalist">4</button>
+        <button class="variation-btn btn-5" data-var="5" title="Gradient Dream">5</button>
+    </div>
+
+    <script>
+        // ===== FLUID SIMULATION ENGINE =====
+
+        const vertexShader = `
+            varying vec2 vUv;
+            void main() {
+                vUv = uv;
+                gl_Position = vec4(position, 1.0);
+            }
+        `;
+
+        const precision = {
+            high: 'precision highp float;',
+            medium: 'precision mediump float;'
+        };
+
+        const shaders = {
+            splat: [
+                vertexShader,
+                `${precision.high}
+                varying vec2 vUv;
+                uniform sampler2D uTarget;
+                uniform float aspectRatio;
+                uniform vec3 color;
+                uniform vec2 point;
+                uniform float radius;
+                void main() {
+                    vec2 p = vUv - point.xy;
+                    p.x *= aspectRatio;
+                    vec3 splat = exp(-dot(p, p) / radius) * color;
+                    vec3 base = texture2D(uTarget, vUv).xyz;
+                    gl_FragColor = vec4(base + splat, 1.0);
+                }`
+            ],
+            advection: [
+                vertexShader,
+                `${precision.high}
+                varying vec2 vUv;
+                uniform sampler2D uVelocity;
+                uniform sampler2D uSource;
+                uniform vec2 texelSize;
+                uniform vec2 dyeTexelSize;
+                uniform float dt;
+                uniform float dissipation;
+                vec4 bilerp(sampler2D sam, vec2 uv, vec2 tsize) {
+                    vec2 st = uv / tsize - 0.5;
+                    vec2 iuv = floor(st);
+                    vec2 fuv = fract(st);
+                    vec4 a = texture2D(sam, (iuv + vec2(0.5, 0.5)) * tsize);
+                    vec4 b = texture2D(sam, (iuv + vec2(1.5, 0.5)) * tsize);
+                    vec4 c = texture2D(sam, (iuv + vec2(0.5, 1.5)) * tsize);
+                    vec4 d = texture2D(sam, (iuv + vec2(1.5, 1.5)) * tsize);
+                    return mix(mix(a, b, fuv.x), mix(c, d, fuv.x), fuv.y);
+                }
+                void main() {
+                    vec2 coord = vUv - dt * bilerp(uVelocity, vUv, texelSize).xy * texelSize;
+                    gl_FragColor = dissipation * bilerp(uSource, coord, dyeTexelSize);
+                    gl_FragColor.a = 1.0;
+                }`
+            ],
+            divergence: [
+                vertexShader,
+                `${precision.high}
+                varying vec2 vUv;
+                uniform sampler2D uVelocity;
+                uniform vec2 texelSize;
+                void main() {
+                    float L = texture2D(uVelocity, vUv - vec2(texelSize.x, 0.0)).x;
+                    float R = texture2D(uVelocity, vUv + vec2(texelSize.x, 0.0)).x;
+                    float T = texture2D(uVelocity, vUv + vec2(0.0, texelSize.y)).y;
+                    float B = texture2D(uVelocity, vUv - vec2(0.0, texelSize.y)).y;
+                    float div = 0.5 * (R - L + T - B);
+                    gl_FragColor = vec4(div, 0.0, 0.0, 1.0);
+                }`
+            ],
+            curl: [
+                vertexShader,
+                `${precision.high}
+                varying vec2 vUv;
+                uniform sampler2D uVelocity;
+                uniform vec2 texelSize;
+                void main() {
+                    float L = texture2D(uVelocity, vUv - vec2(texelSize.x, 0.0)).y;
+                    float R = texture2D(uVelocity, vUv + vec2(texelSize.x, 0.0)).y;
+                    float T = texture2D(uVelocity, vUv + vec2(0.0, texelSize.y)).x;
+                    float B = texture2D(uVelocity, vUv - vec2(0.0, texelSize.y)).x;
+                    float vorticity = R - L - T + B;
+                    gl_FragColor = vec4(0.5 * vorticity, 0.0, 0.0, 1.0);
+                }`
+            ],
+            vorticity: [
+                vertexShader,
+                `${precision.high}
+                varying vec2 vUv;
+                uniform sampler2D uVelocity;
+                uniform sampler2D uCurl;
+                uniform vec2 texelSize;
+                uniform float curl;
+                uniform float dt;
+                void main() {
+                    float L = texture2D(uCurl, vUv - vec2(texelSize.x, 0.0)).x;
+                    float R = texture2D(uCurl, vUv + vec2(texelSize.x, 0.0)).x;
+                    float T = texture2D(uCurl, vUv + vec2(0.0, texelSize.y)).x;
+                    float B = texture2D(uCurl, vUv - vec2(0.0, texelSize.y)).x;
+                    float C = texture2D(uCurl, vUv).x;
+                    vec2 force = 0.5 * vec2(abs(T) - abs(B), abs(R) - abs(L));
+                    force /= length(force) + 0.0001;
+                    force *= curl * C;
+                    force.y *= -1.0;
+                    vec2 vel = texture2D(uVelocity, vUv).xy;
+                    gl_FragColor = vec4(vel + force * dt, 0.0, 1.0);
+                }`
+            ],
+            pressure: [
+                vertexShader,
+                `${precision.high}
+                varying vec2 vUv;
+                uniform sampler2D uPressure;
+                uniform sampler2D uDivergence;
+                uniform vec2 texelSize;
+                void main() {
+                    float L = texture2D(uPressure, vUv - vec2(texelSize.x, 0.0)).x;
+                    float R = texture2D(uPressure, vUv + vec2(texelSize.x, 0.0)).x;
+                    float T = texture2D(uPressure, vUv + vec2(0.0, texelSize.y)).x;
+                    float B = texture2D(uPressure, vUv - vec2(0.0, texelSize.y)).x;
+                    float divergence = texture2D(uDivergence, vUv).x;
+                    float pressure = (L + R + B + T - divergence) * 0.25;
+                    gl_FragColor = vec4(pressure, 0.0, 0.0, 1.0);
+                }`
+            ],
+            gradientSubtract: [
+                vertexShader,
+                `${precision.high}
+                varying vec2 vUv;
+                uniform sampler2D uPressure;
+                uniform sampler2D uVelocity;
+                uniform vec2 texelSize;
+                void main() {
+                    float L = texture2D(uPressure, vUv - vec2(texelSize.x, 0.0)).x;
+                    float R = texture2D(uPressure, vUv + vec2(texelSize.x, 0.0)).x;
+                    float T = texture2D(uPressure, vUv + vec2(0.0, texelSize.y)).x;
+                    float B = texture2D(uPressure, vUv - vec2(0.0, texelSize.y)).x;
+                    vec2 velocity = texture2D(uVelocity, vUv).xy;
+                    velocity.xy -= vec2(R - L, T - B);
+                    gl_FragColor = vec4(velocity, 0.0, 1.0);
+                }`
+            ],
+            clear: [
+                vertexShader,
+                `${precision.high}
+                varying vec2 vUv;
+                uniform sampler2D uTexture;
+                uniform float value;
+                void main() {
+                    gl_FragColor = value * texture2D(uTexture, vUv);
+                }`
+            ],
+            display: [
+                vertexShader,
+                `${precision.high}
+                varying vec2 vUv;
+                uniform sampler2D uTexture;
+                uniform float threshold;
+                uniform float softness;
+                uniform vec3 inkColor;
+                void main() {
+                    vec3 color = texture2D(uTexture, vUv).xyz;
+                    float brightness = max(color.x, max(color.y, color.z));
+                    float alpha = smoothstep(threshold - softness, threshold + softness, brightness);
+                    gl_FragColor = vec4(inkColor, alpha);
+                }`
+            ]
+        };
+
+        class FluidSimulation {
+            constructor(canvas, config = {}) {
+                this.canvas = canvas;
+                this.config = {
+                    simResolution: 256,
+                    dyeResolution: 1024,
+                    curl: 30,
+                    pressureIterations: 50,
+                    velocityDissipation: 0.95,
+                    dyeDissipation: 0.95,
+                    splatRadius: 0.003,
+                    forceStrength: 5000,
+                    pressureDecay: 0.2,
+                    threshold: 1.0,
+                    softness: 0.0,
+                    inkColor: [1, 1, 1],
+                    ...config
+                };
+
+                this.mouse = { x: 0, y: 0, prevX: 0, prevY: 0, moved: false };
+                this.lastTime = Date.now();
+
+                this.setupRenderer();
+                this.setupScene();
+                this.setupTargets();
+                this.setupMaterials();
+                this.setupInput();
+                this.loop();
+            }
+
+            setupRenderer() {
+                this.renderer = new THREE.WebGLRenderer({
+                    canvas: this.canvas,
+                    alpha: true,
+                    antialias: false
+                });
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+
+                window.addEventListener('resize', () => {
+                    this.width = window.innerWidth;
+                    this.height = window.innerHeight;
+                    this.renderer.setSize(this.width, this.height);
+                    this.setupTargets();
+                });
+            }
+
+            setupScene() {
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+                const geometry = new THREE.PlaneGeometry(2, 2);
+                this.quad = new THREE.Mesh(geometry, null);
+                this.scene.add(this.quad);
+            }
+
+            createDoubleTarget(width, height, format, type, minFilter) {
+                const options = {
+                    format: format || THREE.RGBAFormat,
+                    type: type || THREE.HalfFloatType,
+                    minFilter: minFilter || THREE.LinearFilter,
+                    magFilter: THREE.LinearFilter,
+                    wrapS: THREE.ClampToEdgeWrapping,
+                    wrapT: THREE.ClampToEdgeWrapping
+                };
+
+                let rt1 = new THREE.WebGLRenderTarget(width, height, options);
+                let rt2 = new THREE.WebGLRenderTarget(width, height, options);
+
+                return {
+                    read: () => rt1,
+                    write: () => rt2,
+                    swap: () => {
+                        const temp = rt1;
+                        rt1 = rt2;
+                        rt2 = temp;
+                    }
+                };
+            }
+
+            createSingleTarget(width, height, format, type, minFilter) {
+                return new THREE.WebGLRenderTarget(width, height, {
+                    format: format || THREE.RGBAFormat,
+                    type: type || THREE.HalfFloatType,
+                    minFilter: minFilter || THREE.LinearFilter,
+                    magFilter: THREE.LinearFilter,
+                    wrapS: THREE.ClampToEdgeWrapping,
+                    wrapT: THREE.ClampToEdgeWrapping
+                });
+            }
+
+            setupTargets() {
+                const simW = this.config.simResolution;
+                const simH = Math.floor(simW * (this.height / this.width));
+                const dyeW = this.config.dyeResolution;
+                const dyeH = Math.floor(dyeW * (this.height / this.width));
+
+                this.velocity = this.createDoubleTarget(simW, simH);
+                this.dye = this.createDoubleTarget(dyeW, dyeH);
+                this.divergence = this.createSingleTarget(simW, simH);
+                this.curl = this.createSingleTarget(simW, simH);
+                this.pressure = this.createDoubleTarget(simW, simH);
+            }
+
+            tex(value) {
+                return { value };
+            }
+
+            num(value) {
+                return { value };
+            }
+
+            vec2(x, y) {
+                return { value: new THREE.Vector2(x, y) };
+            }
+
+            setupMaterials() {
+                this.materials = {};
+
+                for (const [name, [vs, fs]] of Object.entries(shaders)) {
+                    this.materials[name] = new THREE.ShaderMaterial({
+                        vertexShader: vs,
+                        fragmentShader: fs,
+                        uniforms: {}
+                    });
+                }
+            }
+
+            setupInput() {
+                const updateMouse = (x, y) => {
+                    this.mouse.prevX = this.mouse.x;
+                    this.mouse.prevY = this.mouse.y;
+                    this.mouse.x = x / this.width;
+                    this.mouse.y = 1.0 - y / this.height;
+                    this.mouse.moved = true;
+                };
+
+                this.canvas.addEventListener('mousemove', (e) => {
+                    updateMouse(e.clientX, e.clientY);
+                });
+
+                this.canvas.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    updateMouse(touch.clientX, touch.clientY);
+                }, { passive: false });
+
+                this.canvas.addEventListener('touchstart', (e) => {
+                    const touch = e.touches[0];
+                    this.mouse.prevX = touch.clientX / this.width;
+                    this.mouse.prevY = 1.0 - touch.clientY / this.height;
+                    updateMouse(touch.clientX, touch.clientY);
+                });
+            }
+
+            pass(material, target) {
+                this.quad.material = material;
+                this.renderer.setRenderTarget(target);
+                this.renderer.render(this.scene, this.camera);
+            }
+
+            set(material, uniforms) {
+                for (const [key, value] of Object.entries(uniforms)) {
+                    material.uniforms[key] = value;
+                }
+                return material;
+            }
+
+            splat(x, y, dx, dy, color) {
+                this.set(this.materials.splat, {
+                    uTarget: this.tex(this.velocity.read().texture),
+                    aspectRatio: this.num(this.width / this.height),
+                    point: this.vec2(x, y),
+                    color: this.vec2(dx, dy),
+                    radius: this.num(this.config.splatRadius)
+                });
+                this.pass(this.materials.splat, this.velocity.write());
+                this.velocity.swap();
+
+                this.set(this.materials.splat, {
+                    uTarget: this.tex(this.dye.read().texture),
+                    aspectRatio: this.num(this.width / this.height),
+                    point: this.vec2(x, y),
+                    color: { value: new THREE.Color(...color) },
+                    radius: this.num(this.config.splatRadius)
+                });
+                this.pass(this.materials.splat, this.dye.write());
+                this.dye.swap();
+            }
+
+            simulate(dt) {
+                const texelSize = {
+                    velocity: this.vec2(1 / this.config.simResolution, 1 / (this.config.simResolution * (this.height / this.width))),
+                    dye: this.vec2(1 / this.config.dyeResolution, 1 / (this.config.dyeResolution * (this.height / this.width)))
+                };
+
+                // Curl
+                this.set(this.materials.curl, {
+                    uVelocity: this.tex(this.velocity.read().texture),
+                    texelSize: texelSize.velocity
+                });
+                this.pass(this.materials.curl, this.curl);
+
+                // Vorticity
+                this.set(this.materials.vorticity, {
+                    uVelocity: this.tex(this.velocity.read().texture),
+                    uCurl: this.tex(this.curl.texture),
+                    texelSize: texelSize.velocity,
+                    curl: this.num(this.config.curl),
+                    dt: this.num(dt)
+                });
+                this.pass(this.materials.vorticity, this.velocity.write());
+                this.velocity.swap();
+
+                // Divergence
+                this.set(this.materials.divergence, {
+                    uVelocity: this.tex(this.velocity.read().texture),
+                    texelSize: texelSize.velocity
+                });
+                this.pass(this.materials.divergence, this.divergence);
+
+                // Clear pressure
+                this.set(this.materials.clear, {
+                    uTexture: this.tex(this.pressure.read().texture),
+                    value: this.num(this.config.pressureDecay)
+                });
+                this.pass(this.materials.clear, this.pressure.write());
+                this.pressure.swap();
+
+                // Pressure solve
+                this.set(this.materials.pressure, {
+                    uPressure: this.tex(this.pressure.read().texture),
+                    uDivergence: this.tex(this.divergence.texture),
+                    texelSize: texelSize.velocity
+                });
+                for (let i = 0; i < this.config.pressureIterations; i++) {
+                    this.pass(this.materials.pressure, this.pressure.write());
+                    this.pressure.swap();
+                }
+
+                // Gradient subtract
+                this.set(this.materials.gradientSubtract, {
+                    uPressure: this.tex(this.pressure.read().texture),
+                    uVelocity: this.tex(this.velocity.read().texture),
+                    texelSize: texelSize.velocity
+                });
+                this.pass(this.materials.gradientSubtract, this.velocity.write());
+                this.velocity.swap();
+
+                // Advection - velocity
+                this.set(this.materials.advection, {
+                    uVelocity: this.tex(this.velocity.read().texture),
+                    uSource: this.tex(this.velocity.read().texture),
+                    texelSize: texelSize.velocity,
+                    dyeTexelSize: texelSize.velocity,
+                    dt: this.num(dt),
+                    dissipation: this.num(this.config.velocityDissipation)
+                });
+                this.pass(this.materials.advection, this.velocity.write());
+                this.velocity.swap();
+
+                // Advection - dye
+                this.set(this.materials.advection, {
+                    uVelocity: this.tex(this.velocity.read().texture),
+                    uSource: this.tex(this.dye.read().texture),
+                    texelSize: texelSize.velocity,
+                    dyeTexelSize: texelSize.dye,
+                    dt: this.num(dt),
+                    dissipation: this.num(this.config.dyeDissipation)
+                });
+                this.pass(this.materials.advection, this.dye.write());
+                this.dye.swap();
+            }
+
+            render() {
+                this.set(this.materials.display, {
+                    uTexture: this.tex(this.dye.read().texture),
+                    threshold: this.num(this.config.threshold),
+                    softness: this.num(this.config.softness),
+                    inkColor: { value: new THREE.Color(...this.config.inkColor) }
+                });
+                this.pass(this.materials.display, null);
+            }
+
+            loop() {
+                const now = Date.now();
+                const dt = Math.min((now - this.lastTime) / 1000, 0.016);
+                this.lastTime = now;
+
+                if (this.mouse.moved) {
+                    const dx = this.mouse.x - this.mouse.prevX;
+                    const dy = this.mouse.y - this.mouse.prevY;
+                    const speed = Math.sqrt(dx * dx + dy * dy);
+
+                    if (speed > 0) {
+                        const force = Math.min(speed * this.config.forceStrength, 100);
+                        const color = this.config.inkColor.map(c => c * force);
+                        this.splat(this.mouse.x, this.mouse.y, dx * 10, dy * 10, color);
+                    }
+
+                    this.mouse.moved = false;
+                }
+
+                this.simulate(dt);
+                this.render();
+
+                requestAnimationFrame(() => this.loop());
+            }
+        }
+
+        // ===== CONFIGURATIONS FOR EACH VARIATION =====
+        const configs = {
+            1: {
+                simResolution: 256,
+                dyeResolution: 1024,
+                curl: 30,
+                pressureIterations: 50,
+                velocityDissipation: 0.95,
+                dyeDissipation: 0.95,
+                splatRadius: 0.003,
+                forceStrength: 5000,
+                pressureDecay: 0.2,
+                threshold: 1.0,
+                softness: 0.0,
+                inkColor: [1, 1, 1]
+            },
+            2: {
+                simResolution: 256,
+                dyeResolution: 1024,
+                curl: 50,
+                pressureIterations: 60,
+                velocityDissipation: 0.92,
+                dyeDissipation: 0.90,
+                splatRadius: 0.005,
+                forceStrength: 8000,
+                pressureDecay: 0.15,
+                threshold: 0.8,
+                softness: 0.1,
+                inkColor: [0, 1, 0.5]
+            },
+            3: {
+                simResolution: 200,
+                dyeResolution: 800,
+                curl: 20,
+                pressureIterations: 40,
+                velocityDissipation: 0.97,
+                dyeDissipation: 0.97,
+                splatRadius: 0.004,
+                forceStrength: 3000,
+                pressureDecay: 0.25,
+                threshold: 1.2,
+                softness: 0.05,
+                inkColor: [0.1, 0.1, 0.1]
+            },
+            4: {
+                simResolution: 300,
+                dyeResolution: 1200,
+                curl: 40,
+                pressureIterations: 55,
+                velocityDissipation: 0.93,
+                dyeDissipation: 0.93,
+                splatRadius: 0.006,
+                forceStrength: 6000,
+                pressureDecay: 0.18,
+                threshold: 0.9,
+                softness: 0.0,
+                inkColor: [1, 0.2, 0]
+            },
+            5: {
+                simResolution: 256,
+                dyeResolution: 1024,
+                curl: 35,
+                pressureIterations: 45,
+                velocityDissipation: 0.94,
+                dyeDissipation: 0.94,
+                splatRadius: 0.004,
+                forceStrength: 4500,
+                pressureDecay: 0.22,
+                threshold: 1.1,
+                softness: 0.15,
+                inkColor: [1, 1, 1]
+            }
+        };
+
+        // ===== INITIALIZE SIMULATIONS =====
+        const simulations = {};
+
+        function initSimulation(varNum) {
+            const canvas = document.getElementById(`fluid${varNum}`);
+            if (canvas && !simulations[varNum]) {
+                simulations[varNum] = new FluidSimulation(canvas, configs[varNum]);
+            }
+        }
+
+        // Initialize first variation
+        initSimulation(1);
+
+        // ===== VARIATION SWITCHING =====
+        const buttons = document.querySelectorAll('.variation-btn');
+        const variations = document.querySelectorAll('[id^="var"]');
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const varNum = btn.dataset.var;
+
+                // Update buttons
+                buttons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                // Show/hide variations
+                variations.forEach(v => v.classList.add('hidden'));
+                document.getElementById(`var${varNum}`).classList.remove('hidden');
+
+                // Initialize simulation if not already done
+                initSimulation(varNum);
+            });
+        });
+    </script>
+</body>
+</html>

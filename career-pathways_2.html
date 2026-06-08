@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Career Pathways — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            primary: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--color-primary-dark:#9f1239;--color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--color-danger:#ef4444;--sidebar-bg:#ffffff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#ffffff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#ffffff;--header-border:#e2e8f0}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,0.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b}
+    *{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s ease;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}
+    .nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s ease}
+    .card-hover:hover{border-color:var(--color-primary);box-shadow:0 4px 24px rgba(225,29,72,.08);transform:translateY(-1px)}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}
+    .sidebar-overlay.active{display:block}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    .avatar-ring{border:2px solid transparent;background-image:linear-gradient(var(--header-bg),var(--header-bg)),linear-gradient(135deg,var(--color-primary),#f59e0b);background-origin:border-box;background-clip:content-box,border-box}
+    .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;font-size:.6875rem;font-weight:600}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .animate-in{animation:fadeInUp .5s ease forwards;opacity:0}
+    .delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}.delay-5{animation-delay:.25s}.delay-6{animation-delay:.3s}.delay-7{animation-delay:.35s}.delay-8{animation-delay:.4s}.delay-9{animation-delay:.45s}.delay-10{animation-delay:.5s}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;transition:all .2s ease}
+    .modal-backdrop.open{opacity:1;visibility:visible}
+    .modal-content{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;transform:scale(.95);transition:transform .2s ease}
+    .modal-backdrop.open .modal-content{transform:scale(1)}
+    .progress-bar-track{height:8px;border-radius:4px;background:var(--body-bg);overflow:hidden}
+    .dark .progress-bar-track{background:#1e293b}
+    .progress-bar-fill{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+    .ladder-step{position:relative;padding:12px 16px;border-radius:10px;border:1px solid var(--card-border);transition:all .2s ease}
+    .ladder-step:hover{border-color:var(--color-primary);box-shadow:0 2px 12px rgba(225,29,72,.08)}
+    .ladder-step.current{border-color:var(--color-primary);background:linear-gradient(135deg,rgba(225,29,72,.06),rgba(244,63,94,.03))}
+    .ladder-connector{position:relative;display:flex;flex-direction:column;align-items:center}
+    .ladder-connector::before{content:'';width:2px;height:100%;background:var(--card-border);position:absolute;top:0}
+    .competency-cell{padding:6px 8px;border-radius:6px;text-center;font-size:.625rem;font-weight:600}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-building-2-fill text-white text-lg"></i></div>
+      <div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span><span class="block text-[0.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div><a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">People</div><a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Directory</span></a><a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Profile</span></a>
+      <div class="nav-section-title">Organization</div><a href="departments.html" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a><a href="designations.html" class="nav-item"><i class="ri-briefcase-4-line"></i><span>Designations</span></a><a href="locations.html" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time &amp; Attendance</div><a href="shifts.html" class="nav-item"><i class="ri-time-line"></i><span>Shifts</span></a><a href="shift-roster.html" class="nav-item"><i class="ri-calendar-schedule-line"></i><span>Roster</span></a><a href="attendance.html" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a><a href="regularization.html" class="nav-item"><i class="ri-edit-line"></i><span>Regularization</span></a><a href="leave-applications.html" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Payroll</div><a href="salary-components.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary Components</span></a><a href="salary-structures.html" class="nav-item"><i class="ri-pie-chart-line"></i><span>Salary Structures</span></a><a href="payroll-run.html" class="nav-item"><i class="ri-play-circle-line"></i><span>Payroll Run</span></a><a href="payslips.html" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Recruitment</div><a href="job-postings.html" class="nav-item"><i class="ri-search-eye-line"></i><span>Job Postings</span></a><a href="candidate-pipeline.html" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a><a href="interview-schedule.html" class="nav-item"><i class="ri-video-chat-line"></i><span>Interviews</span></a><a href="offer-management.html" class="nav-item"><i class="ri-mail-send-line"></i><span>Offers</span></a>
+      <div class="nav-section-title">Performance</div><a href="performance-cycles.html" class="nav-item"><i class="ri-trophy-line"></i><span>Cycles</span></a><a href="goals.html" class="nav-item"><i class="ri-target-line"></i><span>Goals &amp; OKRs</span></a><a href="feedback.html" class="nav-item"><i class="ri-chat-voice-line"></i><span>360° Feedback</span></a><a href="nine-box.html" class="nav-item"><i class="ri-grid-line"></i><span>Nine Box Grid</span></a>
+      <div class="nav-section-title">Management</div><a href="training.html" class="nav-item"><i class="ri-book-open-line"></i><span>Training</span></a><a href="expenses.html" class="nav-item"><i class="ri-receipt-line"></i><span>Expenses</span></a><a href="tickets.html" class="nav-item"><i class="ri-customer-service-2-line"></i><span>Tickets</span></a><a href="projects.html" class="nav-item"><i class="ri-kanban-view-2"></i><span>Projects</span></a><a href="timesheets.html" class="nav-item"><i class="ri-timer-line"></i><span>Timesheets</span></a><a href="assets.html" class="nav-item"><i class="ri-computer-line"></i><span>Assets</span></a><a href="policies.html" class="nav-item"><i class="ri-shield-check-line"></i><span>Policies</span></a><a href="benefits.html" class="nav-item"><i class="ri-gift-line"></i><span>Benefits</span></a>
+      <div class="nav-section-title">Engagement</div><a href="surveys.html" class="nav-item"><i class="ri-survey-line"></i><span>Surveys</span></a><a href="onboarding.html" class="nav-item"><i class="ri-user-follow-line"></i><span>Onboarding</span></a><a href="offboarding.html" class="nav-item"><i class="ri-user-unfollow-line"></i><span>Offboarding</span></a><a href="announcements.html" class="nav-item"><i class="ri-megaphone-line"></i><span>Announcements</span></a><a href="documents.html" class="nav-item"><i class="ri-folder-line"></i><span>Documents</span></a><a href="notifications.html" class="nav-item"><i class="ri-notification-3-line"></i><span>Notifications</span></a>
+      <div class="nav-section-title">Admin</div><a href="reports.html" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a><a href="workforce-planning.html" class="nav-item"><i class="ri-team-fill"></i><span>Workforce Planning</span></a><a href="succession.html" class="nav-item"><i class="ri-exchange-line"></i><span>Succession</span></a><a href="career-pathways.html" class="nav-item active"><i class="ri-road-map-line"></i><span>Career Pathways</span></a><a href="attrition-risk.html" class="nav-item"><i class="ri-alarm-warning-line"></i><span>Attrition Risk</span></a><a href="org-chart.html" class="nav-item"><i class="ri-node-tree"></i><span>Org Chart</span></a><a href="settings.html" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i><input type="text" placeholder="Search pathways, skills..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i></button>
+      <div class="relative"><button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-notification-3-line text-lg" style="color:var(--text-secondary)"></i><span class="notif-badge"></span></button></div>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="flex items-center gap-2.5 py-1 pl-1 pr-2 rounded-lg cursor-pointer"><div class="avatar-ring w-8 h-8 rounded-full overflow-hidden flex-shrink-0"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin&backgroundColor=e11d48" alt="Avatar" class="w-full h-full rounded-full"></div><div class="hidden sm:block text-left"><p class="text-xs font-semibold leading-tight" style="color:var(--text-primary)">Admin User</p><p class="text-[0.625rem] leading-tight" style="color:var(--text-muted)">HR Manager</p></div></div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="animate-in delay-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold" style="color:var(--text-primary)">Career Pathways</h1>
+        <p class="text-sm mt-1" style="color:var(--text-muted)">Explore career ladders, identify skill gaps, and plan growth</p>
+      </div>
+      <button onclick="openModal('pathwayModal')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-colors" style="background:var(--color-primary)">
+        <i class="ri-add-line"></i> Create Pathway
+      </button>
+    </div>
+
+    <!-- Career Ladders -->
+    <div class="animate-in delay-2 mb-8">
+      <h2 class="text-sm font-bold mb-4" style="color:var(--text-primary)">Career Ladders</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- ENGINEERING LADDER -->
+        <div class="card p-5">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#1e40af,#3b82f6)"><i class="ri-code-s-slash-line text-white text-lg"></i></div>
+            <div><h3 class="text-sm font-bold" style="color:var(--text-primary)">Engineering</h3><p class="text-xs" style="color:var(--text-muted)">8 levels • IC & Management tracks</p></div>
+          </div>
+          <div class="space-y-0">
+            <!-- VP -->
+            <div class="ladder-step" style="background:linear-gradient(135deg,rgba(30,64,175,.08),rgba(30,64,175,.03))">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2"><i class="ri-vip-crown-line text-blue-700"></i><span class="text-xs font-bold" style="color:var(--text-primary)">VP of Engineering</span></div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#dbeafe;color:#1e40af">15+ years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>Strategic vision, org leadership</span>
+                <span class="ml-auto font-semibold" style="color:#1e40af">$280K–$400K</span>
+              </div>
+            </div>
+            <div class="flex justify-center py-1"><i class="ri-arrow-up-s-fill text-lg" style="color:var(--card-border)"></i></div>
+            <!-- Senior Manager -->
+            <div class="ladder-step" style="background:linear-gradient(135deg,rgba(30,64,175,.06),rgba(30,64,175,.02))">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2"><i class="ri-shield-star-line text-blue-600"></i><span class="text-xs font-bold" style="color:var(--text-primary)">Senior Manager</span></div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#dbeafe;color:#1e40af">12–15 years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>Cross-team leadership, architecture</span>
+                <span class="ml-auto font-semibold" style="color:#1e40af">$220K–$300K</span>
+              </div>
+            </div>
+            <div class="flex justify-center py-1"><i class="ri-arrow-up-s-fill text-lg" style="color:var(--card-border)"></i></div>
+            <!-- Manager -->
+            <div class="ladder-step" style="background:linear-gradient(135deg,rgba(30,64,175,.05),rgba(30,64,175,.01))">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2"><i class="ri-team-line text-blue-500"></i><span class="text-xs font-bold" style="color:var(--text-primary)">Engineering Manager</span></div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#dbeafe;color:#1e40af">8–12 years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>People mgmt, project delivery</span>
+                <span class="ml-auto font-semibold" style="color:#1e40af">$170K–$230K</span>
+              </div>
+            </div>
+            <div class="flex justify-center py-1"><i class="ri-arrow-up-s-fill text-lg" style="color:var(--card-border)"></i></div>
+            <!-- Tech Lead -->
+            <div class="ladder-step" style="background:linear-gradient(135deg,rgba(59,130,246,.06),rgba(59,130,246,.02))">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2"><i class="ri-terminal-box-line text-blue-500"></i><span class="text-xs font-bold" style="color:var(--text-primary)">Tech Lead</span></div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#dbeafe;color:#2563eb">6–9 years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>System design, mentoring</span>
+                <span class="ml-auto font-semibold" style="color:#2563eb">$150K–$200K</span>
+              </div>
+            </div>
+            <div class="flex justify-center py-1"><i class="ri-arrow-up-s-fill text-lg" style="color:var(--card-border)"></i></div>
+            <!-- Senior Developer (CURRENT) -->
+            <div class="ladder-step current">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2">
+                  <i class="ri-star-fill text-primary-600"></i>
+                  <span class="text-xs font-bold" style="color:var(--color-primary)">Senior Developer</span>
+                  <span class="badge bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400" style="font-size:9px">CURRENT</span>
+                </div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:var(--color-primary-light);color:var(--color-primary)">4–7 years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>Advanced coding, code reviews</span>
+                <span class="ml-auto font-semibold" style="color:var(--color-primary)">$120K–$165K</span>
+              </div>
+            </div>
+            <div class="flex justify-center py-1"><i class="ri-arrow-up-s-fill text-lg" style="color:var(--card-border)"></i></div>
+            <!-- Developer -->
+            <div class="ladder-step">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2"><i class="ri-code-line text-blue-400"></i><span class="text-xs font-bold" style="color:var(--text-primary)">Developer</span></div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#dbeafe;color:#3b82f6">2–4 years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>Full-stack development, testing</span>
+                <span class="ml-auto font-semibold" style="color:#3b82f6">$85K–$125K</span>
+              </div>
+            </div>
+            <div class="flex justify-center py-1"><i class="ri-arrow-up-s-fill text-lg" style="color:var(--card-border)"></i></div>
+            <!-- Junior Developer -->
+            <div class="ladder-step" style="opacity:0.7">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2"><i class="ri-seedling-line text-blue-300"></i><span class="text-xs font-bold" style="color:var(--text-primary)">Junior Developer</span></div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#dbeafe;color:#60a5fa">0–2 years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>Learning, bug fixes, documentation</span>
+                <span class="ml-auto font-semibold" style="color:#60a5fa">$60K–$90K</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DESIGN LADDER -->
+        <div class="card p-5">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)"><i class="ri-palette-line text-white text-lg"></i></div>
+            <div><h3 class="text-sm font-bold" style="color:var(--text-primary)">Design</h3><p class="text-xs" style="color:var(--text-muted)">6 levels • Creative & Leadership tracks</p></div>
+          </div>
+          <div class="space-y-0">
+            <!-- Director -->
+            <div class="ladder-step" style="background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(124,58,237,.03))">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2"><i class="ri-vip-crown-line text-purple-700"></i><span class="text-xs font-bold" style="color:var(--text-primary)">Director of Design</span></div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#ede9fe;color:#6d28d9">12+ years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>Design strategy, brand vision</span>
+                <span class="ml-auto font-semibold" style="color:#6d28d9">$240K–$340K</span>
+              </div>
+            </div>
+            <div class="flex justify-center py-1"><i class="ri-arrow-up-s-fill text-lg" style="color:var(--card-border)"></i></div>
+            <!-- Design Manager -->
+            <div class="ladder-step" style="background:linear-gradient(135deg,rgba(124,58,237,.06),rgba(124,58,237,.02))">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2"><i class="ri-team-line text-purple-600"></i><span class="text-xs font-bold" style="color:var(--text-primary)">Design Manager</span></div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#ede9fe;color:#7c3aed">8–12 years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>Team leadership, design systems</span>
+                <span class="ml-auto font-semibold" style="color:#7c3aed">$180K–$250K</span>
+              </div>
+            </div>
+            <div class="flex justify-center py-1"><i class="ri-arrow-up-s-fill text-lg" style="color:var(--card-border)"></i></div>
+            <!-- Lead Designer -->
+            <div class="ladder-step" style="background:linear-gradient(135deg,rgba(139,92,246,.06),rgba(139,92,246,.02))">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2"><i class="ri-compass-3-line text-purple-500"></i><span class="text-xs font-bold" style="color:var(--text-primary)">Lead Designer</span></div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#ede9fe;color:#7c3aed">6–9 years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>Complex product design, mentoring</span>
+                <span class="ml-auto font-semibold" style="color:#7c3aed">$140K–$190K</span>
+              </div>
+            </div>
+            <div class="flex justify-center py-1"><i class="ri-arrow-up-s-fill text-lg" style="color:var(--card-border)"></i></div>
+            <!-- Senior Designer -->
+            <div class="ladder-step" style="background:linear-gradient(135deg,rgba(139,92,246,.05),rgba(139,92,246,.01))">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2"><i class="ri-quill-pen-line text-purple-400"></i><span class="text-xs font-bold" style="color:var(--text-primary)">Senior Designer</span></div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#ede9fe;color:#8b5cf6">4–6 years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>End-to-end feature design</span>
+                <span class="ml-auto font-semibold" style="color:#8b5cf6">$110K–$150K</span>
+              </div>
+            </div>
+            <div class="flex justify-center py-1"><i class="ri-arrow-up-s-fill text-lg" style="color:var(--card-border)"></i></div>
+            <!-- Designer -->
+            <div class="ladder-step" style="opacity:0.8">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2"><i class="ri-palette-line text-purple-300"></i><span class="text-xs font-bold" style="color:var(--text-primary)">Designer</span></div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#ede9fe;color:#a78bfa">2–4 years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>UI/UX design, prototyping</span>
+                <span class="ml-auto font-semibold" style="color:#a78bfa">$75K–$115K</span>
+              </div>
+            </div>
+            <div class="flex justify-center py-1"><i class="ri-arrow-up-s-fill text-lg" style="color:var(--card-border)"></i></div>
+            <!-- Junior Designer -->
+            <div class="ladder-step" style="opacity:0.6">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-2"><i class="ri-seedling-line text-purple-200"></i><span class="text-xs font-bold" style="color:var(--text-primary)">Junior Designer</span></div>
+                <span class="text-[0.625rem] font-medium px-2 py-0.5 rounded-full" style="background:#ede9fe;color:#c4b5fd">0–2 years</span>
+              </div>
+              <div class="flex items-center gap-3 text-[0.6875rem]" style="color:var(--text-muted)">
+                <span>Learning tools, visual design</span>
+                <span class="ml-auto font-semibold" style="color:#c4b5fd">$50K–$80K</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Career Path -->
+    <div class="animate-in delay-5 mb-6">
+      <h2 class="text-sm font-bold mb-4" style="color:var(--text-primary)">My Career Path</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Next Steps -->
+        <div class="card p-5">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--color-primary-light)"><i class="ri-road-map-line text-lg" style="color:var(--color-primary)"></i></div>
+            <div>
+              <h3 class="text-sm font-bold" style="color:var(--text-primary)">Path to Tech Lead</h3>
+              <p class="text-xs" style="color:var(--text-muted)">Current: Senior Developer</p>
+            </div>
+          </div>
+          <!-- Step 1 -->
+          <div class="mb-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-[0.625rem] font-bold text-white" style="background:var(--color-primary)">1</span>
+              <span class="text-xs font-bold" style="color:var(--text-primary)">Tech Lead</span>
+              <span class="text-[0.625rem] ml-auto" style="color:var(--text-muted)">~12–18 months</span>
+            </div>
+            <div class="pl-8 space-y-1">
+              <div class="flex items-center gap-2 text-xs" style="color:var(--text-secondary)"><i class="ri-checkbox-circle-fill text-emerald-500 text-xs"></i> Lead a project end-to-end</div>
+              <div class="flex items-center gap-2 text-xs" style="color:var(--text-secondary)"><i class="ri-checkbox-circle-fill text-emerald-500 text-xs"></i> Mentor 2 junior developers</div>
+              <div class="flex items-center gap-2 text-xs" style="color:var(--text-secondary)"><i class="ri-close-circle-fill text-red-300 text-xs"></i> Design a system from scratch</div>
+            </div>
+          </div>
+          <!-- Step 2 -->
+          <div class="mb-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-[0.625rem] font-bold text-white" style="background:#cbd5e1">2</span>
+              <span class="text-xs font-bold" style="color:var(--text-primary)">Engineering Manager</span>
+              <span class="text-[0.625rem] ml-auto" style="color:var(--text-muted)">~24–36 months</span>
+            </div>
+            <div class="pl-8 space-y-1">
+              <div class="flex items-center gap-2 text-xs" style="color:var(--text-secondary)"><i class="ri-subtract-line text-xs" style="color:var(--text-muted)"></i> Complete management training</div>
+              <div class="flex items-center gap-2 text-xs" style="color:var(--text-secondary)"><i class="ri-subtract-line text-xs" style="color:var(--text-muted)"></i> Manage a team of 5+ engineers</div>
+              <div class="flex items-center gap-2 text-xs" style="color:var(--text-secondary)"><i class="ri-subtract-line text-xs" style="color:var(--text-muted)"></i> Drive quarterly OKRs</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skills Gap Analysis -->
+        <div class="card p-5">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fffbeb"><i class="ri-bar-chart-grouped-line text-amber-600 dark:text-amber-400 text-lg"></i></div>
+            <div>
+              <h3 class="text-sm font-bold" style="color:var(--text-primary)">Skills Gap Analysis</h3>
+              <p class="text-xs" style="color:var(--text-muted)">Required vs Current proficiency</p>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <!-- System Design -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-medium" style="color:var(--text-primary)">System Design</span>
+                <span class="text-[0.6875rem]" style="color:var(--text-muted)">65% / 85%</span>
+              </div>
+              <div class="space-y-1">
+                <div class="progress-bar-track"><div class="progress-bar-fill" style="width:65%;background:var(--color-primary)"></div></div>
+                <div class="progress-bar-track"><div class="progress-bar-fill" style="width:85%;background:#cbd5e1"></div></div>
+              </div>
+              <div class="flex items-center justify-between mt-0.5">
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">Current</span>
+                <span class="text-[0.625rem] text-amber-600 font-semibold">Gap: 20%</span>
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">Required</span>
+              </div>
+            </div>
+            <!-- Leadership -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-medium" style="color:var(--text-primary)">Leadership</span>
+                <span class="text-[0.6875rem]" style="color:var(--text-muted)">50% / 80%</span>
+              </div>
+              <div class="space-y-1">
+                <div class="progress-bar-track"><div class="progress-bar-fill" style="width:50%;background:var(--color-primary)"></div></div>
+                <div class="progress-bar-track"><div class="progress-bar-fill" style="width:80%;background:#cbd5e1"></div></div>
+              </div>
+              <div class="flex items-center justify-between mt-0.5">
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">Current</span>
+                <span class="text-[0.625rem] text-red-500 font-semibold">Gap: 30%</span>
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">Required</span>
+              </div>
+            </div>
+            <!-- Communication -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-medium" style="color:var(--text-primary)">Communication</span>
+                <span class="text-[0.6875rem]" style="color:var(--text-muted)">70% / 75%</span>
+              </div>
+              <div class="space-y-1">
+                <div class="progress-bar-track"><div class="progress-bar-fill" style="width:70%;background:var(--color-primary)"></div></div>
+                <div class="progress-bar-track"><div class="progress-bar-fill" style="width:75%;background:#cbd5e1"></div></div>
+              </div>
+              <div class="flex items-center justify-between mt-0.5">
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">Current</span>
+                <span class="text-[0.625rem] text-emerald-600 font-semibold">Gap: 5%</span>
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">Required</span>
+              </div>
+            </div>
+            <!-- Mentoring -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-medium" style="color:var(--text-primary)">Mentoring</span>
+                <span class="text-[0.6875rem]" style="color:var(--text-muted)">40% / 70%</span>
+              </div>
+              <div class="space-y-1">
+                <div class="progress-bar-track"><div class="progress-bar-fill" style="width:40%;background:var(--color-primary)"></div></div>
+                <div class="progress-bar-track"><div class="progress-bar-fill" style="width:70%;background:#cbd5e1"></div></div>
+              </div>
+              <div class="flex items-center justify-between mt-0.5">
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">Current</span>
+                <span class="text-[0.625rem] text-red-500 font-semibold">Gap: 30%</span>
+                <span class="text-[0.625rem]" style="color:var(--text-muted)">Required</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Training & Mentors -->
+        <div class="space-y-4">
+          <!-- Recommended Training -->
+          <div class="card p-5">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#f0fdf4"><i class="ri-book-open-line text-emerald-600 dark:text-emerald-400 text-lg"></i></div>
+              <h3 class="text-sm font-bold" style="color:var(--text-primary)">Recommended Training</h3>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-3 p-2.5 rounded-lg" style="background:var(--body-bg)">
+                <div class="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0"><i class="ri-building-4-line text-xs text-blue-600"></i></div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-bold truncate" style="color:var(--text-primary)">System Design Masterclass</p>
+                  <p class="text-[0.625rem]" style="color:var(--text-muted)">12 weeks • High Priority</p>
+                </div>
+                <span class="badge bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400">Critical</span>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-lg" style="background:var(--body-bg)">
+                <div class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0"><i class="ri-team-line text-xs text-purple-600"></i></div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-bold truncate" style="color:var(--text-primary)">Engineering Leadership Program</p>
+                  <p class="text-[0.625rem]" style="color:var(--text-muted)">6 months • High Priority</p>
+                </div>
+                <span class="badge bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">High</span>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-lg" style="background:var(--body-bg)">
+                <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0"><i class="ri-chat-voice-line text-xs text-emerald-600"></i></div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-bold truncate" style="color:var(--text-primary)">Effective Communication Workshop</p>
+                  <p class="text-[0.625rem]" style="color:var(--text-muted)">4 weeks • Medium Priority</p>
+                </div>
+                <span class="badge bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">Medium</span>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-lg" style="background:var(--body-bg)">
+                <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0"><i class="ri-user-heart-line text-xs text-amber-600"></i></div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-bold truncate" style="color:var(--text-primary)">Mentoring Skills Certification</p>
+                  <p class="text-[0.625rem]" style="color:var(--text-muted)">8 weeks • High Priority</p>
+                </div>
+                <span class="badge bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">High</span>
+              </div>
+            </div>
+          </div>
+          <!-- Mentor Suggestions -->
+          <div class="card p-5">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff"><i class="ri-user-star-line text-blue-600 dark:text-blue-400 text-lg"></i></div>
+              <h3 class="text-sm font-bold" style="color:var(--text-primary)">Mentor Suggestions</h3>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-3">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=JordanLead&backgroundColor=059669" class="w-9 h-9 rounded-full" alt="">
+                <div class="flex-1">
+                  <p class="text-xs font-bold" style="color:var(--text-primary)">Jordan Chen</p>
+                  <p class="text-[0.625rem]" style="color:var(--text-muted)">VP Engineering • System Design</p>
+                </div>
+                <button class="px-3 py-1.5 rounded-lg text-[0.6875rem] font-semibold transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Request</button>
+              </div>
+              <div class="flex items-center gap-3">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=SamiraArch&backgroundColor=d97706" class="w-9 h-9 rounded-full" alt="">
+                <div class="flex-1">
+                  <p class="text-xs font-bold" style="color:var(--text-primary)">Samira Patel</p>
+                  <p class="text-[0.625rem]" style="color:var(--text-muted)">Sr. Architect • Leadership</p>
+                </div>
+                <button class="px-3 py-1.5 rounded-lg text-[0.6875rem] font-semibold transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Request</button>
+              </div>
+              <div class="flex items-center gap-3">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=MarcusPM&backgroundColor=2563eb" class="w-9 h-9 rounded-full" alt="">
+                <div class="flex-1">
+                  <p class="text-xs font-bold" style="color:var(--text-primary)">Marcus Johnson</p>
+                  <p class="text-[0.625rem]" style="color:var(--text-muted)">Dir. Product Eng • Mentoring</p>
+                </div>
+                <button class="px-3 py-1.5 rounded-lg text-[0.6875rem] font-semibold transition-colors" style="background:var(--color-primary-light);color:var(--color-primary)">Request</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Competency Matrix -->
+    <div class="animate-in delay-8 card overflow-hidden mb-6">
+      <div class="flex items-center justify-between p-5 pb-4">
+        <div>
+          <h2 class="text-sm font-bold" style="color:var(--text-primary)">Competency Matrix</h2>
+          <p class="text-xs mt-0.5" style="color:var(--text-muted)">Proficiency levels by role — Engineering track</p>
+        </div>
+        <div class="flex items-center gap-3 text-[0.6875rem]">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded" style="background:#dcfce7"></span><span style="color:var(--text-secondary)">Beginner</span></span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded" style="background:#fef9c3"></span><span style="color:var(--text-secondary)">Intermediate</span></span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded" style="background:#fed7aa"></span><span style="color:var(--text-secondary)">Advanced</span></span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded" style="background:#fecdd3"></span><span style="color:var(--text-secondary)">Expert</span></span>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr style="background:var(--body-bg)">
+              <th class="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wider sticky left-0" style="color:var(--text-muted);background:var(--body-bg);min-width:140px">Skill</th>
+              <th class="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Junior Dev</th>
+              <th class="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Developer</th>
+              <th class="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-primary);background:rgba(225,29,72,.05)">Sr Dev ★</th>
+              <th class="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Tech Lead</th>
+              <th class="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Manager</th>
+              <th class="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Sr Manager</th>
+              <th class="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Director</th>
+              <th class="text-center px-4 py-3 text-xs font-semibold uppercase tracking-wider" style="color:var(--text-muted)">VP</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--card-border)">
+            <tr>
+              <td class="px-5 py-3 text-xs font-medium sticky left-0" style="color:var(--text-primary);background:var(--card-bg)">Coding</td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#dcfce7;color:#166534">Beginner</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fef9c3;color:#854d0e">Intermediate</span></td>
+              <td class="text-center px-4 py-3" style="background:rgba(225,29,72,.03)"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fef9c3;color:#854d0e">Intermediate</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fef9c3;color:#854d0e">Intermediate</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#dcfce7;color:#166534">Beginner</span></td>
+            </tr>
+            <tr>
+              <td class="px-5 py-3 text-xs font-medium sticky left-0" style="color:var(--text-primary);background:var(--card-bg)">System Design</td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#f1f5f9;color:#94a3b8">N/A</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#dcfce7;color:#166534">Beginner</span></td>
+              <td class="text-center px-4 py-3" style="background:rgba(225,29,72,.03)"><span class="competency-cell" style="background:#fef9c3;color:#854d0e">Intermediate</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+            </tr>
+            <tr>
+              <td class="px-5 py-3 text-xs font-medium sticky left-0" style="color:var(--text-primary);background:var(--card-bg)">Leadership</td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#f1f5f9;color:#94a3b8">N/A</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#dcfce7;color:#166534">Beginner</span></td>
+              <td class="text-center px-4 py-3" style="background:rgba(225,29,72,.03)"><span class="competency-cell" style="background:#dcfce7;color:#166534">Beginner</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fef9c3;color:#854d0e">Intermediate</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+            </tr>
+            <tr>
+              <td class="px-5 py-3 text-xs font-medium sticky left-0" style="color:var(--text-primary);background:var(--card-bg)">Communication</td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#dcfce7;color:#166534">Beginner</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fef9c3;color:#854d0e">Intermediate</span></td>
+              <td class="text-center px-4 py-3" style="background:rgba(225,29,72,.03)"><span class="competency-cell" style="background:#fef9c3;color:#854d0e">Intermediate</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+            </tr>
+            <tr>
+              <td class="px-5 py-3 text-xs font-medium sticky left-0" style="color:var(--text-primary);background:var(--card-bg)">Mentoring</td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#f1f5f9;color:#94a3b8">N/A</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#f1f5f9;color:#94a3b8">N/A</span></td>
+              <td class="text-center px-4 py-3" style="background:rgba(225,29,72,.03)"><span class="competency-cell" style="background:#dcfce7;color:#166534">Beginner</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fef9c3;color:#854d0e">Intermediate</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+            </tr>
+            <tr>
+              <td class="px-5 py-3 text-xs font-medium sticky left-0" style="color:var(--text-primary);background:var(--card-bg)">Project Mgmt</td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#f1f5f9;color:#94a3b8">N/A</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#dcfce7;color:#166534">Beginner</span></td>
+              <td class="text-center px-4 py-3" style="background:rgba(225,29,72,.03)"><span class="competency-cell" style="background:#fef9c3;color:#854d0e">Intermediate</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+            </tr>
+            <tr>
+              <td class="px-5 py-3 text-xs font-medium sticky left-0" style="color:var(--text-primary);background:var(--card-bg)">Strategic Thinking</td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#f1f5f9;color:#94a3b8">N/A</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#f1f5f9;color:#94a3b8">N/A</span></td>
+              <td class="text-center px-4 py-3" style="background:rgba(225,29,72,.03)"><span class="competency-cell" style="background:#dcfce7;color:#166534">Beginner</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fef9c3;color:#854d0e">Intermediate</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fef9c3;color:#854d0e">Intermediate</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fed7aa;color:#9a3412">Advanced</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+              <td class="text-center px-4 py-3"><span class="competency-cell" style="background:#fecdd3;color:#9f1239">Expert</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Back link -->
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border)">
+      <a href="dashboard.html" class="inline-flex items-center gap-2 text-sm hover:text-primary transition-colors" style="color:var(--text-muted)"><i class="ri-arrow-left-line"></i> Back to Dashboard</a>
+    </div>
+  </main>
+
+  <!-- CREATE PATHWAY MODAL -->
+  <div id="pathwayModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('pathwayModal')">
+    <div class="modal-content">
+      <div class="flex items-center justify-between p-5 border-b" style="border-color:var(--card-border)">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--color-primary-light)"><i class="ri-road-map-line text-lg" style="color:var(--color-primary)"></i></div>
+          <div><h3 class="text-sm font-bold" style="color:var(--text-primary)">Create Pathway</h3><p class="text-xs" style="color:var(--text-muted)">Define a new career pathway level</p></div>
+        </div>
+        <button onclick="closeModal('pathwayModal')" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-close-line text-lg" style="color:var(--text-muted)"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Department</label>
+          <select class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+            <option>Select department...</option>
+            <option>Engineering</option>
+            <option>Design</option>
+            <option>Marketing</option>
+            <option>Sales</option>
+            <option>Operations</option>
+            <option>Finance</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Level / Title</label>
+          <input type="text" placeholder="e.g. Senior Developer" class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Required Skills</label>
+          <div class="flex flex-wrap gap-2 mb-2">
+            <span class="badge bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400 py-1 px-3">JavaScript <button class="ml-1 hover:text-primary-800">&times;</button></span>
+            <span class="badge bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400 py-1 px-3">React <button class="ml-1 hover:text-primary-800">&times;</button></span>
+            <span class="badge bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400 py-1 px-3">System Design <button class="ml-1 hover:text-primary-800">&times;</button></span>
+          </div>
+          <input type="text" placeholder="Add skill and press Enter..." class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Experience Required</label>
+            <input type="text" placeholder="e.g. 4–7 years" class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Salary Range</label>
+            <input type="text" placeholder="e.g. $120K–$165K" class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color:var(--text-primary)">Certifications (Optional)</label>
+          <input type="text" placeholder="e.g. AWS Solutions Architect, PMP" class="w-full px-3 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 p-5 border-t" style="border-color:var(--card-border)">
+        <button onclick="closeModal('pathwayModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors" style="color:var(--text-secondary)">Cancel</button>
+        <button onclick="closeModal('pathwayModal')" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-colors" style="background:var(--color-primary)"><i class="ri-check-line mr-1"></i> Create Pathway</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active')}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'))}
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden'}
+    function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow=''}
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal-backdrop.open').forEach(m=>{m.classList.remove('open');document.body.style.overflow=''})}});
+  </script>
+</body>
+</html>

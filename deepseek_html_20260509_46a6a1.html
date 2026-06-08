@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Splitter — Divide into Equal Pieces</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            color: #f1f5f9;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .sub {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            background: #0f172a;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            color: #cbd5e1;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 1rem;
+            color: #e2e8f0;
+            resize: vertical;
+            transition: 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+            margin-top: 1rem;
+        }
+
+        .number-control {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .number-control input {
+            width: 100%;
+            padding: 0.75rem;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            background: #2563eb;
+            transform: scale(1.02);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #0f172a;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            margin-bottom: 1.5rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .pieces-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .piece-card {
+            background: #0f172a;
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid #334155;
+            transition: 0.2s;
+        }
+
+        .piece-header {
+            background: #1e293b;
+            padding: 0.75rem 1rem;
+            font-weight: bold;
+            color: #38bdf8;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .piece-length {
+            background: #3b82f6;
+            padding: 0.2rem 0.6rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            color: white;
+        }
+
+        .piece-content {
+            padding: 1rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .copy-btn {
+            background: #334155;
+            margin: 0.5rem 1rem 1rem auto;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.75rem;
+            width: fit-content;
+        }
+
+        .copy-btn:hover {
+            background: #475569;
+        }
+
+        .error {
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .pieces-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>✂️ Text Splitter</h1>
+        <div class="sub">Paste a long paragraph → choose N pieces → split roughly equal</div>
+
+        <div class="input-group">
+            <label>📝 Your long text:</label>
+            <textarea id="inputText" rows="6" placeholder="Paste your long paragraph here...&#10;Example: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."></textarea>
+
+            <div class="controls">
+                <div class="number-control">
+                    <label>🔢 Number of pieces:</label>
+                    <input type="number" id="pieceCount" min="1" max="50" value="5" step="1">
+                </div>
+                <button id="splitBtn">⚡ SPLIT INTO PIECES</button>
+            </div>
+        </div>
+
+        <div class="stats" id="statsPanel" style="display: none;">
+            <span>📊 Total length: <strong id="totalLength">0</strong> characters</span>
+            <span>✂️ Pieces: <strong id="pieceCountDisplay">0</strong></span>
+            <span>📏 Avg length: <strong id="avgLength">0</strong> chars</span>
+        </div>
+
+        <div id="results"></div>
+    </div>
+</div>
+
+<script>
+    // Core splitting function — makes pieces as equal as possible
+    function splitIntoPieces(text, numPieces) {
+        if (numPieces <= 0) return [text];
+        if (!text || text.length === 0) return [];
+
+        const totalLen = text.length;
+        const baseSize = totalLen / numPieces;
+
+        const pieces = [];
+        let start = 0;
+
+        for (let i = 0; i < numPieces; i++) {
+            if (i === numPieces - 1) {
+                // Last piece takes everything remaining
+                pieces.push(text.substring(start));
+                break;
+            }
+
+            // Target end position for this piece
+            let targetEnd = Math.round((i + 1) * baseSize);
+            
+            // Adjust to avoid breaking in the middle of a word? 
+            // But user said "not necessary to be exact" — so we just cut at target.
+            // However to make it nicer, we try to find nearest space if within 10 chars.
+            let idealEnd = targetEnd;
+            if (idealEnd < totalLen) {
+                // Look for space within ±10 chars for slightly cleaner cuts
+                let bestPos = idealEnd;
+                for (let offset = 0; offset <= 15; offset++) {
+                    if (idealEnd + offset < totalLen && text[idealEnd + offset] === ' ') {
+                        bestPos = idealEnd + offset + 1;
+                        break;
+                    }
+                    if (idealEnd - offset > start && text[idealEnd - offset] === ' ') {
+                        bestPos = idealEnd - offset + 1;
+                        break;
+                    }
+                }
+                // But respect the "not necessary" rule — so optional improvement only
+                if (bestPos > start && bestPos <= totalLen) {
+                    idealEnd = bestPos;
+                }
+            }
+
+            const end = Math.min(idealEnd, totalLen);
+            pieces.push(text.substring(start, end));
+            start = end;
+        }
+
+        // Clean up any empty pieces if input had weird splits
+        return pieces.filter(p => p.length > 0);
+    }
+
+    function renderPieces(pieces, totalLength) {
+        const container = document.getElementById('results');
+        const statsPanel = document.getElementById('statsPanel');
+
+        if (!pieces || pieces.length === 0) {
+            container.innerHTML = '<div class="error">⚠️ No text to split. Paste something first.</div>';
+            statsPanel.style.display = 'none';
+            return;
+        }
+
+        statsPanel.style.display = 'flex';
+        document.getElementById('totalLength').textContent = totalLength;
+        document.getElementById('pieceCountDisplay').textContent = pieces.length;
+        
+        const avgLength = Math.round(totalLength / pieces.length);
+        document.getElementById('avgLength').textContent = avgLength;
+
+        // Generate piece cards
+        let html = '<div class="pieces-container">';
+        pieces.forEach((piece, idx) => {
+            const pieceLen = piece.length;
+            const percent = ((pieceLen / totalLength) * 100).toFixed(1);
+            html += `
+                <div class="piece-card">
+                    <div class="piece-header">
+                        <span>📄 Piece #${idx + 1}</span>
+                        <span class="piece-length">${pieceLen} chars (${percent}%)</span>
+                    </div>
+                    <div class="piece-content">${escapeHtml(piece) || '(empty piece)'}</div>
+                    <button class="copy-btn" data-piece="${idx}">📋 Copy</button>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+
+        // Add copy functionality to each button
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const pieceIdx = parseInt(btn.getAttribute('data-piece'));
+                const textToCopy = pieces[pieceIdx];
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    const originalText = btn.textContent;
+                    btn.textContent = '✅ Copied!';
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                    }, 1500);
+                }).catch(() => {
+                    alert('Failed to copy');
+                });
+            });
+        });
+    }
+
+    // Basic escape to prevent XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function mainSplit() {
+        const text = document.getElementById('inputText').value;
+        let numPieces = parseInt(document.getElementById('pieceCount').value, 10);
+
+        if (isNaN(numPieces) || numPieces < 1) {
+            numPieces = 1;
+        }
+        if (numPieces > 100) {
+            alert('Maximum 100 pieces allowed.');
+            document.getElementById('pieceCount').value = 100;
+            numPieces = 100;
+        }
+
+        if (!text || text.trim().length === 0) {
+            document.getElementById('results').innerHTML = '<div class="error">📭 Please paste some text first.</div>';
+            document.getElementById('statsPanel').style.display = 'none';
+            return;
+        }
+
+        const pieces = splitIntoPieces(text, numPieces);
+        renderPieces(pieces, text.length);
+    }
+
+    // Event listeners
+    document.getElementById('splitBtn').addEventListener('click', mainSplit);
+    
+    // Optional: split on Enter with Ctrl/Cmd
+    document.getElementById('inputText').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            mainSplit();
+        }
+    });
+
+    // Example demo text to show how it works
+    window.addEventListener('load', () => {
+        const demoText = "This is a long paragraph example. We need to split it into roughly equal pieces. Notice how each piece gets almost the same length. It doesn't have to be perfect — that's fine. You can paste any text you want: news articles, essays, code, or random data. The algorithm divides by character count and tries to find nice break points near spaces, but if there are long words without spaces, it will still cut exactly where needed. Enjoy splitting!";
+        document.getElementById('inputText').value = demoText;
+        document.getElementById('pieceCount').value = 5;
+        mainSplit();
+    });
+</script>
+</body>
+</html>

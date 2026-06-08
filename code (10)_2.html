@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Headers — 30 Wild Variants</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Space+Mono:wght@400;700&family=Playfair+Display:wght@700;900&family=Bebas+Neue&family=Syne:wght@400;700;800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Cormorant+Garamond:wght@300;600;700&family=Major+Mono+Display&family=Silkscreen:wght@400;700&family=Rubik+Mono+One&family=Outfit:wght@100;400;700;900&family=Lexend+Deca:wght@100;400;700;900&family=Sora:wght@100;400;700;800&family=Manrope:wght@200;400;700;800&family=Space+Grotesk:wght@300;400;700&family=JetBrains+Mono:wght@400;700&family=Fira+Code:wght@400;700&display=swap" rel="stylesheet-base: #050505;
+        }
+">
+    <style>
+        :root {
+            --bg        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            overflow-x: hidden;
+            font-family: 'Barlow Condensed', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background: var(--bg-base);
+            color: #fff;
+        }
+
+        .noise-overlay {
+            position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+            opacity: 0.035; background-repeat: repeat; background-size: 200px 200px;
+        }
+
+        .progress-track {
+            position: fixed; right: 1.2rem; top: 50%; transform: translateY(-50%);
+            width: 2px; height: 80px; background: rgba(255,255,255,0.06);
+            z-index: 100; border-radius: 1px; overflow: hidden;
+        }
+        .progress-fill {
+            width: 100%; height: 0%; background: rgba(255,255,255,0.4);
+            border-radius: 1px; transition: height 0.1s linear;
+        }
+
+        .page-label {
+            position: fixed; top: 1.2rem; left: 1.2rem; font-size: 0.65rem;
+            font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase;
+            color: #fff; opacity: 0.35; z-index: 100; transition: opacity 0.4s;
+        }
+        .page-label.faded { opacity: 0; }
+
+        .section-counter {
+            position: fixed; bottom: 1.2rem; left: 1.2rem; font-size: 0.65rem;
+            font-weight: 400; letter-spacing: 0.15em; color: #fff;
+            opacity: 0.25; z-index: 100; font-family: 'DM Mono', monospace;
+        }
+        .section-counter span { font-weight: 700; }
+
+        /* ===== Base Section ===== */
+        .section {
+            min-height: 100vh; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            position: relative; padding: 3rem 2rem; overflow: hidden;
+        }
+
+        .section-num {
+            position: absolute; top: 2rem; left: 2rem; font-size: 0.75rem;
+            font-weight: 400; letter-spacing: 0.15em; opacity: 0.2;
+            z-index: 5; font-family: 'DM Mono', monospace;
+        }
+
+        .section-badge {
+            position: absolute; top: 2rem; right: 2rem; font-size: 0.55rem;
+            font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+            padding: 0.4em 1em; border: 1px solid currentColor; border-radius: 2px;
+            opacity: 0.25; z-index: 5; transition: opacity 0.3s;
+        }
+        .section-badge:hover { opacity: 0.5; }
+
+        .section-label {
+            position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+            font-size: 0.65rem; font-weight: 400; letter-spacing: 0.2em;
+            text-transform: uppercase; opacity: 0.2; z-index: 5;
+            white-space: nowrap;
+        }
+
+        .replay-btn {
+            position: absolute; bottom: 2rem; right: 2rem; width: 32px; height: 32px;
+            border: 1px solid currentColor; border-radius: 50%; background: transparent;
+            color: inherit; cursor: pointer; opacity: 0.15; z-index: 5;
+            display: flex; align-items: center; justify-content: center;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .replay-btn:hover { opacity: 0.4; transform: scale(1.1); }
+        .replay-btn svg { width: 12px; height: 12px; fill: currentColor; }
+
+        .section-divider {
+            position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+            background: linear-gradient(to right, transparent, currentColor, transparent);
+            opacity: 0.08;
+        }
+
+        /* Ambient glows */
+        .glow {
+            position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+            filter: blur(100px); opacity: 0.04;
+        }
+
+        /* ===== Replay SVG ===== */
+        .replay-svg {
+            width: 12px; height: 12px; fill: currentColor;
+        }
+
+        /* ===== Small screens ===== */
+        @media (max-width: 600px) {
+            .section-num { top: 1.2rem; left: 1.2rem; font-size: 0.6rem; }
+            .section-badge { top: 1.2rem; right: 1.2rem; font-size: 0.5rem; }
+            .section-label { bottom: 1.2rem; font-size: 0.55rem; }
+            .replay-btn { bottom: 1.2rem; right: 1.2rem; width: 28px; height: 28px; }
+            .progress-track { right: 0.6rem; height: 50px; }
+            .page-label { font-size: 0.55rem; top: 0.8rem; left: 0.8rem; }
+            .section-counter { font-size: 0.55rem; bottom: 0.8rem; left: 0.8rem; }
+        }
+
+        /* ===== Reduced motion ===== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="noise-overlay" id="noiseOverlay" aria-hidden="true"></div>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+<div class="page-label" id="pageLabel">30 Animated Headers</div>
+<div class="section-counter" id="sectionCounter"><span>01</span> / 53</div>
+
+<!-- =============================================
+     SECTION 01: Anime.js — Elastic Characters
+     ============================================= -->
+<section class="section" id="sec-01" style="background:#08060e;color:#b898e0">
+    <div class="section-divider" aria-hidden="true"></div>
+    <div class="glow" style="width:400px;height:400px;background:#b898e0;top:10%;left:-5%"></div>
+    <div class="glow" style="width:300px;height:300px;background:#b898e0;bottom:10%;right:-5%"></div>
+    <span class="section-num">01</span>
+    <span class="section-badge">Anime.js</span>
+    <h1 class="h-anime" style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2.4rem,7.5vw,6.5rem);text-transform:uppercase;line-height:0.95;text-align:center;letter-spacing:-0.02em;width:80%;max-width:900px;opacity:0">
+        Elastic energy in every frame
+    </h1>
+    <span class="section-label">Anime.js elastic easing</span>
+    <button class="replay-btn" onclick="replayAnime()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 02: Typewriter -->
+<section class="section" id="sec-02" style="background:#06080e;color:#78a8e0">
+    <div class="section-divider" aria-hidden="true"></div>
+    <div class="glow" style="width:350px;height:350px;background:#78a8e0;top:20%;right:10%"></div>
+    <span class="section-num">02</span>
+    <span class="section-badge">Typewriter</span>
+    <div class="h-typewriter" style="font-family:'Space Mono',monospace;font-weight:700;font-size:clamp(1.8rem,5.5vw,4.5rem);text-align:center;width:80%;max-width:800px;line-height:1.2;min-height:2em">
+        <span id="typewriter-text"></span><span id="typewriter-cursor" style="display:inline-block;width:0.05em;height:1em;background:currentColor;vertical-align:text-bottom;margin-left:2px;animation:blink 0.7s step-end infinite"></span>
+    </div>
+    <style>@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}</style>
+    <span class="section-label">Custom typewriter effect</span>
+    <button class="replay-btn" onclick="replayTypewriter()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 03: Splitting.js + CSS -->
+<section class="section" id="sec-03" style="background:#0a0606;color:#e09898">
+    <div class="section-divider" aria-hidden="true"></div>
+    <div class="glow" style="width:300px;height:300px;background:#e09898;bottom:15%;left:10%"></div>
+    <span class="section-num">03</span>
+    <span class="section-badge">Splitting.js</span>
+    <h1 class="h-splitting" data-splitting style="font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(2.4rem,7vw,6rem);text-align:center;width:80%;max-width:850px;line-height:1;letter-spacing:0.02em">
+        Pure CSS animation power unleashed
+    </h1>
+    <span class="section-label">Splitting.js + CSS keyframes</span>
+    <button class="replay-btn" onclick="replaySplitting()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 04: Canvas Particles -->
+<section class="section" id="sec-04" style="background:#060e08;color:#78e0a0">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">04</span>
+    <span class="section-badge">Particles</span>
+    <canvas id="particleCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:1"></canvas>
+    <h1 style="font-family:'Outfit',sans-serif;font-weight:900;font-size:clamp(2.4rem,7vw,6rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:0.95;position:relative;z-index:2;letter-spacing:-0.02em">
+        Particles converge into meaning
+    </h1>
+    <span class="section-label">Canvas 2D particle system</span>
+    <button class="replay-btn" onclick="replayParticles()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 05: SVG Morph -->
+<section class="section" id="sec-05" style="background:#0e0a06;color:#e0c078">
+    <div class="section-divider" aria-hidden="true"></div>
+    <div class="glow" style="width:350px;height:350px;background:#e0c078;top:5%;right:5%"></div>
+    <span class="section-num">05</span>
+    <span class="section-badge">SVG Morph</span>
+    <svg id="svgMorph" style="position:absolute;inset:0;width:100%;height:100%;z-index:0" preserveAspectRatio="none">
+        <defs>
+            <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="goo"/></filter>
+        </defs>
+        <g filter="url(#goo)" id="morphBlobs"></g>
+    </svg>
+    <h1 style="font-family:'Instrument Serif',serif;font-weight:400;font-style:italic;font-size:clamp(2.6rem,7.5vw,6.5rem);text-align:center;width:75%;max-width:850px;line-height:1;position:relative;z-index:2;letter-spacing:0.01em">
+        Shapes dissolve into language
+    </h1>
+    <span class="section-label">SVG blob morphing</span>
+    <button class="replay-btn" onclick="replayMorph()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 06: 3D CSS Transforms -->
+<section class="section" id="sec-06" style="background:#080a0e;color:#98b8e0;perspective:1200px">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">06</span>
+    <span class="section-badge">3D CSS</span>
+    <h1 class="h-3d" style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(3rem,9vw,8rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:0.9;letter-spacing:0.05em;transform-style:preserve-3d">
+        <span class="w3d" style="display:inline-block;transform:rotateX(90deg) translateY(40px);opacity:0;transition:all 0.8s cubic-bezier(0.23,1,0.32,1)">Depth</span>
+        <span class="w3d" style="display:inline-block;transform:rotateX(90deg) translateY(40px);opacity:0;transition:all 0.8s cubic-bezier(0.23,1,0.32,1)"> creates</span>
+        <span class="w3d" style="display:inline-block;transform:rotateX(90deg) translateY(40px);opacity:0;transition:all 0.8s cubic-bezier(0.23,1,0.32,1)"> dimension</span>
+    </h1>
+    <span class="section-label">CSS 3D perspective transforms</span>
+    <button class="replay-btn" onclick="replay3D()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 07: Matter.js Physics -->
+<section class="section" id="sec-07" style="background:#0a0608;color:#e078b8">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">07</span>
+    <span class="section-badge">Matter.js</span>
+    <canvas id="matterCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+    <h1 style="font-family:'Rubik Mono One',sans-serif;font-weight:400;font-size:clamp(2rem,6vw,5rem);text-transform:uppercase;text-align:center;width:80%;max-width:800px;line-height:1;position:relative;z-index:2;letter-spacing:-0.02em">
+        Gravity defines form
+    </h1>
+    <span class="section-label">Matter.js physics engine</span>
+    <button class="replay-btn" onclick="replayMatter()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 08: Text Scramble -->
+<section class="section" id="sec-08" style="background:#0c0c06;color:#d0d078">
+    <div class="section-divider" aria-hidden="true"></div>
+    <div class="glow" style="width:300px;height:300px;background:#d0d078;bottom:20%;left:15%"></div>
+    <span class="section-num">08</span>
+    <span class="section-badge">Scramble</span>
+    <h1 class="h-scramble" style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:clamp(2rem,6vw,5rem);text-align:center;width:80%;max-width:850px;line-height:1.1;letter-spacing:0.02em" data-text="Encrypted meaning decoded in real time">
+        Encrypted meaning decoded in real time
+    </h1>
+    <span class="section-label">Character scramble decoder</span>
+    <button class="replay-btn" onclick="replayScramble()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0- 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 09: Glitch -->
+<section class="section" id="sec-09" style="background:#0a0a0a;color:#6 6-6c1.66 06-2.69-6-6s2.69-e0e0e0">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">09</span>
+    <span class="section-badge">Glitch</span>
+    <h1 class="h-glitch" data-text="System malfunction detected" style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(2.4rem,7.5vw,6.5rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:0.95;letter-spacing:-0.02em;position:relative">
+        System malfunction detected
+    </h1>
+    <style>
+        .h-glitch::before,.h-glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden}
+        .h-glitch::before{color:#ff0040;z-index:-1;animation:glitch1 3s infinite linear alternate-reverse}
+        .h-glitch::after{color:#00ff88;z-index:-2;animation:glitch2 2s infinite linear alternate-reverse}
+        @keyframes glitch1{0%,100%{clip-path:inset(0 0 95% 0);transform:translate(0)}5%{clip-path:inset(20% 0 60% 0);transform:translate(-5px,2px)}10%{clip-path:inset(50% 0 20% 0);transform:translate(5px,-2px)}15%{clip-path:inset(0 0 95% 0);transform:translate(0)}20%{clip-path:inset(70% 0 5% 0);transform:translate(-3px,1px)}25%{clip-path:inset(0 0 95% 0);transform:translate(0)}50%{clip-path:inset(10% 0 70% 0);transform:translate(4px,-3px)}55%{clip-path:inset(0 0 95% 0);transform:translate(0)}80%{clip-path:inset(40% 0 30% 0);transform:translate(-6px,2px)}85%{clip-path:inset(0 0 95% 0);transform:translate(0)}}
+        @keyframes glitch2{0%,100%{clip-path:inset(95% 0 0 0);transform:translate(0)}8%{clip-path:inset(30% 0 40% 0);transform:translate(4px,3px)}16%{clip-path:inset(95% 0 0 0);transform:translate(0)}35%{clip-path:inset(60% 0 10% 0);transform:translate(-4px,-2px)}43%{clip-path:inset(95% 0 0 0);transform:translate(0)}65%{clip-path:inset(15% 0 65% 0);transform:translate(5px,1px)}73%{clip-path:inset(95% 0 0 0);transform:translate(0)}90%{clip-path:inset(45% 0 35% 0);transform:translate(-3px,4px)}}
+    </style>
+    <span class="section-label">CSS clip-path glitch</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 10: Wave SVG -->
+<section class="section" id="sec-10" style="background:#060c0e;color:#78d0e0">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">10</span>
+    <span class="section-badge">Wave SVG</span>
+    <svg id="waveSvg" style="position:absolute;inset:0;width:100%;height:100%;z-index:0" preserveAspectRatio="none" viewBox="0 0 1000 400">
+        <path id="wavePath1" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.15"/>
+        <path id="wavePath2" fill="none" stroke="currentColor" stroke-width="1" opacity="0.1"/>
+        <path id="wavePath3" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.08"/>
+    </svg>
+    <h1 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(2.6rem,8vw,7rem);text-align:center;width:75%;max-width:850px;line-height:0.95;position:relative;z-index:2;letter-spacing:0.02em;font-style:italic">
+        Waves carry meaning across the void
+    </h1>
+    <span class="section-label">SVG sine wave animation</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 11: Matrix Rain -->
+<section class="section" id="sec-11" style="background:#000a00;color:#00ff41">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">11</span>
+    <span class="section-badge">Matrix</span>
+    <canvas id="matrixCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+    <h1 style="font-family:'Fira Code',monospace;font-weight:700;font-size:clamp(2rem,6vw,5.5rem);text-transform:uppercase;text-align:center;width:80%;max-width:800px;line-height:1;position:relative;z-index:2;letter-spacing:0.05em;text-shadow:0 0 30px rgba(0,255,65,0.5),0 0 60px rgba(0,255,65,0.2)">
+        Follow the white rabbit
+    </h1>
+    <span class="section-label">Canvas matrix rain</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 12: Neon Glow -->
+<section class="section" id="sec-12" style="background:#0a000e;color:#ff44cc">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">12</span>
+    <span class="section-badge">Neon</span>
+    <h1 class="h-neon" style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(3rem,10vw,9rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:0.9;letter-spacing:0.08em;text-shadow:0 0 7px #ff44cc,0 0 10px #ff44cc,0 0 21px #ff44cc,0 0 42px #cc0088,0 0 82px #cc0088,0 0 92px #cc0088;animation:neonFlicker 4s infinite alternate">
+        Electric dreams
+    </h1>
+    <style>
+        @keyframes neonFlicker{0%,19%,21%,23%,25%,54%,56%,100%{text-shadow:0 0 7px #ff44cc,0 0 10px #ff44cc,0 0 21px #ff44cc,0 0 42px #cc0088,0 0 82px #cc0088,0 0 92px #cc0088;opacity:1}20%,24%,55%{text-shadow:none;opacity:0.8}}
+    </style>
+    <span class="section-label">CSS neon text-shadow</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 13: Perspective Flip -->
+<section class="section" id="sec-13" style="background:#0e0c08;color:#e0c878;perspective:800px">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">13</span>
+    <span class="section-badge">Flip</span>
+    <h1 class="h-flip" style="font-family:'Syne',sans-serif;font-weight:700;font-size:clamp(2.4rem,7vw,6rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:0.95;letter-spacing:-0.01em">
+        <span class="flip-word" style="display:inline-block;transform:rotateY(90deg);opacity:0;transition:all 0.6s cubic-bezier(0.23,1,0.32,1)">Every</span>
+        <span class="flip-word" style="display:inline-block;transform:rotateY(90deg);opacity:0;transition:all 0.6s cubic-bezier(0.23,1,0.32,1)"> angle</span>
+        <span class="flip-word" style="display:inline-block;transform:rotateY(90deg);opacity:0;transition:all 0.6s cubic-bezier(0.23,1,0.32,1)"> tells</span>
+        <span class="flip-word" style="display:inline-block;transform:rotateY(90deg);opacity:0;transition:all 0.6s cubic-bezier(0.23,1,0.32,1)"> a</span>
+        <span class="flip-word" style="display:inline-block;transform:rotateY(90deg);opacity:0;transition:all 0.6s cubic-bezier(0.23,1,0.32,1)"> different</span>
+        <span class="flip-word" style="display:inline-block;transform:rotateY(90deg);opacity:0;transition:all 0.6s cubic-bezier(0.23,1,0.32,1)"> story</span>
+    </h1>
+    <span class="section-label">CSS 3D Y-axis flip</span>
+    <button class="replay-btn" onclick="replayFlip()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 14: Scroll-Driven (CSS) -->
+<section class="section" id="sec-14" style="background:#080c0a;color:#80c4a0">
+    <div class="section-divider" aria-hidden="true"></div>
+    <div class="glow" style="width:400px;height:400px;background:#80c4a0;top:0;left:20%"></div>
+    <span class="section-num">14</span>
+    <span class="section-badge">Scroll-Driven</span>
+    <h1 class="h-scroll-driven" style="font-family:'Lexend Deca',sans-serif;font-weight:100;font-size:clamp(2.6rem,8vw,7rem);text-align:center;width:80%;max-width:900px;line-height:0.95;letter-spacing:-0.03em;background:linear-gradient(90deg,#80c4a0,#40e0c0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+        Your scroll writes the story
+    </h1>
+    <style>
+        .h-scroll-driven {
+            animation: scrollReveal linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 100%;
+        }
+        @keyframes scrollReveal {
+            from { opacity: 0; filter: blur(20px); transform: translateY(60px) scale(0.9); letter-spacing: 0.2em; }
+            to { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); letter-spacing: -0.03em; }
+        }
+    </style>
+    <span class="section-label">CSS scroll-driven animation API</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 15: Elastic Bounce -->
+<section class="section" id="sec-15" style="background:#0c0806;color:#e0a060">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">15</span>
+    <span class="section-badge">Elastic</span>
+    <h1 class="h-elastic" style="font-family:'Outfit',sans-serif;font-weight:900;font-size:clamp(2.4rem,7vw,6.5rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:0.95;letter-spacing:-0.02em">
+        <span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">B</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">o</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">u</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">n</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">c</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">e</span><span class="el-char" style="display:inline-block;width:0.3em">&nbsp;</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">i</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">n</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">t</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">o</span><span class="el-char" style="display:inline-block;width:0.3em">&nbsp;</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">e</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">x</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">i</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">s</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">t</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">e</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">n</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">c</span><span class="el-char" style="display:inline-block;transform:translateY(-120%) scaleY(1.5);opacity:0">e</span>
+    </h1>
+    <span class="section-label">Custom spring physics bounce</span>
+    <button class="replay-btn" onclick="replayElastic()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 16: Kinetic Typography (GSAP) -->
+<section class="section" id="sec-16" style="background:#06080c;color:#8090e0">
+    <div class="section-divider" aria-hidden="true"></div>
+    <div class="glow" style="width:350px;height:350px;background:#8090e0;bottom:10%;right:5%"></div>
+    <span class="section-num">16</span>
+    <span class="section-badge">Kinetic</span>
+    <h1 class="h-kinetic" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(2rem,6vw,5.5rem);text-align:center;width:80%;max-width:900px;line-height:1;letter-spacing:-0.01em">
+        <span class="kt-word" style="display:inline-block;opacity:0">Motion</span>
+        <span class="kt-word" style="display:inline-block;opacity:0">is</span>
+        <span class="kt-word" style="display:inline-block;opacity:0">the</span>
+        <span class="kt-word" style="display:inline-block;opacity:0">language</span>
+        <span class="kt-word" style="display:inline-block;opacity:0">of</span>
+        <span class="kt-word" style="display:inline-block;opacity:0">emotion</span>
+    </h1>
+    <span class="section-label">GSAP kinetic typography</span>
+    <button class="replay-btn" onclick="replayKinetic()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 17: Chromatic Aberration -->
+<section class="section" id="sec-17" style="background:#0a0a0a;color:#ffffff">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">17</span>
+    <span class="section-badge">Chromatic</span>
+    <h1 class="h-chromatic" style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(2.8rem,8vw,7rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:0.95;letter-spacing:-0.02em;position:relative">
+        <span style="position:relative;z-index:3">Chromatic shift</span>
+        <span style="position:absolute;top:0;left:0;width:100%;color:#ff0040;z-index:1;animation:chromaR 2s ease-out forwards;clip-path:inset(0)">Chromatic shift</span>
+        <span style="position:absolute;top:0;left:0;width:100%;color:#0040ff;z-index:2;animation:chromaB 2s ease-out forwards;clip-path:inset(0)">Chromatic shift</span>
+    </h1>
+    <style>
+        @keyframes chromaR{0%{transform:translate(-8px,3px);opacity:0}30%{transform:translate(-8px,3px);opacity:0.7}100%{transform:translate(0);opacity:0}}
+        @keyframes chromaB{0%{transform:translate(8px,-3px);opacity:0}30%{transform:translate(8px,-3px);opacity:0.7}100%{transform:translate(0);opacity:0}}
+    </style>
+    <span class="section-label">RGB channel offset animation</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox=" 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.6.73 0 6.84-2.55 7.73-6h-2.080 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3A5.99 5.99 09 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 18: Noise Displacement -->
+<section class="section" id="sec-18" style="background:#0c0a08;color:#c4a878">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">18</span>
+    <span class="section-badge">Displace</span>
+    <svg style="position:absolute;width:0;height:0">
+        <defs>
+            <filter id="turbFilter">
+                <feTurbulence id="turbulence" type="fractalNoise" baseFrequency="0.015" numOctaves="3" seed="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" id="displacement"/>
+            </filter>
+        </defs>
+    </svg>
+    <h1 class="h-displace" style="font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(2.6rem,8vw,7rem);text-align:center;width:75%;max-width:850px;line-height:0.95;filter:url(#turbFilter);letter-spacing:0.01em">
+        Reality distorts around truth
+    </h1>
+    <span class="section-label">SVG feTurbulence displacement</span>
+    <button class="replay-btn" onclick="replayDisplace()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 19: Glassmorphism -->
+<section class="section" id="sec-19" style="background:#0e0c10;color:#d0c0e8">
+    <div class="section-divider" aria-hidden="true"></div>
+    <div class="glow" style="width:300px;height:300px;background:#ff6090;top:15%;left:10%;border-radius:50%"></div>
+    <div class="glow" style="width:250px;height:250px;background:#6090ff;bottom:20%;right:15%;border-radius:50%"></div>
+    <div class="glow" style="width:200px;height:200px;background:#60ffa0;top:50%;left:60%;border-radius:50%"></div>
+    <span class="section-num">19</span>
+    <span class="section-badge">Glass</span>
+    <div class="h-glass" style="backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:24px;padding:3rem 4rem;opacity:0;transform:translateY(40px) scale(0.95);transition:all 1s cubic-bezier(0.23,1,0.32,1)">
+        <h1 style="font-family:'Sora',sans-serif;font-weight:100;font-size:clamp(2rem,6vw,5rem);text-align:center;line-height:1.1;letter-spacing:-0.02em">
+            Clarity through<br>frosted glass
+        </h1>
+    </div>
+    <span class="section-label">CSS backdrop-filter glassmorphism</span>
+    <button class="replay-btn" onclick="replayGlass()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 20: Magnetic Cursor -->
+<section class="section" id="sec-20" style="background:#08080c;color:#a0a0e0;cursor:none">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">20</span>
+    <span class="section-badge">Magnetic</span>
+    <div id="magneticCursor" style="position:fixed;width:30px;height:30px;border:1.5px solid #a0a0e0;border-radius:50%;pointer-events:none;z-index:9998;transition:transform 0.15s ease-out,width 0.2s,height 0.2s;mix-blend-mode:difference;opacity:0"></div>
+    <h1 class="h-magnetic" style="font-family:'Manrope',sans-serif;font-weight:200;font-size:clamp(2.6rem,8vw,7rem);text-align:center;width:80%;max-width:900px;line-height:0.95;letter-spacing:-0.03em">
+        <span class="mag-char" style="display:inline-block;transition:transform 0.3s cubic-bezier(0.23,1,0.32,1)">A</span><span class="mag-char" style="display:inline-block;transition:transform 0.3s cubic-bezier(0.23,1,0.32,1)">t</span><span class="mag-char" style="display:inline-block;transition:transform 0.3s cubic-bezier(0.23,1,0.32,1)">t</span><span class="mag-char" style="display:inline-block;transition:transform 0.3s cubic-bezier(0.23,1,0.32,1)">r</span><span class="mag-char" style="display:inline-block;transition:transform 0.3s cubic-bezier(0.23,1,0.32,1)">a</span><span class="mag-char" style="display:inline-block;transition:transform 0.3s cubic-bezier(0.23,1,0.32,1)">c</span><span class="mag-char" style="display:inline-block;transition:transform 0.3s cubic-bezier(0.23,1,0.32,1)">t</span><span class="mag-char" style="display:inline-block;transition:transform 0.3s cubic-bezier(0.23,1,0.32,1)">i</span><span class="mag-char" style="display:inline-block;transition:transform 0.3s cubic-bezier(0.23,1,0.32,1)">o</span><span class="mag-char" style="display:inline-block;transition:transform 0.3s cubic-bezier(0.23,1,0.32,1)">n</span>
+    </h1>
+    <span class="section-label">Cursor-reactive magnetic text</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 21: Liquid Blob SVG -->
+<section class="section" id="sec-21" style="background:#0a0c08;color:#a0e070">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">21</span>
+    <span class="section-badge">Liquid</span>
+    <svg style="position:absolute;width:0;height:0">
+        <defs>
+            <filter id="liquidFilter">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur"/>
+                <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -14" result="liquid"/>
+            </filter>
+        </defs>
+    </svg>
+    <div id="liquidContainer" style="position:absolute;inset:0;filter:url(#liquidFilter);z-index:0;overflow:hidden">
+        <div class="liquid-blob" style="position:absolute;width:200px;height:200px;background:#a0e070;border-radius:50%;top:30%;left:20%;animation:liquidFloat1 8s ease-in-out infinite"></div>
+        <div class="liquid-blob" style="position:absolute;width:160px;height:160px;background:#a0e070;border-radius:50%;top:40%;right:25%;animation:liquidFloat2 10s ease-in-out infinite"></div>
+        <div class="liquid-blob" style="position:absolute;width:120px;height:120px;background:#a0e070;border-radius:50%;bottom:30%;left:40%;animation:liquidFloat3 7s ease-in-out infinite"></div>
+    </div>
+    <style>
+        @keyframes liquidFloat1{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(80px,-40px) scale(1.2)}50%{transform:translate(40px,60px) scale(0.8)}75%{transform:translate(-30px,20px) scale(1.1)}}
+        @keyframes liquidFloat2{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-60px,50px) scale(1.3)}66%{transform:translate(50px,-30px) scale(0.7)}}
+        @keyframes liquidFloat3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(70px,-50px) scale(1.4)}}
+    </style>
+    <h1 style="font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(2.6rem,8vw,7rem);text-align:center;width:75%;max-width:850px;line-height:0.95;position:relative;z-index:2;letter-spacing:0.01em;font-style:italic">
+        Fluid forms find their shape
+    </h1>
+    <span class="section-label">SVG metaball liquid effect</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 22: Sticker Peel -->
+<section class="section" id="sec-22" style="background:#0c0a0a;color:#e0a0a0">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">22</span>
+    <span class="section-badge">Peel</span>
+    <h1 class="h-peel" style="font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(2.4rem,7vw,6rem);text-align:center;width:80%;max-width:850px;line-height:1;letter-spacing:0.02em;position:relative;overflow:hidden">
+        <span class="peel-text" style="display:block;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transition:clip-path 1.2s cubic-bezier(0.77,0,0.175,1)">Peel back the surface</span>
+        <span class="peel-shadow" style="position:absolute;top:0;left:0;width:100%;color:rgba(224,160,160,0.15);filter:blur(4px);clip-path:polygon(0 0,0 0,0 100%,0 100%);transition:clip-path 1.2s cubic-bezier(0.77,0,0.175,1) 0.1s">Peel back the surface</span>
+    </h1>
+    <span class="section-label">CSS clip-path peel reveal</span>
+    <button class="replay-btn" onclick="replayPeel()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 23: Ripple Canvas -->
+<section class="section" id="sec-23" style="background:#080c0e;color:#70c0e0">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">23</span>
+    <span class="section-badge">Ripple</span>
+    <canvas id="rippleCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+    <h1 style="font-family:'Lexend Deca',sans-serif;font-weight:700;font-size:clamp(2.4rem,7vw,6rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:0.95;position:relative;z-index:2;letter-spacing:-0.02em">
+        Every action ripples outward
+    </h1>
+    <span class="section-label">Canvas expanding ripple rings</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 24: Magnetic Field Canvas -->
+<section class="section" id="sec-24" style="background:#0c080a;color:#c070d0">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">24</span>
+    <span class="section-badge">Field</span>
+    <canvas id="fieldCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+    <h1 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2.4rem,7vw,6rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:0.95;position:relative;z-index:2;letter-spacing:-0.02em">
+        Invisible forces shape all things
+    </h1>
+    <span class="section-label">Canvas magnetic field lines</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 25: Fire Canvas -->
+<section class="section" id="sec-25" style="background:#0e0604;color:#ff8040">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">25</span>
+    <span class="section-badge">Fire</span>
+    <canvas id="fireCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+    <h1 style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(3rem,9vw,8rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:0.9;position:relative;z-index:2;letter-spacing:0.06em;text-shadow:0 0 40px rgba(255,128,0,0.4)">
+        Burn bright or fade away
+    </h1>
+    <span class="section-label">Canvas fire particle system</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 26: Geometric Tiles -->
+<section class="section" id="sec-26" style="background:#0a0a0c;color:#b0b0e0">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">26</span>
+    <span class="section-badge">Tiles</span>
+    <div id="tileGrid" style="position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(10,1fr);opacity:0.06"></div>
+    <h1 class="h-tiles" style="font-family:'Major Mono Display',monospace;font-weight:400;font-size:clamp(2rem,6vw,5rem);text-align:center;width:80%;max-width:850px;line-height:1.1;position:relative;z-index:2;letter-spacing:0.03em">
+        Order emerges from repetition
+    </h1>
+    <span class="section-label">CSS grid tile animation</span>
+    <button class="replay-btn" onclick="replayTiles()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 27: Holographic -->
+<section class="section" id="sec-27" style="background:#0a0a0e;color:#e0e0ff">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">27</span>
+    <span class="section-badge">Holo</span>
+    <h1 class="h-holo" style="font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(2.6rem,8vw,7rem);text-transform:uppercase;text-align:center;width:80%;max-width:900px;line-height:0.95;letter-spacing:-0.02em;background:linear-gradient(90deg,#ff0080,#ff8c00,#40e0d0,#ff0080);background-size:300% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:holoShift 4s linear infinite">
+        Shimmer beyond the spectrum
+    </h1>
+    <style>@keyframes holoShift{0%{background-position:0% 50%}100%{background-position:300% 50%}}</style>
+    <span class="section-label">Animated gradient text</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 28: CRT Scanlines -->
+<section class="section" id="sec-28" style="background:#000;color:#33ff33">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">28</span>
+    <span class="section-badge">CRT</span>
+    <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.15) 0px,rgba(0,0,0,0.15) 1px,transparent 1px,transparent 3px);z-index:3;pointer-events:none"></div>
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,0.5) 100%);z-index:3;pointer-events:none"></div>
+    <h1 class="h-crt" style="font-family:'Silkscreen',sans-serif;font-weight:700;font-size:clamp(2rem,6vw,5rem);text-transform:uppercase;text-align:center;width:80%;max-width:800px;line-height:1.1;position:relative;z-index:2;letter-spacing:0.05em;text-shadow:0 0 10px rgba(51,255,51,0.5),0 0 20px rgba(51,255,51,0.3);animation:crtOn 0.5s ease-out">
+        Retro never dies it reboots
+    </h1>
+    <style>
+        @keyframes crtOn{0%{transform:scaleY(0.005) scaleX(0.2);filter:brightness(30);opacity:1}40%{transform:scaleY(0.005) scaleX(1);filter:brightness(10)}60%{transform:scaleY(1) scaleX(1);filter:brightness(2)}100%{transform:scaleY(1) scaleX(1);filter:brightness(1)}}
+    </style>
+    <span class="section-label">CRT boot-up scanline effect</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 29: ASCII Art -->
+<section class="section" id="sec-29" style="background:#0c0c08;color:#c0c080">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">29</span>
+    <span class="section-badge">ASCII</span>
+    <pre id="asciiArt" style="font-family:'Fira Code',monospace;font-size:clamp(0.3rem,1vw,0.65rem);line-height:1.1;letter-spacing:0.05em;text-align:center;position:relative;z-index:2;white-space:pre;overflow:hidden;max-width:90vw;opacity:0.9"></pre>
+    <span class="section-label">Canvas-to-ASCII text art</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- SECTION 30: Data Morph -->
+<section class="section" id="sec-30" style="background:#0a080c;color:#c090d0">
+    <div class="section-divider" aria-hidden="true"></div>
+    <span class="section-num">30</span>
+    <span class="section-badge">Data</span>
+    <canvas id="dataCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
+    <h1 style="font-family:'DM Mono',monospace;font-weight:500;font-size:clamp(2rem,6vw,5rem);text-align:center;width:80%;max-width:800px;line-height:1.1;position:relative;z-index:2;letter-spacing:0.02em">
+        Data becomes poetry
+    </h1>
+    <span class="section-label">Canvas data visualization morph</span>
+    <button class="replay-btn" onclick="location.reload()" aria-label="Replay"><svg class="replay-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+</section>
+
+<!-- ======================== SCRIPTS ======================== -->
+
+<!-- Anime.js -->
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+<!-- Splitting.js -->
+<script src="https://cdn.jsdelivr.net/npm/splitting@1.1.0/dist/splitting.min.js"></script>
+<!-- Matter.js -->
+<script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
+<!-- GSAP -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+<script>
+/* ==========================================================
+ *  Utility
+ * ========================================================== */
+function generateNoise() {
+    const c = document.createElement('canvas'); c.width = c.height = 200;
+    const ctx = c.getContext('2d');
+    const d = ctx.createImageData(200, 200);
+    for (let i = 0; i < d.data.length; i += 4) {
+        const v = Math.random() * 255;
+        d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 255;
+    }
+    ctx.putImageData(d, 0, 0);
+    document.getElementById('noiseOverlay').style.backgroundImage = 'url(' + c.toDataURL() + ')';
+}
+
+function updateProgress() {
+    const s = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('progressFill').style.height = (h > 0 ? (s / h) * 100 : 0) + '%';
+}
+
+function updateCounter() {
+    const secs = document.querySelectorAll('.section');
+    const mid = window.scrollY + window.innerHeight / 2;
+    let cur = 1;
+    secs.forEach((s, i) => { if (mid >= s.offsetTop) cur = i + 1; });
+    document.getElementById('sectionCounter').innerHTML = '<span>' + String(cur).padStart(2, '0') + '</span> / ' + secs.length;
+}
+
+let hintHidden = false;
+function handleHints() {
+    const hints = document.querySelectorAll('.section .scroll-hint, .section [class*="scroll"]');
+    if (!hintHidden && window.scrollY > 80) {
+        document.getElementById('pageLabel').classList.add('faded');
+        hintHidden = true;
+    } else if (hintHidden && window.scrollY <= 80) {
+        document.getElementById('pageLabel').classList.remove('faded');
+        hintHidden = false;
+    }
+}
+
+window.addEventListener('scroll', () => { updateProgress(); updateCounter(); handleHints(); }, { passive: true });
+
+/* ==========================================================
+ *  SECTION 01: Anime.js Elastic
+ * ========================================================== */
+function initAnime() {
+    const h1 = document.querySelector('.h-anime');
+    const text = h1.textContent.trim();
+    h1.innerHTML = '';
+    [...text].forEach(ch => {
+        const sp = document.createElement('span');
+        sp.style.display = 'inline-block';
+        sp.style.opacity = '0';
+        sp.style.transform = 'translateY(80px) rotate(15deg)';
+        sp.textContent = ch === ' ' ? '\u00A0' : ch;
+        h1.appendChild(sp);
+    });
+    h1.style.opacity = '1';
+
+    anime({ targets: h1.querySelectorAll('span'), opacity: [0, 1], translateY: [80, 0], rotate: [15, 0], delay: anime.stagger(35, { start: 500 }), duration: 1200, easing: 'easeOutElastic(1, 0.5)' });
+}
+function replayAnime() {
+    const chars = document.querySelectorAll('.h-anime span');
+    chars.forEach(c => { c.style.opacity = '0'; c.style.transform = 'translateY(80px) rotate(15deg)'; });
+    anime({ targets: chars, opacity: [0, 1], translateY: [80, 0], rotate: [15, 0], delay: anime.stagger(35, { start: 200 }), duration: 1200, easing: 'easeOutElastic(1, 0.5)' });
+}
+
+/* ==========================================================
+ *  SECTION 02: Typewriter
+ * ========================================================== */
+const twText = 'Every keystroke is a choice';
+let twIdx = 0, twTimer;
+function initTypewriter() {
+    const el = document.getElementById('typewriter-text');
+    twIdx = 0; el.textContent = '';
+    clearInterval(twTimer);
+    twTimer = setInterval(() => {
+        if (twIdx < twText.length) { el.textContent += twText[twIdx]; twIdx++; }
+        else clearInterval(twTimer);
+    }, 70);
+}
+function replayTypewriter() {
+    const el = document.getElementById('typewriter-text');
+    twIdx = 0; el.textContent = '';
+    clearInterval(twTimer);
+    twTimer = setInterval(() => {
+        if (twIdx < twText.length) { el.textContent += twText[twIdx]; twIdx++; }
+        else clearInterval(twTimer);
+    }, 70);
+}
+
+/* ==========================================================
+ *  SECTION 03: Splitting.js
+ * ========================================================== */
+function initSplitting() {
+    Splitting({ target: '.h-splitting', by: 'chars' });
+    const chars = document.querySelectorAll('.h-splitting .char');
+    chars.forEach((ch, i) => {
+        ch.style.opacity = '0';
+        ch.style.transform = 'translateY(40px) rotateX(40deg)';
+        ch.style.transition = `all 0.6s cubic-bezier(0.23,1,0.32,1) ${i * 30}ms`;
+    });
+    setTimeout(() => {
+        chars.forEach(ch => { ch.style.opacity = '1'; ch.style.transform = 'translateY(0) rotateX(0)'; });
+    }, 300);
+}
+function replaySplitting() {
+    const chars = document.querySelectorAll('.h-splitting .char');
+    chars.forEach(ch => { ch.style.opacity = '0'; ch.style.transform = 'translateY(40px) rotateX(40deg)'; });
+    setTimeout(() => {
+        chars.forEach((ch, i) => {
+            ch.style.transition = `all 0.6s cubic-bezier(0.23,1,0.32,1) ${i * 30}ms`;
+            ch.style.opacity = '1'; ch.style.transform = 'translateY(0) rotateX(0)';
+        });
+    }, 100);
+}
+
+/* ==========================================================
+ *  SECTION 04: Canvas Particles
+ * ========================================================== */
+let particleAnim;
+function initParticles() {
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
+    resize(); window.addEventListener('resize', resize);
+
+    const particles = [];
+    const count = 120;
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x: Math.random() * W, y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2,
+            r: Math.random() * 2 + 1, phase: Math.random() * Math.PI * 2
+        });
+    }
+
+    cancelAnimationFrame(particleAnim);
+    function draw(t) {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => {
+            p.x += p.vx + Math.sin(t * 0.001 + p.phase) * 0.5;
+            p.y += p.vy + Math.cos(t * 0.001 + p.phase) * 0.5;
+            if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+            if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(120,224,160,' + (0.3 + Math.sin(t * 0.002 + p.phase) * 0.3) + ')';
+            ctx.fill();
+        });
+        // connections
+        for (let i = 0; i < count; i++) {
+            for (let j = i + 1; j < count; j++) {
+                const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 100) {
+                    ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.strokeStyle = 'rgba(120,224,160,' + (1 - dist / 100) * 0.15 + ')';
+                    ctx.lineWidth = 0.5; ctx.stroke();
+                }
+            }
+        }
+        initMorph() {
+    const g = document.getElementById('morphBlobs');
+    g.innerHTML = '';
+    const colors = ['#e0c078', '#c0a060', '#e0d particleAnim = requestAnimationFrame(draw);
+    }
+    draw(0);
+}
+function replayParticles() { initParticles(); }
+
+/* ==========================================================
+ *  SECTION 05: SVG Morph Blobs
+ * ========================================================== */
+let morphAnim;
+function090'];
+    const blobs = [];
+    for (let i = 0; i < 5; i++) {
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('r', 60 + Math.random() * 40);
+        c.setAttribute('fill', colors[i % 3]);
+        c.setAttribute('opacity', '0.15');
+        g.appendChild(c);
+        blobs.push({ el: c, cx: Math.random(), cy: Math.random(), speed: 0.0003 + Math.random() * 0.0005, phase: Math.random() * Math.PI * 2 });
+    }
+
+    cancelAnimationFrame(morphAnim);
+    function animate(t) {
+        const W = window.innerWidth, H = window.innerHeight;
+        blobs.forEach(b => {
+            b.el.setAttribute('cx', W * (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t * b.speed + b.phase))));
+            b.el.setAttribute('cy', H * (0.2 + 0.6 * (0.5 + 0.5 * Math.cos(t * b.speed * 0.7 + b.phase))));
+        });
+        morphAnim = requestAnimationFrame(animate);
+    }
+    animate(0);
+}
+function replayMorph() { initMorph(); }
+
+/* ==========================================================
+ *  SECTION 06: 3D CSS Transforms
+ * ========================================================== */
+function init3D() {
+    const words = document.querySelectorAll('.w3d');
+    words.forEach((w, i) => {
+        setTimeout(() => {
+            w.style.transform = 'rotateX(0deg) translateY(0)';
+            w.style.opacity = '1';
+        }, 400 + i * 300);
+    });
+}
+function replay3D() {
+    const words = document.querySelectorAll('.w3d');
+    words.forEach(w => { w.style.transform = 'rotateX(90deg) translateY(40px)'; w.style.opacity = '0'; });
+    setTimeout(init3D, 200);
+}
+
+/* ==========================================================
+ *  SECTION 07: Matter.js Physics
+ * ========================================================== */
+let matterEngine, matterRunner;
+function initMatter() {
+    const canvas = document.getElementById('matterCanvas');
+    const W = canvas.offsetWidth, H = canvas.offsetHeight;
+    canvas.width = W; canvas.height = H;
+
+    const { Engine, Render, Runner, Bodies, Composite, Body } = Matter;
+    if (matterEngine) { Engine.clear(matterEngine); Runner.stop(matterRunner); }
+
+    matterEngine = Engine.create({ gravity: { x: 0, y: 1.5 } });
+    const render = Render.create({ canvas, engine: matterEngine, options: { width: W, height: H, wireframes: false, background: 'transparent', pixelRatio: 1 } });
+
+    // ground + walls
+    Composite.add(matterEngine.world, [
+        Bodies.rectangle(W / 2, H + 25, W, 50, { isStatic: true, render: { visible: false } }),
+        Bodies.rectangle(-25, H / 2, 50, H, { isStatic: true, render: { visible: false } }),
+        Bodies.rectangle(W + 25, H / 2, 50, H, { isStatic: true, render: { visible: false } })
+    ]);
+
+    const letters = 'GRAVITY'.split('');
+    letters.forEach((l, i) => {
+        const b = Bodies.rectangle(W * 0.2 + i * (W * 0.6 / letters.length), -50 - i * 80, 50, 60, {
+            chamfer: { radius: 5 },
+            render: { fillStyle: 'rgba(224,120,184,0.15)', strokeStyle: 'rgba(224,120,184,0.4)', lineWidth: 1 },
+            restitution: 0.4, friction: 0.3
+        });
+        Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.2);
+        Composite.add(matterEngine.world, b);
+    });
+
+    matterRunner = Runner.create();
+    Runner.run(matterRunner, matterEngine);
+    Render.run(render);
+}
+function replayMatter() { initMatter(); }
+
+/* ==========================================================
+ *  SECTION 08: Text Scramble
+ * ========================================================== */
+class TextScramble {
+    constructor(el) { this.el = el; this.chars = '!<>-_\\/[]{}—=+*^?#________'; this.update = this.update.bind(this); }
+    setText(newText) {
+        const oldText = this.el.innerText;
+        const length = Math.max(oldText.length, newText.length);
+        const promise = new Promise(r => this.resolve = r);
+        this.queue = [];
+        for (let i = 0; i < length; i++) {
+            const from = oldText[i] || '', to = newText[i] || '';
+            const start = Math.floor(Math.random() * 40);
+            const end = start + Math.floor(Math.random() * 40);
+            this.queue.push({ from, to, start, end });
+        }
+        cancelAnimationFrame(this.frameRequest);
+        this.frame = 0; this.update();
+        return promise;
+    }
+    update() {
+        let output = '', complete = 0;
+        for (let i = 0, n = this.queue.length; i < n; i++) {
+            let { from, to, start, end, char } = this.queue[i];
+            if (this.frame >= end) { complete++; output += to; }
+            else if (this.frame >= start) {
+                if (!char || Math.random() < 0.28) { char = this.chars[Math.floor(Math.random() * this.chars.length)]; this.queue[i].char = char; }
+                output += `<span style="color:rgba(208,208,120,0.4)">${char}</span>`;
+            } else output += from;
+        }
+        this.el.innerHTML = output;
+        if (complete === this.queue.length) this.resolve();
+        else { this.frameRequest = requestAnimationFrame(this.update); this.frame++; }
+    }
+}
+const scramblePhrases = ['Encrypted meaning decoded in real time', 'Ciphers break under persistence', 'Every code has its key', 'Patterns hide in plain sight'];
+let scrambleIdx = 0, scrambleFx;
+function initScramble() {
+    scrambleFx = new TextScramble(document.querySelector('.h-scramble'));
+    scrambleFx.setText(scramblePhrases[0]);
+    setInterval(() => {
+        scrambleIdx = (scrambleIdx + 1) % scramblePhrases.length;
+        scrambleFx.setText(scramblePhrases[scrambleIdx]);
+    }, 4000);
+}
+function replayScramble() { scrambleFx.setText(scramblePhrases[scrambleIdx]); }
+
+/* ==========================================================
+ *  SECTION 10: Wave SVG
+ * ========================================================== */
+let waveAnim;
+function initWave() {
+    cancelAnimationFrame(waveAnim);
+    function draw(t) {
+        const W = 1000, steps = 200;
+        [0.003, 0.004, 0.005].forEach((freq, idx) => {
+            let d = `M 0 200`;
+            for (let i = 0; i <= steps; i++) {
+                const x = (i / steps) * W;
+                const y = 200 + Math.sin(i * freq * 100 + t * 0.002 + idx) * (40 + idx * 15) + Math.sin(i * freq * 50 + t * 0.001) * 20;
+                d += ` L ${x} ${y}`;
+            }
+            document.getElementById('wavePath' + (idx + 1)).setAttribute('d', d);
+        });
+        waveAnim = requestAnimationFrame(draw);
+    }
+    draw(0);
+}
+
+/* ==========================================================
+ *  SECTION 11: Matrix Rain
+ * ========================================================== */
+let matrixAnim;
+function initMatrix() {
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+    const W = canvas.width, H = canvas.height;
+    const fontSize = 14, cols = Math.floor(W / fontSize);
+    const drops = Array(cols).fill(1);
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%^&*()アイウエオカキクケコサシスセソ';
+
+    cancelAnimationFrame(matrixAnim);
+    function draw() {
+        ctx.fillStyle = 'rgba(0,10,0,0.05)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#00ff41';
+        ctx.font = fontSize + 'px monospace';
+        for (let i = 0; i < cols; i++) {
+            const ch = chars[Math.floor(Math.random() * chars.length)];
+            const x = i * fontSize, y = drops[i] * fontSize;
+            ctx.globalAlpha = 0.5 + Math.random() * 0.5;
+            ctx.fillText(ch, x, y);
+            if (y > H && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+        ctx.globalAlpha = 1;
+        matrixAnim = requestAnimationFrame(draw);
+    }
+    draw();
+}
+
+/* ==========================================================
+ *  SECTION 13: Perspective Flip
+ * ========================================================== */
+function initFlip() {
+    const words = document.querySelectorAll('.flip-word');
+    words.forEach((w, i) => {
+        setTimeout(() => { w.style.transform = 'rotateY(0deg)'; w.style.opacity = '1'; }, 300 + i * 200);
+    });
+}
+function replayFlip() {
+    const words = document.querySelectorAll('.flip-word');
+    words.forEach(w => { w.style.transform = 'rotateY(90deg)'; w.style.opacity = '0'; });
+    setTimeout(initFlip, 200);
+}
+
+/* ==========================================================
+ *  SECTION 15: Elastic Bounce
+ * ========================================================== */
+function initElastic() {
+    const chars = document.querySelectorAll('.el-char');
+    chars.forEach((ch, i) => {
+        setTimeout(() => {
+            ch.style.transition = `transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s`;
+            ch.style.transform = 'translateY(0) scaleY(1)';
+            ch.style.opacity = '1';
+        }, 400 + i * 40);
+    });
+}
+function replayElastic() {
+    const chars = document.querySelectorAll('.el-char');
+    chars.forEach(ch => { ch.style.transition = 'none'; ch.style.transform = 'translateY(-120%) scaleY(1.5)'; ch.style.opacity = '0'; });
+    setTimeout(initElastic, 100);
+}
+
+/* ==========================================================
+ *  SECTION 16: Kinetic Typography (GSAP)
+ * ========================================================== */
+gsap.registerPlugin(ScrollTrigger);
+function initKinetic() {
+    const words = document.querySelectorAll('.kt-word');
+    gsap.set(words, { opacity: 0 });
+    const tl = gsap.timeline({ delay: 0.3 });
+    words.forEach((w, i) => {
+        const dir = i % 2 === 0 ? -1 : 1;
+        tl.to(w, { opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.7)',
+            startAt: { y: dir * 60, rotation: dir * 15 }
+        }, i * 0.12);
+    });
+}
+function replayKinetic() {
+    const words = document.querySelectorAll('.kt-word');
+    gsap.set(words, { opacity: 0, y: 40 });
+    initKinetic();
+}
+
+/* ==========================================================
+ *  SECTION 18: Noise Displacement
+ * ========================================================== */
+let displaceAnim;
+function initDisplace() {
+    const turb = document.getElementById('turbulence');
+    const disp = document.getElementById('displacement');
+    cancelAnimationFrame(displaceAnim);
+    let progress = 0;
+    function animate() {
+        progress += 0.008;
+        const scale = Math.max(0, 80 * (1 - progress));
+        const freq = 0.015 + progress * 0.02;
+        disp.setAttribute('scale', scale);
+        turb.setAttribute('baseFrequency', freq);
+        if (progress < 1) displaceAnim = requestAnimationFrame(animate);
+    }
+    animate();
+}
+function replayDisplace() { initDisplace(); }
+
+/* ==========================================================
+ *  SECTION 19: Glassmorphism
+ * ========================================================== */
+function initGlass() {
+    const el = document.querySelector('.h-glass');
+    setTimeout(() => { el.style.opacity = '1'; el.style.transform = 'translateY(0) scale(1)'; }, 400);
+}
+function replayGlass() {
+    const el = document.querySelector('.h-glass');
+    el.style.opacity = '0'; el.style.transform = 'translateY(40px) scale(0.95)';
+    setTimeout(initGlass, 200);
+}
+
+/* ==========================================================
+ *  SECTION 20: Magnetic Cursor
+ * ========================================================== */
+function initMagnetic() {
+    const cursor = document.getElementById('magneticCursor');
+    const chars = document.querySelectorAll('.mag-char');
+    cursor.style.opacity = '1';
+    let mx = 0, my = 0;
+
+    document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        cursor.style.left = mx - 15 + 'px';
+        cursor.style.top = my - 15 + 'px';
+
+        chars.forEach(ch => {
+            const r = ch.getBoundingClientRect();
+            const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            const dx = mx - cx, dy = my - cy;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const maxDist = 200;
+            if (dist < maxDist) {
+                const force = (1 - dist / maxDist) * 20;
+                ch.style.transform = `translate(${dx / dist * force}px, ${dy / dist * force}px)`;
+                cursor.style.width = '50px'; cursor.style.height = '50px';
+                cursor.style.left = mx - 25 + 'px'; cursor.style.top = my - 25 + 'px';
+            } else {
+                ch.style.transform = 'translate(0,0)';
+                cursor.style.width = '30px'; cursor.style.height = '30px';
+            }
+        });
+    });
+}
+
+/* ==========================================================
+ *  SECTION 22: Sticker Peel
+ * ========================================================== */
+function initPeel() {
+    setTimeout(() => {
+        document.querySelector('.peel-text').style.clipPath = 'polygon(0 0, 100% 0, 100% 100%, 0 100%)';
+        document.querySelector('.peel-shadow').style.clipPath = 'polygon(0 0, 100% 0, 100% 100%, 0 100%)';
+    }, 400);
+}
+function replayPeel() {
+    document.querySelector('.peel-text').style.clipPath = 'polygon(0 0, 0 0, 0 100%, 0 100%)';
+    document.querySelector('.peel-shadow').style.clipPath = 'polygon(0 0, 0 0, 0 100%, 0 100%)';
+    setTimeout(initPeel, 200);
+}
+
+/* ==========================================================
+ *  SECTION 23: Ripple Canvas
+ * ========================================================== */
+let rippleAnim;
+function initRipple() {
+    const canvas = document.getElementById('rippleCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+    const W = canvas.width, H = canvas.height, cx = W / 2, cy = H / 2;
+    const rings = [];
+    for (let i = 0; i < 8; i++) rings.push({ r: 0, maxR: Math.max(W, H), delay: i * 30, opacity: 1 });
+
+    cancelAnimationFrame(rippleAnim);
+    let frame = 0;
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+        rings.forEach(ring => {
+            if (frame > ring.delay) {
+                ring.r += 2.5;
+                ring.opacity = Math.max(0, 1 - ring.r / ring.maxR);
+                ctx.beginPath(); ctx.arc(cx, cy, ring.r, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(112,192,224,${ring.opacity * 0.3})`;
+                ctx.lineWidth = 1.5; ctx.stroke();
+            }
+        });
+        frame++;
+        rippleAnim = requestAnimationFrame(draw);
+    }
+    draw();
+}
+
+/* ==========================================================
+ *  SECTION 24: Magnetic Field Canvas
+ * ========================================================== */
+let fieldAnim;
+function initField() {
+    const canvas = document.getElementById('fieldCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+    const W = canvas.width, H = canvas.height;
+
+    const poles = [
+        { x: W * 0.3, y: H * 0.4, charge: 1 },
+        { x: W * 0.7, y: H * 0.6, charge: -1 },
+        { x: W * 0.5, y: H * 0.3, charge: 0.5 }
+    ];
+
+    cancelAnimationFrame(fieldAnim);
+    function draw(t) {
+        ctx.clearRect(0, 0, W, H);
+        const numLines = 36;
+        for (let i = 0; i < numLines; i++) {
+            const angle = (i / numLines) * Math.PI * 2;
+            let x = poles[0].x + Math.cos(angle) * 20;
+            let y = poles[0].y + Math.sin(angle) * 20;
+            ctx.beginPath(); ctx.moveTo(x, y);
+            for (let step = 0; step < 200; step++) {
+                let fx = 0, fy = 0;
+                poles.forEach(p => {
+                    const dx = x - p.x, dy = y - p.y;
+                    const d2 = dx * dx + dy * dy + 100;
+                    const f = p.charge / d2;
+                    fx += dx * f; fy += dy * f;
+                });
+                const mag = Math.sqrt(fx * fx + fy * fy) + 0.001;
+                x += (fx / mag) * 3; y += (fy / mag) * 3;
+                ctx.lineTo(x, y);
+                if (x < 0 || x > W || y < 0 || y > H) break;
+            }
+            ctx.strokeStyle = `rgba(192,112,208,${0.15 + Math.sin(t * 0.001 + i) * 0.05})`;
+            ctx.lineWidth = 0.8; ctx.stroke();
+        }
+        // poles
+        poles.forEach(p => {
+            ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+            ctx.fillStyle = p.charge > 0 ? 'rgba(255,100,100,0.5)' : 'rgba(100,100,255,0.5)';
+            ctx.fill();
+        });
+        fieldAnim = requestAnimationFrame(draw);
+    }
+    draw(0);
+}
+
+/* ==========================================================
+ *  SECTION 25: Fire Canvas
+ * ========================================================== */
+let fireAnim;
+function initFire() {
+    const canvas = document.getElementById('fireCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+    const W = canvas.width, H = canvas.height;
+    const particles = [];
+
+    cancelAnimationFrame(fireAnim);
+    function spawn() {
+        for (let i = 0; i < 3; i++) {
+            particles.push({
+                x: W * 0.3 + Math.random() * W * 0.4,
+                y: H + 10,
+                vx: (Math.random() - 0.5) * 2,
+                vy: -2 - Math.random() * 4,
+                life: 1,
+                decay: 0.005 + Math.random() * 0.01,
+                size: 2 + Math.random() * 4
+            });
+        }
+    }
+
+    function draw() {
+        ctx.fillStyle = 'rgba(14,6,4,0.1)';
+        ctx.fillRect(0, 0, W, H);
+        spawn();
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx; p.y += p.vy; p.vy -= 0.02; p.life -= p.decay;
+            if (p.life <= 0) { particles.splice(i, 1); continue; }
+            const r = 255, g = Math.floor(80 + p.life * 120), b = Math.floor(p.life * 40);
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${r},${g},${b},${p.life * 0.6})`;
+            ctx.fill();
+        }
+        fireAnim = requestAnimationFrame(draw);
+    }
+    draw();
+}
+
+/* ==========================================================
+ *  SECTION 26: Geometric Tiles
+ * ========================================================== */
+function initTiles() {
+    const grid = document.getElementById('tileGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 160; i++) {
+        const tile = document.createElement('div');
+        tile.style.background = 'currentColor';
+        tile.style.opacity = '0';
+        tile.style.transition = `opacity 0.4s ease ${Math.random() * 2}s`;
+        grid.appendChild(tile);
+    }
+    setTimeout(() => {
+        grid.querySelectorAll('div').forEach(t => { t.style.opacity = String(Math.random() * 0.8 + 0.2); });
+    }, 200);
+
+    // Subtle pulse
+    setInterval(() => {
+        const tiles = grid.querySelectorAll('div');
+        const idx = Math.floor(Math.random() * tiles.length);
+        tiles[idx].style.opacity = String(Math.random() * 0.8 + 0.2);
+    }, 100);
+}
+function replayTiles() { initTiles(); }
+
+/* ==========================================================
+ *  SECTION 29: ASCII Art
+ * ========================================================== */
+function initASCII() {
+    const pre = document.getElementById('asciiArt');
+    const chars = ' .:-=+*#%@';
+    const lines = 20, cols = 80;
+    let frame = 0;
+
+    function render() {
+        let out = '';
+        for (let y = 0; y < lines; y++) {
+            for (let x = 0; x < cols; x++) {
+                const nx = x / cols, ny = y / lines;
+                const v = Math.sin(nx * 12 + frame * 0.03) * Math.cos(ny * 8 + frame * 0.02) * 0.5 + 0.5;
+                const v2 = Math.sin((nx - 0.5) * 20 + (ny - 0.5) * 20 + frame * 0.04) * 0.3 + 0.5;
+                const val = (v + v2) / 2;
+                out += chars[Math.floor(val * (chars.length - 1))];
+            }
+            out += '\n';
+        }
+        pre.textContent = out;
+        frame++;
+        requestAnimationFrame(render);
+    }
+    render();
+}
+
+/* ==========================================================
+ *  SECTION 30: Data Morph
+ * ========================================================== */
+let dataAnim;
+function initData() {
+    const canvas = document.getElementById('dataCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+    const W = canvas.width, H = canvas.height;
+
+    const numPoints = 60;
+    const points = [];
+    for (let i = 0; i < numPoints; i++) {
+        points.push({
+            x: (i / numPoints) * W,
+            baseY: H * 0.5,
+            amplitude: 30 + Math.random() * 80,
+            freq: 0.02 + Math.random() * 0.04,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.01 + Math.random() * 0.02
+        });
+    }
+
+    cancelAnimationFrame(dataAnim);
+    function draw(t) {
+        ctx.clearRect(0, 0, W, H);
+
+        // Grid
+        ctx.strokeStyle = 'rgba(192,144,208,0.05)';
+        ctx.lineWidth = 0.5;
+        for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+
+        // Data lines
+        for (let line = 0; line < 3; line++) {
+            ctx.beginPath();
+            points.forEach((p, i) => {
+                const y = p.baseY + Math.sin(t * p.speed + p.phase + line * 2) * p.amplitude * (0.5 + line * 0.3);
+                if (i === 0) ctx.moveTo(p.x, y + line * 50); else ctx.lineTo(p.x, y + line * 50);
+            });
+            ctx.strokeStyle = `rgba(192,144,208,${0.3 - line * 0.08})`;
+            ctx.lineWidth = 2 - line * 0.5; ctx.stroke();
+
+            // Dots
+            points.forEach((p, i) => {
+                if (i % 4 === 0) {
+                    const y = p.baseY + Math.sin(t * p.speed + p.phase + line * 2) * p.amplitude * (0.5 + line * 0.3);
+                    ctx.beginPath(); ctx.arc(p.x, y + line * 50, 2, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(192,144,208,${0.5 - line * 0.1})`; ctx.fill();
+                }
+            });
+        }
+
+        dataAnim = requestAnimationFrame(draw);
+    }
+    draw(0);
+}
+
+/* ==========================================================
+ *  Intersection Observer for lazy init
+ * ========================================================== */
+const initialized = new Set();
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const id = entry.target.id;
+            if (initialized.has(id)) return;
+            initialized.add(id);
+            switch (id) {
+                case 'sec-01': initAnime(); break;
+                case 'sec-02': initTypewriter(); break;
+                case 'sec-03': initSplitting(); break;
+                case 'sec-04': initParticles(); break;
+                case 'sec-05': initMorph(); break;
+                case 'sec-06': init3D(); break;
+                case 'sec-07': initMatter(); break;
+                case 'sec-08': initScramble(); break;
+                case 'sec-10': initWave(); break;
+                case 'sec-11': initMatrix(); break;
+                case 'sec-13': initFlip(); break;
+                case 'sec-15': initElastic(); break;
+                case 'sec-16': initKinetic(); break;
+                case 'sec-18': initDisplace(); break;
+                case 'sec-19': initGlass(); break;
+                case 'sec-20': initMagnetic(); break;
+                case 'sec-22': initPeel(); break;
+                case 'sec-23': initRipple(); break;
+                case 'sec-24': initField(); break;
+                case 'sec-25': initFire(); break;
+                case 'sec-26': initTiles(); break;
+                case 'sec-29': initASCII(); break;
+                case 'sec-30': initData(); break;
+            }
+        }
+    });
+}, { threshold: 0.2 });
+
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+
+/* ==========================================================
+ *  Boot
+ * ========================================================== */
+generateNoise();
+updateProgress();
+updateCounter();
+
+// Init first visible section immediately
+setTimeout(() => { initAnime(); initialized.add('sec-01'); }, 100);
+</script>
+</body>
+</html>

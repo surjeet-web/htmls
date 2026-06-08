@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light Work - Three.js WebGL Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0a0a0a;
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .card {
+            position: relative;
+            width: 360px;
+            height: 480px;
+            background: rgba(22, 22, 24, 0.7);
+            border-radius: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 48px 32px 36px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+            box-shadow: 
+                0 30px 60px -15px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.04),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card.active {
+            box-shadow: 
+                0 30px 60px -15px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 120px rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Corner accent */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 28px;
+            height: 28px;
+            border-top: 2px solid rgba(255, 255, 255, 0.08);
+            border-right: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0 10px 0 0;
+            transition: all 0.4s ease;
+        }
+
+        .card.active::before {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Icon container */
+        .icon-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin-bottom: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .icon-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card.active .icon-glow {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+
+        .icon-badge {
+            position: relative;
+            width: 68px;
+            height: 68px;
+            background: linear-gradient(145deg, #3d3d40 0%, #28282b 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card.active .icon-badge {
+            background: linear-gradient(145deg, #4a4a4d 0%, #38383b 100%);
+            box-shadow: 
+                0 6px 25px rgba(0, 0, 0, 0.35),
+                0 0 40px rgba(255, 255, 255, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.18),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .icon-badge svg {
+            width: 30px;
+            height: 30px;
+            fill: none;
+            stroke: #8a8a8a;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: all 0.4s ease;
+        }
+
+        .card.active .icon-badge svg {
+            stroke: #d5d5d5;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+        }
+
+        /* Light bar container */
+        .light-container {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 200px;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* Volumetric light cone using CSS */
+        .light-cone {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 250px;
+            background: conic-gradient(
+                from 180deg at 50% 100%,
+                transparent 150deg,
+                rgba(255, 255, 255, 0.03) 165deg,
+                rgba(255, 255, 255, 0.08) 180deg,
+                rgba(255, 255, 255, 0.03) 195deg,
+                transparent 210deg
+            );
+            opacity: 0;
+            filter: blur(20px);
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card.active .light-cone {
+            opacity: 1;
+        }
+
+        /* Light bar */
+        .light-bar {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 4px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.2) 15%,
+                rgba(255, 255, 255, 0.95) 50%,
+                rgba(255, 255, 255, 0.2) 85%,
+                transparent 100%
+            );
+            border-radius: 2px;
+            opacity: 0.15;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 0 20px 8px rgba(255, 255, 255, 0.05),
+                0 0 40px 15px rgba(255, 255, 255, 0.03);
+        }
+
+        .card.active .light-bar {
+            opacity: 1;
+            box-shadow: 
+                0 0 30px 12px rgba(255, 255, 255, 0.4),
+                0 0 60px 25px rgba(255, 255, 255, 0.2),
+                0 0 100px 40px rgba(255, 255, 255, 0.1);
+        }
+
+        .light-bar::before,
+        .light-bar::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        .light-bar::before { left: 12%; }
+        .light-bar::after { right: 12%; }
+
+        .card.active .light-bar::before,
+        .card.active .light-bar::after {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Text section */
+        .text-section {
+            width: 100%;
+            margin-top: auto;
+            z-index: 2;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 500;
+            color: #f5f5f5;
+            letter-spacing: 0.01em;
+            margin-bottom: 10px;
+            transition: all 0.5s ease;
+        }
+
+        .card.active .title {
+            text-shadow: 0 0 40px rgba(255, 255, 255, 0.15);
+        }
+
+        .subtitle {
+            font-size: 12.5px;
+            font-weight: 300;
+            color: #6a6a6a;
+            line-height: 1.65;
+            letter-spacing: 0.02em;
+            max-width: 210px;
+            margin-bottom: 28px;
+            transition: color 0.4s ease;
+        }
+
+        .card.active .subtitle {
+            color: #8a8a8a;
+        }
+
+        /* Bottom row */
+        .bottom-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        /* Status text */
+        .status-text {
+            font-size: 11px;
+            font-weight: 400;
+            color: transparent;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            height: 18px;
+        }
+
+        .status-text.visible {
+            color: #7a7a7a;
+        }
+
+        /* Toggle switch */
+        .toggle {
+            position: relative;
+            width: 58px;
+            height: 30px;
+            background: rgba(35, 35, 38, 0.9);
+            border-radius: 15px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 
+                inset 0 2px 6px rgba(0, 0, 0, 0.35),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+                0 2px 4px rgba(0, 0, 0, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        .toggle:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: scale(1.02);
+        }
+
+        .toggle:active {
+            transform: scale(0.98);
+        }
+
+        .toggle-knob {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(145deg, #f2f2f2 0%, #dcdcdc 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .toggle.active .toggle-knob {
+            left: 31px;
+            background: linear-gradient(145deg, #ffffff 0%, #eee 100%);
+            box-shadow: 
+                0 2px 10px rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(255, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .toggle.active {
+            background: rgba(60, 60, 65, 0.9);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-top-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Entrance animation */
+        .card {
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader"></div>
+    </div>
+
+    <canvas id="webgl-canvas"></canvas>
+
+    <div class="card" id="card">
+        <div class="light-container">
+            <div class="light-cone" id="lightCone"></div>
+        </div>
+        
+        <div class="icon-container">
+            <div class="icon-glow"></div>
+            <div class="icon-badge">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.5 0 3-.3 4.3-.9"/>
+                    <path d="M17 8c3 1 5 4 5 8"/>
+                    <path d="M12 6c0 0 3 2 3 6s-3 6-3 6"/>
+                    <path d="M12 6c-2.5-2-5-1-6 1s-1 5 2 7"/>
+                    <path d="M12 6c2.5-2 5-1 6 1s1 5-2 7"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="light-bar" id="lightBar"></div>
+
+        <div class="text-section">
+            <h1 class="title">Light Work</h1>
+            <p class="subtitle">Live Life On Easy Mode By Reducing Your Work Load</p>
+            
+            <div class="bottom-row">
+                <span class="status-text" id="statusText">Easy Mode Off</span>
+                <div class="toggle" id="toggle">
+                    <div class="toggle-knob"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // THREE.JS SETUP WITH CUSTOM SHADERS
+        // ============================================
+        
+        let scene, camera, renderer;
+        let particles, particleSystem;
+        let volumetricLight;
+        let clock = new THREE.Clock();
+        let isActive = false;
+        let lightIntensity = 0;
+        let targetLightIntensity = 0;
+
+        // Vertex Shader for particles
+        const particleVertexShader = `
+            attribute float size;
+            attribute float opacity;
+            varying float vOpacity;
+            uniform float uTime;
+            uniform float uLightIntensity;
+            
+            void main() {
+                vOpacity = opacity * (0.3 + uLightIntensity * 0.7);
+                
+                vec3 pos = position;
+                pos.y += sin(uTime * 0.5 + position.x * 0.5) * 0.1;
+                pos.x += cos(uTime * 0.3 + position.y * 0.5) * 0.1;
+                
+                vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+                gl_PointSize = size * (300.0 / -mvPosition.z) * (0.5 + uLightIntensity * 0.5);
+                gl_Position = projectionMatrix * mvPosition;
+            }
+        `;
+
+        // Fragment Shader for particles
+        const particleFragmentShader = `
+            varying float vOpacity;
+            uniform float uLightIntensity;
+            
+            void main() {
+                float dist = length(gl_PointCoord - vec2(0.5));
+                if (dist > 0.5) discard;
+                
+                float alpha = smoothstep(0.5, 0.0, dist) * vOpacity;
+                vec3 color = mix(vec3(0.3, 0.3, 0.32), vec3(1.0, 1.0, 1.0), uLightIntensity);
+                
+                gl_FragColor = vec4(color, alpha * 0.6);
+            }
+        `;
+
+        // Volumetric Light Shader
+        const volumetricVertexShader = `
+            varying vec2 vUv;
+            void main() {
+                vUv = uv;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+        `;
+
+        const volumetricFragmentShader = `
+            uniform float uTime;
+            uniform float uLightIntensity;
+            uniform vec2 uMouse;
+            varying vec2 vUv;
+            
+            float noise(vec2 p) {
+                return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+            }
+            
+            void main() {
+                vec2 uv = vUv;
+                
+                // Create light cone effect
+                float coneWidth = 0.3 + uLightIntensity * 0.2;
+                float coneBase = 0.0;
+                float coneHeight = 0.8;
+                
+                float distFromCenter = abs(uv.x - 0.5);
+                float normalizedY = (uv.y - coneBase) / (1.0 - coneBase);
+                
+                // Cone shape
+                float coneEdge = mix(coneWidth, 0.02, normalizedY);
+                float coneMask = smoothstep(coneEdge + 0.05, coneEdge - 0.05, distFromCenter);
+                coneMask *= smoothstep(coneBase - 0.1, coneBase + 0.1, uv.y);
+                coneMask *= smoothstep(1.05, 0.95, uv.y);
+                
+                // Light intensity gradient
+                float intensityGradient = pow(1.0 - normalizedY, 2.0);
+                
+                // Add noise for volumetric effect
+                float n = noise(uv * 50.0 + uTime * 0.5);
+                float n2 = noise(uv * 20.0 - uTime * 0.3);
+                float noiseEffect = mix(n, n2, 0.5) * 0.15 + 0.85;
+                
+                // God rays
+                float rays = sin(uv.x * 30.0 + uTime * 2.0) * 0.5 + 0.5;
+                rays *= sin(uv.y * 15.0 - uTime) * 0.5 + 0.5;
+                rays = pow(rays, 3.0) * 0.3;
+                
+                // Combine
+                float light = coneMask * intensityGradient * noiseEffect * uLightIntensity;
+                light += rays * coneMask * uLightIntensity * 0.5;
+                
+                // Color gradient
+                vec3 lightColor = mix(
+                    vec3(0.7, 0.7, 0.75),
+                    vec3(1.0, 1.0, 1.0),
+                    intensityGradient * uLightIntensity
+                );
+                
+                // Add subtle blue tint at edges
+                lightColor = mix(lightColor, vec3(0.85, 0.9, 1.0), distFromCenter * 0.3);
+                
+                gl_FragColor = vec4(lightColor, light * 0.8);
+            }
+        `;
+
+        // Background gradient shader
+        const bgVertexShader = `
+            varying vec2 vUv;
+            void main() {
+                vUv = uv;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+        `;
+
+        const bgFragmentShader = `
+            uniform float uTime;
+            uniform float uLightIntensity;
+            varying vec2 vUv;
+            
+            void main() {
+                vec2 uv = vUv;
+                
+                // Base gradient
+                vec3 color1 = vec3(0.04, 0.04, 0.045);
+                vec3 color2 = vec3(0.08, 0.08, 0.085);
+                vec3 color3 = vec3(0.06, 0.06, 0.065);
+                
+                float gradient = uv.y * 0.5 + sin(uv.x * 3.14159) * 0.1;
+                vec3 baseColor = mix(color1, color2, gradient);
+                baseColor = mix(baseColor, color3, sin(uTime * 0.2) * 0.5 + 0.5);
+                
+                // Light influence from center
+                float dist = length(uv - vec2(0.5, 0.4));
+                float lightGlow = exp(-dist * 3.0) * uLightIntensity * 0.15;
+                baseColor += vec3(lightGlow);
+                
+                // Subtle vignette
+                float vignette = 1.0 - dist * 0.8;
+                baseColor *= vignette;
+                
+                gl_FragColor = vec4(baseColor, 1.0);
+            }
+        `;
+
+        function init() {
+            // Scene setup
+            scene = new THREE.Scene();
+            
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({
+                canvas: document.getElementById('webgl-canvas'),
+                antialias: true,
+                alpha: true
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Create background plane
+            const bgGeometry = new THREE.PlaneGeometry(20, 20);
+            const bgMaterial = new THREE.ShaderMaterial({
+                vertexShader: bgVertexShader,
+                fragmentShader: bgFragmentShader,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uLightIntensity: { value: 0 }
+                }
+            });
+            const bgPlane = new THREE.Mesh(bgGeometry, bgMaterial);
+            bgPlane.position.z = -5;
+            scene.add(bgPlane);
+
+            // Create particles
+            createParticles();
+
+            // Create volumetric light
+            createVolumetricLight();
+
+            // Events
+            window.addEventListener('resize', onWindowResize);
+
+            // Hide loading overlay
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').classList.add('hidden');
+                animateEntrance();
+            }, 1000);
+
+            // Start animation loop
+            animate();
+        }
+
+        function createParticles() {
+            const particleCount = 500;
+            const positions = new Float32Array(particleCount * 3);
+            const sizes = new Float32Array(particleCount);
+            const opacities = new Float32Array(particleCount);
+
+            for (let i = 0; i < particleCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 12;
+                positions[i * 3 + 1] = (Math.random() - 0.5) * 12;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
+                
+                sizes[i] = Math.random() * 3 + 1;
+                opacities[i] = Math.random() * 0.5 + 0.2;
+            }
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+            geometry.setAttribute('opacity', new THREE.BufferAttribute(opacities, 1));
+
+            const material = new THREE.ShaderMaterial({
+                vertexShader: particleVertexShader,
+                fragmentShader: particleFragmentShader,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uLightIntensity: { value: 0 }
+                },
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            particleSystem = new THREE.Points(geometry, material);
+            scene.add(particleSystem);
+        }
+
+        function createVolumetricLight() {
+            const geometry = new THREE.PlaneGeometry(4, 5);
+            const material = new THREE.ShaderMaterial({
+                vertexShader: volumetricVertexShader,
+                fragmentShader: volumetricFragmentShader,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uLightIntensity: { value: 0 },
+                    uMouse: { value: new THREE.Vector2(0.5, 0.5) }
+                },
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                side: THREE.DoubleSide
+            });
+
+            volumetricLight = new THREE.Mesh(geometry, material);
+            volumetricLight.position.set(0, 0.3, 0);
+            scene.add(volumetricLight);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const elapsedTime = clock.getElapsedTime();
+
+            // Smooth light intensity transition
+            lightIntensity += (targetLightIntensity - lightIntensity) * 0.05;
+
+            // Update shader uniforms
+            scene.children.forEach(child => {
+                if (child.material && child.material.uniforms) {
+                    if (child.material.uniforms.uTime) {
+                        child.material.uniforms.uTime.value = elapsedTime;
+                    }
+                    if (child.material.uniforms.uLightIntensity) {
+                        child.material.uniforms.uLightIntensity.value = lightIntensity;
+                    }
+                }
+            });
+
+            // Rotate particle system slowly
+            if (particleSystem) {
+                particleSystem.rotation.y = elapsedTime * 0.02;
+                particleSystem.rotation.x = Math.sin(elapsedTime * 0.1) * 0.05;
+            }
+
+            // Subtle camera movement
+            camera.position.x = Math.sin(elapsedTime * 0.2) * 0.1;
+            camera.position.y = Math.cos(elapsedTime * 0.15) * 0.05;
+            camera.lookAt(0, 0, 0);
+
+            renderer.render(scene, camera);
+        }
+
+        function animateEntrance() {
+            const card = document.getElementById('card');
+            
+            gsap.to(card, {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: 1.2,
+                ease: 'power3.out'
+            });
+
+            // Initial light pulse
+            gsap.to({ val: 0 }, {
+                val: 0.3,
+                duration: 1,
+                delay: 0.5,
+                onUpdate: function() {
+                    targetLightIntensity = this.targets()[0].val;
+                },
+                onComplete: function() {
+                    gsap.to({ val: 0.3 }, {
+                        val: 0,
+                        duration: 0.8,
+                        onUpdate: function() {
+                            targetLightIntensity = this.targets()[0].val;
+                        }
+                    });
+                }
+            });
+        }
+
+        // ============================================
+        // INTERACTION HANDLING
+        // ============================================
+
+        const toggle = document.getElementById('toggle');
+        const card = document.getElementById('card');
+        const statusText = document.getElementById('statusText');
+        const lightBar = document.getElementById('lightBar');
+
+        function toggleState() {
+            isActive = !isActive;
+            
+            toggle.classList.toggle('active', isActive);
+            card.classList.toggle('active', isActive);
+            
+            if (isActive) {
+                statusText.textContent = 'Easy Mode On';
+                statusText.classList.add('visible');
+                targetLightIntensity = 1;
+                
+                // Animate light bar
+                gsap.to(lightBar, {
+                    scale: 1.1,
+                    duration: 0.3,
+                    yoyo: true,
+                    repeat: 1,
+                    ease: 'power2.inOut'
+                });
+            } else {
+                statusText.textContent = 'Easy Mode Off';
+                targetLightIntensity = 0;
+                
+                setTimeout(() => {
+                    if (!isActive) {
+                        statusText.classList.remove('visible');
+                    }
+                }, 300);
+            }
+        }
+
+        toggle.addEventListener('click', toggleState);
+
+        // Hover effects
+        toggle.addEventListener('mouseenter', () => {
+            if (!isActive) {
+                gsap.to({ val: targetLightIntensity }, {
+                    val: 0.2,
+                    duration: 0.3,
+                    onUpdate: function() {
+                        if (!isActive) {
+                            targetLightIntensity = this.targets()[0].val;
+                        }
+                    }
+                });
+            }
+        });
+
+        toggle.addEventListener('mouseleave', () => {
+            if (!isActive) {
+                gsap.to({ val: targetLightIntensity }, {
+                    val: 0,
+                    duration: 0.3,
+                    onUpdate: function() {
+                        if (!isActive) {
+                            targetLightIntensity = this.targets()[0].val;
+                        }
+                    }
+                });
+            }
+        });
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>

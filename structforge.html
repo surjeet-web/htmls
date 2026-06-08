@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StructForge Pro — Advanced Project Parser</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0C0C0F;
+  --bg2: #111115;
+  --bg3: #18181E;
+  --bg4: #202028;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #F0F0F4;
+  --text2: #9090A8;
+  --text3: #55556A;
+  --accent: #7C6DFF;
+  --accent2: #9B8FFF;
+  --green: #34D399;
+  --amber: #F59E0B;
+  --red: #F87171;
+  --cyan: #67E8F9;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ── HEADER ── */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; height: 52px; border-bottom: 1px solid var(--border);
+  background: var(--bg2); flex-shrink: 0; gap: 12px;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-mark {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: linear-gradient(135deg, var(--accent), #4F46E5);
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.logo-text { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+.logo-tag { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; font-family: var(--mono); }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.badge-pill {
+  font-family: var(--mono); font-size: 10px; padding: 3px 8px;
+  border-radius: 20px; border: 1px solid var(--border2); color: var(--text2);
+  display: none;
+}
+.badge-pill.show { display: block; }
+.badge-pill.green { border-color: rgba(52,211,153,0.3); color: var(--green); }
+.badge-pill.amber { border-color: rgba(245,158,11,0.3); color: var(--amber); }
+
+/* ── BUTTONS ── */
+button {
+  font-family: var(--sans); font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border2); border-radius: 8px;
+  padding: 6px 14px; background: var(--bg3); color: var(--text2);
+  transition: all .15s; white-space: nowrap;
+}
+button:hover { background: var(--bg4); color: var(--text); border-color: rgba(255,255,255,0.2); }
+button:active { transform: scale(0.97); }
+button.primary {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+  box-shadow: 0 0 0 0 rgba(124,109,255,0);
+}
+button.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+button:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+.btn-sm { padding: 4px 10px; font-size: 11px; border-radius: 6px; }
+
+/* ── MAIN LAYOUT ── */
+.app-body { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+
+/* ── LEFT PANE ── */
+.left-pane {
+  width: 460px; flex-shrink: 0; display: flex; flex-direction: column;
+  border-right: 1px solid var(--border); background: var(--bg);
+  min-height: 0;
+}
+.pane-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  background: var(--bg2); flex-shrink: 0; gap: 8px;
+}
+.pane-title { font-size: 11px; font-weight: 600; color: var(--text2); letter-spacing: 0.5px; text-transform: uppercase; display: flex; align-items: center; gap: 7px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dot-purple { background: var(--accent); }
+.dot-green { background: var(--green); }
+.dot-amber { background: var(--amber); }
+.dot-cyan { background: var(--cyan); }
+
+textarea#input {
+  flex: 1; border: none; outline: none; resize: none;
+  padding: 14px 16px; font-family: var(--mono); font-size: 11.5px;
+  line-height: 1.65; color: var(--text); background: var(--bg);
+  min-height: 0;
+}
+textarea#input::placeholder { color: var(--text3); }
+
+.toolbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-top: 1px solid var(--border);
+  background: var(--bg2); flex-shrink: 0; flex-wrap: wrap;
+}
+.toolbar-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+#char-count { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+
+/* ── RIGHT PANE ── */
+.right-pane { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+
+/* ── STEPS ── */
+.steps-bar {
+  display: flex; align-items: center; gap: 0;
+  padding: 0 20px; height: 44px; border-bottom: 1px solid var(--border);
+  background: var(--bg2); flex-shrink: 0; overflow-x: auto;
+}
+.step {
+  display: flex; align-items: center; gap: 8px; padding: 0 16px 0 0;
+  font-size: 12px; color: var(--text3); cursor: pointer; position: relative;
+  white-space: nowrap; flex-shrink: 0; transition: color .15s; height: 100%;
+}
+.step:not(:last-child)::after {
+  content: '›'; position: absolute; right: 4px; color: var(--text3); font-size: 14px;
+}
+.step.active { color: var(--accent2); }
+.step.done { color: var(--text2); }
+.step.active .step-num { background: var(--accent); color: #fff; }
+.step.done .step-num { background: var(--green); color: #000; }
+.step-num {
+  width: 18px; height: 18px; border-radius: 50%; background: var(--bg4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; color: var(--text3); flex-shrink: 0;
+  transition: all .2s;
+}
+
+/* ── PANELS ── */
+.panel { flex: 1; overflow: hidden; display: none; flex-direction: column; min-height: 0; }
+.panel.active { display: flex; }
+
+/* ── STEP 1: TREE VIEW ── */
+#tree-panel { flex-direction: row; }
+.tree-sidebar {
+  width: 280px; flex-shrink: 0; border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.tree-sidebar-header {
+  padding: 8px 10px; border-bottom: 1px solid var(--border);
+  background: var(--bg2); flex-shrink: 0; display: flex; align-items: center; gap: 6px;
+}
+#tree-search {
+  flex: 1; border: none; outline: none; background: transparent;
+  font-family: var(--mono); font-size: 11px; color: var(--text); 
+}
+#tree-search::placeholder { color: var(--text3); }
+#file-tree { flex: 1; overflow-y: auto; padding: 6px 4px; }
+.tree-item {
+  display: flex; align-items: center; gap: 5px;
+  padding: 3.5px 8px; border-radius: 6px; cursor: pointer;
+  font-size: 11.5px; transition: background .1s; user-select: none;
+}
+.tree-item:hover { background: var(--bg3); }
+.tree-item.selected { background: rgba(124,109,255,0.15); color: var(--accent2); }
+.tree-item .iname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }
+.chevron { font-size: 8px; color: var(--text3); width: 10px; flex-shrink: 0; transition: transform .15s; }
+.chevron.open { transform: rotate(90deg); }
+.tree-pill {
+  font-size: 9px; padding: 1px 5px; border-radius: 8px;
+  font-weight: 600; letter-spacing: 0.3px; flex-shrink: 0;
+}
+.pill-code { background: rgba(52,211,153,0.15); color: var(--green); }
+.pill-empty { background: rgba(245,158,11,0.12); color: var(--amber); }
+
+/* code preview */
+.code-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+.code-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 14px; border-bottom: 1px solid var(--border);
+  background: var(--bg2); flex-shrink: 0; gap: 12px;
+}
+.code-path { font-family: var(--mono); font-size: 11px; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.code-meta { font-family: var(--mono); font-size: 10px; color: var(--text3); flex-shrink: 0; }
+.code-body { flex: 1; overflow: auto; background: var(--bg); }
+pre#code-content {
+  padding: 14px 16px; font-family: var(--mono); font-size: 11.5px;
+  line-height: 1.7; color: var(--text); white-space: pre; min-width: min-content;
+}
+.code-empty {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 10px; color: var(--text3); font-size: 13px;
+}
+
+/* ── STEP 2: LOG / REVIEW ── */
+#log-panel { padding: 20px; overflow-y: auto; gap: 12px; }
+.log-section { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.log-section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--bg2); border-bottom: 1px solid var(--border);
+  font-size: 12px; font-weight: 600;
+}
+.log-line {
+  font-family: var(--mono); font-size: 11px; padding: 5px 14px;
+  border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px;
+  color: var(--text2);
+}
+.log-line:last-child { border-bottom: none; }
+.log-line .ll-path { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ll-type { padding: 1px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; flex-shrink: 0; }
+.ll-code { background: rgba(52,211,153,0.15); color: var(--green); }
+.ll-empty { background: rgba(245,158,11,0.12); color: var(--amber); }
+.ll-size { color: var(--text3); flex-shrink: 0; min-width: 50px; text-align: right; }
+.stat-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px;
+}
+.stat-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px; text-align: center;
+}
+.stat-num { font-size: 24px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+.stat-lbl { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+.n-purple { color: var(--accent2); }
+.n-green { color: var(--green); }
+.n-amber { color: var(--amber); }
+.n-cyan { color: var(--cyan); }
+
+/* ── STEP 3: DOWNLOAD ── */
+#dl-panel { align-items: center; justify-content: center; padding: 40px; }
+.dl-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 16px;
+  padding: 32px; width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 20px;
+}
+.dl-icon { font-size: 48px; text-align: center; }
+.dl-title { font-size: 20px; font-weight: 700; text-align: center; }
+.dl-sub { font-size: 13px; color: var(--text2); text-align: center; line-height: 1.6; }
+.dl-input-row { display: flex; align-items: center; gap: 8px; }
+.dl-input {
+  flex: 1; font-family: var(--mono); font-size: 13px;
+  border: 1px solid var(--border2); border-radius: 8px; padding: 9px 12px;
+  background: var(--bg3); color: var(--text); outline: none;
+}
+.dl-input:focus { border-color: var(--accent); }
+.dl-ext { color: var(--text3); font-family: var(--mono); font-size: 13px; }
+.dl-summary {
+  background: var(--bg3); border-radius: 8px; padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.dl-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+.dl-row-label { color: var(--text2); }
+.dl-row-val { font-family: var(--mono); }
+
+/* ── STATUS BAR ── */
+#status-bar {
+  height: 26px; display: flex; align-items: center; gap: 10px;
+  padding: 0 14px; border-top: 1px solid var(--border);
+  background: var(--bg2); flex-shrink: 0; font-family: var(--mono); font-size: 10.5px;
+  color: var(--text3);
+}
+#status-msg { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#status-msg.ok { color: var(--green); }
+#status-msg.err { color: var(--red); }
+#status-msg.info { color: var(--accent2); }
+
+/* ── EMPTY STATE ── */
+#empty-state {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 12px; color: var(--text3);
+}
+.empty-icon { font-size: 40px; opacity: 0.3; }
+.empty-text { font-size: 13px; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* ── TOASTS ── */
+#toasts { position: fixed; bottom: 40px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast {
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px;
+  padding: 10px 16px; font-size: 12px; pointer-events: auto;
+  animation: slideIn .3s ease; max-width: 320px;
+}
+.toast.out { animation: slideOut .25s ease forwards; }
+.toast.ok { border-color: rgba(52,211,153,0.4); color: var(--green); }
+.toast.err { border-color: rgba(248,113,113,0.4); color: var(--red); }
+@keyframes slideIn { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
+@keyframes slideOut { to { opacity:0; transform: translateX(20px); } }
+
+input[type=file] { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">⬡</div>
+    <div>
+      <div class="logo-text">StructForge <span style="color:var(--accent2);font-size:11px;font-weight:500">Pro</span></div>
+      <div class="logo-tag">Project Spec → ZIP</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge-pill green" id="hdr-files"></span>
+    <span class="badge-pill amber" id="hdr-code"></span>
+    <label for="file-upload" style="cursor:pointer">
+      <button style="pointer-events:none" class="btn-sm">📂 Upload</button>
+    </label>
+    <input type="file" id="file-upload" accept=".txt,.md,.text">
+    <button class="btn-sm" onclick="clearAll()">Clear</button>
+    <button class="primary" id="dl-btn" onclick="goStep(2)" disabled>Download ZIP →</button>
+  </div>
+</header>
+
+<div class="app-body">
+  <!-- LEFT: Input -->
+  <div class="left-pane">
+    <div class="pane-header">
+      <div class="pane-title"><div class="dot dot-purple"></div>Paste Input</div>
+      <span id="char-count"></span>
+    </div>
+    <textarea id="input" placeholder="Paste your FULL project spec here — all 48,000+ lines.
+
+The parser handles:
+  ├── Tree diagrams (any depth)
+  ### path/to/file.ts — heading-style paths
+  &#96;&#96;&#96;typescript code blocks (matched to nearest path)
+  app/(tabs)/index.tsx — parenthesized Expo routes
+  Root configs: app.config.ts, tsconfig.json, babel.config.js
+  Inline paths inside prose
+
+Steps:
+  1. Paste → Parse → see full file tree
+  2. Review which files have code vs scaffold
+  3. Download ZIP
+
+Ctrl+Enter to parse"></textarea>
+    <div class="toolbar">
+      <button onclick="parseAll()" class="primary" id="parse-btn" style="font-size:13px;padding:7px 18px">⚡ Parse</button>
+      <button class="btn-sm" onclick="expandAll()">Expand all</button>
+      <button class="btn-sm" onclick="collapseAll()">Collapse</button>
+      <div class="toolbar-right">
+        <button class="btn-sm" onclick="goStep(0)" id="step0-btn" style="display:none">← Tree</button>
+        <button class="btn-sm" onclick="goStep(1)" id="step1-btn" style="display:none">Review →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Steps -->
+  <div class="right-pane">
+    <div class="steps-bar">
+      <div class="step" id="s0" onclick="goStep(0)"><span class="step-num">1</span>File Tree</div>
+      <div class="step" id="s1" onclick="goStep(1)"><span class="step-num">2</span>Review</div>
+      <div class="step" id="s2" onclick="goStep(2)"><span class="step-num">3</span>Download</div>
+    </div>
+
+    <!-- Empty -->
+    <div id="empty-state">
+      <div class="empty-icon">🗂</div>
+      <div class="empty-text">Paste your project spec and click Parse</div>
+    </div>
+
+    <!-- Step 0: Tree -->
+    <div class="panel" id="tree-panel">
+      <div class="tree-sidebar">
+        <div class="tree-sidebar-header">
+          <span style="color:var(--text3);font-size:11px">🔍</span>
+          <input id="tree-search" placeholder="Filter files..." oninput="filterTree(this.value)">
+          <span id="tree-count" style="font-family:var(--mono);font-size:10px;color:var(--text3)"></span>
+        </div>
+        <div id="file-tree"></div>
+      </div>
+      <div class="code-area">
+        <div id="code-placeholder" class="code-empty">
+          <span style="font-size:28px;opacity:0.2">📄</span>
+          <span>Click a file to preview its content</span>
+        </div>
+        <div id="code-viewer" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+          <div class="code-header">
+            <span class="code-path" id="code-path-label"></span>
+            <span class="code-meta" id="code-meta-label"></span>
+          </div>
+          <div class="code-body"><pre id="code-content"></pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 1: Review -->
+    <div class="panel" id="log-panel">
+      <div class="stat-grid" id="stat-grid"></div>
+      <div class="log-section">
+        <div class="log-section-header">
+          <span>All Files</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn-sm" onclick="filterLog('all')" id="lf-all">All</button>
+            <button class="btn-sm" onclick="filterLog('code')" id="lf-code">Code only</button>
+            <button class="btn-sm" onclick="filterLog('empty')" id="lf-empty">Scaffold only</button>
+          </div>
+        </div>
+        <div id="log-list" style="max-height:420px;overflow-y:auto"></div>
+      </div>
+    </div>
+
+    <!-- Step 2: Download -->
+    <div class="panel" id="dl-panel">
+      <div class="dl-card">
+        <div class="dl-icon">📦</div>
+        <div class="dl-title">Download Project ZIP</div>
+        <div class="dl-sub" id="dl-desc">Your project is ready to download.</div>
+        <div class="dl-input-row">
+          <input class="dl-input" id="zip-name" value="nutri-track" placeholder="project-name">
+          <span class="dl-ext">.zip</span>
+        </div>
+        <div class="dl-summary" id="dl-summary"></div>
+        <button class="primary" onclick="downloadZip()" style="font-size:14px;padding:12px">
+          ⬇ Download ZIP
+        </button>
+        <button onclick="goStep(0)" style="font-size:12px">← Back to tree</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="status-bar">
+  <span id="status-msg">Ready — paste your project spec</span>
+  <span id="status-time" style="flex-shrink:0"></span>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════
+let files = [];          // [{path, content}]
+let selectedIdx = -1;
+let expanded = new Set();
+let searchQ = '';
+let logFilter = 'all';
+let currentStep = -1;   // -1 = empty
+
+// ═══════════════════════════════════════════════════════════════
+//  UTILITIES
+// ═══════════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const esc = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+
+function setStatus(msg, type = '') {
+  const el = $('status-msg');
+  el.textContent = msg;
+  el.className = type;
+}
+function setTime(ms) {
+  $('status-time').textContent = ms < 1000 ? ms + 'ms' : (ms/1000).toFixed(2) + 's';
+}
+function toast(msg, type = '') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type === 'ok' ? 'ok' : type === 'err' ? 'err' : '');
+  t.textContent = msg;
+  $('toasts').appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, 3500);
+}
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + 'B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + 'KB';
+  return (bytes/1048576).toFixed(2) + 'MB';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  PARSER ENGINE v5 — Production Grade
+// ═══════════════════════════════════════════════════════════════
+
+const CODE_KW = new Set([
+  'import','export','const','let','var','function','class','return','if','else','for',
+  'while','switch','case','try','catch','throw','new','await','async','type','interface',
+  'enum','namespace','from','require','console','describe','it','test','expect','def',
+  'pub','fn','use','mod','package','struct','impl','trait','sudo','npm','npx','yarn',
+  'pip','cargo','git','curl','wget','echo','cd','mkdir','rm','cp','mv','ls','cat',
+  'chmod','chown','docker','kubectl','install','update','add','run','build','start',
+  'stop','deploy','init','create','generate','compile','lint','serve','watch',
+  'from','import','export','default','return','throw','const','let','var'
+]);
+
+const VALID_EXTS = new Set([
+  'ts','tsx','js','jsx','json','yaml','yml','md','txt','css','scss','sass','html',
+  'htm','vue','svelte','py','rb','go','rs','java','kt','swift','sh','bash','zsh',
+  'env','gitignore','gitattributes','editorconfig','prettierrc','eslintrc','babelrc',
+  'config','lock','toml','ini','xml','graphql','gql','prisma','sql','dockerfile',
+  'makefile','nvmrc','npmrc','yarnrc','lintstagedrc','huskyrc','stylelintrc',
+  'browserslistrc','postcssrc','webpackconfig','rollupconfig','viteconfig'
+]);
+
+function hasValidExt(name) {
+  if (!name) return false;
+  const lower = name.toLowerCase();
+  // dotfiles like .env, .gitignore
+  if (lower.startsWith('.') && !lower.includes('.', 1)) return true;
+  const ext = lower.split('.').pop();
+  return VALID_EXTS.has(ext);
+}
+
+// Check if something looks like a file path
+function isFilePath(raw) {
+  if (!raw || raw.length < 2 || raw.length > 300) return false;
+  raw = raw.trim();
+  
+  // Must have extension or be a known dotfile
+  const last = raw.split('/').pop() || raw;
+  if (!hasValidExt(last)) return false;
+  
+  // Must not have spaces in last segment (except known exceptions)
+  if (/\s/.test(last)) return false;
+  
+  // Last segment must not contain code chars
+  if (/[{};=<>!&|@^*]/.test(last)) return false;
+  
+  // Skip URLs
+  if (/^https?:\/\//.test(raw)) return false;
+  // Skip npm packages with @ versioning
+  if (/@\d/.test(raw)) return false;
+  // Skip node_modules
+  if (raw.includes('node_modules')) return false;
+  // Skip version strings
+  if (/^\d+\.\d+\.\d+/.test(raw)) return false;
+  
+  // Must be a reasonable path (has slash OR is root-level config)
+  const hasSlash = raw.includes('/');
+  const isRootConfig = /^[\w._-]+\.\w{1,15}$/.test(raw) && !raw.includes(' ');
+  if (!hasSlash && !isRootConfig) return false;
+  
+  // Skip if starts with code keywords
+  const firstWord = raw.split(/[\s/(]/)[0];
+  if (CODE_KW.has(firstWord)) return false;
+  
+  // Skip email-like
+  if (/@[^/]+\.\w+$/.test(raw) && !raw.includes('/')) return false;
+  
+  return true;
+}
+
+// Clean a raw string into a canonical path
+function toPath(raw) {
+  if (!raw) return '';
+  let p = raw.trim();
+  
+  // Strip markdown
+  p = p.replace(/^#{1,6}\s+/, '');
+  // Strip bold/italic
+  p = p.replace(/^\*{1,2}/, '').replace(/\*{1,2}$/, '');
+  // Strip backticks
+  p = p.replace(/^`+/, '').replace(/`+$/, '');
+  // Strip bullets/numbers
+  p = p.replace(/^\s*[-*•]\s+/, '').replace(/^\d+[.)]\s+/, '');
+  // Strip tree connectors
+  p = p.replace(/^[├└│─┬┼┌┐┘┤═║┏┓┗┛┣┫╠╣╔╗╚╝╬╩╦╭╮╯╰]+[-─\s]*/, '');
+  // Strip inline comments
+  p = p.replace(/\s{2,}#[^/].*$/, '').replace(/\s+\/\/.*$/, '');
+  // Strip trailing descriptions after long dash
+  p = p.replace(/\s+[—–]\s+.*$/, '');
+  // Strip parenthetical descriptions (but keep Expo route groups like (auth))
+  // Only strip if at the END and contains spaces (description, not route group)
+  p = p.replace(/\s+\([A-Za-z][A-Za-z0-9 _.]+\)\s*$/, '');
+  // Strip trailing backticks, colons, commas
+  p = p.replace(/[`:,]+$/, '');
+  // Fix slashes
+  p = p.replace(/\\/g, '/');
+  // Strip leading ./
+  p = p.replace(/^\.\//, '');
+  // Strip leading slash
+  p = p.replace(/^\//, '');
+  
+  return p.trim();
+}
+
+// False positive filter
+function isFP(p) {
+  if (!p || p.length < 2) return true;
+  if (p.includes('node_modules')) return true;
+  if (/^\.git(\/|$)/.test(p)) return true;
+  if (/^(dist|build|\.next|\.expo|\.nuxt)(\/|$)/.test(p)) return true;
+  if (/^\d+(\.\d+)+$/.test(p)) return true;
+  if (/@\d/.test(p)) return true;
+  if (/^https?:\/\//.test(p)) return true;
+  if (/\s/.test(p.split('/').pop())) return true;
+  return false;
+}
+
+// ─── PHASE 1: Find all fence blocks ───
+function findAllFences(lines) {
+  const blocks = [];
+  const usedLines = new Set();
+  
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (!t.startsWith('```') || usedLines.has(i)) continue;
+    
+    const lang = t.slice(3).trim();
+    let end = -1;
+    
+    // Find matching close fence
+    for (let j = i + 1; j < lines.length; j++) {
+      const jt = lines[j].trim();
+      if (jt === '```') { end = j; break; }
+    }
+    
+    // Unclosed fence: scan forward until next opening or EOF
+    if (end === -1) {
+      end = lines.length - 1;
+      for (let j = i + 1; j < lines.length; j++) {
+        if (lines[j].trim().startsWith('```') && j > i + 2) {
+          end = j - 1;
+          break;
+        }
+      }
+    }
+    
+    for (let k = i; k <= end; k++) usedLines.add(k);
+    
+    const content = lines.slice(i + 1, end).join('\n');
+    blocks.push({ start: i, end, lang, content, lines: lines.slice(i+1, end) });
+  }
+  
+  return { blocks, usedLines };
+}
+
+// ─── PHASE 2: Detect and parse file trees ───
+function isFileTree(content) {
+  const ls = content.split('\n');
+  let treeChars = 0;
+  for (const c of content) {
+    if ('├└│─'.includes(c)) treeChars++;
+  }
+  const nonEmpty = ls.filter(l => l.trim()).length;
+  return nonEmpty > 3 && treeChars >= nonEmpty * 0.2;
+}
+
+function parseTreeBlock(content) {
+  const paths = [];
+  const lines = content.split('\n');
+  const stack = []; // [{name, depth}]
+  
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    
+    // Find tree connector
+    let ci = -1;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '├' || line[i] === '└') { ci = i; break; }
+    }
+    if (ci === -1) continue;
+    
+    // Calculate depth (4 chars per level typically)
+    const depth = Math.round(ci / 4);
+    
+    // Extract name after connector + dashes
+    let after = line.slice(ci + 1).replace(/^──\s*/, '').replace(/^─\s*/, '').trim();
+    // Strip inline comment
+    after = after.replace(/\s{2,}#.*$/, '').replace(/\s{2,}\/\/.*$/, '').trim();
+    
+    if (!after) continue;
+    
+    const isDir = after.endsWith('/');
+    const name = isDir ? after.slice(0, -1) : after;
+    
+    // Trim stack to current depth
+    while (stack.length > depth) stack.pop();
+    
+    if (isDir) {
+      stack.push(name);
+    } else if (hasValidExt(name)) {
+      const full = [...stack, name].join('/');
+      if (!isFP(full)) paths.push(full);
+    }
+  }
+  
+  return paths;
+}
+
+// ─── PHASE 3: Find the path that OWNS a code block ───
+function findOwnerPath(lines, blockStart, usedLines) {
+  // Search backwards from the block for the nearest path declaration
+  for (let i = blockStart - 1; i >= Math.max(0, blockStart - 40); i--) {
+    if (usedLines.has(i)) continue;
+    const raw = lines[i].trim();
+    if (!raw) continue;
+    
+    // Stop at another fence
+    if (raw.startsWith('```')) break;
+    
+    // Try the line as a path
+    const candidate = toPath(raw);
+    if (candidate && isFilePath(candidate) && !isFP(candidate)) {
+      return candidate;
+    }
+    
+    // Try to extract a path from within the line
+    const words = raw.split(/[\s,]+/);
+    for (const w of words) {
+      const c = toPath(w);
+      if (c && c.includes('/') && isFilePath(c) && !isFP(c)) return c;
+    }
+    
+    // Stop if we hit a heading that isn't a path
+    if (raw.startsWith('#') && !isFilePath(raw.replace(/^#+\s+/, ''))) continue;
+    
+    // Stop if line looks like prose (long, has many spaces)
+    if (raw.length > 80 && (raw.match(/ /g) || []).length > 8) break;
+  }
+  return null;
+}
+
+// ─── PHASE 4: Clean code content ───
+function cleanCode(raw) {
+  if (!raw || !raw.trim()) return '';
+  let lines = raw.split('\n');
+  // Remove leading/trailing blank lines
+  while (lines.length && !lines[0].trim()) lines.shift();
+  while (lines.length && !lines[lines.length-1].trim()) lines.pop();
+  if (!lines.length) return '';
+  // Dedent
+  let minIndent = Infinity;
+  for (const l of lines) {
+    if (l.trim() === '') continue;
+    minIndent = Math.min(minIndent, l.match(/^(\s*)/)[1].length);
+  }
+  if (minIndent > 0 && minIndent < Infinity) {
+    lines = lines.map(l => l.trim() === '' ? '' : l.slice(minIndent));
+  }
+  return lines.join('\n');
+}
+
+// ─── PHASE 5: Scan headings/prose for path + inline code ───
+function scanHeadingsForPaths(lines, usedLines) {
+  const found = new Map(); // path -> content
+  
+  for (let i = 0; i < lines.length; i++) {
+    if (usedLines.has(i)) continue;
+    const raw = lines[i].trim();
+    if (!raw) continue;
+    
+    const candidate = toPath(raw);
+    if (!candidate || !isFilePath(candidate) || isFP(candidate)) continue;
+    if (found.has(candidate)) continue;
+    
+    // Look forward for content (non-fence, non-path lines)
+    let contentLines = [];
+    for (let j = i + 1; j < Math.min(lines.length, i + 200); j++) {
+      if (usedLines.has(j)) break; // hit a code fence, stop
+      if (j > i + 2 && isFilePath(toPath(lines[j].trim()))) break; // next path
+      contentLines.push(lines[j]);
+    }
+    
+    const code = cleanCode(contentLines.join('\n'));
+    if (code.length > 10) found.set(candidate, code);
+    else found.set(candidate, '');
+  }
+  
+  return found;
+}
+
+// ═══ MAIN PARSE ═══
+function parseAll() {
+  const text = $('input').value.trim();
+  if (!text) { toast('Nothing to parse', 'err'); return; }
+  
+  const t0 = performance.now();
+  setStatus('Parsing...', 'info');
+  
+  // Run in next tick so UI can update
+  setTimeout(() => {
+    try {
+      const result = runParser(text);
+      files = result.files;
+      
+      if (!files.length) {
+        setStatus('No files found. Check your input format.', 'err');
+        toast('No files detected', 'err');
+        return;
+      }
+      
+      const t1 = performance.now();
+      const ms = Math.round(t1 - t0);
+      const wc = files.filter(f => f.content).length;
+      
+      setStatus(`Parsed ${files.length} files (${wc} with code, ${files.length - wc} scaffold) | Trees: ${result.stats.treePaths} | Code blocks: ${result.stats.codeBlocks} | Headings: ${result.stats.headingPaths}`, 'ok');
+      setTime(ms);
+      
+      // Header badges
+      $('hdr-files').textContent = files.length + ' files';
+      $('hdr-files').classList.add('show');
+      $('hdr-code').textContent = wc + ' with code';
+      $('hdr-code').classList.add('show');
+      
+      $('dl-btn').disabled = false;
+      
+      selectedIdx = -1;
+      expanded.clear();
+      buildAllExpanded();
+      
+      goStep(0);
+      renderTree();
+      renderLogPanel();
+      renderDLPanel();
+      
+      toast(`✓ ${files.length} files extracted in ${ms}ms`, 'ok');
+      $('step0-btn').style.display = '';
+      $('step1-btn').style.display = '';
+    } catch(e) {
+      setStatus('Parse error: ' + e.message, 'err');
+      toast('Parse failed: ' + e.message, 'err');
+      console.error(e);
+    }
+  }, 10);
+}
+
+function runParser(text) {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  
+  // Phase 1: Find all fences
+  const { blocks, usedLines } = findAllFences(lines);
+  
+  const treePathSet = new Set();  // scaffold paths from trees
+  const codeMap = new Map();      // path -> code content
+  let treePaths = 0, codeBlocks = 0, headingPaths = 0;
+  
+  // Phase 2: Parse tree blocks
+  for (const b of blocks) {
+    if (isFileTree(b.content)) {
+      const ps = parseTreeBlock(b.content);
+      for (const p of ps) { treePathSet.add(p); treePaths++; }
+    }
+  }
+  
+  // Phase 3: Associate code blocks with paths
+  for (const b of blocks) {
+    if (isFileTree(b.content)) continue;
+    const code = cleanCode(b.content);
+    if (!code || code.trim().length < 5) continue;
+    
+    const path = findOwnerPath(lines, b.start, usedLines);
+    if (path && !isFP(path)) {
+      const existing = codeMap.get(path);
+      if (!existing || code.length > existing.length) {
+        codeMap.set(path, code);
+        codeBlocks++;
+      }
+    }
+  }
+  
+  // Phase 4: Scan headings/prose
+  const headingMap = scanHeadingsForPaths(lines, usedLines);
+  for (const [path, code] of headingMap) {
+    headingPaths++;
+    if (!codeMap.has(path) || (code && code.length > (codeMap.get(path) || '').length)) {
+      if (!isFP(path)) codeMap.set(path, code || '');
+    }
+  }
+  
+  // Phase 5: Also scan inside non-tree code blocks for path declarations
+  for (const b of blocks) {
+    if (isFileTree(b.content)) continue;
+    const blines = b.content.split('\n');
+    for (const bl of blines) {
+      const c = toPath(bl.trim());
+      if (c && isFilePath(c) && !isFP(c) && !treePathSet.has(c) && !codeMap.has(c)) {
+        treePathSet.add(c);
+      }
+    }
+  }
+  
+  // Phase 6: Merge — code wins over scaffold
+  const merged = new Map();
+  for (const p of treePathSet) { if (!isFP(p)) merged.set(p, ''); }
+  for (const [p, c] of codeMap) {
+    if (isFP(p)) continue;
+    const ex = merged.get(p);
+    if (ex === undefined || c.length > ex.length) merged.set(p, c);
+  }
+  
+  // Sort
+  const fileArr = Array.from(merged.entries())
+    .map(([path, content]) => ({ path, content }))
+    .sort((a, b) => a.path.localeCompare(b.path));
+  
+  return {
+    files: fileArr,
+    stats: { treePaths, codeBlocks, headingPaths }
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  TREE RENDERING
+// ═══════════════════════════════════════════════════════════════
+
+function buildAllExpanded() {
+  expanded.clear();
+  for (const f of files) {
+    const parts = f.path.split('/');
+    for (let i = 1; i < parts.length; i++) {
+      expanded.add(parts.slice(0, i).join('/'));
+    }
+  }
+}
+
+function buildTree(fileList) {
+  const root = {};
+  for (const f of fileList) {
+    const parts = f.path.split('/');
+    let cur = root;
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (i === parts.length - 1) {
+        cur[p] = { _type: 'file', name: p, path: f.path, content: f.content };
+      } else {
+        if (!cur[p]) cur[p] = { _type: 'dir', name: p, path: parts.slice(0, i+1).join('/'), _ch: {} };
+        cur = cur[p]._ch;
+      }
+    }
+  }
+  return root;
+}
+
+const EXT_ICONS = {
+  ts:'🔷', tsx:'🔷', js:'🟨', jsx:'🟨', json:'📋', md:'📝',
+  css:'🎨', scss:'🎨', html:'🌐', sh:'💻', py:'🐍', go:'🐹',
+  yml:'⚙', yaml:'⚙', env:'🔑', gitignore:'🚫', config:'⚙',
+  vue:'💚', svelte:'🔶', rs:'🦀', kt:'🟣', swift:'🟠',
+  lock:'🔒', dockerfile:'🐋', sql:'🗄', graphql:'🔗',
+};
+function fileIcon(name) {
+  const ext = name.split('.').pop()?.toLowerCase() || '';
+  return EXT_ICONS[ext] || '📄';
+}
+
+function renderTreeLevel(children, depth, html, q) {
+  const entries = Object.entries(children).sort(([, a], [, b]) => {
+    if (a._type !== b._type) return a._type === 'dir' ? -1 : 1;
+    return a.name.localeCompare(b.name);
+  });
+  
+  for (const [, node] of entries) {
+    const pad = depth * 14 + 6;
+    
+    if (node._type === 'dir') {
+      const open = expanded.has(node.path);
+      // Filter: skip if no children match query
+      if (q) {
+        const allPaths = files.map(f => f.path);
+        const hasMatch = allPaths.some(p => p.startsWith(node.path + '/') && p.toLowerCase().includes(q));
+        if (!hasMatch) continue;
+      }
+      html.push(`<div class="tree-item" style="padding-left:${pad}px" onclick="toggleDir('${CSS.escape(node.path)}')" data-dir="${esc(node.path)}">`);
+      html.push(`<span class="chevron${open?' open':''}">▶</span>`);
+      html.push(`<span style="font-size:13px">${open?'📂':'📁'}</span>`);
+      html.push(`<span class="iname" style="color:${depth===0?'var(--text)':'var(--text2)'};font-weight:${depth===0?600:400}">${esc(node.name)}</span>`);
+      html.push('</div>');
+      if (open) renderTreeLevel(node._ch, depth + 1, html, q);
+    } else {
+      if (q && !node.path.toLowerCase().includes(q)) continue;
+      const sel = files.findIndex(f => f.path === node.path) === selectedIdx;
+      const hasCode = !!node.content;
+      html.push(`<div class="tree-item${sel?' selected':''}" style="padding-left:${pad+16}px" onclick="selectFile('${CSS.escape(node.path)}')">`);
+      html.push(`<span style="font-size:12px">${fileIcon(node.name)}</span>`);
+      html.push(`<span class="iname" title="${esc(node.path)}">${esc(node.name)}</span>`);
+      html.push(`<span class="tree-pill ${hasCode?'pill-code':'pill-empty'}">${hasCode?'code':'empty'}</span>`);
+      html.push('</div>');
+    }
+  }
+}
+
+function renderTree() {
+  const q = searchQ.toLowerCase();
+  const displayFiles = q ? files.filter(f => f.path.toLowerCase().includes(q)) : files;
+  const tree = buildTree(displayFiles);
+  const html = [];
+  renderTreeLevel(tree, 0, html, q);
+  $('file-tree').innerHTML = html.join('') || '<div style="color:var(--text3);font-size:11px;padding:12px">No files match filter</div>';
+  $('tree-count').textContent = displayFiles.length + '/' + files.length;
+}
+
+function toggleDir(path) {
+  if (expanded.has(path)) expanded.delete(path); else expanded.add(path);
+  renderTree();
+}
+
+function selectFile(path) {
+  selectedIdx = files.findIndex(f => f.path === path);
+  renderTree();
+  showCodeViewer();
+}
+
+function showCodeViewer() {
+  if (selectedIdx < 0 || selectedIdx >= files.length) return;
+  const f = files[selectedIdx];
+  
+  $('code-placeholder').style.display = 'none';
+  const cv = $('code-viewer');
+  cv.style.display = 'flex';
+  
+  $('code-path-label').textContent = f.path;
+  
+  if (!f.content) {
+    $('code-meta-label').textContent = 'scaffold (empty)';
+    $('code-content').textContent = '// This file is a scaffold — no code block was matched.\n// It will be created as an empty file in the ZIP.';
+  } else {
+    const lines = f.content.split('\n');
+    const sz = fmtSize(new Blob([f.content]).size);
+    $('code-meta-label').textContent = `${lines.length} lines · ${sz}`;
+    $('code-content').textContent = f.content;
+  }
+}
+
+function filterTree(q) {
+  searchQ = q;
+  if (q) buildAllExpanded();
+  renderTree();
+}
+
+function expandAll() { buildAllExpanded(); renderTree(); }
+function collapseAll() { expanded.clear(); renderTree(); }
+
+// ═══════════════════════════════════════════════════════════════
+//  REVIEW PANEL
+// ═══════════════════════════════════════════════════════════════
+function renderLogPanel() {
+  const wc = files.filter(f => f.content).length;
+  const sc = files.length - wc;
+  const totalBytes = files.reduce((s, f) => s + new Blob([f.content]).size, 0);
+  const totalCode = files.filter(f=>f.content).reduce((s,f)=>s+f.content.split('\n').length,0);
+  
+  $('stat-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-num n-purple">${files.length}</div><div class="stat-lbl">total files</div></div>
+    <div class="stat-card"><div class="stat-num n-green">${wc}</div><div class="stat-lbl">with code</div></div>
+    <div class="stat-card"><div class="stat-num n-amber">${sc}</div><div class="stat-lbl">scaffold</div></div>
+    <div class="stat-card"><div class="stat-num n-cyan">${totalCode.toLocaleString()}</div><div class="stat-lbl">lines of code</div></div>
+  `;
+  
+  renderLogList();
+}
+
+function renderLogList() {
+  const filtered = files.filter(f => {
+    if (logFilter === 'code') return !!f.content;
+    if (logFilter === 'empty') return !f.content;
+    return true;
+  });
+  
+  const html = filtered.map(f => {
+    const hasCode = !!f.content;
+    const sz = hasCode ? fmtSize(new Blob([f.content]).size) : '—';
+    const lines = hasCode ? f.content.split('\n').length : 0;
+    return `<div class="log-line">
+      <span class="ll-type ${hasCode?'ll-code':'ll-empty'}">${hasCode?'CODE':'EMPTY'}</span>
+      <span class="ll-path" title="${esc(f.path)}">${esc(f.path)}</span>
+      <span class="ll-size">${hasCode?lines+'L':''}</span>
+      <span class="ll-size">${sz}</span>
+    </div>`;
+  });
+  
+  $('log-list').innerHTML = html.join('') || '<div style="color:var(--text3);font-size:12px;padding:12px">No files match filter</div>';
+}
+
+function filterLog(type) {
+  logFilter = type;
+  ['all','code','empty'].forEach(t => {
+    $('lf-'+t).style.background = t === type ? 'var(--accent)' : '';
+    $('lf-'+t).style.color = t === type ? '#fff' : '';
+    $('lf-'+t).style.borderColor = t === type ? 'var(--accent)' : '';
+  });
+  renderLogList();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  DOWNLOAD PANEL
+// ═══════════════════════════════════════════════════════════════
+function renderDLPanel() {
+  const wc = files.filter(f => f.content).length;
+  const sc = files.length - wc;
+  const totalBytes = files.reduce((s, f) => s + new Blob([f.content]).size, 0);
+  const totalLines = files.filter(f=>f.content).reduce((s,f)=>s+f.content.split('\n').length,0);
+  
+  $('dl-desc').textContent = `${files.length} files ready · ${wc} with code · ${sc} scaffold`;
+  $('dl-summary').innerHTML = `
+    <div class="dl-row"><span class="dl-row-label">Total files</span><span class="dl-row-val">${files.length}</span></div>
+    <div class="dl-row"><span class="dl-row-label">Files with code</span><span class="dl-row-val" style="color:var(--green)">${wc}</span></div>
+    <div class="dl-row"><span class="dl-row-label">Scaffold (empty)</span><span class="dl-row-val" style="color:var(--amber)">${sc}</span></div>
+    <div class="dl-row"><span class="dl-row-label">Total lines</span><span class="dl-row-val">${totalLines.toLocaleString()}</span></div>
+    <div class="dl-row"><span class="dl-row-label">Total size</span><span class="dl-row-val">${fmtSize(totalBytes)}</span></div>
+  `;
+}
+
+function downloadZip() {
+  if (!files.length) return;
+  if (typeof JSZip === 'undefined') { toast('JSZip loading, try again', 'err'); return; }
+  
+  const zip = new JSZip();
+  files.forEach(f => zip.file(f.path, f.content || ''));
+  
+  const name = ($('zip-name').value.trim() || 'project') + '.zip';
+  
+  setStatus('Building ZIP...', 'info');
+  zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } })
+    .then(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a); URL.revokeObjectURL(url);
+      setStatus(`Downloaded ${name} (${fmtSize(blob.size)})`, 'ok');
+      toast(`✓ Downloaded ${name}`, 'ok');
+    })
+    .catch(e => { setStatus('ZIP failed: ' + e.message, 'err'); toast('ZIP failed', 'err'); });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════════════════════════════
+const PANELS = ['tree-panel', 'log-panel', 'dl-panel'];
+const STEPS = ['s0', 's1', 's2'];
+
+function goStep(n) {
+  if (!files.length && n >= 0) {
+    if (n === 2) { downloadZip(); return; }
+  }
+  
+  currentStep = n;
+  $('empty-state').style.display = 'none';
+  
+  PANELS.forEach((id, i) => {
+    const el = $(id);
+    el.classList.toggle('active', i === n);
+  });
+  
+  STEPS.forEach((id, i) => {
+    const el = $(id);
+    el.classList.remove('active', 'done');
+    if (i === n) el.classList.add('active');
+    else if (i < n) el.classList.add('done');
+    el.querySelector('.step-num').textContent = i < n ? '✓' : i + 1;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  MISC
+// ═══════════════════════════════════════════════════════════════
+function clearAll() {
+  $('input').value = '';
+  files = []; selectedIdx = -1; expanded.clear(); searchQ = '';
+  $('empty-state').style.display = '';
+  PANELS.forEach(id => $(id).classList.remove('active'));
+  STEPS.forEach(id => {
+    const el = $(id);
+    el.classList.remove('active','done');
+    el.querySelector('.step-num').textContent = STEPS.indexOf(id) + 1;
+  });
+  $('hdr-files').classList.remove('show');
+  $('hdr-code').classList.remove('show');
+  $('dl-btn').disabled = true;
+  $('char-count').textContent = '';
+  $('step0-btn').style.display = 'none';
+  $('step1-btn').style.display = 'none';
+  setStatus('Ready — paste your project spec');
+  $('status-time').textContent = '';
+  currentStep = -1;
+}
+
+// Input events
+$('input').addEventListener('input', () => {
+  const l = $('input').value.length;
+  $('char-count').textContent = l ? l.toLocaleString() + ' chars' : '';
+});
+$('input').addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); parseAll(); }
+});
+
+// File upload
+$('file-upload').addEventListener('change', function() {
+  const f = this.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => { $('input').value = ev.target.result; toast('Loaded: ' + f.name, 'ok'); };
+  r.readAsText(f); this.value = '';
+});
+
+// Drag and drop on textarea
+const inp = $('input');
+inp.addEventListener('dragover', e => e.preventDefault());
+inp.addEventListener('drop', e => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (f && (f.type.startsWith('text/') || f.name.match(/\.(txt|md|text)$/i))) {
+    const r = new FileReader();
+    r.onload = ev => { inp.value = ev.target.result; toast('Loaded: ' + f.name, 'ok'); };
+    r.readAsText(f);
+  }
+});
+
+// Step nav buttons
+$('step0-btn').onclick = () => goStep(0);
+$('step1-btn').onclick = () => goStep(1);
+</script>
+</body>
+</html>

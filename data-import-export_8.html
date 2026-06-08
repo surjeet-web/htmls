@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Import/Export - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const history=[
+  ['Employees','Import','CSV','245 records','Jan 15','Completed',HRM.badge('Completed','active')],
+  ['Payroll','Export','Excel','200 records','Jan 14','Completed',HRM.badge('Completed','active')],
+  ['Attendance','Import','CSV','1,240 rows','Jan 13','Completed',HRM.badge('Completed','active')],
+  ['Leave Data','Export','PDF','89 records','Jan 12','Completed',HRM.badge('Completed','active')],
+  ['Departments','Import','CSV','12 records','Jan 11','Failed',HRM.badge('Failed','inactive')],
+  ['Candidates','Export','Excel','156 records','Jan 10','Completed',HRM.badge('Completed','active')],
+  ['Assets','Import','CSV','78 records','Jan 9','Completed',HRM.badge('Completed','active')],
+  ['Training','Export','PDF','34 records','Jan 8','Completed',HRM.badge('Completed','active')],
+];
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Data Import / Export','Bulk data management',`
+    <button onclick="HRM.toast('Template downloaded','info')" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-file-download-line"></i>Templates</button>
+  `)}
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <!-- Import Section -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-4 flex items-center gap-2"><i class="ri-upload-cloud-line text-rose-500"></i>Import Data</h3>
+      <!-- Drag Drop -->
+      <div id="drop-zone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-8 text-center mb-4 cursor-pointer hover:border-rose-400 transition-colors" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault();this.classList.add('border-rose-400','bg-rose-50','dark:bg-rose-500/5')" ondragleave="this.classList.remove('border-rose-400','bg-rose-50','dark:bg-rose-500/5')" ondrop="event.preventDefault();this.classList.remove('border-rose-400','bg-rose-50','dark:bg-rose-500/5');HRM.toast('File uploaded!','info')">
+        <input type="file" id="file-input" class="hidden" accept=".csv,.xlsx">
+        <i class="ri-file-upload-line text-4xl text-slate-400 mb-2"></i>
+        <p class="text-sm font-600 text-slate-700 dark:text-slate-300">Drop CSV or Excel file here</p>
+        <p class="text-xs text-slate-500 mt-1">or click to browse · Max 10MB</p>
+      </div>
+      <!-- Entity Selector -->
+      <div class="mb-4"><label class="text-xs font-600 text-slate-500 block mb-1">Import To</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>Employees</option><option>Departments</option><option>Attendance</option><option>Leave Records</option><option>Assets</option><option>Candidates</option></select></div>
+      <!-- Mapping Table -->
+      <div class="mb-4"><p class="text-xs font-600 text-slate-500 mb-2">Column Mapping</p>
+        <div class="space-y-2">
+          ${[['File: employee_name','→','HRM: Full Name'],['File: email','→','HRM: Email'],['File: dept','→','HRM: Department'],['File: doj','→','HRM: Date of Joining'],['File: salary','→','HRM: Basic Salary']].map(m=>`
+            <div class="flex items-center gap-2 text-sm"><span class="flex-1 px-2 py-1.5 bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 rounded-lg text-xs">${m[0]}</span><span class="text-slate-400">${m[1]}</span><span class="flex-1 px-2 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs">${m[2]}</span></div>
+          `).join('')}
+        </div>
+      </div>
+      <!-- Validation Results -->
+      <div class="p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl mb-3">
+        <p class="text-sm font-600 text-emerald-700 dark:text-emerald-400"><i class="ri-checkbox-circle-line mr-1"></i>Validation Passed</p>
+        <p class="text-xs text-emerald-600 mt-1">245 rows · 3 warnings · 0 errors</p>
+      </div>
+      <button onclick="HRM.toast('Import started! Processing 245 records...')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Start Import</button>
+    </div>
+    <!-- Export Section -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-4 flex items-center gap-2"><i class="ri-download-cloud-line text-blue-500"></i>Export Data</h3>
+      <div class="space-y-4">
+        <div><label class="text-xs font-600 text-slate-500 block mb-1">Entity</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>Employees</option><option>Payroll Data</option><option>Attendance</option><option>Leave Records</option><option>Candidates</option><option>Assets</option><option>Training</option></select></div>
+        <div><label class="text-xs font-600 text-slate-500 block mb-1">Format</label>
+          <div class="grid grid-cols-3 gap-2">
+            ${[{f:'CSV',i:'ri-file-text-line',c:'emerald'},{f:'Excel',i:'ri-file-excel-line',c:'blue'},{f:'PDF',i:'ri-file-pdf-line',c:'rose'}].map(fmt=>`
+              <label class="cursor-pointer"><input type="radio" name="fmt" value="${fmt.f}" ${fmt.f==='CSV'?'checked':''} class="hidden peer">
+                <div class="peer-checked:border-${fmt.c}-500 peer-checked:bg-${fmt.c}-50 dark:peer-checked:bg-${fmt.c}-500/10 border-2 border-slate-200 dark:border-slate-700 rounded-xl p-3 text-center"><i class="${fmt.i} text-xl text-${fmt.c}-500"></i><p class="text-xs font-600 mt-1">${fmt.f}</p></div>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-600 text-slate-500 block mb-1">From Date</label><input type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"></div>
+          <div><label class="text-xs font-600 text-slate-500 block mb-1">To Date</label><input type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"></div>
+        </div>
+        <div class="flex items-center gap-2"><input type="checkbox" checked class="accent-rose-600"><span class="text-sm text-slate-700 dark:text-slate-300">Include archived records</span></div>
+        <button onclick="HRM.toast('Export started! Download will begin shortly.','info')" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-600 flex items-center justify-center gap-2"><i class="ri-download-line"></i>Export Data</button>
+      </div>
+    </div>
+  </div>
+  <!-- Recent History -->
+  <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Recent Imports & Exports</h3>
+  ${HRM.tableHTML(['Entity','Type','Format','Records','Date','Status','Action'],history.map(r=>r.map((c,i)=>`<td class="px-4 py-3 ${i===0?'font-600 text-slate-900 dark:text-white':''} text-sm whitespace-nowrap">${c}</td>`).join('')))}
+`;
+});
+</script>
+</div></body></html>

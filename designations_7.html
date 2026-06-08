@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Designations — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] }, colors: { primary: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519' } } } },
+    };
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--sidebar-bg:#fff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#fff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#fff;--header-border:#e2e8f0}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,0.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b;--color-primary-light:#1c0a10}
+    *{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}
+    .nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .animate-in{animation:fadeInUp .5s ease forwards;opacity:0}
+    .delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}.sidebar-overlay.active{display:block}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;backdrop-filter:blur(4px);align-items:center;justify-content:center}
+    .modal-overlay.active{display:flex}
+    .action-btn{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .15s;cursor:pointer;border:none;background:transparent}
+    .action-btn:hover{background:var(--body-bg)}
+    .action-btn.danger:hover{background:#fef2f2}
+    .dark .action-btn.danger:hover{background:rgba(239,68,68,0.1)}
+    .level-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:20px;font-size:.6875rem;font-weight:600}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-building-2-fill text-white text-lg"></i></div>
+      <div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span><span class="block text-[0.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">People</div>
+      <a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Employee Directory</span></a>
+      <a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Employee Profile</span></a>
+      <div class="nav-section-title">Organization</div>
+      <a href="departments.html" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a>
+      <a href="designations.html" class="nav-item active"><i class="ri-briefcase-4-line"></i><span>Designations</span></a>
+      <a href="locations.html" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time &amp; Attendance</div>
+      <a href="#" class="nav-item"><i class="ri-time-line"></i><span>Shifts</span></a>
+      <a href="#" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a>
+      <a href="#" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Payroll</div>
+      <a href="#" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary</span></a>
+      <a href="#" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Recruitment</div>
+      <a href="#" class="nav-item"><i class="ri-search-eye-line"></i><span>Jobs</span></a>
+      <a href="#" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a>
+      <div class="nav-section-title">Performance</div>
+      <a href="#" class="nav-item"><i class="ri-trophy-line"></i><span>Cycles</span></a>
+      <a href="#" class="nav-item"><i class="ri-target-line"></i><span>Goals</span></a>
+      <div class="nav-section-title">Admin</div>
+      <a href="#" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a>
+      <a href="#" class="nav-item"><i class="ri-node-tree"></i><span>Org Chart</span></a>
+      <a href="#" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i><input type="text" placeholder="Search..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"/></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i></button>
+      <div class="relative"><button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-notification-3-line text-lg" style="color:var(--text-secondary)"></i><span class="notif-badge"></span></button></div>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="flex items-center gap-2.5 py-1 pl-1 pr-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-semibold flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">JD</div>
+        <div class="hidden sm:block text-left"><p class="text-xs font-semibold leading-tight" style="color:var(--text-primary)">Admin User</p><p class="text-[0.625rem] leading-tight" style="color:var(--text-muted)">HR Manager</p></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="animate-in delay-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold" style="color:var(--text-primary)">Designations</h1>
+        <p class="text-sm mt-0.5" style="color:var(--text-muted)">Manage job titles, levels, and salary ranges</p>
+      </div>
+      <button onclick="openModal('addDesigModal')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:shadow-lg hover:shadow-primary-500/25" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">
+        <i class="ri-add-line text-lg"></i> Add Designation
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="animate-in delay-2 card p-4 mb-6">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="flex-1 relative">
+          <i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i>
+          <input id="desigSearch" type="text" placeholder="Search designations..." oninput="filterDesignations()" class="w-full pl-9 pr-4 py-2.5 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"/>
+        </div>
+        <select id="desigDeptFilter" onchange="filterDesignations()" class="px-4 py-2.5 rounded-lg text-sm outline-none cursor-pointer" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+          <option value="">All Departments</option>
+          <option>Engineering</option><option>Sales</option><option>Marketing</option><option>HR</option><option>Finance</option><option>Operations</option><option>Design</option><option>Legal</option><option>Executive</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="animate-in delay-3 card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm" id="desigTable">
+          <thead>
+            <tr style="background:var(--body-bg)">
+              <th class="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider" style="color:var(--text-muted)">Designation</th>
+              <th class="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider" style="color:var(--text-muted)">Department</th>
+              <th class="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider" style="color:var(--text-muted)">Level</th>
+              <th class="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider" style="color:var(--text-muted)">Employees</th>
+              <th class="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider" style="color:var(--text-muted)">Min Salary</th>
+              <th class="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider" style="color:var(--text-muted)">Max Salary</th>
+              <th class="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider" style="color:var(--text-muted)">Status</th>
+              <th class="text-right px-5 py-3 font-semibold text-xs uppercase tracking-wider" style="color:var(--text-muted)">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="desigBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Back Link -->
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border)">
+      <a href="dashboard.html" class="inline-flex items-center gap-2 text-sm transition-colors hover:text-primary" style="color:var(--text-muted)"><i class="ri-arrow-left-line"></i> Back to Dashboard</a>
+    </div>
+  </main>
+
+  <!-- Add Designation Modal -->
+  <div id="addDesigModal" class="modal-overlay" onclick="if(event.target===this)closeModal('addDesigModal')">
+    <div class="card w-full max-w-lg mx-4" style="animation:fadeInUp .3s ease">
+      <div class="flex items-center justify-between p-5 border-b" style="border-color:var(--card-border)">
+        <h2 class="text-base font-bold" style="color:var(--text-primary)">Add Designation</h2>
+        <button onclick="closeModal('addDesigModal')" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-close-line text-lg" style="color:var(--text-muted)"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div><label class="block text-xs font-semibold mb-1.5" style="color:var(--text-secondary)">Designation Title</label><input type="text" placeholder="e.g. Product Manager" class="w-full px-4 py-2.5 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"/></div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-xs font-semibold mb-1.5" style="color:var(--text-secondary)">Department</label><select class="w-full px-4 py-2.5 rounded-lg text-sm outline-none cursor-pointer" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"><option>Select</option><option>Engineering</option><option>Sales</option><option>Marketing</option><option>HR</option><option>Finance</option><option>Operations</option><option>Design</option><option>Legal</option></select></div>
+          <div><label class="block text-xs font-semibold mb-1.5" style="color:var(--text-secondary)">Level</label><select class="w-full px-4 py-2.5 rounded-lg text-sm outline-none cursor-pointer" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"><option>Select</option><option>C-Level</option><option>VP</option><option>Director</option><option>Senior Manager</option><option>Manager</option><option>Senior</option><option>Mid</option><option>Junior</option></select></div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-xs font-semibold mb-1.5" style="color:var(--text-secondary)">Min Salary ($)</label><input type="number" placeholder="50000" class="w-full px-4 py-2.5 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"/></div>
+          <div><label class="block text-xs font-semibold mb-1.5" style="color:var(--text-secondary)">Max Salary ($)</label><input type="number" placeholder="120000" class="w-full px-4 py-2.5 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"/></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1.5" style="color:var(--text-secondary)">Description</label><textarea rows="2" placeholder="Role description..." class="w-full px-4 py-2.5 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30 resize-none" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"></textarea></div>
+      </div>
+      <div class="flex items-center justify-end gap-3 p-5 border-t" style="border-color:var(--card-border)">
+        <button onclick="closeModal('addDesigModal')" class="px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors" style="background:var(--body-bg);color:var(--text-secondary);border:1px solid var(--card-border)">Cancel</button>
+        <button onclick="closeModal('addDesigModal')" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:shadow-lg" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">Create Designation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'))}
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active')}
+    function openModal(id){document.getElementById(id).classList.add('active')}
+    function closeModal(id){document.getElementById(id).classList.remove('active')}
+
+    const levelColors = {
+      'C-Level':'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400',
+      'VP':'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
+      'Director':'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+      'Senior Manager':'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
+      'Manager':'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400',
+      'Senior':'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
+      'Mid':'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+      'Junior':'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
+    };
+
+    const deptColors = {
+      'Engineering':'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+      'Executive':'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400',
+      'Sales':'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+      'Marketing':'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
+      'HR':'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+      'Finance':'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400',
+      'Design':'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400'
+    };
+
+    const designations = [
+      {title:'CEO',dept:'Executive',level:'C-Level',emps:1,min:350000,max:500000,status:'Active'},
+      {title:'CTO',dept:'Executive',level:'C-Level',emps:1,min:300000,max:420000,status:'Active'},
+      {title:'VP Engineering',dept:'Engineering',level:'VP',emps:3,min:220000,max:300000,status:'Active'},
+      {title:'Senior Manager',dept:'Engineering',level:'Senior Manager',emps:12,min:160000,max:220000,status:'Active'},
+      {title:'Manager',dept:'Engineering',level:'Manager',emps:28,min:120000,max:160000,status:'Active'},
+      {title:'Senior Developer',dept:'Engineering',level:'Senior',emps:64,min:130000,max:180000,status:'Active'},
+      {title:'Developer',dept:'Engineering',level:'Mid',emps:52,min:90000,max:130000,status:'Active'},
+      {title:'Junior Developer',dept:'Engineering',level:'Junior',emps:26,min:65000,max:90000,status:'Active'},
+      {title:'Marketing Director',dept:'Marketing',level:'Director',emps:4,min:150000,max:200000,status:'Active'},
+      {title:'HR Director',dept:'HR',level:'Director',emps:3,min:140000,max:190000,status:'Active'},
+      {title:'Financial Analyst',dept:'Finance',level:'Mid',emps:18,min:75000,max:110000,status:'Active'},
+      {title:'Designer',dept:'Design',level:'Mid',emps:22,min:80000,max:120000,status:'Active'},
+      {title:'Senior Designer',dept:'Design',level:'Senior',emps:16,min:110000,max:150000,status:'Active'},
+      {title:'Sales Manager',dept:'Sales',level:'Manager',emps:15,min:110000,max:160000,status:'Active'},
+      {title:'Account Executive',dept:'Sales',level:'Mid',emps:38,min:65000,max:100000,status:'Active'}
+    ];
+
+    function renderDesignations(data){
+      const tbody = document.getElementById('desigBody');
+      tbody.innerHTML = data.map(d => `
+        <tr class="border-t transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/50" style="border-color:var(--card-border)">
+          <td class="px-5 py-3.5"><p class="text-sm font-semibold" style="color:var(--text-primary)">${d.title}</p></td>
+          <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-lg text-[0.6875rem] font-semibold ${deptColors[d.dept]||'bg-gray-100 text-gray-700'}">${d.dept}</span></td>
+          <td class="px-5 py-3.5"><span class="level-badge ${levelColors[d.level]||'bg-gray-100 text-gray-700'}">${d.level}</span></td>
+          <td class="px-5 py-3.5"><span class="text-sm font-semibold" style="color:var(--text-primary)">${d.emps}</span></td>
+          <td class="px-5 py-3.5 text-sm" style="color:var(--text-secondary)">$${d.min.toLocaleString()}</td>
+          <td class="px-5 py-3.5 text-sm" style="color:var(--text-secondary)">$${d.max.toLocaleString()}</td>
+          <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-lg text-[0.6875rem] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">${d.status}</span></td>
+          <td class="px-5 py-3.5 text-right"><div class="flex items-center justify-end gap-1">
+            <button class="action-btn" title="Edit"><i class="ri-edit-line text-sm" style="color:var(--text-muted)"></i></button>
+            <button class="action-btn danger" title="Delete"><i class="ri-delete-bin-line text-sm text-red-400"></i></button>
+          </div></td>
+        </tr>
+      `).join('');
+    }
+
+    function filterDesignations(){
+      const search = document.getElementById('desigSearch').value.toLowerCase();
+      const dept = document.getElementById('desigDeptFilter').value;
+      const filtered = designations.filter(d => {
+        if(search && !d.title.toLowerCase().includes(search)) return false;
+        if(dept && d.dept !== dept) return false;
+        return true;
+      });
+      renderDesignations(filtered);
+    }
+
+    renderDesignations(designations);
+  </script>
+</body>
+</html>

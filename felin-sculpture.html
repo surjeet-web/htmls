@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FÉLIN — Digital Sculpture</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@100;200;300&display=swap');
+
+  :root {
+    --gold: #c9a96e;
+    --gold-dim: rgba(201,169,110,0.4);
+    --cream: #f0e8d8;
+    --dark: #080810;
+    --mid: #0f0f1a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--dark);
+    overflow: hidden;
+    cursor: none;
+  }
+
+  #canvas-wrap {
+    position: fixed; inset: 0;
+    z-index: 1;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.12s ease, opacity 0.3s;
+    box-shadow: 0 0 12px var(--gold), 0 0 30px rgba(201,169,110,0.4);
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,169,110,0.5);
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: width 0.3s, height 0.3s, border-color 0.3s;
+  }
+
+  /* UI Overlay */
+  #ui {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 44px 52px;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  #ui.visible { opacity: 1; }
+
+  .ui-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 8px;
+    color: rgba(201,169,110,0.7);
+    text-transform: uppercase;
+  }
+  .brand em {
+    font-style: italic;
+    font-size: 15px;
+    letter-spacing: 4px;
+    color: rgba(201,169,110,0.9);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    align-items: center;
+  }
+  .nav-links span {
+    font-family: 'Jost', sans-serif;
+    font-weight: 100;
+    font-size: 9px;
+    letter-spacing: 5px;
+    color: rgba(240,232,216,0.3);
+    text-transform: uppercase;
+  }
+
+  .ui-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .sculpture-info {
+    max-width: 280px;
+  }
+  .sculpture-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.1;
+    margin-bottom: 12px;
+    opacity: 0.9;
+  }
+  .sculpture-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .sculpture-desc {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: rgba(240,232,216,0.35);
+    text-transform: uppercase;
+    line-height: 2;
+  }
+
+  .interaction-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .hint-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hint-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--gold-dim);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  .hint-text {
+    font-family: 'Jost', sans-serif;
+    font-weight: 100;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: rgba(240,232,216,0.25);
+    text-transform: uppercase;
+  }
+
+  @keyframes pulse-dot {
+    0%,100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.5); }
+  }
+
+  /* Side chrome lines */
+  .chrome-line-l, .chrome-line-r {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 120px;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .chrome-line-l {
+    left: 24px;
+    background: linear-gradient(to bottom, transparent, rgba(201,169,110,0.3), transparent);
+  }
+  .chrome-line-r {
+    right: 24px;
+    background: linear-gradient(to bottom, transparent, rgba(201,169,110,0.3), transparent);
+  }
+
+  /* Progress / loading */
+  #loader {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: var(--dark);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    transition: opacity 1s ease;
+  }
+  #loader.fade { opacity: 0; pointer-events: none; }
+
+  .loader-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 22px;
+    letter-spacing: 6px;
+    color: rgba(201,169,110,0.7);
+  }
+  .loader-bar-wrap {
+    width: 160px;
+    height: 1px;
+    background: rgba(201,169,110,0.15);
+  }
+  .loader-bar {
+    height: 100%;
+    background: var(--gold);
+    width: 0%;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px var(--gold);
+  }
+  .loader-pct {
+    font-family: 'Jost', sans-serif;
+    font-weight: 100;
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: rgba(201,169,110,0.4);
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-title">Félin</div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="lbar"></div></div>
+  <div class="loader-pct" id="lpct">0%</div>
+</div>
+
+<div id="canvas-wrap"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="chrome-line-l"></div>
+<div class="chrome-line-r"></div>
+
+<div id="ui">
+  <div class="ui-top">
+    <div class="brand">
+      <em>Félin</em>
+      Digital Sculpture · 2025
+    </div>
+    <div class="nav-links">
+      <span>WebGL</span>
+      <span>Three.js</span>
+      <span>GLSL</span>
+    </div>
+  </div>
+  <div class="ui-bottom">
+    <div class="sculpture-info">
+      <div class="sculpture-title">The <em>Curious</em><br>Observer</div>
+      <div class="sculpture-desc">
+        Interactive · Real-time<br>
+        Custom PBR Shading
+      </div>
+    </div>
+    <div class="interaction-hint">
+      <div class="hint-line">
+        <div class="hint-dot" style="animation-delay:0s"></div>
+        <div class="hint-text">Move to interact</div>
+      </div>
+      <div class="hint-line">
+        <div class="hint-dot" style="animation-delay:0.6s"></div>
+        <div class="hint-text">Real-time tracking</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ============================================================
+//  FÉLIN — Ultra-Polished Interactive 3D Cat Sculpture
+//  Three.js + Custom GLSL · 2025
+// ============================================================
+
+'use strict';
+
+// ─── LOADER SIM ──────────────────────────────────────────────
+const lbar = document.getElementById('lbar');
+const lpct = document.getElementById('lpct');
+const loader = document.getElementById('loader');
+let lv = 0;
+const lInt = setInterval(() => {
+  lv += Math.random() * 4 + 1;
+  if (lv > 100) lv = 100;
+  lbar.style.width = lv + '%';
+  lpct.textContent = Math.floor(lv) + '%';
+  if (lv >= 100) { clearInterval(lInt); setTimeout(startScene, 300); }
+}, 40);
+
+// ─── MOUSE & INPUT ───────────────────────────────────────────
+const mouse     = { x: 0, y: 0 };
+const mouseSmooth = { x: 0, y: 0 };
+const cursorEl  = document.getElementById('cursor');
+const ringEl    = document.getElementById('cursor-ring');
+let   ringPos   = { x: innerWidth/2, y: innerHeight/2 };
+
+window.addEventListener('mousemove', e => {
+  mouse.x = (e.clientX / innerWidth)  * 2 - 1;
+  mouse.y = (e.clientY / innerHeight) * -2 + 1;
+  cursorEl.style.left = e.clientX + 'px';
+  cursorEl.style.top  = e.clientY + 'px';
+  // Ring lags behind
+  setTimeout(() => {
+    ringPos.x = e.clientX;
+    ringPos.y = e.clientY;
+    ringEl.style.left = e.clientX + 'px';
+    ringEl.style.top  = e.clientY + 'px';
+  }, 80);
+});
+
+// ─── PERFORMANCE DETECTION ───────────────────────────────────
+const isLowEnd = navigator.hardwareConcurrency <= 4 ||
+                 /Android|iPhone|iPad/i.test(navigator.userAgent);
+const QUALITY  = isLowEnd ? 0.75 : 1.0;
+const SEG      = isLowEnd ? 24   : 48;
+
+// ============================================================
+//  SHADERS
+// ============================================================
+
+// ── VELVET FUR SHADER ────────────────────────────────────────
+const FUR_VERT = `
+precision highp float;
+varying vec3  vN;
+varying vec3  vPos;
+varying vec3  vWPos;
+varying vec2  vUv;
+uniform float uTime;
+uniform float uBreathe;
+uniform float uEarTwitch;
+uniform vec3  uEarSide;
+
+void main(){
+  vUv   = uv;
+  vN    = normalize(normalMatrix * normal);
+  vPos  = position;
+
+  vec3 p = position;
+
+  // Breathing — chest expansion
+  float breathWave = sin(uTime * 1.1) * 0.5 + 0.5;
+  p += normal * breathWave * 0.018 * uBreathe;
+
+  // Ear micro-twitch
+  float earMask = smoothstep(0.3, 1.0, max(0.0, dot(normalize(p), uEarSide)));
+  float twitchY = p.y;
+  earMask *= smoothstep(0.2, 0.9, twitchY);
+  p += normal * sin(uTime * 18.0 + p.x * 4.0) * 0.006 * uEarTwitch * earMask;
+
+  vWPos = (modelMatrix * vec4(p, 1.0)).xyz;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+
+const FUR_FRAG = `
+precision highp float;
+varying vec3  vN;
+varying vec3  vPos;
+varying vec3  vWPos;
+varying vec2  vUv;
+uniform float uTime;
+uniform vec3  uCamPos;
+
+// Color palette
+uniform vec3  uBaseCol;
+uniform vec3  uAccentCol;
+uniform vec3  uDarkCol;
+uniform float uRoughness;
+
+// Lights (positions in world space)
+uniform vec3  uKeyLightPos;
+uniform vec3  uKeyLightCol;
+uniform vec3  uFillLightPos;
+uniform vec3  uFillLightCol;
+uniform vec3  uRimLightPos;
+uniform vec3  uRimLightCol;
+uniform vec3  uAmbientCol;
+
+// ── Noise ────────────────────────────────────────────────────
+float hash13(vec3 p){
+  p = fract(p * vec3(443.8975,397.2973,491.1871));
+  p += dot(p.zxy, p.yxz + 19.19);
+  return fract(p.x * p.y);
+}
+float hash12(vec2 p){
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  f = f*f*(3.0-2.0*f);
+  return mix(
+    mix(hash12(i), hash12(i+vec2(1,0)), f.x),
+    mix(hash12(i+vec2(0,1)), hash12(i+vec2(1,1)), f.x), f.y);
+}
+float fbm(vec2 p){
+  float v=0.0, a=0.5;
+  mat2 r = mat2(cos(0.5),sin(0.5),-sin(0.5),cos(0.5));
+  for(int i=0;i<5;i++){ v+=a*vnoise(p); p=r*p*2.1; a*=0.5; }
+  return v;
+}
+
+// ── Velvet / Microfiber BRDF ──────────────────────────────────
+vec3 velvetBRDF(vec3 N, vec3 L, vec3 V, vec3 albedo, float roughness){
+  float NdL = max(dot(N,L), 0.0);
+  float NdV = max(dot(N,V), 0.001);
+  float LdV = dot(L,V);
+
+  // Diffuse with slight retroreflection
+  float retroRefl = pow(1.0 - NdL, 2.0) * pow(1.0 - NdV, 2.0);
+  float diffuse   = NdL * (1.0 - roughness * 0.4) + retroRefl * 0.15;
+
+  // Velvet sheen — peaks at grazing angles
+  float sinTheta  = sqrt(1.0 - NdV*NdV);
+  float sheen     = pow(sinTheta, 3.0) * 0.6 * roughness;
+
+  // Anisotropic micro highlights (fur direction hint)
+  vec3  H      = normalize(L + V);
+  float NdH    = max(dot(N, H), 0.0);
+  float spec   = pow(NdH, 12.0 / (roughness + 0.01)) * (1.0 - roughness) * 0.3;
+
+  return albedo * diffuse + albedo * sheen + vec3(spec);
+}
+
+// ── Subsurface scattering hint ────────────────────────────────
+vec3 sssHint(vec3 N, vec3 L, vec3 V, vec3 sssCol){
+  float forward  = max(dot(-N, L), 0.0);
+  float thinness = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  return sssCol * forward * thinness * 0.6;
+}
+
+void main(){
+  vec3 N = normalize(vN);
+  vec3 V = normalize(uCamPos - vWPos);
+
+  // ── Fur / surface texture ─────────────────────────────────
+  float furDetail = fbm(vUv * 9.0) * 0.6 + fbm(vUv * 22.0 + vec2(uTime*0.01)) * 0.25
+                  + fbm(vUv * 45.0) * 0.12;
+
+  // Tabby-ish gradient stripes along body
+  float stripe  = sin(vPos.y * 7.5 + vPos.x * 3.2) * 0.5 + 0.5;
+  stripe        = smoothstep(0.38, 0.62, stripe) * 0.32;
+
+  // Lighter belly / chest
+  float belly   = smoothstep(-0.2, 0.6, vPos.z) * smoothstep(0.7,-0.1, abs(vPos.x));
+
+  vec3 albedo   = mix(uBaseCol, uAccentCol, clamp(furDetail*0.8 + stripe, 0.0, 1.0));
+  albedo        = mix(albedo, uBaseCol * 1.35, belly * 0.55);
+  albedo        = mix(albedo, uDarkCol, clamp(furDetail*0.3 - 0.15, 0.0, 1.0));
+
+  float roughness = 0.72 + furDetail * 0.18;
+
+  // ── Lighting ──────────────────────────────────────────────
+
+  // Key light
+  vec3 Lk   = normalize(uKeyLightPos - vWPos);
+  float dkF = max(dot(N,Lk), 0.0);
+  float dkS = 1.0 / (1.0 + length(uKeyLightPos - vWPos) * 0.08);
+  vec3 keyC  = velvetBRDF(N, Lk, V, albedo, roughness) * uKeyLightCol * dkS * 1.4;
+
+  // Fill light
+  vec3 Lf   = normalize(uFillLightPos - vWPos);
+  float dfS = 1.0 / (1.0 + length(uFillLightPos - vWPos) * 0.1);
+  vec3 fillC = velvetBRDF(N, Lf, V, albedo, roughness) * uFillLightCol * dfS * 0.7;
+
+  // Rim light
+  vec3 Lr   = normalize(uRimLightPos - vWPos);
+  float rim  = pow(1.0 - max(dot(V, N), 0.0), 2.8);
+  float drS  = 1.0 / (1.0 + length(uRimLightPos - vWPos) * 0.12);
+  vec3 rimC  = uRimLightCol * rim * drS * 0.9;
+
+  // Ambient / IBL-like
+  float ao   = 0.55 + furDetail * 0.25;
+  vec3 ambC  = uAmbientCol * albedo * ao;
+
+  // Bottom bounce (warm floor)
+  float btm  = max(dot(N, vec3(0,-1,0)), 0.0);
+  vec3 bnc   = vec3(0.4, 0.22, 0.08) * btm * 0.18;
+
+  // SSS on thin parts (ears, edge of nose)
+  vec3 sssC  = sssHint(N, Lk, V, vec3(1.0, 0.55, 0.35) * uKeyLightCol);
+
+  vec3 col   = ambC + keyC + fillC + rimC + bnc + sssC;
+
+  // Vignette-like darkening on underside
+  col *= 0.92 + dot(N, vec3(0,1,0)) * 0.08;
+
+  // Tonemap (Reinhard variant)
+  col = col / (col + vec3(0.45));
+  col = pow(col, vec3(1.0/2.2));
+
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+// ── EYE SHADER ───────────────────────────────────────────────
+const EYE_VERT = `
+precision highp float;
+varying vec2 vUv;
+varying vec3 vN;
+varying vec3 vWPos;
+void main(){
+  vUv   = uv;
+  vN    = normalize(normalMatrix * normal);
+  vWPos = (modelMatrix * vec4(position,1.0)).xyz;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+}`;
+
+const EYE_FRAG = `
+precision highp float;
+varying vec2 vUv;
+varying vec3 vN;
+varying vec3 vWPos;
+uniform float uTime;
+uniform vec2  uPupilOff;
+uniform float uBlinkScale;
+uniform vec3  uCamPos;
+uniform vec3  uKeyLightPos;
+uniform vec3  uKeyLightCol;
+
+float hash12(vec2 p){
+  vec3 p3=fract(vec3(p.xyx)*0.1031);
+  p3+=dot(p3,p3.yzx+33.33);
+  return fract((p3.x+p3.y)*p3.z);
+}
+
+void main(){
+  vec2 uv = vUv - 0.5;
+  uv.y   /= uBlinkScale;
+  float r  = length(uv);
+
+  // Outer bound
+  float bound = smoothstep(0.5, 0.44, r);
+  if(bound < 0.01) discard;
+
+  // Sclera (slightly warm white)
+  vec3 sclera = vec3(0.9, 0.88, 0.84);
+
+  // Iris colors — amber / green-gold
+  vec3 irisOuter = vec3(0.12, 0.28, 0.08);
+  vec3 irisInner = vec3(0.52, 0.72, 0.16);
+  vec3 irisGold  = vec3(0.80, 0.58, 0.08);
+
+  float irisR   = smoothstep(0.42, 0.38, r);
+  float irisBlend = smoothstep(0.1, 0.38, r);
+  vec3  iris    = mix(irisInner, irisOuter, irisBlend);
+  iris          = mix(iris, irisGold, smoothstep(0.14, 0.28, r) * 0.6);
+
+  // Radial iris texture
+  float angle   = atan(uv.y, uv.x);
+  float irisLn  = sin(angle * 24.0 + r * 8.0) * 0.5 + 0.5;
+  iris          = mix(iris, iris * 0.7, irisLn * 0.22 * irisBlend * 0.8);
+  float irisLn2 = sin(angle * 12.0 - uTime * 0.5) * 0.5 + 0.5;
+  iris          = mix(iris, iris * 1.3, irisLn2 * 0.1 * smoothstep(0.2, 0.35, r));
+
+  // Pupil with cursor offset
+  vec2  puv    = uv - uPupilOff * 0.11;
+  float pupilR = length(puv);
+  // Slit pupil — cat-like
+  float slit   = abs(puv.x) * 4.0;
+  float pupil  = smoothstep(0.20, 0.14, pupilR + slit * slit * 0.8);
+
+  // Iris → pupil dark limbal ring
+  float limbal = smoothstep(0.36, 0.40, r) * irisR;
+  iris         = mix(iris, iris * 0.35, limbal);
+
+  vec3  col    = mix(sclera, iris, irisR);
+  col          = mix(col, vec3(0.02, 0.01, 0.01), pupil);
+
+  // Dynamic specular highlight (tracks key light roughly)
+  vec3  N  = normalize(vN);
+  vec3  V  = normalize(uCamPos - vWPos);
+  vec3  Lk = normalize(uKeyLightPos - vWPos);
+  vec3  H  = normalize(Lk + V);
+  float sp = pow(max(dot(N,H), 0.0), 120.0);
+  col     += uKeyLightCol * sp * 1.8;
+
+  // Secondary smaller shine
+  vec2 sh2 = uv - vec2(0.12, 0.14);
+  col     += smoothstep(0.06, 0.0, length(sh2)) * 0.5;
+
+  // Subsurface glow in iris
+  col     += iris * 0.12 * smoothstep(0.38, 0.0, r) * (sin(uTime*1.8)*0.08+0.92);
+
+  // Eyelid shadow top
+  float lidShadow = smoothstep(-0.1, 0.28, uv.y + 0.5) * 0.3;
+  col            *= (1.0 - lidShadow);
+
+  // Tonemap
+  col = col / (col + 0.35);
+  col = pow(col, vec3(1.0/2.2));
+
+  gl_FragColor = vec4(col, bound);
+}`;
+
+// ── INNER EAR SSS SHADER ─────────────────────────────────────
+const EAR_FRAG = `
+precision highp float;
+varying vec3 vN;
+varying vec3 vPos;
+varying vec3 vWPos;
+varying vec2 vUv;
+uniform float uTime;
+uniform vec3  uCamPos;
+uniform vec3  uKeyLightPos;
+uniform vec3  uKeyLightCol;
+uniform vec3  uAmbientCol;
+void main(){
+  vec3 N  = normalize(vN);
+  vec3 V  = normalize(uCamPos - vWPos);
+  vec3 Lk = normalize(uKeyLightPos - vWPos);
+
+  // SSS — backlit pink-salmon glow
+  float thin   = pow(1.0 - max(dot(N,V),0.0), 2.5);
+  float backlit= max(dot(-N, Lk), 0.0);
+  vec3  sss    = vec3(1.0, 0.45, 0.48) * uKeyLightCol * thin * backlit * 2.5;
+
+  float diff   = max(dot(N,Lk),0.0) * 0.5 + 0.3;
+  vec3  base   = vec3(0.95, 0.62, 0.65) * diff;
+
+  vec3 col = base + sss + uAmbientCol * 0.2;
+  col      = col / (col + 0.4);
+  col      = pow(col, vec3(1.0/2.2));
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+// ── FLOOR / PEDESTAL ─────────────────────────────────────────
+const FLOOR_VERT = `
+precision highp float;
+varying vec2  vUv;
+varying vec3  vWPos;
+void main(){
+  vUv   = uv;
+  vWPos = (modelMatrix * vec4(position,1.0)).xyz;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+}`;
+
+const FLOOR_FRAG = `
+precision highp float;
+varying vec2  vUv;
+varying vec3  vWPos;
+uniform float uTime;
+uniform vec3  uCatPos;
+
+float hash12(vec2 p){
+  vec3 p3=fract(vec3(p.xyx)*0.1031);
+  p3+=dot(p3,p3.yzx+33.33);
+  return fract((p3.x+p3.y)*p3.z);
+}
+float vnoise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  f=f*f*(3.0-2.0*f);
+  return mix(mix(hash12(i),hash12(i+vec2(1,0)),f.x),
+             mix(hash12(i+vec2(0,1)),hash12(i+vec2(1,1)),f.x),f.y);
+}
+
+void main(){
+  vec2  uv  = vUv - 0.5;
+  float r   = length(vWPos.xz);
+
+  // Dark marble surface
+  float mar = vnoise(vUv * 6.0) * 0.4 + vnoise(vUv * 14.0) * 0.2;
+  vec3  marCol = mix(vec3(0.06,0.055,0.07), vec3(0.10,0.095,0.12), mar);
+
+  // Reflection ring (contact shadow blended with soft reflection)
+  float shadow = smoothstep(2.5, 0.3, r) * 0.55;
+  float reflRing = smoothstep(0.4, 0.0, abs(r - 1.1)) * 0.12;
+  reflRing += smoothstep(0.6, 0.0, abs(r - 1.8)) * 0.05;
+
+  // Cat silhouette soft shadow
+  float catShadow = smoothstep(1.6, 0.1, length(vec2(vWPos.x, vWPos.z))) * 0.7;
+
+  // Gloss near centre
+  float gloss = smoothstep(3.0, 0.3, r) * 0.08;
+
+  // Animated light shimmer
+  float shimmer = sin(vWPos.x*2.0 + uTime*0.4) * sin(vWPos.z*2.0 + uTime*0.3) * 0.025;
+
+  vec3 col = marCol;
+  col     -= vec3(shadow);
+  col     -= vec3(catShadow * 0.45);
+  col     += vec3(reflRing + gloss + shimmer);
+
+  // Edge fade to void
+  float edge = smoothstep(5.0, 2.0, r);
+  col       *= edge;
+
+  col = pow(max(col, vec3(0.0)), vec3(1.0/2.2));
+  gl_FragColor = vec4(col, edge);
+}`;
+
+// ── NOSE / MOUTH ─────────────────────────────────────────────
+const SIMPLE_VERT = `
+precision highp float;
+varying vec3 vN;
+varying vec3 vWPos;
+void main(){
+  vN    = normalize(normalMatrix * normal);
+  vWPos = (modelMatrix * vec4(position,1.0)).xyz;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+}`;
+const NOSE_FRAG = `
+precision highp float;
+varying vec3 vN;
+varying vec3 vWPos;
+uniform vec3  uCamPos;
+uniform vec3  uKeyLightPos;
+uniform vec3  uKeyLightCol;
+void main(){
+  vec3 N = normalize(vN);
+  vec3 V = normalize(uCamPos - vWPos);
+  vec3 L = normalize(uKeyLightPos - vWPos);
+  float d = max(dot(N,L),0.0)*0.7 + 0.3;
+  vec3 H  = normalize(L+V);
+  float sp= pow(max(dot(N,H),0.0), 60.0) * 0.8;
+  vec3 col= vec3(0.85,0.2,0.32)*d + sp;
+  col = pow(col/(col+0.4), vec3(1.0/2.2));
+  gl_FragColor = vec4(col,1.0);
+}`;
+
+// ── BLOOM / POST GLOW ─────────────────────────────────────────
+const GLOW_VERT = `
+varying vec2 vUv;
+void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`;
+const GLOW_FRAG = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uTex;
+uniform vec2      uRes;
+uniform float     uStrength;
+vec3 bloom(sampler2D t, vec2 uv, vec2 res){
+  vec3 col = vec3(0.0);
+  float tot = 0.0;
+  vec2 s = 1.0/res;
+  for(int x=-6;x<=6;x++){
+    for(int y=-6;y<=6;y++){
+      vec2 off = vec2(float(x),float(y))*s*3.5;
+      float w  = exp(-0.5*(float(x*x+y*y))/9.0);
+      col += texture2D(t,uv+off).rgb * w;
+      tot += w;
+    }
+  }
+  return col/tot;
+}
+void main(){
+  vec3 orig  = texture2D(uTex, vUv).rgb;
+  vec3 blm   = bloom(uTex, vUv, uRes);
+  // Only bloom bright parts
+  vec3 lum   = blm - 0.4;
+  lum        = max(lum, vec3(0.0));
+  vec3 final = orig + lum * uStrength;
+  // Subtle film grain
+  float gr   = fract(sin(dot(vUv*99.9, vec2(12.9898,78.233)))*43758.5) * 0.018;
+  final     += (gr - 0.009);
+  // Vignette
+  vec2 vg    = vUv - 0.5;
+  float vig  = 1.0 - dot(vg,vg)*2.2;
+  final     *= clamp(vig, 0.0, 1.0);
+  gl_FragColor = vec4(final, 1.0);
+}`;
+
+// ── PARTICLE SHADER ──────────────────────────────────────────
+const PART_VERT = `
+precision highp float;
+attribute float aSize;
+attribute float aLife;
+varying   float vAlpha;
+uniform   float uTime;
+void main(){
+  vAlpha = sin(aLife * 3.14159) * 0.6;
+  vec3 p  = position;
+  gl_PointSize   = aSize * (1.0 + sin(uTime*0.8 + aLife*6.28)*0.3);
+  gl_Position    = projectionMatrix * modelViewMatrix * vec4(p,1.0);
+}`;
+const PART_FRAG = `
+precision highp float;
+varying float vAlpha;
+uniform vec3  uCol;
+void main(){
+  vec2  uv = gl_PointCoord - 0.5;
+  float r  = length(uv);
+  float a  = smoothstep(0.5, 0.1, r) * vAlpha;
+  gl_FragColor = vec4(uCol, a);
+}`;
+
+// ============================================================
+//  BUILD SCENE
+// ============================================================
+
+function startScene() {
+  loader.classList.add('fade');
+  setTimeout(() => { loader.style.display = 'none'; }, 1000);
+  setTimeout(() => { document.getElementById('ui').classList.add('visible'); }, 600);
+
+  // ─── RENDERER ────────────────────────────────────────────
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio * QUALITY, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type    = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding    = THREE.LinearEncoding;
+  document.getElementById('canvas-wrap').appendChild(renderer.domElement);
+
+  // ─── RENDER TARGET (for bloom pass) ──────────────────────
+  const RT = new THREE.WebGLRenderTarget(innerWidth, innerHeight, {
+    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat
+  });
+
+  // ─── SCENE & CAMERA ──────────────────────────────────────
+  const scene  = new THREE.Scene();
+  scene.fog    = new THREE.FogExp2(0x06060e, 0.045);
+
+  const camera = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, 0.1, 100);
+  camera.position.set(0, 0.8, 6.5);
+  camera.lookAt(0, 0.3, 0);
+
+  // ─── SHARED LIGHT UNIFORMS ───────────────────────────────
+  const keyLightPos  = new THREE.Vector3(4.0,  5.0,  4.0);
+  const fillLightPos = new THREE.Vector3(-5.0, 2.0,  3.0);
+  const rimLightPos  = new THREE.Vector3(0.0,  4.5, -5.0);
+  const keyLightCol  = new THREE.Color(1.0,  0.88, 0.70);
+  const fillLightCol = new THREE.Color(0.25, 0.45, 0.85);
+  const rimLightCol  = new THREE.Color(0.55, 0.30, 0.95);
+  const ambientCol   = new THREE.Color(0.08, 0.07, 0.12);
+
+  function furUniforms(base, accent, dark, rough = 0.75) {
+    return {
+      uTime:       { value: 0 },
+      uBreathe:    { value: 1 },
+      uEarTwitch:  { value: 0 },
+      uEarSide:    { value: new THREE.Vector3(0,0,0) },
+      uCamPos:     { value: camera.position },
+      uBaseCol:    { value: new THREE.Color(...base) },
+      uAccentCol:  { value: new THREE.Color(...accent) },
+      uDarkCol:    { value: new THREE.Color(...dark) },
+      uRoughness:  { value: rough },
+      uKeyLightPos:  { value: keyLightPos },
+      uKeyLightCol:  { value: keyLightCol },
+      uFillLightPos: { value: fillLightPos },
+      uFillLightCol: { value: fillLightCol },
+      uRimLightPos:  { value: rimLightPos },
+      uRimLightCol:  { value: rimLightCol },
+      uAmbientCol:   { value: ambientCol },
+    };
+  }
+
+  function earUniforms() {
+    return {
+      uTime:       { value: 0 },
+      uCamPos:     { value: camera.position },
+      uKeyLightPos:  { value: keyLightPos },
+      uKeyLightCol:  { value: keyLightCol },
+      uAmbientCol:   { value: ambientCol },
+    };
+  }
+
+  function noseUniforms() {
+    return {
+      uCamPos:     { value: camera.position },
+      uKeyLightPos:  { value: keyLightPos },
+      uKeyLightCol:  { value: keyLightCol },
+    };
+  }
+
+  // ─── MATERIALS ───────────────────────────────────────────
+  const mFur = new THREE.ShaderMaterial({
+    vertexShader: FUR_VERT, fragmentShader: FUR_FRAG,
+    uniforms: furUniforms([0.82,0.50,0.20],[0.55,0.30,0.10],[0.18,0.10,0.05])
+  });
+  const mFurDark = new THREE.ShaderMaterial({
+    vertexShader: FUR_VERT, fragmentShader: FUR_FRAG,
+    uniforms: furUniforms([0.15,0.08,0.04],[0.25,0.12,0.06],[0.06,0.03,0.02], 0.85)
+  });
+  const mFurCream = new THREE.ShaderMaterial({
+    vertexShader: FUR_VERT, fragmentShader: FUR_FRAG,
+    uniforms: furUniforms([0.94,0.86,0.72],[0.88,0.80,0.68],[0.72,0.64,0.52], 0.65)
+  });
+  const mFurMuzzle = new THREE.ShaderMaterial({
+    vertexShader: FUR_VERT, fragmentShader: FUR_FRAG,
+    uniforms: furUniforms([0.92,0.84,0.72],[0.84,0.76,0.65],[0.65,0.58,0.48], 0.60)
+  });
+  const mInnerEar = new THREE.ShaderMaterial({
+    vertexShader: FUR_VERT, fragmentShader: EAR_FRAG,
+    uniforms: { ...earUniforms(), uBreathe:{value:1}, uEarTwitch:{value:0}, uEarSide:{value:new THREE.Vector3(0,0,0)} },
+    side: THREE.DoubleSide
+  });
+  const mNose = new THREE.ShaderMaterial({
+    vertexShader: SIMPLE_VERT, fragmentShader: NOSE_FRAG, uniforms: noseUniforms()
+  });
+
+  // Eye mats
+  function eyeUniforms() {
+    return {
+      uTime:       { value: 0 },
+      uPupilOff:   { value: new THREE.Vector2() },
+      uBlinkScale: { value: 1.0 },
+      uCamPos:     { value: camera.position },
+      uKeyLightPos:  { value: keyLightPos },
+      uKeyLightCol:  { value: keyLightCol },
+    };
+  }
+  const mEyeL = new THREE.ShaderMaterial({
+    vertexShader: EYE_VERT, fragmentShader: EYE_FRAG,
+    uniforms: eyeUniforms(), transparent: true
+  });
+  const mEyeR = new THREE.ShaderMaterial({
+    vertexShader: EYE_VERT, fragmentShader: EYE_FRAG,
+    uniforms: eyeUniforms(), transparent: true
+  });
+
+  // All mats array for time update
+  const allMats = [mFur, mFurDark, mFurCream, mFurMuzzle, mInnerEar];
+  const eyeMats = [mEyeL, mEyeR];
+
+  // ─── CAT RIG ─────────────────────────────────────────────
+  const catRoot  = new THREE.Group(); catRoot.position.y = -0.45; scene.add(catRoot);
+  const bodyNode = new THREE.Group(); catRoot.add(bodyNode);
+  const neckNode = new THREE.Group(); neckNode.position.set(0, 0.52, 0); catRoot.add(neckNode);
+  const headNode = new THREE.Group(); neckNode.add(headNode);
+  const eyeRoot  = new THREE.Group(); headNode.add(eyeRoot);
+  eyeRoot.position.set(0, 0.14, 0.68);
+
+  // ── BODY ─────────────────────────────────────────────────
+  const bodyG = new THREE.SphereGeometry(0.95, SEG, SEG);
+  bodyG.scale(1.0, 1.1, 0.90);
+  const bodyM = new THREE.Mesh(bodyG, mFur);
+  bodyM.position.y = -0.55;
+  bodyM.castShadow = true;
+  bodyNode.add(bodyM);
+
+  // Belly
+  const bellyG = new THREE.SphereGeometry(0.58, SEG, SEG);
+  bellyG.scale(0.95, 1.15, 0.55);
+  const bellyM = new THREE.Mesh(bellyG, mFurCream);
+  bellyM.position.set(0, -0.50, 0.50);
+  bodyNode.add(bellyM);
+
+  // ── HEAD ─────────────────────────────────────────────────
+  const headG = new THREE.SphereGeometry(0.76, SEG, SEG);
+  headG.scale(1.02, 0.95, 0.98);
+  const headM = new THREE.Mesh(headG, mFur);
+  headM.castShadow = true;
+  headNode.add(headM);
+
+  // Muzzle
+  const muzzleG = new THREE.SphereGeometry(0.32, SEG, SEG);
+  muzzleG.scale(1.12, 0.70, 0.85);
+  const muzzleM = new THREE.Mesh(muzzleG, mFurMuzzle);
+  muzzleM.position.set(0, -0.10, 0.66);
+  headNode.add(muzzleM);
+
+  // Nose
+  const noseG = new THREE.SphereGeometry(0.075, 16, 16);
+  noseG.scale(1.35, 0.70, 0.80);
+  const noseM = new THREE.Mesh(noseG, mNose);
+  noseM.position.set(0, -0.02, 0.97);
+  headNode.add(noseM);
+
+  // ── EARS ─────────────────────────────────────────────────
+  function buildEar(side) {
+    const g = new THREE.Group();
+    g.position.set(side * 0.50, 0.60, -0.08);
+    g.rotation.z = side * 0.18;
+
+    // Outer ear
+    const outerG = new THREE.ConeGeometry(0.30, 0.46, 3, 1);
+    const outer  = new THREE.Mesh(outerG, side < 0 ?
+      new THREE.ShaderMaterial({ vertexShader:FUR_VERT, fragmentShader:FUR_FRAG, uniforms:furUniforms([0.82,0.50,0.20],[0.55,0.30,0.10],[0.18,0.10,0.05]) }) :
+      new THREE.ShaderMaterial({ vertexShader:FUR_VERT, fragmentShader:FUR_FRAG, uniforms:furUniforms([0.82,0.50,0.20],[0.55,0.30,0.10],[0.18,0.10,0.05]) })
+    );
+    outer.rotation.x = -0.12;
+    outer.rotation.z = side * 0.10;
+    outer.castShadow = true;
+    g.add(outer);
+    allMats.push(outer.material);
+
+    // Inner ear (SSS)
+    const innerG = new THREE.ConeGeometry(0.175, 0.30, 3, 1);
+    const inner  = new THREE.Mesh(innerG, mInnerEar);
+    inner.rotation.x = -0.12;
+    inner.rotation.z = side * 0.10;
+    inner.position.z = 0.06;
+    g.add(inner);
+
+    return g;
+  }
+  headNode.add(buildEar(-1));
+  headNode.add(buildEar( 1));
+
+  // ── EYES ─────────────────────────────────────────────────
+  const eyeGeo = new THREE.SphereGeometry(0.225, 32, 32);
+
+  const eyeL = new THREE.Mesh(eyeGeo, mEyeL);
+  eyeL.position.set(-0.268, 0, 0);
+  eyeL.rotation.y =  0.24;
+  eyeRoot.add(eyeL);
+
+  const eyeR = new THREE.Mesh(eyeGeo, mEyeR);
+  eyeR.position.set( 0.268, 0, 0);
+  eyeR.rotation.y = -0.24;
+  eyeRoot.add(eyeR);
+
+  // Eye glow
+  const glowG = new THREE.SphereGeometry(0.16, 12, 12);
+  const glowM = new THREE.MeshBasicMaterial({ color: 0x88ff66, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending });
+  const gEyeL = new THREE.Mesh(glowG, glowM);
+  gEyeL.position.set(-0.268, 0, -0.05);
+  eyeRoot.add(gEyeL);
+  const gEyeR = new THREE.Mesh(glowG, glowM.clone());
+  gEyeR.position.set( 0.268, 0, -0.05);
+  eyeRoot.add(gEyeR);
+
+  // ── WHISKERS ─────────────────────────────────────────────
+  const whiskerMat = new THREE.LineBasicMaterial({ color: 0xfff8e0, transparent: true, opacity: 0.70 });
+  const whiskers   = [];
+
+  function makeWhisker(sx, dy) {
+    const pts = [];
+    const segs = 12;
+    for (let i = 0; i <= segs; i++) {
+      const tt = i / segs;
+      pts.push(new THREE.Vector3(
+        sx * (0.02 + tt * 0.80 + tt * tt * 0.12),
+        dy * tt * 0.12,
+        0.0 - tt * tt * 0.06
+      ));
+    }
+    const g = new THREE.BufferGeometry().setFromPoints(pts);
+    const l = new THREE.Line(g, whiskerMat.clone());
+    l.position.set(sx * 0.14, -0.12, 0.96);
+    headNode.add(l);
+    whiskers.push({ line: l, pts, sx, dy, baseX: sx * 0.14 });
+  }
+
+  makeWhisker(-1,  0.35);
+  makeWhisker(-1,  0.00);
+  makeWhisker(-1, -0.35);
+  makeWhisker( 1,  0.35);
+  makeWhisker( 1,  0.00);
+  makeWhisker( 1, -0.35);
+
+  // ── TAIL ─────────────────────────────────────────────────
+  const tailPts = [
+    new THREE.Vector3( 0.55,-1.22,-0.55),
+    new THREE.Vector3( 1.25,-0.88,-0.20),
+    new THREE.Vector3( 1.62,-0.18, 0.24),
+    new THREE.Vector3( 1.32, 0.44, 0.55),
+    new THREE.Vector3( 0.72, 0.74, 0.32),
+  ];
+  const tailCurve = new THREE.CatmullRomCurve3(tailPts);
+  const tailGeo   = new THREE.TubeGeometry(tailCurve, 24, 0.085, 10, false);
+  const tailM     = new THREE.Mesh(tailGeo, mFur);
+  catRoot.add(tailM);
+  allMats.push(mFur); // tail reuses body mat, already in array — skip dup
+
+  const tailTipG = new THREE.SphereGeometry(0.15, 16, 16);
+  const tailTipM = new THREE.Mesh(tailTipG, mFurDark);
+  tailTipM.position.copy(tailCurve.getPoint(1));
+  catRoot.add(tailTipM);
+
+  // ── PAWS ─────────────────────────────────────────────────
+  function makePaw(x, z) {
+    const g = new THREE.Group();
+    const legG = new THREE.CylinderGeometry(0.115, 0.135, 0.55, 12);
+    const leg   = new THREE.Mesh(legG, mFur);
+    leg.position.y = 0.22;
+    g.add(leg);
+    const pawG = new THREE.SphereGeometry(0.19, 16, 16);
+    pawG.scale(1.18, 0.58, 1.28);
+    const paw = new THREE.Mesh(pawG, mFur);
+    g.add(paw);
+    g.position.set(x, -1.20, z);
+    catRoot.add(g);
+  }
+  makePaw(-0.42, 0.44);
+  makePaw( 0.42, 0.44);
+  makePaw(-0.52,-0.34);
+  makePaw( 0.52,-0.34);
+
+  // ─── PEDESTAL / FLOOR ────────────────────────────────────
+  const floorM = new THREE.Mesh(
+    new THREE.CircleGeometry(6, 64),
+    new THREE.ShaderMaterial({
+      vertexShader: FLOOR_VERT, fragmentShader: FLOOR_FRAG,
+      uniforms: { uTime: {value:0}, uCatPos: {value: catRoot.position} },
+      transparent: true, depthWrite: false
+    })
+  );
+  floorM.rotation.x = -Math.PI/2;
+  floorM.position.y = -1.75;
+  floorM.renderOrder = -1;
+  scene.add(floorM);
+
+  // ─── PARTICLES ───────────────────────────────────────────
+  const PC = isLowEnd ? 60 : 120;
+  const pPos  = new Float32Array(PC * 3);
+  const pSize = new Float32Array(PC);
+  const pLife = new Float32Array(PC);
+  const pVel  = new Float32Array(PC * 3);
+  const pGeo  = new THREE.BufferGeometry();
+
+  for (let i = 0; i < PC; i++) {
+    pPos[i*3]   = (Math.random()-0.5)*9;
+    pPos[i*3+1] = (Math.random()-0.5)*8;
+    pPos[i*3+2] = (Math.random()-0.5)*5 - 1;
+    pVel[i*3]   = (Math.random()-0.5)*0.003;
+    pVel[i*3+1] = Math.random()*0.004 + 0.001;
+    pVel[i*3+2] = (Math.random()-0.5)*0.001;
+    pSize[i]    = Math.random() * (isLowEnd ? 3 : 5) + 1;
+    pLife[i]    = Math.random();
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  pGeo.setAttribute('aSize',    new THREE.BufferAttribute(pSize,1));
+  pGeo.setAttribute('aLife',    new THREE.BufferAttribute(pLife,1));
+
+  const partM = new THREE.ShaderMaterial({
+    vertexShader: PART_VERT, fragmentShader: PART_FRAG,
+    uniforms: { uTime:{value:0}, uCol:{value:new THREE.Color(0.82,0.68,0.42)} },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  const particles = new THREE.Points(pGeo, partM);
+  scene.add(particles);
+
+  // ─── POST PROCESSING ─────────────────────────────────────
+  const postGeo  = new THREE.PlaneGeometry(2, 2);
+  const postMat  = new THREE.ShaderMaterial({
+    vertexShader: GLOW_VERT, fragmentShader: GLOW_FRAG,
+    uniforms: {
+      uTex:      { value: RT.texture },
+      uRes:      { value: new THREE.Vector2(innerWidth, innerHeight) },
+      uStrength: { value: isLowEnd ? 0.55 : 0.85 }
+    }, depthTest: false, depthWrite: false
+  });
+  const postMesh = new THREE.Mesh(postGeo, postMat);
+  const postScene = new THREE.Scene();
+  const postCam   = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  postScene.add(postMesh);
+
+  // ─── ANIMATION STATE ─────────────────────────────────────
+  let time        = 0;
+  let blinkTimer  = 0;
+  let nextBlink   = 2.8 + Math.random()*4;
+  let earTimer    = 0;
+  let nextEar     = 1.5 + Math.random()*5;
+  let earSide     = 0;
+  let earPower    = 0;
+  let idlePhase   = Math.random()*Math.PI*2;
+
+  // Smoothed rig targets
+  const headTarget = { rx:0, ry:0 };
+  const headCur    = { rx:0, ry:0 };
+  const neckTarget = { rx:0, ry:0 };
+  const neckCur    = { rx:0, ry:0 };
+  const pupilTarget = new THREE.Vector2();
+  const pupilCur   = new THREE.Vector2();
+  let   cameraDrift = 0;
+
+  // Camera idle drift
+  const camBasePos = camera.position.clone();
+
+  // ─── MAIN LOOP ───────────────────────────────────────────
+  function tick() {
+    requestAnimationFrame(tick);
+    time  += 0.016;
+    blinkTimer += 0.016;
+    earTimer   += 0.016;
+
+    // ── Update all fur uniforms time ──────────────────────
+    allMats.forEach(m => { if (m.uniforms.uTime) m.uniforms.uTime.value = time; });
+    eyeMats.forEach(m => { m.uniforms.uTime.value = time; });
+    floorM.material.uniforms.uTime.value = time;
+    partM.uniforms.uTime.value = time;
+
+    // ── Breathing ─────────────────────────────────────────
+    const breatheAmt  = Math.sin(time * 1.12) * 0.5 + 0.5;
+    bodyM.scale.y     = 1 + breatheAmt * 0.022;
+    bodyM.scale.z     = 1 + breatheAmt * 0.010;
+    allMats.forEach(m => { if (m.uniforms.uBreathe) m.uniforms.uBreathe.value = breatheAmt; });
+
+    // ── Mouse smooth ──────────────────────────────────────
+    mouseSmooth.x += (mouse.x - mouseSmooth.x) * 0.06;
+    mouseSmooth.y += (mouse.y - mouseSmooth.y) * 0.06;
+
+    // ── Head rig: head rotates more, neck rotates less ────
+    headTarget.ry  = mouseSmooth.x * 0.60;
+    headTarget.rx  = mouseSmooth.y * -0.28;
+    neckTarget.ry  = mouseSmooth.x * 0.18;
+    neckTarget.rx  = mouseSmooth.y * -0.08;
+
+    // Natural head tilt (slight z-roll toward target)
+    const tiltZ   = mouseSmooth.x * -0.08;
+
+    headCur.rx    += (headTarget.rx - headCur.rx) * 0.055;
+    headCur.ry    += (headTarget.ry - headCur.ry) * 0.055;
+    neckCur.rx    += (neckTarget.rx - neckCur.rx) * 0.045;
+    neckCur.ry    += (neckTarget.ry - neckCur.ry) * 0.045;
+
+    headNode.rotation.x = headCur.rx;
+    headNode.rotation.y = headCur.ry;
+    headNode.rotation.z = tiltZ;
+    neckNode.rotation.x = neckCur.rx;
+    neckNode.rotation.y = neckCur.ry;
+
+    // ── Pupil convergence: offset proportional to gaze ───
+    pupilTarget.set(mouse.x * 0.60, mouse.y * 0.60);
+    pupilCur.lerp(pupilTarget, 0.075);
+    mEyeL.uniforms.uPupilOff.value.copy(pupilCur);
+    mEyeR.uniforms.uPupilOff.value.copy(pupilCur);
+
+    // ── Blink ─────────────────────────────────────────────
+    if (blinkTimer > nextBlink) {
+      const bp = (blinkTimer - nextBlink) / 0.13;
+      if (bp < 1) {
+        const sc = bp < 0.5 ? 1 - bp*2 : (bp-0.5)*2;
+        const bv = Math.max(0.04, sc);
+        mEyeL.uniforms.uBlinkScale.value = bv;
+        mEyeR.uniforms.uBlinkScale.value = bv;
+      } else {
+        mEyeL.uniforms.uBlinkScale.value = 1;
+        mEyeR.uniforms.uBlinkScale.value = 1;
+        blinkTimer = 0;
+        nextBlink  = 2.5 + Math.random()*5;
+      }
+    }
+
+    // ── Ear twitch ────────────────────────────────────────
+    if (earTimer > nextEar) {
+      earPower = Math.sin((earTimer - nextEar) / 0.35 * Math.PI) * 0.9;
+      if (earTimer - nextEar > 0.35) {
+        earPower = 0;
+        earTimer = 0;
+        nextEar  = 1.8 + Math.random()*6;
+        earSide  = Math.random() > 0.5 ? 1 : -1;
+      }
+    }
+    allMats.forEach(m => {
+      if (m.uniforms.uEarTwitch) m.uniforms.uEarTwitch.value = earPower;
+      if (m.uniforms.uEarSide)   m.uniforms.uEarSide.value.set(earSide, 0.8, 0);
+    });
+
+    // ── Whisker subtle motion ─────────────────────────────
+    const speedMag = Math.abs(mouse.x - mouseSmooth.x) + Math.abs(mouse.y - mouseSmooth.y);
+    whiskers.forEach((w, i) => {
+      const phase = i * 0.9 + time;
+      const flutter = Math.sin(phase * 3.2) * 0.012 * (0.5 + speedMag * 2);
+      w.line.position.x = w.baseX + flutter * w.sx;
+      w.line.rotation.z = flutter * 0.4;
+    });
+
+    // ── Idle cat posture ──────────────────────────────────
+    idlePhase += 0.016;
+    catRoot.position.y  = -0.45 + Math.sin(idlePhase * 0.72) * 0.065;
+    catRoot.rotation.z  = Math.sin(idlePhase * 0.52) * 0.018;
+    catRoot.rotation.y  = Math.sin(idlePhase * 0.38) * 0.035;
+
+    // Tail sway
+    tailM.rotation.z    = Math.sin(time * 1.6) * 0.22;
+    tailM.rotation.y    = Math.cos(time * 1.1) * 0.12;
+
+    // ── Eye glow pulse ───────────────────────────────────
+    gEyeL.material.opacity = 0.06 + Math.sin(time * 2.4) * 0.05;
+    gEyeR.material.opacity = 0.06 + Math.sin(time * 2.4+0.7)*0.05;
+
+    // ── Camera cinematic drift ────────────────────────────
+    cameraDrift += 0.004;
+    camera.position.x = camBasePos.x + Math.sin(cameraDrift * 0.7) * 0.12;
+    camera.position.y = camBasePos.y + Math.sin(cameraDrift * 0.5) * 0.06;
+    camera.lookAt(0, 0.3, 0);
+
+    // ── Particles ─────────────────────────────────────────
+    const pp = pGeo.attributes.position.array;
+    const pl = pGeo.attributes.aLife.array;
+    for (let i = 0; i < PC; i++) {
+      pp[i*3]   += pVel[i*3];
+      pp[i*3+1] += pVel[i*3+1];
+      pp[i*3+2] += pVel[i*3+2];
+      pl[i]     += 0.003;
+      if (pl[i] > 1) pl[i] = 0;
+      if (pp[i*3+1] > 5) pp[i*3+1] = -5;
+    }
+    pGeo.attributes.position.needsUpdate = true;
+    pGeo.attributes.aLife.needsUpdate    = true;
+
+    // ── Light animation ───────────────────────────────────
+    keyLightPos.x  = 4.0 + Math.sin(time * 0.22) * 0.5;
+    keyLightPos.y  = 5.0 + Math.sin(time * 0.17) * 0.4;
+    fillLightPos.z = 3.0 + Math.sin(time * 0.30) * 0.8;
+
+    // ── Render to RT then post-process ───────────────────
+    renderer.setRenderTarget(RT);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    renderer.render(postScene, postCam);
+  }
+
+  tick();
+
+  // ─── RESIZE ──────────────────────────────────────────────
+  window.addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+    RT.setSize(innerWidth, innerHeight);
+    postMat.uniforms.uRes.value.set(innerWidth, innerHeight);
+  });
+}
+</script>
+</body>
+</html>

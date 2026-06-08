@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>19 VIBES — Electric 2019</title>
+<style>
+  :root{
+    --c1:#ff0050;
+    --c2:#00f2ea;
+    --c3:#ffffff;
+    --bg:#050507;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background: var(--bg);
+    color:#fff;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:
+      linear-gradient(transparent 0 0),
+      radial-gradient(1200px 700px at 50% -15%, rgba(255,255,255,.08), transparent 60%),
+      radial-gradient(900px 600px at 85% 120%, color-mix(in srgb, var(--c2) 25%, transparent), transparent 65%);
+    pointer-events:none;
+    z-index:0;
+  }
+  .grid{
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size:52px 52px;
+    mask: radial-gradient(ellipse at center, black 40%, transparent 75%);
+    opacity:.25;
+    pointer-events:none;
+    z-index:0;
+  }
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:2;
+    opacity:.045; mix-blend-mode:screen;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  main{
+    position:relative; z-index:3;
+    min-height:100dvh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:48px 20px 64px;
+    gap:28px;
+  }
+  header{
+    text-align:center;
+    margin-top:6px;
+  }
+  .title{
+    font-weight:1000;
+    font-size:clamp(42px, 9vw, 88px);
+    line-height:.85;
+    letter-spacing:-.02em;
+    text-transform:uppercase;
+    background: linear-gradient(180deg, #fff 0%, #d8d8e6 60%, #9aa0b4 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter: drop-shadow(0 8px 30px rgba(0,0,0,.5));
+  }
+  .subtitle{
+    margin-top:8px;
+    font-weight:700;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    font-size:12px;
+    color:rgba(255,255,255,.65);
+  }
+
+  .vibe-control{
+    display:flex; align-items:center; gap:10px;
+    margin-top:6px;
+    backdrop-filter: blur(8px);
+    background: rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.08);
+    padding:8px 10px;
+    border-radius:999px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 10px 30px rgba(0,0,0,.35);
+  }
+  .vibe-name{
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    font-size:13px;
+    padding:6px 12px;
+    border-radius:999px;
+    background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    white-space:nowrap;
+    min-width:180px; text-align:center;
+  }
+  button{
+    appearance:none; border:none; cursor:pointer;
+    width:36px; height:36px; border-radius:50%;
+    display:grid; place-items:center;
+    background: rgba(255,255,255,.06);
+    color:#fff; font-size:18px; font-weight:700;
+    border:1px solid rgba(255,255,255,.1);
+    transition: transform .15s ease, background .2s ease, border-color .2s;
+  }
+  button:hover{ background: rgba(255,255,255,.12); transform:translateY(-1px); border-color:rgba(255,255,255,.2); }
+  button:active{ transform:translateY(0) scale(.97); }
+
+  .stage{
+    position:relative;
+    width:100%;
+    display:grid; place-items:center;
+    margin-top:8px;
+  }
+  .aura{
+    position:absolute;
+    width:min(80vw, 720px); height:min(80vw, 720px);
+    left:50%; top:52%; transform:translate(-50%,-50%);
+    background:
+      radial-gradient(closest-side, color-mix(in srgb, var(--c1) 35%, transparent), transparent 65%),
+      radial-gradient(closest-side, color-mix(in srgb, var(--c2) 28%, transparent), transparent 70%),
+      radial-gradient(closest-side, color-mix(in srgb, var(--c3) 22%, transparent), transparent 75%);
+    filter: blur(60px) saturate(1.2);
+    opacity:.9;
+    pointer-events:none;
+    transition: opacity .4s ease;
+    z-index:0;
+  }
+
+  .frame{
+    position:relative;
+    width:min(88vw, 380px);
+    aspect-ratio:3/4.15;
+    isolation:isolate;
+  }
+  .glow{
+    position:absolute; inset:-3px;
+    border-radius:38px;
+    background: conic-gradient(from 0deg, var(--c1), var(--c2), var(--c3), var(--c1), var(--c2), var(--c3), var(--c1));
+    filter: url(#electric) brightness(1.15) saturate(1.25);
+    transition: filter .25s ease, transform .25s ease;
+  }
+  .glow::before{
+    content:""; position:absolute; inset:0; border-radius:inherit; padding:2.5px;
+    background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.2));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity:.15;
+  }
+  .glow::after{
+    content:""; position:absolute; inset:-18px; border-radius:inherit;
+    background: inherit; filter: blur(28px); opacity:.55; z-index:-1;
+  }
+  .frame:hover .glow,
+  .frame:active .glow{
+    filter: url(#electric) brightness(1.55) saturate(1.4) contrast(1.05);
+    transform: scale(1.012);
+  }
+
+  .inner{
+    position:absolute; inset:0;
+    border-radius:32px;
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.10), transparent 45%),
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.35)),
+      linear-gradient(180deg, #0b0b12, #07070b 60%);
+    border:1px solid rgba(255,255,255,.09);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.08),
+      inset 0 -30px 60px rgba(0,0,0,.55),
+      0 20px 60px rgba(0,0,0,.55);
+    overflow:hidden;
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:26px 22px 22px;
+  }
+  .inner::before{
+    content:""; position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px);
+    mix-blend-mode:overlay; opacity:.15; pointer-events:none;
+  }
+
+  .inner-top{
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .pill{
+    font-size:10px; font-weight:800; letter-spacing:.18em; text-transform:uppercase;
+    padding:7px 10px; border-radius:999px;
+    background: rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(6px);
+    color: rgba(255,255,255,.8);
+  }
+
+  .big-wrap{
+    text-align:center; margin-top:-8px;
+  }
+  .big19{
+    font-weight:1000;
+    font-size: clamp(110px, 28vw, 168px);
+    line-height:.8;
+    letter-spacing:-.04em;
+    background: linear-gradient(180deg, #fff, #e6e6ef 30%, #b8bfd4 60%, #8a93ad 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter: drop-shadow(0 12px 30px rgba(0,0,0,.45));
+    transform: translateY(6px);
+  }
+  .tagline{
+    margin-top:6px;
+    font-weight:900; text-transform:uppercase; letter-spacing:.22em;
+    font-size:12px;
+    background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  .chips{
+    display:flex; gap:8px; flex-wrap:wrap; justify-content:center;
+    margin-bottom:10px;
+  }
+  .chips span{
+    font-size:11px; font-weight:700; letter-spacing:.06em;
+    padding:6px 10px; border-radius:999px;
+    background: rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.1);
+    color:rgba(255,255,255,.85);
+  }
+  .small{
+    text-align:center; font-size:11px; color:rgba(255,255,255,.55); letter-spacing:.08em;
+  }
+
+  footer{
+    margin-top:6px;
+    font-size:11px; color:rgba(255,255,255,.45); text-align:center;
+    letter-spacing:.12em; text-transform:uppercase;
+  }
+
+  @media (max-width:480px){
+    .vibe-name{min-width:140px; font-size:12px}
+    .frame{width:min(92vw, 360px)}
+  }
+</style>
+</head>
+<body>
+  <!-- Electric SVG Filter (exact spec) -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <filter id="electric" x="-50%" y="-50%" width="200%" height="200%">
+        <feTurbulence baseFrequency="0.02" numOctaves="10" result="noise" seed="3" type="fractalNoise">
+          <animate attributeName="dy" values="700;0" dur="3.5s" repeatCount="indefinite" />
+          <animate attributeName="dy" values="0;-700" dur="3.5s" repeatCount="indefinite" />
+          <animate attributeName="dx" values="490;0" dur="3.2s" repeatCount="indefinite" />
+          <animate attributeName="dx" values="0;-490" dur="3.2s" repeatCount="indefinite" />
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="50" xChannelSelector="R" yChannelSelector="G">
+          <animate attributeName="scale" values="50;56;50" dur="1.6s" repeatCount="indefinite" />
+        </feDisplacementMap>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="grid"></div>
+  <div class="grain"></div>
+
+  <main>
+    <header>
+      <div class="title">19 VIBES</div>
+      <div class="subtitle">youthful • neon • 2019 forever</div>
+    </header>
+
+    <div class="vibe-control" aria-label="vibe selector">
+      <button id="prev" aria-label="Previous vibe">‹</button>
+      <div id="vibeName" class="vibe-name">1. TikTok Neon</div>
+      <button id="next" aria-label="Next vibe">›</button>
+      <button id="rand" aria-label="Random vibe" title="Random">✦</button>
+    </div>
+
+    <div class="stage">
+      <div class="aura" id="aura"></div>
+      <div class="frame" id="frame" tabindex="0" aria-label="Electric vibe card">
+        <div class="glow"></div>
+        <div class="inner">
+          <div class="inner-top">
+            <div class="pill">EST. 2019</div>
+            <div class="pill">NO THOUGHTS</div>
+          </div>
+          <div class="big-wrap">
+            <div class="big19">19</div>
+            <div class="tagline">just vibes • e-boy / e-girl energy</div>
+          </div>
+          <div>
+            <div class="chips">
+              <span>#tiktok</span>
+              <span>#vsco</span>
+              <span>#vaporwave</span>
+            </div>
+            <div class="small">hover • hold • feel the static ⚡</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>pov: it's 2019 and the group chat is alive</footer>
+  </main>
+
+<script>
+const vibes = [
+  {name:"1. TikTok Neon", c1:"#ff0050", c2:"#00f2ea", c3:"#ffffff"},
+  {name:"2. Vaporwave Sunset", c1:"#ff71ce", c2:"#01cdfe", c3:"#b967ff"},
+  {name:"3. E-Boy Black", c1:"#ff0040", c2:"#8a2be2", c3:"#0d0d0d"},
+  {name:"4. VSCO Girl", c1:"#f7b1c5", c2:"#75e6da", c3:"#ffd97d"},
+  {name:"5. Cyberpunk 2077", c1:"#feef00", c2:"#ff003c", c3:"#00ffff"},
+  {name:"6. Billie Eilish Green", c1:"#9aff00", c2:"#1aff9c", c3:"#0a0a0a"},
+  {name:"7. K-Pop Bubblegum", c1:"#ff8fab", c2:"#a2d2ff", c3:"#cdb4db"},
+  {name:"8. Y2K Chrome", c1:"#c0c0c0", c2:"#ff69b4", c3:"#00e5ff"},
+  {name:"9. Indie Kid", c1:"#ff9f1c", c2:"#2ec4b6", c3:"#e71d36"},
+  {name:"10. Soft Grunge", c1:"#6b5b95", c2:"#955251", c3:"#d5a6bd"},
+  {name:"11. Minecraft Dream", c1:"#4caf50", c2:"#8bc34a", c3:"#3ab4ff"},
+  {name:"12. Anime Core", c1:"#ff6b6b", c2:"#4ecdc4", c3:"#ffe66d"},
+  {name:"13. Tumblr Purple", c1:"#8e44ad", c2:"#3498db", c3:"#e84393"},
+  {name:"14. Hypebeast Red", c1:"#ff0000", c2:"#ffffff", c3:"#111111"},
+  {name:"15. Lofi Study", c1:"#a78bfa", c2:"#fca5a5", c3:"#93c5fd"},
+  {name:"16. Festival Glow", c1:"#ff00ff", c2:"#ffff00", c3:"#00ff88"},
+  {name:"17. Skater Pastel", c1:"#ffd6e0", c2:"#c1fba4", c3:"#b5deff"},
+  {name:"18. Midnight Drive", c1:"#00dbde", c2:"#fc00ff", c3:"#3a7bd5"},
+  {name:"19. 2019 Gradients", c1:"#fa709a", c2:"#fee140", c3:"#30cfd0"},
+];
+
+let idx = 0;
+const nameEl = document.getElementById('vibeName');
+
+function setVibe(i){
+  idx = (i + vibes.length) % vibes.length;
+  const v = vibes[idx];
+  document.documentElement.style.setProperty('--c1', v.c1);
+  document.documentElement.style.setProperty('--c2', v.c2);
+  document.documentElement.style.setProperty('--c3', v.c3);
+  nameEl.textContent = v.name;
+  // little pop
+  nameEl.animate([{transform:'scale(.96)', opacity:.7},{transform:'scale(1)', opacity:1}],{duration:260, easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+
+document.getElementById('prev').onclick = ()=> setVibe(idx-1);
+document.getElementById('next').onclick = ()=> setVibe(idx+1);
+document.getElementById('rand').onclick = ()=> {
+  let r; do { r = Math.floor(Math.random()*vibes.length); } while(r===idx);
+  setVibe(r);
+};
+
+document.getElementById('frame').addEventListener('click', ()=> setVibe(idx+1));
+
+window.addEventListener('keydown', e=>{
+  if(e.key==='ArrowLeft') setVibe(idx-1);
+  if(e.key==='ArrowRight') setVibe(idx+1);
+  if(e.key===' ') { e.preventDefault(); document.getElementById('rand').click(); }
+});
+
+// init
+setVibe(0);
+
+// touch intensify
+const frame = document.getElementById('frame');
+frame.addEventListener('touchstart', ()=> frame.classList.add('hover'), {passive:true});
+frame.addEventListener('touchend', ()=> frame.classList.remove('hover'));
+</script>
+</body>
+</html>

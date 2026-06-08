@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sociata Work — Component Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CSS RESET & CUSTOM PROPERTIES
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root {
+  --bg:#f0f1f3;--surface:#ffffff;--sidebar-bg:#0b0f14;--sidebar-hover:#151c27;--sidebar-active:#1a2435;
+  --teal-50:#f0fdfa;--teal-100:#ccfbf1;--teal-200:#99f6e4;--teal-300:#5eead4;--teal-400:#2dd4bf;--teal-500:#14b8a6;--teal-600:#0d9488;--teal-700:#0f766e;--teal-800:#115e59;
+  --purple-100:#ede9fe;--purple-200:#ddd6fe;--purple-400:#a78bfa;--purple-500:#8b5cf6;--purple-600:#7c3aed;
+  --green-50:#f0fdf4;--green-100:#dcfce7;--green-200:#bbf7d0;--green-500:#22c55e;--green-600:#16a34a;--green-700:#15803d;
+  --red-50:#fef2f2;--red-100:#fee2e2;--red-500:#ef4444;--red-600:#dc2626;
+  --amber-50:#fffbeb;--amber-100:#fef3c7;--amber-500:#f59e0b;--amber-600:#d97706;
+  --blue-50:#eff6ff;--blue-500:#3b82f6;--blue-600:#2563eb;
+  --gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;--gray-300:#d1d5db;--gray-400:#9ca3af;--gray-500:#6b7280;--gray-600:#4b5563;--gray-700:#374151;--gray-800:#1f2937;--gray-900:#111827;
+  --font-display:'Syne',sans-serif;--font-body:'Source Serif 4',Georgia,serif;--font-mono:'DM Mono',monospace;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;
+  --radius-sm:4px;--radius-md:6px;--radius-lg:8px;--radius-xl:12px;--radius-2xl:16px;--radius-full:9999px;
+  --shadow-xs:0 1px 2px rgba(0,0,0,.04);--shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);--shadow-md:0 4px 6px -1px rgba(0,0,0,.06),0 2px 4px -2px rgba(0,0,0,.04);--shadow-lg:0 10px 15px -3px rgba(0,0,0,.07),0 4px 6px -4px rgba(0,0,0,.03);
+  --transition-fast:150ms cubic-bezier(.4,0,.2,1);--transition-base:200ms cubic-bezier(.4,0,.2,1);--transition-slow:300ms cubic-bezier(.4,0,.2,1);
+}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font-family:var(--font-body);font-size:14px;line-height:1.6;color:var(--gray-900);background:var(--bg);display:flex;min-height:100vh}
+
+/* ============================================================
+   LIBRARY LAYOUT
+   ============================================================ */
+.lib-sidebar{position:fixed;top:0;left:0;width:260px;height:100vh;background:var(--sidebar-bg);color:var(--gray-300);overflow-y:auto;z-index:100;padding:var(--space-6) 0;display:flex;flex-direction:column}
+.lib-sidebar::-webkit-scrollbar{width:4px}
+.lib-sidebar::-webkit-scrollbar-thumb{background:var(--gray-700);border-radius:var(--radius-full)}
+.lib-sidebar-logo{padding:0 var(--space-6) var(--space-6);border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:var(--space-4)}
+.lib-sidebar-logo h1{font-family:var(--font-display);font-size:16px;font-weight:700;color:#fff;letter-spacing:-.02em}
+.lib-sidebar-logo span{font-family:var(--font-mono);font-size:10px;font-weight:400;color:var(--gray-500);display:block;margin-top:2px;letter-spacing:.04em}
+.lib-nav-section{padding:var(--space-2) var(--space-6)}
+.lib-nav-section h4{font-family:var(--font-mono);font-size:10px;font-weight:500;color:var(--gray-500);text-transform:uppercase;letter-spacing:.1em;margin-bottom:var(--space-2);padding:var(--space-1) 0}
+.lib-nav-section a{display:block;font-family:var(--font-body);font-size:12.5px;color:var(--gray-400);text-decoration:none;padding:5px var(--space-3);border-radius:var(--radius-md);transition:all var(--transition-fast);line-height:1.4}
+.lib-nav-section a:hover{color:var(--gray-200);background:var(--sidebar-hover)}
+.lib-nav-section a.active{color:var(--teal-400);background:var(--sidebar-active)}
+.lib-nav-section a .num{font-family:var(--font-mono);font-size:10px;color:var(--gray-600);margin-right:var(--space-2);display:inline-block;width:20px}
+.lib-main{margin-left:260px;flex:1;min-width:0;padding:var(--space-10) var(--space-10) var(--space-16)}
+
+/* Library Hero */
+.lib-hero{margin-bottom:var(--space-12);position:relative}
+.lib-hero h2{font-family:var(--font-display);font-size:36px;font-weight:800;color:var(--gray-900);letter-spacing:-.03em;line-height:1.1}
+.lib-hero p{font-family:var(--font-body);font-size:16px;color:var(--gray-500);margin-top:var(--space-3);max-width:600px;line-height:1.7}
+.lib-hero .lib-stats{display:flex;gap:var(--space-8);margin-top:var(--space-8)}
+.lib-hero .lib-stat{display:flex;flex-direction:column}
+.lib-hero .lib-stat strong{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--teal-500)}
+.lib-hero .lib-stat span{font-family:var(--font-mono);font-size:11px;color:var(--gray-400);text-transform:uppercase;letter-spacing:.06em}
+
+/* Section Headers */
+.lib-section{margin-bottom:var(--space-16);scroll-margin-top:var(--space-8)}
+.lib-section-head{display:flex;align-items:baseline;gap:var(--space-4);margin-bottom:var(--space-8);padding-bottom:var(--space-4);border-bottom:2px solid var(--gray-200)}
+.lib-section-head h3{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--gray-900);letter-spacing:-.02em}
+.lib-section-head .lib-section-count{font-family:var(--font-mono);font-size:11px;color:var(--gray-400);background:var(--gray-100);padding:2px 8px;border-radius:var(--radius-full)}
+.lib-section-desc{font-size:13px;color:var(--gray-500);margin-top:calc(var(--space-4)*-1);margin-bottom:var(--space-8);max-width:680px;line-height:1.7}
+
+/* Component Cards */
+.lib-component{background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--radius-xl);margin-bottom:var(--space-6);overflow:hidden;box-shadow:var(--shadow-xs)}
+.lib-component-head{padding:var(--space-5) var(--space-6);border-bottom:1px solid var(--gray-100);display:flex;align-items:center;gap:var(--space-3)}
+.lib-component-head .comp-num{font-family:var(--font-mono);font-size:11px;color:var(--teal-600);background:var(--teal-50);padding:2px 8px;border-radius:var(--radius-full);font-weight:500}
+.lib-component-head h4{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--gray-900)}
+.lib-component-head .comp-level{font-family:var(--font-mono);font-size:10px;color:var(--gray-400);margin-left:auto;text-transform:uppercase;letter-spacing:.06em}
+.lib-component-body{padding:var(--space-6)}
+.lib-component-desc{font-size:12.5px;color:var(--gray-500);margin-bottom:var(--space-6);line-height:1.7;max-width:680px}
+
+/* Demo Layouts */
+.lib-demo{margin-bottom:var(--space-6)}
+.lib-demo:last-child{margin-bottom:0}
+.lib-demo-label{font-family:var(--font-mono);font-size:10px;font-weight:500;color:var(--gray-400);text-transform:uppercase;letter-spacing:.08em;margin-bottom:var(--space-3)}
+.lib-states{display:flex;flex-wrap:wrap;gap:var(--space-5);align-items:flex-start}
+.lib-state{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);min-width:80px}
+.lib-state-label{font-family:var(--font-mono);font-size:10px;color:var(--gray-400);text-align:center;max-width:100px;line-height:1.3}
+.lib-row{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:center}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--space-5)}
+
+/* ============================================================
+   TEXT COMPONENT STYLES
+   ============================================================ */
+.t-page-title{font-family:var(--font-display);font-size:20px;font-weight:600;color:var(--gray-900);letter-spacing:-.01em}
+.t-tab-active{font-family:var(--font-body);font-size:14px;font-weight:500;color:var(--teal-500)}
+.t-tab-inactive{font-family:var(--font-body);font-size:14px;font-weight:400;color:var(--gray-400)}
+.t-col-header{font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em}
+.t-creator-name{font-family:var(--font-body);font-size:14px;font-weight:500;color:var(--gray-900)}
+.t-post-count{font-family:var(--font-body);font-size:12px;font-weight:400;color:var(--gray-400)}
+.t-metric-value{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--gray-900);letter-spacing:-.02em}
+.t-metric-label{font-family:var(--font-body);font-size:12px;font-weight:400;color:var(--gray-500)}
+.t-metric-sublabel{font-family:var(--font-body);font-size:11px;font-weight:400;color:var(--gray-400)}
+.t-cell-value{font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--gray-900)}
+.t-cost-value{font-family:var(--font-mono);font-size:13px;font-weight:400;color:var(--gray-900)}
+.t-placeholder{font-family:var(--font-mono);font-size:13px;font-weight:400;color:var(--gray-300)}
+.t-helper{font-family:var(--font-body);font-size:11px;font-weight:400;color:var(--gray-400)}
+.t-section-label{font-family:var(--font-body);font-size:12px;font-weight:400;color:var(--gray-500)}
+.t-badge-pct{font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--green-600);background:var(--green-50);padding:2px 6px;border-radius:var(--radius-full);display:inline-block}
+.t-pct-value{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--gray-900)}
+
+/* ============================================================
+   ICON STYLES
+   ============================================================ */
+.icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.icon svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon-16{width:16px;height:16px}
+.icon-16 svg{width:16px;height:16px}
+.icon-20{width:20px;height:20px}
+.icon-20 svg{width:20px;height:20px}
+.icon-24{width:24px;height:24px}
+.icon-24 svg{width:24px;height:24px}
+.icon-filled svg{fill:currentColor;stroke:none}
+
+/* ============================================================
+   BUTTON STYLES
+   ============================================================ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);font-family:var(--font-body);font-size:13px;font-weight:500;border:none;cursor:pointer;border-radius:var(--radius-md);transition:all var(--transition-fast);line-height:1;white-space:nowrap;text-decoration:none;position:relative}
+.btn:focus-visible{outline:2px solid var(--teal-500);outline-offset:2px}
+.btn-sm{height:32px;padding:0 var(--space-3);font-size:12px}
+.btn-md{height:36px;padding:0 var(--space-4);font-size:13px}
+.btn-lg{height:42px;padding:0 var(--space-6);font-size:14px}
+.btn-primary{background:var(--teal-500);color:#fff}
+.btn-primary:hover{background:var(--teal-600)}
+.btn-primary:active{background:var(--teal-700)}
+.btn-secondary{background:var(--surface);color:var(--gray-700);border:1px solid var(--gray-300)}
+.btn-secondary:hover{background:var(--gray-50);border-color:var(--gray-400)}
+.btn-ghost{background:transparent;color:var(--gray-600)}
+.btn-ghost:hover{background:var(--gray-100)}
+.btn-danger{background:var(--red-500);color:#fff}
+.btn-danger:hover{background:var(--red-600)}
+.btn-icon{width:36px;height:36px;padding:0}
+.btn-icon.sm{width:32px;height:32px}
+.btn-disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+.btn-loading{pointer-events:none}
+.btn-loading .btn-text{opacity:0}
+.btn-loading::after{content:'';position:absolute;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ============================================================
+   TOGGLE STYLES
+   ============================================================ */
+.toggle{position:relative;display:inline-flex;align-items:center;width:40px;height:22px;cursor:pointer}
+.toggle input{position:absolute;opacity:0;width:0;height:0}
+.toggle-track{position:absolute;inset:0;background:var(--gray-300);border-radius:var(--radius-full);transition:background var(--transition-fast)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform var(--transition-fast);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle input:checked ~ .toggle-track{background:var(--teal-500)}
+.toggle input:checked ~ .toggle-thumb{transform:translateX(18px)}
+.toggle:hover .toggle-track{background:var(--gray-400)}
+.toggle input:checked ~ .toggle-track:hover,.toggle:hover input:checked ~ .toggle-track{background:var(--teal-600)}
+.toggle input:focus-visible ~ .toggle-track{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--teal-500)}
+.toggle-disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+
+/* ============================================================
+   CHECKBOX STYLES
+   ============================================================ */
+.checkbox{display:inline-flex;align-items:center;cursor:pointer;position:relative}
+.checkbox input{position:absolute;opacity:0;width:0;height:0}
+.checkbox-box{width:18px;height:18px;border:1.5px solid var(--gray-300);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;transition:all var(--transition-fast);background:var(--surface)}
+.checkbox-box svg{width:12px;height:12px;stroke:#fff;stroke-width:2.5;opacity:0;transition:opacity var(--transition-fast);fill:none}
+.checkbox input:checked ~ .checkbox-box{background:var(--teal-500);border-color:var(--teal-500)}
+.checkbox input:checked ~ .checkbox-box svg{opacity:1}
+.checkbox:hover .checkbox-box{border-color:var(--gray-400)}
+.checkbox input:focus-visible ~ .checkbox-box{box-shadow:0 0 0 2px var(--teal-100);border-color:var(--teal-500)}
+.checkbox-indeterminate .checkbox-box{background:var(--teal-500);border-color:var(--teal-500)}
+.checkbox-indeterminate .checkbox-box svg{opacity:0}
+.checkbox-indeterminate .checkbox-box::after{content:'';width:8px;height:2px;background:#fff;border-radius:1px}
+
+/* ============================================================
+   AVATAR STYLES
+   ============================================================ */
+.avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;flex-shrink:0;font-family:var(--font-display);font-weight:600;color:#fff;line-height:1}
+.avatar-sm{width:28px;height:28px;font-size:10px}
+.avatar-md{width:32px;height:32px;font-size:11px}
+.avatar-lg{width:40px;height:40px;font-size:13px}
+.avatar-xl{width:48px;height:48px;font-size:15px}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar-teal{background:var(--teal-500)}
+.avatar-purple{background:var(--purple-500)}
+.avatar-gray{background:var(--gray-400)}
+.avatar-blue{background:var(--blue-500)}
+.avatar-pink{background:#ec4899}
+.avatar-orange{background:#f97316}
+
+/* ============================================================
+   BADGE STYLES
+   ============================================================ */
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:var(--radius-full);font-family:var(--font-mono);font-size:10px;font-weight:500;line-height:1;padding:0 5px}
+.badge-red{background:var(--red-500);color:#fff}
+.badge-green{background:var(--green-500);color:#fff}
+.badge-teal{background:var(--teal-500);color:#fff}
+.badge-dot{width:8px;height:8px;min-width:8px;padding:0;border-radius:50%}
+.badge-pulse{animation:pulse-badge 2s ease-in-out infinite}
+@keyframes pulse-badge{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+
+/* ============================================================
+   DIVIDER STYLES
+   ============================================================ */
+.divider-h{height:1px;background:var(--gray-200);width:100%}
+.divider-v{width:1px;background:var(--gray-200);align-self:stretch}
+
+/* ============================================================
+   SKELETON STYLES
+   ============================================================ */
+.skeleton{background:var(--gray-100);border-radius:var(--radius-md);position:relative;overflow:hidden}
+.skeleton::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:shimmer 1.5s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.skeleton-circle{border-radius:50%}
+.skeleton-text{height:14px;margin-bottom:8px}
+.skeleton-text:last-child{width:60%;margin-bottom:0}
+.skeleton-avatar{width:32px;height:32px}
+.skeleton-row{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4)}
+
+/* ============================================================
+   TOOLTIP STYLES
+   ============================================================ */
+.tooltip-wrap{position:relative;display:inline-flex}
+.tooltip-content{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--gray-900);color:#fff;font-family:var(--font-body);font-size:12px;padding:6px 10px;border-radius:var(--radius-md);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--transition-fast);z-index:50;line-height:1.4}
+.tooltip-content::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--gray-900)}
+.tooltip-wrap:hover .tooltip-content,.tooltip-wrap:focus-within .tooltip-content{opacity:1;pointer-events:auto}
+
+/* ============================================================
+   PROGRESS RING STYLES
+   ============================================================ */
+.progress-ring{position:relative;display:inline-flex;align-items:center;justify-content:center}
+.progress-ring svg{transform:rotate(-90deg)}
+.progress-ring-track{fill:none;stroke:var(--gray-200)}
+.progress-ring-fill{fill:none;stroke:var(--teal-500);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.progress-ring-text{position:absolute;font-family:var(--font-mono);font-size:10px;font-weight:500;color:var(--gray-600);text-align:center;line-height:1.2}
+
+/* ============================================================
+   SEARCH INPUT STYLES
+   ============================================================ */
+.search-input{position:relative;display:flex;align-items:center}
+.search-input .search-icon{position:absolute;left:10px;color:var(--gray-400);pointer-events:none}
+.search-input input{width:100%;height:36px;padding:0 var(--space-3) 0 34px;border:1px solid var(--gray-200);border-radius:var(--radius-md);font-family:var(--font-mono);font-size:12px;color:var(--gray-900);background:var(--gray-50);transition:all var(--transition-fast);outline:none}
+.search-input input::placeholder{color:var(--gray-400)}
+.search-input input:focus{border-color:var(--teal-500);background:var(--surface);box-shadow:0 0 0 3px var(--teal-50)}
+
+/* ============================================================
+   DROPDOWN STYLES
+   ============================================================ */
+.dropdown{position:relative;display:inline-flex}
+.dropdown-trigger{display:inline-flex;align-items:center;gap:var(--space-2);cursor:pointer;font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--gray-700);padding:6px var(--space-3);border:1px solid var(--gray-200);border-radius:var(--radius-md);background:var(--surface);transition:all var(--transition-fast);user-select:none}
+.dropdown-trigger:hover{border-color:var(--gray-300);background:var(--gray-50)}
+.dropdown-trigger .chevron{transition:transform var(--transition-fast);color:var(--gray-400)}
+.dropdown.open .dropdown-trigger .chevron{transform:rotate(180deg)}
+.dropdown-menu{position:absolute;top:calc(100% + 4px);left:0;min-width:180px;background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:var(--space-1);opacity:0;visibility:hidden;transform:translateY(-4px);transition:all var(--transition-fast);z-index:50}
+.dropdown.open .dropdown-menu{opacity:1;visibility:visible;transform:translateY(0)}
+.dropdown-item{display:flex;align-items:center;gap:var(--space-2);padding:8px var(--space-3);font-family:var(--font-body);font-size:13px;color:var(--gray-700);border-radius:var(--radius-sm);cursor:pointer;transition:background var(--transition-fast)}
+.dropdown-item:hover{background:var(--gray-50)}
+.dropdown-item.selected{color:var(--teal-600);background:var(--teal-50)}
+.dropdown-item .check-icon{margin-left:auto;color:var(--teal-500);opacity:0}
+.dropdown-item.selected .check-icon{opacity:1}
+.dropdown-divider{height:1px;background:var(--gray-100);margin:var(--space-1) 0}
+
+/* ============================================================
+   STATUS BADGE STYLES
+   ============================================================ */
+.status-badge{display:inline-flex;align-items:center;gap:var(--space-1);padding:3px 10px;border-radius:var(--radius-full);font-family:var(--font-body);font-size:12px;font-weight:500;cursor:default}
+.status-evaluating{background:var(--gray-100);color:var(--gray-600)}
+.status-script{background:var(--blue-50);color:var(--blue-600)}
+.status-content{background:var(--amber-50);color:var(--amber-600)}
+.status-review{background:var(--purple-100);color:var(--purple-600)}
+.status-approved{background:var(--green-50);color:var(--green-600)}
+.status-published{background:var(--teal-50);color:var(--teal-700)}
+.status-completed{background:var(--green-100);color:var(--green-700)}
+
+/* ============================================================
+   METRIC CARD STYLES
+   ============================================================ */
+.metric-card{background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--space-5);min-width:240px;flex:1}
+.metric-card-head{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-4)}
+.metric-card-head .mc-label{font-family:var(--font-body);font-size:12px;font-weight:400;color:var(--gray-500)}
+.metric-card-head .mc-info{color:var(--gray-400);cursor:help}
+.metric-card-values{display:flex;gap:var(--space-6);flex-wrap:wrap}
+.metric-card-val{display:flex;flex-direction:column;gap:2px}
+.metric-card-val .mc-value{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--gray-900);letter-spacing:-.02em;display:flex;align-items:center;gap:var(--space-2)}
+.metric-card-val .mc-sublabel{font-family:var(--font-body);font-size:11px;color:var(--gray-400)}
+.metric-badge{font-family:var(--font-mono);font-size:10px;font-weight:500;padding:2px 6px;border-radius:var(--radius-full);display:inline-flex;align-items:center;gap:2px}
+.metric-badge-green{background:var(--green-50);color:var(--green-600)}
+.metric-badge-red{background:var(--red-50);color:var(--red-500)}
+
+/* ============================================================
+   TABLE STYLES
+   ============================================================ */
+.sw-table{width:100%;border-collapse:collapse;font-family:var(--font-body)}
+.sw-table thead th{font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--gray-200);white-space:nowrap}
+.sw-table thead th.th-right{text-align:right}
+.sw-table thead th.th-center{text-align:center}
+.sw-table tbody td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--gray-100);font-size:13px;vertical-align:middle}
+.sw-table tbody tr:hover{background:var(--gray-50)}
+.sw-table tbody tr.selected{background:var(--teal-50)}
+.td-identity{display:flex;align-items:center;gap:var(--space-3)}
+.td-identity .td-name{font-weight:500;color:var(--gray-900)}
+.td-identity .td-posts{font-size:12px;color:var(--gray-400)}
+.td-right{text-align:right}
+.td-center{text-align:center}
+.cost-input{width:80px;height:30px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:0 var(--space-2);font-family:var(--font-mono);font-size:13px;text-align:right;background:transparent;transition:all var(--transition-fast);outline:none}
+.cost-input:focus{border-color:var(--teal-500);box-shadow:0 0 0 3px var(--teal-50)}
+.cost-input::placeholder{color:var(--gray-300)}
+
+/* ============================================================
+   FILTER CONTROL STYLES
+   ============================================================ */
+.filter-control{display:inline-flex;align-items:center;gap:var(--space-2);padding:5px var(--space-3);border:1px solid var(--gray-200);border-radius:var(--radius-md);font-family:var(--font-body);font-size:13px;color:var(--gray-600);cursor:pointer;transition:all var(--transition-fast);background:var(--surface);user-select:none}
+.filter-control:hover{border-color:var(--gray-300);background:var(--gray-50)}
+.filter-control .fc-icon{color:var(--gray-400)}
+
+/* ============================================================
+   EXPAND TOGGLE STYLES
+   ============================================================ */
+.expand-toggle{display:inline-flex;align-items:center;gap:var(--space-2);font-family:var(--font-body);font-size:12px;color:var(--gray-500);cursor:pointer;padding:4px var(--space-2);border-radius:var(--radius-sm);transition:all var(--transition-fast);border:none;background:none}
+.expand-toggle:hover{color:var(--gray-700);background:var(--gray-100)}
+.expand-toggle .expand-chevron{transition:transform var(--transition-fast)}
+.expand-toggle.open .expand-chevron{transform:rotate(90deg)}
+
+/* ============================================================
+   SIDEBAR NAV ORGANISM (Mini Demo)
+   ============================================================ */
+.sidebar-demo{width:240px;background:var(--sidebar-bg);border-radius:var(--radius-lg);padding:var(--space-4) 0;overflow:hidden;flex-shrink:0;font-family:var(--font-body)}
+.sidebar-demo .sd-workspace{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);margin-bottom:var(--space-2)}
+.sidebar-demo .sd-workspace .sd-name{font-size:13px;font-weight:500;color:#fff}
+.sidebar-demo .sd-search{margin:0 var(--space-3) var(--space-3);position:relative}
+.sidebar-demo .sd-search input{width:100%;height:32px;border-radius:var(--radius-md);border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:var(--gray-300);font-family:var(--font-mono);font-size:11px;padding:0 var(--space-3) 0 30px;outline:none}
+.sidebar-demo .sd-search input::placeholder{color:var(--gray-600)}
+.sidebar-demo .sd-search .search-icon-sm{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--gray-600)}
+.sidebar-demo .sd-section-title{font-family:var(--font-mono);font-size:9px;font-weight:500;color:var(--gray-600);text-transform:uppercase;letter-spacing:.1em;padding:var(--space-3) var(--space-4) var(--space-1)}
+.sidebar-demo .sd-item{display:flex;align-items:center;gap:var(--space-3);padding:7px var(--space-4);font-size:12.5px;color:var(--gray-400);cursor:pointer;transition:all var(--transition-fast);position:relative}
+.sidebar-demo .sd-item:hover{color:var(--gray-200);background:var(--sidebar-hover)}
+.sidebar-demo .sd-item.active{color:#fff;background:var(--sidebar-active)}
+.sidebar-demo .sd-item.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--teal-500);border-radius:0 2px 2px 0}
+.sidebar-demo .sd-item .sd-icon{color:var(--gray-500);display:flex;width:18px;justify-content:center}
+.sidebar-demo .sd-item.active .sd-icon{color:var(--teal-400)}
+.sidebar-demo .sd-badge{margin-left:auto;background:var(--red-500);color:#fff;font-family:var(--font-mono);font-size:9px;font-weight:500;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-full);padding:0 4px}
+.sidebar-demo .sd-separator{height:1px;background:rgba(255,255,255,.06);margin:var(--space-2) var(--space-4)}
+.sidebar-demo .sd-footer{margin-top:auto;border-top:1px solid rgba(255,255,255,.06);padding:var(--space-3) var(--space-4)}
+.sidebar-demo .sd-credits{display:flex;align-items:center;gap:var(--space-3)}
+.sidebar-demo .sd-user{display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid rgba(255,255,255,.06)}
+.sidebar-demo .sd-user-info .sd-username{font-size:12px;font-weight:500;color:var(--gray-300)}
+.sidebar-demo .sd-user-info .sd-email{font-family:var(--font-mono);font-size:10px;color:var(--gray-600)}
+
+/* ============================================================
+   PAGE HEADER ORGANISM
+   ============================================================ */
+.page-header-demo{display:flex;align-items:center;gap:var(--space-6);padding:var(--space-5) var(--space-6);background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--radius-lg);margin-bottom:var(--space-4)}
+.page-header-demo .ph-title{font-family:var(--font-display);font-size:18px;font-weight:600;color:var(--gray-900)}
+.page-header-demo .ph-tabs{display:flex;gap:var(--space-1);margin-left:var(--space-6)}
+.page-header-demo .ph-tab{font-family:var(--font-body);font-size:13px;padding:6px var(--space-3);border-radius:var(--radius-md);cursor:pointer;transition:all var(--transition-fast);color:var(--gray-500);font-weight:400}
+.page-header-demo .ph-tab.active{color:var(--teal-600);background:var(--teal-50);font-weight:500}
+.page-header-demo .ph-tab:hover:not(.active){color:var(--gray-700);background:var(--gray-50)}
+.page-header-demo .ph-actions{margin-left:auto;display:flex;align-items:center;gap:var(--space-2)}
+
+/* ============================================================
+   AUDIENCE REACH ORGANISM
+   ============================================================ */
+.audience-reach{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4) 0}
+.audience-reach .ar-item{display:flex;align-items:center;gap:var(--space-2)}
+.audience-reach .ar-flag{font-size:18px;line-height:1}
+.audience-reach .ar-pct{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--gray-900)}
+.audience-reach .ar-country{font-family:var(--font-body);font-size:11px;color:var(--gray-400)}
+.audience-reach .ar-nav{display:flex;gap:4px;margin-left:auto}
+
+/* ============================================================
+   CREDIT WARNING ORGANISM
+   ============================================================ */
+.credit-demo{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);background:var(--gray-50);border-radius:var(--radius-lg);border:1px solid var(--gray-200)}
+.credit-demo .cd-info{display:flex;flex-direction:column}
+.credit-demo .cd-label{font-family:var(--font-display);font-size:11px;font-weight:600;color:var(--gray-500)}
+.credit-demo .cd-count{font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--gray-700)}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1024px){
+  .lib-sidebar{display:none}
+  .lib-main{margin-left:0}
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.lib-component{animation:fadeIn .4s ease both}
+.lib-component:nth-child(2){animation-delay:.05s}
+.lib-component:nth-child(3){animation-delay:.1s}
+.lib-component:nth-child(4){animation-delay:.15s}
+.lib-component:nth-child(5){animation-delay:.2s}
+
+/* Grain overlay */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     LIBRARY SIDEBAR NAVIGATION
+     ============================================================ -->
+<nav class="lib-sidebar" aria-label="Component library navigation">
+  <div class="lib-sidebar-logo">
+    <h1>Sociata Work</h1>
+    <span>Component Library v1.0</span>
+  </div>
+  <div class="lib-nav-section">
+    <h4>Overview</h4>
+    <a href="#overview" class="active"><span class="num"></span>Introduction</a>
+  </div>
+  <div class="lib-nav-section">
+    <h4>Atoms · 11</h4>
+    <a href="#text"><span class="num">01</span>Text</a>
+    <a href="#icon"><span class="num">02</span>Icon</a>
+    <a href="#button"><span class="num">03</span>Button</a>
+    <a href="#toggle"><span class="num">04</span>Toggle / Switch</a>
+    <a href="#checkbox"><span class="num">05</span>Checkbox</a>
+    <a href="#avatar"><span class="num">06</span>Avatar</a>
+    <a href="#badge"><span class="num">07</span>Badge</a>
+    <a href="#divider"><span class="num">08</span>Divider</a>
+    <a href="#skeleton"><span class="num">09</span>Skeleton</a>
+    <a href="#tooltip"><span class="num">10</span>Tooltip</a>
+    <a href="#progress-ring"><span class="num">11</span>Progress Ring</a>
+  </div>
+  <div class="lib-nav-section">
+    <h4>Molecules · 11</h4>
+    <a href="#search-input"><span class="num">12</span>Search Input</a>
+    <a href="#dropdown"><span class="num">13</span>Dropdown Menu</a>
+    <a href="#workspace"><span class="num">14</span>Workspace Selector</a>
+    <a href="#metric-card"><span class="num">15</span>Metric Card</a>
+    <a href="#status-badge"><span class="num">16</span>Status Badge</a>
+    <a href="#user-menu"><span class="num">17</span>User Menu</a>
+    <a href="#notification"><span class="num">18</span>Notification Item</a>
+    <a href="#table-row"><span class="num">19</span>Table Row</a>
+    <a href="#sub-row"><span class="num">20</span>Table Sub-Row</a>
+    <a href="#filter"><span class="num">21</span>Filter Control</a>
+    <a href="#expand"><span class="num">22</span>Expand / Collapse</a>
+  </div>
+  <div class="lib-nav-section">
+    <h4>Organisms · 6</h4>
+    <a href="#sidebar-nav"><span class="num">23</span>Sidebar Navigation</a>
+    <a href="#metric-summary"><span class="num">24</span>Metric Summary Bar</a>
+    <a href="#audience-reach"><span class="num">25</span>Audience Reach</a>
+    <a href="#campaign-table"><span class="num">26</span>Campaign Table</a>
+    <a href="#page-header"><span class="num">27</span>Page Header</a>
+    <a href="#credit-warning"><span class="num">28</span>Credit Warning</a>
+  </div>
+</nav>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<main class="lib-main">
+
+  <!-- HERO -->
+  <section class="lib-hero" id="overview">
+    <h2>Component Library</h2>
+    <p>Every component visible in the Sociata Work interface, from atom to organism, documented with deep UX analysis. Each component is interactive — click, toggle, type, expand.</p>
+    <div class="lib-stats">
+      <div class="lib-stat"><strong>28</strong><span>Components</span></div>
+      <div class="lib-stat"><strong>11</strong><span>Atoms</span></div>
+      <div class="lib-stat"><strong>11</strong><span>Molecules</span></div>
+      <div class="lib-stat"><strong>6</strong><span>Organisms</span></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ATOMS
+       ============================================================ -->
+  <section class="lib-section" id="atoms">
+    <div class="lib-section-head">
+      <h3>Atoms</h3>
+      <span class="lib-section-count">11 components</span>
+    </div>
+    <p class="lib-section-desc">The smallest indivisible units of the interface. They have no internal state machine of consequence and are purely visual or carry a single interaction.</p>
+
+    <!-- 1. TEXT -->
+    <article class="lib-component" id="text">
+      <div class="lib-component-head">
+        <span class="comp-num">01</span>
+        <h4>Text</h4>
+        <span class="comp-level">Atom · Visual</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">The most fundamental component. Every piece of readable content in the interface is Text. Seven distinct sizes and four weight variations create a clear visual hierarchy.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Page & Section Titles</div>
+          <div class="lib-states">
+            <div class="lib-state" style="align-items:flex-start;min-width:200px">
+              <span class="t-page-title">Sabuhi Testing</span>
+              <span class="lib-state-label">Page title · 20px / 600</span>
+            </div>
+            <div class="lib-state" style="align-items:flex-start;min-width:200px">
+              <span class="t-section-label">Grand Total Estimated Results</span>
+              <span class="lib-state-label">Section label · 12px / 400</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Tab Labels</div>
+          <div class="lib-states">
+            <div class="lib-state">
+              <span class="t-tab-active">Results Optimizer</span>
+              <span class="lib-state-label">Active tab</span>
+            </div>
+            <div class="lib-state">
+              <span class="t-tab-inactive">Video Tracking</span>
+              <span class="lib-state-label">Inactive tab</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Column Headers</div>
+          <div class="lib-states">
+            <span class="t-col-header">Post Details</span>
+            <span class="t-col-header">Status</span>
+            <span class="t-col-header">Views</span>
+            <span class="t-col-header">Engagement</span>
+            <span class="t-col-header">EMV</span>
+            <span class="t-col-header">Cost</span>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Creator & Data</div>
+          <div class="lib-states">
+            <div class="lib-state">
+              <span class="t-creator-name">Burak Oguz</span>
+              <span class="lib-state-label">Creator name · 14px / 500</span>
+            </div>
+            <div class="lib-state">
+              <span class="t-post-count">2 Posts</span>
+              <span class="lib-state-label">Post count · 12px / 400</span>
+            </div>
+            <div class="lib-state">
+              <span class="t-metric-value">3.90M</span>
+              <span class="lib-state-label">Metric value · 20px / 700</span>
+            </div>
+            <div class="lib-state">
+              <span class="t-cell-value">56.8K</span>
+              <span class="lib-state-label">Cell value · 13px / 500</span>
+            </div>
+            <div class="lib-state">
+              <span class="t-cost-value">$7-$8</span>
+              <span class="lib-state-label">Cost value · 13px / 400</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Helpers & Badges</div>
+          <div class="lib-states">
+            <div class="lib-state">
+              <span class="t-metric-label">Video Views</span>
+              <span class="lib-state-label">Metric label</span>
+            </div>
+            <div class="lib-state">
+              <span class="t-metric-sublabel">Viewership rate</span>
+              <span class="lib-state-label">Sub-label</span>
+            </div>
+            <div class="lib-state">
+              <span class="t-placeholder">$_____</span>
+              <span class="lib-state-label">Placeholder</span>
+            </div>
+            <div class="lib-state">
+              <span class="t-helper">Select Creator to plan posts</span>
+              <span class="lib-state-label">Helper text</span>
+            </div>
+            <div class="lib-state">
+              <span class="t-badge-pct">23.7%</span>
+              <span class="lib-state-label">Badge %</span>
+            </div>
+            <div class="lib-state">
+              <span class="t-pct-value">34%</span>
+              <span class="lib-state-label">Percentage</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. ICON -->
+    <article class="lib-component" id="icon">
+      <div class="lib-component-head">
+        <span class="comp-num">02</span>
+        <h4>Icon</h4>
+        <span class="comp-level">Atom · Visual</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Visual signifiers that reduce recognition time. Icons supplement text and establish visual rhythm — approximately 20 distinct icon types in the interface.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Navigation Icons</div>
+          <div class="lib-states">
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <span class="lib-state-label">Search</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+              <span class="lib-state-label">People</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+              <span class="lib-state-label">Bell</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></span>
+              <span class="lib-state-label">Dashboard</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+              <span class="lib-state-label">Chain link</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Action Icons</div>
+          <div class="lib-states">
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
+              <span class="lib-state-label">Plus</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
+              <span class="lib-state-label">Settings</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+              <span class="lib-state-label">External</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>
+              <span class="lib-state-label">More</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+              <span class="lib-state-label">Info</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+              <span class="lib-state-label">Chevron dn</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+              <span class="lib-state-label">Chevron rt</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg></span>
+              <span class="lib-state-label">Filter</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span class="lib-state-label">Check</span>
+            </div>
+            <div class="lib-state">
+              <span class="icon icon-20" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+              <span class="lib-state-label">Clipboard</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3. BUTTON -->
+    <article class="lib-component" id="button">
+      <div class="lib-component-head">
+        <span class="comp-num">03</span>
+        <h4>Button</h4>
+        <span class="comp-level">Atom · Interactive</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">The primary trigger for user-initiated actions. The product minimizes traditional buttons in favor of inline controls, reducing visual noise at the cost of discoverability.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Variants & Sizes</div>
+          <div class="lib-states">
+            <button class="btn btn-primary btn-sm">Save Changes</button>
+            <button class="btn btn-primary btn-md">Create Campaign</button>
+            <button class="btn btn-primary btn-lg">Export Report</button>
+            <button class="btn btn-secondary btn-md">Cancel</button>
+            <button class="btn btn-ghost btn-md">Learn More</button>
+            <button class="btn btn-danger btn-sm">Delete</button>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Icon Buttons</div>
+          <div class="lib-states">
+            <button class="btn btn-icon btn-secondary btn-sm" aria-label="Settings">
+              <span class="icon icon-16"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
+            </button>
+            <button class="btn btn-icon btn-secondary btn-sm" aria-label="Add">
+              <span class="icon icon-16"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
+            </button>
+            <button class="btn btn-icon btn-secondary btn-sm" aria-label="More options">
+              <span class="icon icon-16"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">States</div>
+          <div class="lib-states">
+            <button class="btn btn-primary btn-md">Default</button>
+            <button class="btn btn-primary btn-md" style="background:var(--teal-600)">Hover</button>
+            <button class="btn btn-primary btn-md btn-disabled">Disabled</button>
+            <button class="btn btn-primary btn-md btn-loading"><span class="btn-text">Loading</span></button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 4. TOGGLE -->
+    <article class="lib-component" id="toggle">
+      <div class="lib-component-head">
+        <span class="comp-num">04</span>
+        <h4>Toggle / Switch</h4>
+        <span class="comp-level">Atom · Interactive</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Binary state control — the product's most-used action component. Each toggle represents a human creator being included or excluded from a professional opportunity.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">States</div>
+          <div class="lib-states">
+            <div class="lib-state">
+              <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+              <span class="lib-state-label">On</span>
+            </div>
+            <div class="lib-state">
+              <label class="toggle"><input type="checkbox"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+              <span class="lib-state-label">Off</span>
+            </div>
+            <div class="lib-state">
+              <label class="toggle toggle-disabled"><input type="checkbox" checked disabled><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+              <span class="lib-state-label">On disabled</span>
+            </div>
+            <div class="lib-state">
+              <label class="toggle toggle-disabled"><input type="checkbox" disabled><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+              <span class="lib-state-label">Off disabled</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">In Context — With Creator Label</div>
+          <div style="display:flex;align-items:center;gap:var(--space-4);padding:var(--space-4);background:var(--gray-50);border-radius:var(--radius-lg)">
+            <div style="display:flex;align-items:center;gap:var(--space-3);flex:1">
+              <div class="avatar avatar-md avatar-purple" aria-hidden="true">BO</div>
+              <div><div class="t-creator-name">Burak Oguz</div><div class="t-post-count">2 Posts</div></div>
+            </div>
+            <label class="toggle"><input type="checkbox" checked aria-label="Include Burak Oguz in campaign"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5. CHECKBOX -->
+    <article class="lib-component" id="checkbox">
+      <div class="lib-component-head">
+        <span class="comp-num">05</span>
+        <h4>Checkbox</h4>
+        <span class="comp-level">Atom · Interactive</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Selection control for multi-select scenarios. Unlike the toggle (persistent state), the checkbox controls temporary selection for batch operations.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">States</div>
+          <div class="lib-states">
+            <div class="lib-state">
+              <label class="checkbox"><input type="checkbox" aria-label="Unchecked"><span class="checkbox-box"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></span></label>
+              <span class="lib-state-label">Unchecked</span>
+            </div>
+            <div class="lib-state">
+              <label class="checkbox"><input type="checkbox" checked aria-label="Checked"><span class="checkbox-box"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></span></label>
+              <span class="lib-state-label">Checked</span>
+            </div>
+            <div class="lib-state">
+              <label class="checkbox checkbox-indeterminate" aria-label="Indeterminate"><input type="checkbox"><span class="checkbox-box"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></span></label>
+              <span class="lib-state-label">Indeterminate</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 6. AVATAR -->
+    <article class="lib-component" id="avatar">
+      <div class="lib-component-head">
+        <span class="comp-num">06</span>
+        <h4>Avatar</h4>
+        <span class="comp-level">Atom · Visual</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Humanizes data by providing a face to a name. In an influencer marketing product, avatars are primary identification signals — users recognize faces faster than names.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Sizes & Variants</div>
+          <div class="lib-states">
+            <div class="lib-state">
+              <div class="avatar avatar-sm avatar-teal" aria-hidden="true">BO</div>
+              <span class="lib-state-label">Small 28px</span>
+            </div>
+            <div class="lib-state">
+              <div class="avatar avatar-md avatar-purple" aria-hidden="true">SW</div>
+              <span class="lib-state-label">Medium 32px</span>
+            </div>
+            <div class="lib-state">
+              <div class="avatar avatar-lg avatar-blue" aria-hidden="true">AK</div>
+              <span class="lib-state-label">Large 40px</span>
+            </div>
+            <div class="lib-state">
+              <div class="avatar avatar-xl avatar-orange" aria-hidden="true">JD</div>
+              <span class="lib-state-label">XL 48px</span>
+            </div>
+            <div class="lib-state">
+              <div class="avatar avatar-md avatar-gray" style="font-size:14px" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <span class="lib-state-label">Fallback icon</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Color Palette</div>
+          <div class="lib-states">
+            <div class="avatar avatar-md avatar-teal" aria-hidden="true">TG</div>
+            <div class="avatar avatar-md avatar-purple" aria-hidden="true">AS</div>
+            <div class="avatar avatar-md avatar-blue" aria-hidden="true">MK</div>
+            <div class="avatar avatar-md avatar-pink" aria-hidden="true">LN</div>
+            <div class="avatar avatar-md avatar-orange" aria-hidden="true">RJ</div>
+            <div class="avatar avatar-md avatar-gray" aria-hidden="true">DP</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 7. BADGE -->
+    <article class="lib-component" id="badge">
+      <div class="lib-component-head">
+        <span class="comp-num">07</span>
+        <h4>Badge</h4>
+        <span class="comp-level">Atom · Visual</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Communicates the existence of unread or pending items without requiring navigation to the source. Red badges create urgency.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Variants</div>
+          <div class="lib-states">
+            <div class="lib-state">
+              <span class="badge badge-red">2</span>
+              <span class="lib-state-label">Count</span>
+            </div>
+            <div class="lib-state">
+              <span class="badge badge-red">12</span>
+              <span class="lib-state-label">Multi-digit</span>
+            </div>
+            <div class="lib-state">
+              <span class="badge badge-red badge-dot" aria-label="Unread notifications"></span>
+              <span class="lib-state-label">Dot</span>
+            </div>
+            <div class="lib-state">
+              <span class="badge badge-red badge-dot badge-pulse" aria-label="New notification"></span>
+              <span class="lib-state-label">Pulse (new)</span>
+            </div>
+            <div class="lib-state">
+              <span class="badge badge-green">✓</span>
+              <span class="lib-state-label">Success</span>
+            </div>
+            <div class="lib-state">
+              <span class="badge badge-teal">5</span>
+              <span class="lib-state-label">Teal</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">In Context — On Navigation Item</div>
+          <div class="lib-states">
+            <div style="display:flex;align-items:center;gap:var(--space-3);padding:8px var(--space-4);background:var(--sidebar-bg);border-radius:var(--radius-md);color:var(--gray-300);font-size:13px">
+              <span class="icon icon-16" style="color:var(--gray-500)"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+              Notifications
+              <span class="badge badge-red" style="margin-left:auto">2</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:var(--space-3);padding:8px var(--space-4);background:var(--sidebar-bg);border-radius:var(--radius-md);color:var(--gray-300);font-size:13px">
+              <span class="icon icon-16" style="color:var(--gray-500)"><svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+              Notes
+              <span class="badge badge-red" style="margin-left:auto">2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 8. DIVIDER -->
+    <article class="lib-component" id="divider">
+      <div class="lib-component-head">
+        <span class="comp-num">08</span>
+        <h4>Divider / Separator</h4>
+        <span class="comp-level">Atom · Visual</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Creates visual separation between distinct content groups. Used sparingly in the reference — mostly implied through spacing rather than explicit lines.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Horizontal Divider</div>
+          <div>
+            <p class="t-creator-name">Content above divider</p>
+            <div class="divider-h" style="margin:var(--space-4) 0"></div>
+            <p class="t-helper">Content below divider</p>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Vertical Divider (between elements)</div>
+          <div class="lib-row" style="height:40px">
+            <span class="t-cell-value">Item A</span>
+            <div class="divider-v"></div>
+            <span class="t-cell-value">Item B</span>
+            <div class="divider-v"></div>
+            <span class="t-cell-value">Item C</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 9. SKELETON -->
+    <article class="lib-component" id="skeleton">
+      <div class="lib-component-head">
+        <span class="comp-num">09</span>
+        <h4>Skeleton / Loading Placeholder</h4>
+        <span class="comp-level">Atom · Visual</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Communicates that content is loading by showing the shape of forthcoming content. The most impactful missing component in the current design.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Table Row Skeleton</div>
+          <div style="background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--radius-lg);overflow:hidden">
+            <div class="skeleton-row">
+              <div class="skeleton skeleton-circle" style="width:18px;height:18px;flex-shrink:0"></div>
+              <div class="skeleton skeleton-circle skeleton-avatar" style="flex-shrink:0"></div>
+              <div style="flex:1"><div class="skeleton skeleton-text" style="width:120px"></div><div class="skeleton skeleton-text" style="width:60px;height:10px"></div></div>
+              <div class="skeleton" style="width:80px;height:22px;border-radius:var(--radius-full)"></div>
+              <div class="skeleton" style="width:50px;height:14px"></div>
+              <div class="skeleton" style="width:50px;height:14px"></div>
+              <div class="skeleton" style="width:60px;height:14px"></div>
+              <div class="skeleton" style="width:70px;height:14px"></div>
+              <div class="skeleton skeleton-circle" style="width:36px;height:22px;border-radius:11px"></div>
+            </div>
+            <div class="skeleton-row">
+              <div class="skeleton skeleton-circle" style="width:18px;height:18px;flex-shrink:0"></div>
+              <div class="skeleton skeleton-circle skeleton-avatar" style="flex-shrink:0"></div>
+              <div style="flex:1"><div class="skeleton skeleton-text" style="width:100px"></div><div class="skeleton skeleton-text" style="width:50px;height:10px"></div></div>
+              <div class="skeleton" style="width:80px;height:22px;border-radius:var(--radius-full)"></div>
+              <div class="skeleton" style="width:50px;height:14px"></div>
+              <div class="skeleton" style="width:50px;height:14px"></div>
+              <div class="skeleton" style="width:60px;height:14px"></div>
+              <div class="skeleton" style="width:70px;height:14px"></div>
+              <div class="skeleton skeleton-circle" style="width:36px;height:22px;border-radius:11px"></div>
+            </div>
+            <div class="skeleton-row">
+              <div class="skeleton skeleton-circle" style="width:18px;height:18px;flex-shrink:0"></div>
+              <div class="skeleton skeleton-circle skeleton-avatar" style="flex-shrink:0"></div>
+              <div style="flex:1"><div class="skeleton skeleton-text" style="width:90px"></div><div class="skeleton skeleton-text" style="width:70px;height:10px"></div></div>
+              <div class="skeleton" style="width:80px;height:22px;border-radius:var(--radius-full)"></div>
+              <div class="skeleton" style="width:50px;height:14px"></div>
+              <div class="skeleton" style="width:50px;height:14px"></div>
+              <div class="skeleton" style="width:60px;height:14px"></div>
+              <div class="skeleton" style="width:70px;height:14px"></div>
+              <div class="skeleton skeleton-circle" style="width:36px;height:22px;border-radius:11px"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Metric Card Skeleton</div>
+          <div class="lib-states">
+            <div style="background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--space-5);width:280px">
+              <div class="skeleton skeleton-text" style="width:160px;height:12px;margin-bottom:16px"></div>
+              <div class="skeleton skeleton-text" style="width:100px;height:24px;margin-bottom:8px"></div>
+              <div class="skeleton skeleton-text" style="width:80px;height:14px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 10. TOOLTIP -->
+    <article class="lib-component" id="tooltip">
+      <div class="lib-component-head">
+        <span class="comp-num">10</span>
+        <h4>Tooltip</h4>
+        <span class="comp-level">Atom · Interactive</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Provides contextual information on demand without cluttering the primary interface. The product's primary mechanism for progressive disclosure of meaning.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Hover to Reveal</div>
+          <div class="lib-states">
+            <div class="tooltip-wrap">
+              <span class="icon icon-16" style="color:var(--gray-400);cursor:help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+              <div class="tooltip-content">Estimated earned media value from this campaign</div>
+            </div>
+            <div class="tooltip-wrap">
+              <span class="icon icon-16" style="color:var(--gray-400);cursor:help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+              <div class="tooltip-content">Cost per video view across all creators</div>
+            </div>
+            <div class="tooltip-wrap">
+              <span class="icon icon-16" style="color:var(--gray-400);cursor:help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+              <div class="tooltip-content">Cost per engagement (likes + comments + shares)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 11. PROGRESS RING -->
+    <article class="lib-component" id="progress-ring">
+      <div class="lib-component-head">
+        <span class="comp-num">11</span>
+        <h4>Progress Ring</h4>
+        <span class="comp-level">Atom · Visual</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Visualizes a part-to-whole relationship in compact form. Shows credit consumption (25/100 credits used) in the sidebar.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Different Fill Levels</div>
+          <div class="lib-states">
+            <div class="lib-state">
+              <div class="progress-ring" style="width:60px;height:60px" data-value="25" data-max="100">
+                <svg width="60" height="60"><circle class="progress-ring-track" cx="30" cy="30" r="24" stroke-width="5"/><circle class="progress-ring-fill" cx="30" cy="30" r="24" stroke-width="5" stroke-dasharray="150.8" stroke-dashoffset="113.1"/></svg>
+                <span class="progress-ring-text">25%</span>
+              </div>
+              <span class="lib-state-label">25% — Normal</span>
+            </div>
+            <div class="lib-state">
+              <div class="progress-ring" style="width:60px;height:60px">
+                <svg width="60" height="60"><circle class="progress-ring-track" cx="30" cy="30" r="24" stroke-width="5"/><circle class="progress-ring-fill" cx="30" cy="30" r="24" stroke-width="5" stroke-dasharray="150.8" stroke-dashoffset="52.8" style="stroke:var(--amber-500)"/></svg>
+                <span class="progress-ring-text">65%</span>
+              </div>
+              <span class="lib-state-label">65% — Warning</span>
+            </div>
+            <div class="lib-state">
+              <div class="progress-ring" style="width:60px;height:60px">
+                <svg width="60" height="60"><circle class="progress-ring-track" cx="30" cy="30" r="24" stroke-width="5"/><circle class="progress-ring-fill" cx="30" cy="30" r="24" stroke-width="5" stroke-dasharray="150.8" stroke-dashoffset="15.1" style="stroke:var(--red-500)"/></svg>
+                <span class="progress-ring-text">90%</span>
+              </div>
+              <span class="lib-state-label">90% — Critical</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- ============================================================
+       MOLECULES
+       ============================================================ -->
+  <section class="lib-section" id="molecules">
+    <div class="lib-section-head">
+      <h3>Molecules</h3>
+      <span class="lib-section-count">11 components</span>
+    </div>
+    <p class="lib-section-desc">Molecules combine two or more atoms into a functional unit. They have meaningful internal state and interactions.</p>
+
+    <!-- 12. SEARCH INPUT -->
+    <article class="lib-component" id="search-input">
+      <div class="lib-component-head">
+        <span class="comp-num">12</span>
+        <h4>Search Input</h4>
+        <span class="comp-level">Molecule · Interactive</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Quick access to search within the primary navigation. The "@username" placeholder communicates scope — it tells the user what kind of search this is.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">States</div>
+          <div class="lib-states" style="gap:var(--space-6)">
+            <div style="width:220px">
+              <div class="search-input">
+                <span class="search-icon icon icon-16" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+                <input type="text" placeholder="@username" aria-label="Search by username">
+              </div>
+              <span class="lib-state-label" style="margin-top:4px;display:block">Empty state</span>
+            </div>
+            <div style="width:220px">
+              <div class="search-input">
+                <span class="search-icon icon icon-16" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+                <input type="text" placeholder="@username" value="burak_oguz" aria-label="Search by username" style="border-color:var(--teal-500);background:var(--surface);box-shadow:0 0 0 3px var(--teal-50)">
+              </div>
+              <span class="lib-state-label" style="margin-top:4px;display:block">Focused / Typing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 13. DROPDOWN -->
+    <article class="lib-component" id="dropdown">
+      <div class="lib-component-head">
+        <span class="comp-num">13</span>
+        <h4>Dropdown Menu</h4>
+        <span class="comp-level">Molecule · Interactive</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">The most reused interaction pattern. Four distinct dropdowns are visible: Results Optimizer, Status, Filter, and Workspace. Click to open/close.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Interactive — Click to Open</div>
+          <div class="lib-states" style="gap:var(--space-8);align-items:flex-start">
+            <div>
+              <div class="dropdown" data-dropdown>
+                <button class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span>Results Optimizer</span>
+                  <span class="icon icon-14 chevron"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg></span>
+                </button>
+                <div class="dropdown-menu" role="listbox">
+                  <div class="dropdown-item selected" role="option" aria-selected="true">Results Optimizer <span class="check-icon"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></div>
+                  <div class="dropdown-item" role="option">Video Tracking <span class="check-icon"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></div>
+                  <div class="dropdown-item" role="option">Content Calendar <span class="check-icon"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></div>
+                </div>
+              </div>
+              <span class="lib-state-label" style="margin-top:6px;display:block">View Switcher</span>
+            </div>
+
+            <div>
+              <div class="dropdown" data-dropdown>
+                <button class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false" style="border-radius:var(--radius-full);font-size:12px;padding:4px 10px;background:var(--gray-100);border-color:var(--gray-100)">
+                  <span>Evaluating</span>
+                  <span class="icon icon-14 chevron"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg></span>
+                </button>
+                <div class="dropdown-menu" role="listbox">
+                  <div class="dropdown-item selected" role="option">Evaluating</div>
+                  <div class="dropdown-item" role="option">Script Received</div>
+                  <div class="dropdown-item" role="option">Content Submitted</div>
+                  <div class="dropdown-item" role="option">Under Review</div>
+                  <div class="dropdown-item" role="option">Approved</div>
+                  <div class="dropdown-item" role="option">Published</div>
+                  <div class="dropdown-item" role="option">Completed</div>
+                </div>
+              </div>
+              <span class="lib-state-label" style="margin-top:6px;display:block">Status Dropdown</span>
+            </div>
+
+            <div>
+              <div class="dropdown" data-dropdown>
+                <button class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="icon icon-16" style="color:var(--gray-400)"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg></span>
+                  <span>Filter: All</span>
+                  <span class="icon icon-14 chevron"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg></span>
+                </button>
+                <div class="dropdown-menu" role="listbox">
+                  <div class="dropdown-item selected" role="option">All</div>
+                  <div class="dropdown-divider"></div>
+                  <div class="dropdown-item" role="option">Evaluating</div>
+                  <div class="dropdown-item" role="option">Script Received</div>
+                  <div class="dropdown-item" role="option">Content Submitted</div>
+                  <div class="dropdown-item" role="option">Approved</div>
+                </div>
+              </div>
+              <span class="lib-state-label" style="margin-top:6px;display:block">Filter Dropdown</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 14. WORKSPACE SELECTOR -->
+    <article class="lib-component" id="workspace">
+      <div class="lib-component-head">
+        <span class="comp-num">14</span>
+        <h4>Workspace Selector</h4>
+        <span class="comp-level">Molecule · Navigation</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Switches the entire product context between different workspaces. The highest-level navigation control — determines the context for everything below it.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Default State</div>
+          <div style="display:inline-flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);background:var(--sidebar-bg);border-radius:var(--radius-lg);cursor:pointer">
+            <div class="avatar avatar-md avatar-purple" aria-hidden="true" style="font-size:11px">SW</div>
+            <div style="flex:1">
+              <div style="font-family:var(--font-body);font-size:13px;font-weight:500;color:#fff">Sociata Work</div>
+            </div>
+            <span class="icon icon-16" style="color:var(--gray-500)"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Open State (simulated)</div>
+          <div style="display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--space-2);width:220px;box-shadow:var(--shadow-lg)">
+            <div style="display:flex;align-items:center;gap:var(--space-3);padding:8px var(--space-3);border-radius:var(--radius-md);background:var(--teal-50);cursor:pointer">
+              <div class="avatar avatar-sm avatar-purple" aria-hidden="true" style="font-size:9px">SW</div>
+              <span style="font-size:13px;font-weight:500;color:var(--teal-700)">Sociata Work</span>
+              <span class="icon icon-14" style="margin-left:auto;color:var(--teal-500)"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:var(--space-3);padding:8px var(--space-3);border-radius:var(--radius-md);cursor:pointer" onmouseover="this.style.background='var(--gray-50)'" onmouseout="this.style.background='transparent'">
+              <div class="avatar avatar-sm" style="background:#f97316" aria-hidden="true" style="font-size:9px">BM</div>
+              <span style="font-size:13px;color:var(--gray-700)">Brand Manager</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:var(--space-3);padding:8px var(--space-3);border-radius:var(--radius-md);cursor:pointer" onmouseover="this.style.background='var(--gray-50)'" onmouseout="this.style.background='transparent'">
+              <div class="avatar avatar-sm" style="background:#3b82f6" aria-hidden="true" style="font-size:9px">AC</div>
+              <span style="font-size:13px;color:var(--gray-700)">Agency Co.</span>
+            </div>
+            <div style="height:1px;background:var(--gray-100);margin:4px 0"></div>
+            <div style="display:flex;align-items:center;gap:var(--space-2);padding:8px var(--space-3);border-radius:var(--radius-md);cursor:pointer;font-size:12px;color:var(--gray-500)" onmouseover="this.style.background='var(--gray-50)'" onmouseout="this.style.background='transparent'">
+              <span class="icon icon-14"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
+              Create workspace
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 15. METRIC CARD -->
+    <article class="lib-component" id="metric-card">
+      <div class="lib-component-head">
+        <span class="comp-num">15</span>
+        <h4>Metric Card</h4>
+        <span class="comp-level">Molecule · Data Display</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Displays a key performance indicator in a scannable format. The bridge between raw data and human understanding. Three variants exist in the interface.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Variant A — Grand Total Results</div>
+          <div class="metric-card" style="max-width:400px">
+            <div class="metric-card-head">
+              <span class="mc-label">Grand Total Estimated Results</span>
+              <span class="mc-info icon icon-16"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+            </div>
+            <div class="metric-card-values">
+              <div class="metric-card-val">
+                <div class="mc-value">3.90M <span class="metric-badge metric-badge-green">↑ 23.7%</span></div>
+                <span class="mc-sublabel">Video Views</span>
+              </div>
+              <div class="metric-card-val">
+                <div class="mc-value">34,900 <span class="metric-badge metric-badge-green">↑ 23.7%</span></div>
+                <span class="mc-sublabel">Viewership rate</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Variant B — Cost Analysis</div>
+          <div class="metric-card" style="max-width:400px">
+            <div class="metric-card-head">
+              <span class="mc-label">Cost Analysis</span>
+              <span class="mc-info icon icon-16"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+            </div>
+            <div class="metric-card-values">
+              <div class="metric-card-val">
+                <div class="mc-value" style="font-size:16px">$230,904-$345,908</div>
+                <span class="mc-sublabel">Estimated EMV</span>
+              </div>
+              <div class="metric-card-val">
+                <div class="mc-value" style="font-size:16px">$230,904</div>
+                <span class="mc-sublabel">Cost</span>
+              </div>
+            </div>
+            <div style="margin-top:var(--space-4);display:flex;gap:var(--space-6)">
+              <div class="metric-card-val">
+                <div class="mc-value" style="font-size:15px">$14.00</div>
+                <span class="mc-sublabel">CPV</span>
+              </div>
+              <div class="metric-card-val">
+                <div class="mc-value" style="font-size:15px">$45.99</div>
+                <span class="mc-sublabel">CPE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Variant C — Audience Reach</div>
+          <div class="metric-card" style="max-width:400px">
+            <div class="metric-card-head">
+              <span class="mc-label">Estimated Audience Reach</span>
+              <span class="mc-info icon icon-16"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+            </div>
+            <div class="audience-reach">
+              <div class="ar-item"><span class="ar-flag">🇺🇸</span><span class="ar-pct">34%</span></div>
+              <div class="ar-item"><span class="ar-flag">🇬🇧</span><span class="ar-pct">14%</span></div>
+              <div class="ar-item"><span class="ar-flag">🇧🇷</span><span class="ar-pct">24%</span></div>
+              <div class="ar-nav">
+                <button class="btn btn-icon btn-ghost sm" aria-label="Previous period" style="width:24px;height:24px"><span class="icon icon-14"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg></span></button>
+                <button class="btn btn-icon btn-ghost sm" aria-label="Next period" style="width:24px;height:24px"><span class="icon icon-14"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 16. STATUS BADGE -->
+    <article class="lib-component" id="status-badge">
+      <div class="lib-component-head">
+        <span class="comp-num">16</span>
+        <h4>Status Badge</h4>
+        <span class="comp-level">Molecule · Data Display</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Communicates the workflow stage of a creator within a campaign. The product's workflow management mechanism — transforms a static table into a dynamic pipeline.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Full Workflow</div>
+          <div class="lib-states">
+            <span class="status-badge status-evaluating">Evaluating</span>
+            <span class="status-badge status-script">Script Received</span>
+            <span class="status-badge status-content">Content Submitted</span>
+            <span class="status-badge status-review">Under Review</span>
+            <span class="status-badge status-approved">Approved</span>
+            <span class="status-badge status-published">Published</span>
+            <span class="status-badge status-completed">Completed</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 17. USER MENU -->
+    <article class="lib-component" id="user-menu">
+      <div class="lib-component-head">
+        <span class="comp-num">17</span>
+        <h4>User Menu</h4>
+        <span class="comp-level">Molecule · Navigation</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Access to account-level actions and current user identity. The escape hatch — always available but never in the way.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Default State</div>
+          <div style="display:inline-flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);background:var(--sidebar-bg);border-radius:var(--radius-lg);cursor:pointer;min-width:220px">
+            <div class="avatar avatar-lg" style="background:var(--gray-600)" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--gray-200)">Alex Smith</div>
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--gray-600);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">infoalex@example.com</div>
+            </div>
+            <span class="icon icon-16" style="color:var(--gray-600)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 18. NOTIFICATION ITEM -->
+    <article class="lib-component" id="notification">
+      <div class="lib-component-head">
+        <span class="comp-num">18</span>
+        <h4>Notification Item</h4>
+        <span class="comp-level">Molecule · Data Display</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Displays a single notification in a list. Implied by the notification badge (count: 2) in the sidebar. Inferred implementation.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">States</div>
+          <div style="display:flex;flex-direction:column;gap:var(--space-2);max-width:360px">
+            <div style="display:flex;gap:var(--space-3);padding:var(--space-3) var(--space-4);background:var(--blue-50);border:1px solid #dbeafe;border-radius:var(--radius-lg);cursor:pointer">
+              <div style="width:8px;height:8px;background:var(--blue-500);border-radius:50%;flex-shrink:0;margin-top:6px"></div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:500;color:var(--gray-900);line-height:1.4">Burak Oguz submitted a new script for review</div>
+                <div style="font-family:var(--font-mono);font-size:10px;color:var(--gray-400);margin-top:4px">2 minutes ago</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:var(--space-3);padding:var(--space-3) var(--space-4);background:var(--blue-50);border:1px solid #dbeafe;border-radius:var(--radius-lg);cursor:pointer">
+              <div style="width:8px;height:8px;background:var(--blue-500);border-radius:50%;flex-shrink:0;margin-top:6px"></div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:500;color:var(--gray-900);line-height:1.4">Campaign "Sabuhi Testing" has reached 80% of budget</div>
+                <div style="font-family:var(--font-mono);font-size:10px;color:var(--gray-400);margin-top:4px">1 hour ago</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:var(--space-3);padding:var(--space-3) var(--space-4);background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--radius-lg);cursor:pointer;opacity:.7">
+              <div style="width:8px;height:8px;flex-shrink:0;margin-top:6px"></div>
+              <div style="flex:1">
+                <div style="font-size:13px;color:var(--gray-600);line-height:1.4">Your subscription renews in 7 days</div>
+                <div style="font-family:var(--font-mono);font-size:10px;color:var(--gray-400);margin-top:4px">Yesterday</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 19. TABLE ROW -->
+    <article class="lib-component" id="table-row">
+      <div class="lib-component-head">
+        <span class="comp-num">19</span>
+        <h4>Table Row (Creator Row)</h4>
+        <span class="comp-level">Molecule · Data Display</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">The most information-dense molecule — 10 distinct data/action elements in a single horizontal strip. The left-to-right flow mirrors the user's mental model: Who → Status → Prediction → Cost → Decision.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Interactive Row</div>
+          <div style="overflow-x:auto">
+            <table class="sw-table" style="min-width:800px">
+              <tbody>
+                <tr>
+                  <td style="width:40px"><label class="checkbox"><input type="checkbox" aria-label="Select Burak Oguz"><span class="checkbox-box"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></span></label></td>
+                  <td>
+                    <div class="td-identity">
+                      <div class="avatar avatar-md avatar-teal" aria-hidden="true">BO</div>
+                      <div><div class="td-name">Burak Oguz</div><div class="td-posts">2 Posts</div></div>
+                    </div>
+                  </td>
+                  <td><span class="status-badge status-evaluating">Evaluating</span></td>
+                  <td class="td-right"><span class="t-cell-value">56.8K</span></td>
+                  <td class="td-right"><span class="t-cell-value">$7-$8</span></td>
+                  <td class="td-right"><span class="t-cell-value">$230,904</span></td>
+                  <td><input type="text" class="cost-input" placeholder="$_____" aria-label="Negotiated cost for Burak Oguz"></td>
+                  <td class="td-right"><span class="t-metric-sublabel">$14.00</span></td>
+                  <td class="td-right"><span class="t-metric-sublabel">$45.99</span></td>
+                  <td class="td-center"><label class="toggle"><input type="checkbox" checked aria-label="Include Burak Oguz"><span class="toggle-track"></span><span class="toggle-thumb"></span></label></td>
+                </tr>
+                <tr>
+                  <td style="width:40px"><label class="checkbox"><input type="checkbox" aria-label="Select Akbar Rashidov"><span class="checkbox-box"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></span></label></td>
+                  <td>
+                    <div class="td-identity">
+                      <div class="avatar avatar-md avatar-purple" aria-hidden="true">AR</div>
+                      <div><div class="td-name">Akbar Rashidov</div><div class="td-posts">1 Post</div></div>
+                    </div>
+                  </td>
+                  <td><span class="status-badge status-script">Script Received</span></td>
+                  <td class="td-right"><span class="t-cell-value">34.2K</span></td>
+                  <td class="td-right"><span class="t-cell-value">$5-$6</span></td>
+                  <td class="td-right"><span class="t-cell-value">$145,200</span></td>
+                  <td><input type="text" class="cost-input" placeholder="$_____" value="$12,500" aria-label="Negotiated cost for Akbar Rashidov"></td>
+                  <td class="td-right"><span class="t-metric-sublabel">$11.20</span></td>
+                  <td class="td-right"><span class="t-metric-sublabel">$38.50</span></td>
+                  <td class="td-center"><label class="toggle"><input type="checkbox" checked aria-label="Include Akbar Rashidov"><span class="toggle-track"></span><span class="toggle-thumb"></span></label></td>
+                </tr>
+                <tr>
+                  <td style="width:40px"><label class="checkbox"><input type="checkbox" aria-label="Select Maria Lopez"><span class="checkbox-box"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></span></label></td>
+                  <td>
+                    <div class="td-identity">
+                      <div class="avatar avatar-md avatar-pink" aria-hidden="true">ML</div>
+                      <div><div class="td-name">Maria Lopez</div><div class="td-posts">3 Posts</div></div>
+                    </div>
+                  </td>
+                  <td><span class="status-badge status-content">Content Submitted</span></td>
+                  <td class="td-right"><span class="t-cell-value">128.4K</span></td>
+                  <td class="td-right"><span class="t-cell-value">$12-$15</span></td>
+                  <td class="td-right"><span class="t-cell-value">$489,600</span></td>
+                  <td><input type="text" class="cost-input" placeholder="$_____"></td>
+                  <td class="td-right"><span class="t-metric-sublabel">$18.40</span></td>
+                  <td class="td-right"><span class="t-metric-sublabel">$52.10</span></td>
+                  <td class="td-center"><label class="toggle"><input type="checkbox" aria-label="Include Maria Lopez"><span class="toggle-track"></span><span class="toggle-thumb"></span></label></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 20. TABLE SUB-ROW -->
+    <article class="lib-component" id="sub-row">
+      <div class="lib-component-head">
+        <span class="comp-num">20</span>
+        <h4>Table Sub-Row (Post Row)</h4>
+        <span class="comp-level">Molecule · Data Display</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Shows individual post-level data when a creator row is expanded. Achieves visual subordination through indentation, smaller size, and lighter background.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Parent + Sub-Rows</div>
+          <div style="overflow-x:auto">
+            <table class="sw-table" style="min-width:700px">
+              <tbody>
+                <tr style="background:var(--surface)">
+                  <td style="width:40px"><button class="expand-toggle open" aria-expanded="true"><span class="expand-chevron icon icon-14"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="9 18 15 12 9 6"/></svg></span></button></td>
+                  <td>
+                    <div class="td-identity">
+                      <div class="avatar avatar-md avatar-teal" aria-hidden="true">BO</div>
+                      <div><div class="td-name">Burak Oguz</div><div class="td-posts">2 Posts</div></div>
+                    </div>
+                  </td>
+                  <td><span class="status-badge status-evaluating">Evaluating</span></td>
+                  <td class="td-right"><span class="t-cell-value">56.8K</span></td>
+                  <td class="td-right"><span class="t-cell-value">$230,904</span></td>
+                  <td class="td-center"><label class="toggle"><input type="checkbox" checked aria-label="Include Burak Oguz"><span class="toggle-track"></span><span class="toggle-thumb"></span></label></td>
+                </tr>
+                <tr style="background:var(--gray-50)">
+                  <td></td>
+                  <td>
+                    <div class="td-identity" style="padding-left:var(--space-6)">
+                      <span class="icon icon-16" style="color:var(--gray-400)"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5"/></svg></span>
+                      <span style="font-size:12.5px;color:var(--gray-700)">Instagram Reel 1</span>
+                    </div>
+                  </td>
+                  <td><span class="status-badge status-script" style="font-size:11px;padding:2px 8px">Script Received</span></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:12px;color:var(--gray-600)">32.1K</span></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:12px;color:var(--gray-600)">$128,400</span></td>
+                  <td class="td-center"><label class="toggle"><input type="checkbox" checked aria-label="Include Instagram Reel 1"><span class="toggle-track"></span><span class="toggle-thumb"></span></label></td>
+                </tr>
+                <tr style="background:var(--gray-50)">
+                  <td></td>
+                  <td>
+                    <div class="td-identity" style="padding-left:var(--space-6)">
+                      <span class="icon icon-16" style="color:var(--gray-400)"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5"/></svg></span>
+                      <span style="font-size:12.5px;color:var(--gray-700)">Instagram Reel 2</span>
+                    </div>
+                  </td>
+                  <td><span class="status-badge status-evaluating" style="font-size:11px;padding:2px 8px">Evaluating</span></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:12px;color:var(--gray-600)">24.7K</span></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:12px;color:var(--gray-600)">$102,504</span></td>
+                  <td class="td-center"><label class="toggle"><input type="checkbox" aria-label="Include Instagram Reel 2"><span class="toggle-track"></span><span class="toggle-thumb"></span></label></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 21. FILTER CONTROL -->
+    <article class="lib-component" id="filter">
+      <div class="lib-component-head">
+        <span class="comp-num">21</span>
+        <h4>Filter Control</h4>
+        <span class="comp-level">Molecule · Interactive</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Reduces the visible dataset to a relevant subset. The primary mechanism for managing information overload in dense data tables.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">States</div>
+          <div class="lib-states">
+            <div class="filter-control">
+              <span class="fc-icon icon icon-16"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg></span>
+              <span>Filter: All</span>
+              <span class="icon icon-14" style="color:var(--gray-400)"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+            <div class="filter-control" style="border-color:var(--teal-200);background:var(--teal-50)">
+              <span class="fc-icon icon icon-16" style="color:var(--teal-500)"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg></span>
+              <span style="color:var(--teal-700);font-weight:500">Filter: Evaluating</span>
+              <span style="font-size:11px;color:var(--teal-500);cursor:pointer;margin-left:4px">×</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 22. EXPAND/COLLAPSE -->
+    <article class="lib-component" id="expand">
+      <div class="lib-component-head">
+        <span class="comp-num">22</span>
+        <h4>Expand / Collapse</h4>
+        <span class="comp-level">Molecule · Interactive</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Controls visibility of nested content. The product's primary progressive disclosure mechanism — transforms a flat list into a hierarchical one.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Toggle States</div>
+          <div class="lib-states">
+            <div class="lib-state">
+              <button class="expand-toggle" aria-expanded="false" onclick="this.classList.toggle('open');this.setAttribute('aria-expanded',this.classList.contains('open'))">
+                <span class="expand-chevron icon icon-14"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="9 18 15 12 9 6"/></svg></span>
+                <span>Expand</span>
+              </button>
+              <span class="lib-state-label">Collapsed</span>
+            </div>
+            <div class="lib-state">
+              <button class="expand-toggle open" aria-expanded="true" onclick="this.classList.toggle('open');this.setAttribute('aria-expanded',this.classList.contains('open'))">
+                <span class="expand-chevron icon icon-14"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="9 18 15 12 9 6"/></svg></span>
+                <span>Expand</span>
+              </button>
+              <span class="lib-state-label">Expanded</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Bulk Expand Toggle (with switch)</div>
+          <div style="display:flex;align-items:center;gap:var(--space-3)">
+            <span style="font-size:13px;color:var(--gray-600)">Expand all posts</span>
+            <label class="toggle"><input type="checkbox" checked aria-label="Expand all posts"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============================================================
+       ORGANISMS
+       ============================================================ -->
+  <section class="lib-section" id="organisms">
+    <div class="lib-section-head">
+      <h3>Organisms</h3>
+      <span class="lib-section-count">6 components</span>
+    </div>
+    <p class="lib-section-desc">Complex functional sections composed of multiple molecules and atoms. They form distinct areas of the interface with their own internal logic.</p>
+
+    <!-- 23. SIDEBAR NAVIGATION -->
+    <article class="lib-component" id="sidebar-nav">
+      <div class="lib-component-head">
+        <span class="comp-num">23</span>
+        <h4>Sidebar Navigation</h4>
+        <span class="comp-level">Organism · Navigation</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">The persistent navigational backbone — always visible, always oriented. Provides three forms of orientation: Where am I? What can I do? What needs my attention?</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Full Implementation</div>
+          <div class="sidebar-demo" style="height:580px;display:flex;flex-direction:column">
+            <!-- Workspace -->
+            <div class="sd-workspace">
+              <div class="avatar avatar-md avatar-purple" aria-hidden="true" style="font-size:11px;flex-shrink:0">SW</div>
+              <div class="sd-name">Sociata Work</div>
+              <span class="icon icon-14" style="color:var(--gray-600);margin-left:auto"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+
+            <!-- Search -->
+            <div class="sd-search">
+              <span class="search-icon-sm icon icon-14"><svg viewBox="0 0 24 24" width="14" height="14"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input type="text" placeholder="@username" aria-label="Search">
+            </div>
+
+            <!-- Primary Nav -->
+            <div class="sd-item"><span class="sd-icon icon icon-16"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span> Discovery</div>
+            <div class="sd-item"><span class="sd-icon icon icon-16"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span> Customer Analysis</div>
+            <div class="sd-item"><span class="sd-icon icon icon-16"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span> Followers Analysis</div>
+
+            <div class="sd-separator"></div>
+
+            <!-- Secondary Nav -->
+            <div class="sd-section-title">Workspace</div>
+            <div class="sd-item"><span class="sd-icon icon icon-16"><svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span> Notes <span class="sd-badge">2</span></div>
+            <div class="sd-item"><span class="sd-icon icon icon-16"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span> Notifications <span class="sd-badge">2</span></div>
+            <div class="sd-item"><span class="sd-icon icon icon-16"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></span> Lists <span class="icon icon-12" style="margin-left:auto;color:var(--gray-600)"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span></div>
+            <div class="sd-item active"><span class="sd-icon icon icon-16"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></span> Campaign <span class="icon icon-12" style="margin-left:auto;color:var(--gray-600)"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span></div>
+
+            <!-- Campaign Sub-items -->
+            <div style="padding-left:42px">
+              <div class="sd-item" style="font-size:11.5px;padding:5px var(--space-3)">New Update</div>
+              <div class="sd-item" style="font-size:11.5px;padding:5px var(--space-3)">Content Details Test</div>
+              <div class="sd-item" style="font-size:11.5px;padding:5px var(--space-3)">Orkhan Test</div>
+              <div class="sd-item" style="font-size:11.5px;padding:5px var(--space-3);color:var(--gray-500)">See More</div>
+            </div>
+
+            <div class="sd-separator"></div>
+            <div class="sd-item"><span class="sd-icon icon icon-16"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span> Custom Audiences</div>
+
+            <!-- Footer -->
+            <div class="sd-footer">
+              <div class="sd-credits">
+                <div class="progress-ring" style="width:36px;height:36px" data-value="25" data-max="100">
+                  <svg width="36" height="36"><circle class="progress-ring-track" cx="18" cy="18" r="14" stroke-width="3.5"/><circle class="progress-ring-fill" cx="18" cy="18" r="14" stroke-width="3.5" stroke-dasharray="88" stroke-dashoffset="66"/></svg>
+                </div>
+                <div class="cd-info">
+                  <span class="cd-label">Free Trial</span>
+                  <span class="cd-count">25/100 Credits</span>
+                </div>
+              </div>
+              <div class="sd-user">
+                <div class="avatar avatar-md" style="background:var(--gray-600);flex-shrink:0" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div class="sd-user-info">
+                  <div class="sd-username">Alex Smith</div>
+                  <div class="sd-email">infoalex@example.com</div>
+                </div>
+                <span class="icon icon-14" style="margin-left:auto;color:var(--gray-600)"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="9 18 15 12 9 6"/></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 24. METRIC SUMMARY BAR -->
+    <article class="lib-component" id="metric-summary">
+      <div class="lib-component-head">
+        <span class="comp-num">24</span>
+        <h4>Metric Summary Bar</h4>
+        <span class="comp-level">Organism · Data Display</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">At-a-glance overview of aggregate campaign performance. The first thing the user sees when entering a campaign view — it establishes the evaluation frame for everything below.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Full Implementation</div>
+          <div style="display:flex;gap:1px;background:var(--gray-200);border-radius:var(--radius-lg);overflow:hidden">
+            <!-- Card 1: Results -->
+            <div class="metric-card" style="border:none;border-radius:0;flex:1.2">
+              <div class="metric-card-head">
+                <span class="mc-label">Grand Total Estimated Results</span>
+                <span class="mc-info icon icon-16"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+              </div>
+              <div class="metric-card-values">
+                <div class="metric-card-val">
+                  <div class="mc-value">3.90M <span class="metric-badge metric-badge-green">↑ 23.7%</span></div>
+                  <span class="mc-sublabel">Video Views</span>
+                </div>
+                <div class="metric-card-val">
+                  <div class="mc-value">34,900 <span class="metric-badge metric-badge-green">↑ 23.7%</span></div>
+                  <span class="mc-sublabel">Viewership rate</span>
+                </div>
+              </div>
+            </div>
+            <!-- Card 2: Cost -->
+            <div class="metric-card" style="border:none;border-radius:0;flex:1">
+              <div class="metric-card-head">
+                <span class="mc-label">Cost Analysis</span>
+                <span class="mc-info icon icon-16"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+              </div>
+              <div class="metric-card-values">
+                <div class="metric-card-val">
+                  <div class="mc-value" style="font-size:16px">$230,904-$345,908</div>
+                  <span class="mc-sublabel">Estimated EMV</span>
+                </div>
+                <div class="metric-card-val">
+                  <div class="mc-value" style="font-size:16px">$230,904</div>
+                  <span class="mc-sublabel">Cost</span>
+                </div>
+              </div>
+              <div style="margin-top:var(--space-3);display:flex;gap:var(--space-5)">
+                <div class="metric-card-val">
+                  <div class="mc-value" style="font-size:14px">$14.00</div>
+                  <span class="mc-sublabel">CPV</span>
+                </div>
+                <div class="metric-card-val">
+                  <div class="mc-value" style="font-size:14px">$45.99</div>
+                  <span class="mc-sublabel">CPE</span>
+                </div>
+              </div>
+            </div>
+            <!-- Card 3: Audience -->
+            <div class="metric-card" style="border:none;border-radius:0;flex:0.8">
+              <div class="metric-card-head">
+                <span class="mc-label">Estimated Audience Reach</span>
+                <span class="mc-info icon icon-16"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+              </div>
+              <div class="audience-reach">
+                <div class="ar-item"><span class="ar-flag">🇺🇸</span><span class="ar-pct">34%</span></div>
+                <div class="ar-item"><span class="ar-flag">🇬🇧</span><span class="ar-pct">14%</span></div>
+                <div class="ar-item"><span class="ar-flag">🇧🇷</span><span class="ar-pct">24%</span></div>
+              </div>
+              <div class="ar-nav" style="justify-content:flex-end">
+                <button class="btn btn-icon btn-ghost" aria-label="Previous period" style="width:24px;height:24px"><span class="icon icon-14"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg></span></button>
+                <button class="btn btn-icon btn-ghost" aria-label="Next period" style="width:24px;height:24px"><span class="icon icon-14"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 25. AUDIENCE REACH -->
+    <article class="lib-component" id="audience-reach">
+      <div class="lib-component-head">
+        <span class="comp-num">25</span>
+        <h4>Audience Reach Visualization</h4>
+        <span class="comp-level">Organism · Data Visualization</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Geographic distribution using flag icons and percentages. Processed preattentively — the user recognizes a flag faster than reading a country name. The 28% problem: three segments shown (34%+14%+24%=72%) with remainder unaccounted for.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Standalone with Bar Visualization</div>
+          <div style="background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--space-5);max-width:400px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-4)">
+              <span class="mc-label">Top Audience Countries</span>
+              <div style="display:flex;gap:4px">
+                <button class="btn btn-icon btn-ghost" style="width:24px;height:24px" aria-label="Previous"><span class="icon icon-14"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg></span></button>
+                <button class="btn btn-icon btn-ghost" style="width:24px;height:24px" aria-label="Next"><span class="icon icon-14"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+              </div>
+            </div>
+            <!-- Visual bar -->
+            <div style="display:flex;height:8px;border-radius:var(--radius-full);overflow:hidden;margin-bottom:var(--space-4);gap:2px">
+              <div style="flex:34;background:var(--teal-500);border-radius:var(--radius-full)"></div>
+              <div style="flex:24;background:var(--blue-500);border-radius:var(--radius-full)"></div>
+              <div style="flex:14;background:var(--amber-500);border-radius:var(--radius-full)"></div>
+              <div style="flex:28;background:var(--gray-200);border-radius:var(--radius-full)"></div>
+            </div>
+            <!-- Legend -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)">
+              <div style="display:flex;align-items:center;gap:var(--space-2)">
+                <span class="ar-flag">🇺🇸</span>
+                <span style="font-size:12px;color:var(--gray-600)">United States</span>
+                <span class="t-pct-value" style="margin-left:auto">34%</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:var(--space-2)">
+                <span class="ar-flag">🇧🇷</span>
+                <span style="font-size:12px;color:var(--gray-600)">Brazil</span>
+                <span class="t-pct-value" style="margin-left:auto">24%</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:var(--space-2)">
+                <span class="ar-flag">🇬🇧</span>
+                <span style="font-size:12px;color:var(--gray-600)">United Kingdom</span>
+                <span class="t-pct-value" style="margin-left:auto">14%</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:var(--space-2)">
+                <span style="font-size:18px;line-height:1">🌍</span>
+                <span style="font-size:12px;color:var(--gray-400)">Other</span>
+                <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--gray-400);margin-left:auto">28%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 26. CAMPAIGN TABLE -->
+    <article class="lib-component" id="campaign-table">
+      <div class="lib-component-head">
+        <span class="comp-num">26</span>
+        <h4>Campaign Data Table</h4>
+        <span class="comp-level">Organism · Data Display</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">The central workspace — where evaluation, comparison, and decision-making happen. The most complex organism in the interface and the one that most directly drives the product's value.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Full Implementation</div>
+          <!-- Controls -->
+          <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3)">
+            <button class="expand-toggle open" aria-expanded="true">
+              <span class="expand-chevron icon icon-14"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="9 18 15 12 9 6"/></svg></span>
+              <span>Expand</span>
+            </button>
+            <div class="filter-control" style="margin-left:auto">
+              <span class="fc-icon icon icon-16"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg></span>
+              <span>Filter: All</span>
+              <span class="icon icon-14" style="color:var(--gray-400)"><svg viewBox="0 0 24 24" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;border:1px solid var(--gray-200);border-radius:var(--radius-lg)">
+            <table class="sw-table" style="min-width:950px">
+              <thead>
+                <tr>
+                  <th style="width:40px"><label class="checkbox"><input type="checkbox" aria-label="Select all" id="select-all-demo"><span class="checkbox-box"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></span></label></th>
+                  <th>Post Details</th>
+                  <th>Status</th>
+                  <th class="th-right">Predicted Views</th>
+                  <th class="th-right">Predicted Eng.</th>
+                  <th class="th-right">Est. EMV</th>
+                  <th>Negotiated Cost</th>
+                  <th class="th-right">CPV</th>
+                  <th class="th-right">CPE</th>
+                  <th class="th-center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="selected">
+                  <td><label class="checkbox"><input type="checkbox" checked aria-label="Select Burak Oguz"><span class="checkbox-box"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></span></label></td>
+                  <td>
+                    <div class="td-identity">
+                      <button class="expand-toggle open" style="padding:2px" aria-expanded="true"><span class="expand-chevron icon icon-12"><svg viewBox="0 0 24 24" width="12" height="12"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+                      <div class="avatar avatar-sm avatar-teal" aria-hidden="true">BO</div>
+                      <div><div class="td-name" style="font-size:13px">Burak Oguz</div><div class="td-posts">2 Posts</div></div>
+                    </div>
+                  </td>
+                  <td><span class="status-badge status-evaluating" style="font-size:11px">Evaluating</span></td>
+                  <td class="td-right"><span class="t-cell-value">56.8K</span></td>
+                  <td class="td-right"><span class="t-cell-value">$7-$8</span></td>
+                  <td class="td-right"><span class="t-cell-value">$230,904</span></td>
+                  <td><input type="text" class="cost-input" placeholder="$_____"></td>
+                  <td class="td-right"><span class="t-metric-sublabel">$14.00</span></td>
+                  <td class="td-right"><span class="t-metric-sublabel">$45.99</span></td>
+                  <td class="td-center"><label class="toggle"><input type="checkbox" checked aria-label="Include Burak Oguz"><span class="toggle-track"></span><span class="toggle-thumb"></span></label></td>
+                </tr>
+                <!-- Sub-row 1 -->
+                <tr style="background:var(--gray-50)">
+                  <td></td>
+                  <td><div class="td-identity" style="padding-left:36px"><span class="icon icon-14" style="color:var(--gray-400)"><svg viewBox="0 0 24 24" width="14" height="14"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/></svg></span><span style="font-size:12px;color:var(--gray-600)">Reel 1</span></div></td>
+                  <td><span class="status-badge status-script" style="font-size:10px;padding:1px 6px">Script</span></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-500)">32.1K</span></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-500)">$5-$6</span></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-500)">$128,400</span></td>
+                  <td></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-400)">—</span></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-400)">—</span></td>
+                  <td class="td-center"><label class="toggle"><input type="checkbox" checked aria-label="Include"><span class="toggle-track"></span><span class="toggle-thumb"></span></label></td>
+                </tr>
+                <!-- Sub-row 2 -->
+                <tr style="background:var(--gray-50)">
+                  <td></td>
+                  <td><div class="td-identity" style="padding-left:36px"><span class="icon icon-14" style="color:var(--gray-400)"><svg viewBox="0 0 24 24" width="14" height="14"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/></svg></span><span style="font-size:12px;color:var(--gray-600)">Reel 2</span></div></td>
+                  <td><span class="status-badge status-evaluating" style="font-size:10px;padding:1px 6px">Eval.</span></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-500)">24.7K</span></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-500)">$3-$4</span></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-500)">$102,504</span></td>
+                  <td></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-400)">—</span></td>
+                  <td class="td-right"><span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-400)">—</span></td>
+                  <td class="td-center"><label class="toggle"><input type="checkbox" aria-label="Include"><span class="toggle-track"></span><span class="toggle-thumb"></span></label></td>
+                </tr>
+                <!-- Row 2 -->
+                <tr>
+                  <td><label class="checkbox"><input type="checkbox" aria-label="Select Akbar Rashidov"><span class="checkbox-box"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></span></label></td>
+                  <td>
+                    <div class="td-identity">
+                      <button class="expand-toggle" style="padding:2px" aria-expanded="false"><span class="expand-chevron icon icon-12"><svg viewBox="0 0 24 24" width="12" height="12"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+                      <div class="avatar avatar-sm avatar-purple" aria-hidden="true">AR</div>
+                      <div><div class="td-name" style="font-size:13px">Akbar Rashidov</div><div class="td-posts">1 Post</div></div>
+                    </div>
+                  </td>
+                  <td><span class="status-badge status-script" style="font-size:11px">Script Received</span></td>
+                  <td class="td-right"><span class="t-cell-value">34.2K</span></td>
+                  <td class="td-right"><span class="t-cell-value">$5-$6</span></td>
+                  <td class="td-right"><span class="t-cell-value">$145,200</span></td>
+                  <td><input type="text" class="cost-input" value="$12,500"></td>
+                  <td class="td-right"><span class="t-metric-sublabel">$11.20</span></td>
+                  <td class="td-right"><span class="t-metric-sublabel">$38.50</span></td>
+                  <td class="td-center"><label class="toggle"><input type="checkbox" checked aria-label="Include Akbar Rashidov"><span class="toggle-track"></span><span class="toggle-thumb"></span></label></td>
+                </tr>
+                <!-- Row 3 -->
+                <tr>
+                  <td><label class="checkbox"><input type="checkbox" aria-label="Select Maria Lopez"><span class="checkbox-box"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></span></label></td>
+                  <td>
+                    <div class="td-identity">
+                      <button class="expand-toggle" style="padding:2px" aria-expanded="false"><span class="expand-chevron icon icon-12"><svg viewBox="0 0 24 24" width="12" height="12"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+                      <div class="avatar avatar-sm avatar-pink" aria-hidden="true">ML</div>
+                      <div><div class="td-name" style="font-size:13px">Maria Lopez</div><div class="td-posts">3 Posts</div></div>
+                    </div>
+                  </td>
+                  <td><span class="status-badge status-content" style="font-size:11px">Content Submitted</span></td>
+                  <td class="td-right"><span class="t-cell-value">128.4K</span></td>
+                  <td class="td-right"><span class="t-cell-value">$12-$15</span></td>
+                  <td class="td-right"><span class="t-cell-value">$489,600</span></td>
+                  <td><input type="text" class="cost-input" placeholder="$_____"></td>
+                  <td class="td-right"><span class="t-metric-sublabel">$18.40</span></td>
+                  <td class="td-right"><span class="t-metric-sublabel">$52.10</span></td>
+                  <td class="td-center"><label class="toggle"><input type="checkbox" aria-label="Include Maria Lopez"><span class="toggle-track"></span><span class="toggle-thumb"></span></label></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Footer -->
+          <div style="margin-top:var(--space-3);display:flex;align-items:center;justify-content:space-between">
+            <span class="t-helper">Select Creator to plan posts</span>
+            <span class="t-helper" style="color:var(--gray-500)">3 creators · 1 selected</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 27. PAGE HEADER -->
+    <article class="lib-component" id="page-header">
+      <div class="lib-component-head">
+        <span class="comp-num">27</span>
+        <h4>Page Header</h4>
+        <span class="comp-level">Organism · Navigation</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Context and primary actions for the current view. Answers "What am I looking at?" and "What can I do from here?"</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Full Implementation</div>
+          <div class="page-header-demo">
+            <h2 class="ph-title">Sabuhi Testing</h2>
+            <div class="ph-tabs">
+              <div class="ph-tab active" onclick="this.parentElement.querySelectorAll('.ph-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">Results Optimizer</div>
+              <div class="ph-tab" onclick="this.parentElement.querySelectorAll('.ph-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">Video Tracking</div>
+            </div>
+            <div class="ph-actions">
+              <button class="btn btn-icon btn-ghost sm" aria-label="Open in new tab">
+                <span class="icon icon-16"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+              </button>
+              <button class="btn btn-icon btn-ghost sm" aria-label="More actions">
+                <span class="icon icon-16"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 28. CREDIT WARNING -->
+    <article class="lib-component" id="credit-warning">
+      <div class="lib-component-head">
+        <span class="comp-num">28</span>
+        <h4>Free Trial / Credit Warning</h4>
+        <span class="comp-level">Organism · Status</span>
+      </div>
+      <div class="lib-component-body">
+        <p class="lib-component-desc">Communicates plan status and remaining credits. Dual purpose: ambient awareness of resource consumption and subtle monetization prompt. Creates a resource scarcity mindset.</p>
+
+        <div class="lib-demo">
+          <div class="lib-demo-label">Threshold States</div>
+          <div class="lib-states" style="gap:var(--space-6)">
+            <!-- Normal -->
+            <div class="credit-demo">
+              <div class="progress-ring" style="width:44px;height:44px">
+                <svg width="44" height="44"><circle class="progress-ring-track" cx="22" cy="22" r="17" stroke-width="4"/><circle class="progress-ring-fill" cx="22" cy="22" r="17" stroke-width="4" stroke-dasharray="106.8" stroke-dashoffset="80.1"/></svg>
+                <span class="progress-ring-text" style="font-size:8px">25%</span>
+              </div>
+              <div class="cd-info">
+                <span class="cd-label">Free Trial</span>
+                <span class="cd-count">25/100 Credits</span>
+              </div>
+            </div>
+            <!-- Warning -->
+            <div class="credit-demo" style="border-color:var(--amber-100);background:var(--amber-50)">
+              <div class="progress-ring" style="width:44px;height:44px">
+                <svg width="44" height="44"><circle class="progress-ring-track" cx="22" cy="22" r="17" stroke-width="4"/><circle class="progress-ring-fill" cx="22" cy="22" r="17" stroke-width="4" stroke-dasharray="106.8" stroke-dashoffset="37.4" style="stroke:var(--amber-500)"/></svg>
+                <span class="progress-ring-text" style="font-size:8px">65%</span>
+              </div>
+              <div class="cd-info">
+                <span class="cd-label" style="color:var(--amber-600)">Free Trial</span>
+                <span class="cd-count" style="color:var(--amber-700)">65/100 Credits</span>
+              </div>
+            </div>
+            <!-- Critical -->
+            <div class="credit-demo" style="border-color:var(--red-100);background:var(--red-50)">
+              <div class="progress-ring" style="width:44px;height:44px">
+                <svg width="44" height="44"><circle class="progress-ring-track" cx="22" cy="22" r="17" stroke-width="4"/><circle class="progress-ring-fill" cx="22" cy="22" r="17" stroke-width="4" stroke-dasharray="106.8" stroke-dashoffset="10.7" style="stroke:var(--red-500)"/></svg>
+                <span class="progress-ring-text" style="font-size:8px;color:var(--red-500)">90%</span>
+              </div>
+              <div class="cd-info">
+                <span class="cd-label" style="color:var(--red-500)">Free Trial</span>
+                <span class="cd-count" style="color:var(--red-600)">90/100 Credits</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Footer -->
+  <div style="padding:var(--space-12) 0 var(--space-6);border-top:1px solid var(--gray-200);margin-top:var(--space-12)">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <span style="font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--gray-900)">Sociata Work Component Library</span>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-400);margin-left:var(--space-3)">28 components · 11 atoms · 11 molecules · 6 organisms</span>
+      </div>
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--gray-400)">15 critical gaps identified</span>
+    </div>
+  </div>
+
+</main>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+// ==========================================
+// Sidebar Navigation — Active state on scroll
+// ==========================================
+const sidebarLinks = document.querySelectorAll('.lib-nav-section a[href^="#"]');
+const sections = [];
+
+sidebarLinks.forEach(link => {
+  const id = link.getAttribute('href').slice(1);
+  const el = document.getElementById(id);
+  if (el) sections.push({ link, el });
+
+  link.addEventListener('click', e => {
+    sidebarLinks.forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+  });
+});
+
+const observerOpts = { root: null, rootMargin: '-20% 0px -60% 0px', threshold: 0 };
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const match = sections.find(s => s.el === entry.target);
+      if (match) {
+        sidebarLinks.forEach(l => l.classList.remove('active'));
+        match.link.classList.add('active');
+      }
+    }
+  });
+}, observerOpts);
+
+sections.forEach(s => observer.observe(s.el));
+
+// ==========================================
+// Dropdown Component
+// ==========================================
+document.querySelectorAll('[data-dropdown]').forEach(dropdown => {
+  const trigger = dropdown.querySelector('.dropdown-trigger');
+  const items = dropdown.querySelectorAll('.dropdown-item');
+
+  trigger.addEventListener('click', e => {
+    e.stopPropagation();
+    const isOpen = dropdown.classList.contains('open');
+    // Close all dropdowns
+    document.querySelectorAll('[data-dropdown].open').forEach(d => d.classList.remove('open'));
+    if (!isOpen) {
+      dropdown.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+    }
+  });
+
+  items.forEach(item => {
+    item.addEventListener('click', e => {
+      e.stopPropagation();
+      items.forEach(i => { i.classList.remove('selected'); i.setAttribute('aria-selected', 'false'); });
+      item.classList.add('selected');
+      item.setAttribute('aria-selected', 'true');
+      dropdown.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      // Update trigger text
+      const triggerText = trigger.querySelector('span:first-child');
+      if (triggerText && !item.querySelector('.check-icon')) {
+        // Don't update for items with check icons
+      }
+    });
+  });
+});
+
+// Close dropdowns on outside click
+document.addEventListener('click', () => {
+  document.querySelectorAll('[data-dropdown].open').forEach(d => {
+    d.classList.remove('open');
+    d.querySelector('.dropdown-trigger').setAttribute('aria-expanded', 'false');
+  });
+});
+
+// ==========================================
+// Select All Checkbox
+// ==========================================
+const selectAll = document.getElementById('select-all-demo');
+if (selectAll) {
+  selectAll.addEventListener('change', function() {
+    const table = this.closest('table');
+    const checkboxes = table.querySelectorAll('tbody .checkbox input[type="checkbox"]');
+    checkboxes.forEach(cb => {
+      if (!cb.disabled) {
+        cb.checked = this.checked;
+        const row = cb.closest('tr');
+        if (row) row.classList.toggle('selected', this.checked);
+      }
+    });
+  });
+}
+
+// Row selection highlight
+document.querySelectorAll('.sw-table tbody .checkbox input[type="checkbox"]').forEach(cb => {
+  cb.addEventListener('change', function() {
+    const row = this.closest('tr');
+    if (row) row.classList.toggle('selected', this.checked);
+  });
+});
+
+// ==========================================
+// Smooth scroll for sidebar
+// ==========================================
+document.querySelectorAll('.lib-nav-section a').forEach(a => {
+  a.addEventListener('click', function(e) {
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+// ==========================================
+// Keyboard support for toggles
+// ==========================================
+document.querySelectorAll('.toggle input').forEach(input => {
+  input.addEventListener('change', function() {
+    const label = this.closest('.toggle').getAttribute('aria-label') || '';
+    if (label) {
+      const state = this.checked ? 'included' : 'removed';
+      // In production: announce via live region
+    }
+  });
+});
+</script>
+
+</body>
+</html>

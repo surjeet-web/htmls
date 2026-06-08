@@ -1,0 +1,315 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Performance Settings - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Performance Settings','Configure review cycles, rating scales, weightage, and notifications',
+  '<button onclick="HRM.navigate(\'performance-cycles\')" class="px-4 py-2 text-sm font-600 text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"><i class="ri-trophy-line mr-1"></i>View Cycles</button>')}
+
+<!-- Tabs -->
+<div id="settings-tabs" class="mb-6">
+  <div class="flex gap-1 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-1">
+    <button data-tab="tab-review" class="flex-1 px-4 py-2.5 text-sm font-600 rounded-lg border-b-2 border-rose-500 text-rose-600 dark:text-rose-400 transition-colors">Review Settings</button>
+    <button data-tab="tab-rating" class="flex-1 px-4 py-2.5 text-sm font-500 rounded-lg border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 transition-colors">Rating Scale</button>
+    <button data-tab="tab-weightage" class="flex-1 px-4 py-2.5 text-sm font-500 rounded-lg border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 transition-colors">Weightage</button>
+    <button data-tab="tab-notifications" class="flex-1 px-4 py-2.5 text-sm font-500 rounded-lg border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 transition-colors">Notifications</button>
+  </div>
+</div>
+
+<!-- Review Settings Tab -->
+<div id="tab-review" data-tab-content>
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in">
+    <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Review Cycle Configuration</h3>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Cycle Name</label>
+        <input type="text" value="Annual Performance Review 2025" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Review Period</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+          <option>Annual</option><option>Semi-Annual</option><option>Quarterly</option><option>Monthly</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Start Date</label>
+        <input type="date" value="2025-01-15" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">End Date</label>
+        <input type="date" value="2025-03-31" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in">
+    <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Review Process</h3>
+    <div class="space-y-4">
+      <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="flex items-center gap-3">
+          <i class="ri-user-follow-line text-lg text-blue-500"></i>
+          <div>
+            <p class="text-sm font-600 text-slate-900 dark:text-white">Self-Assessment</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Allow employees to self-evaluate</p>
+          </div>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" checked class="sr-only peer">
+          <div class="w-11 h-6 bg-slate-300 peer-focus:ring-2 peer-focus:ring-rose-500/50 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-500"></div>
+        </label>
+      </div>
+      <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="flex items-center gap-3">
+          <i class="ri-team-line text-lg text-emerald-500"></i>
+          <div>
+            <p class="text-sm font-600 text-slate-900 dark:text-white">Peer Review</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Enable 360-degree peer evaluations</p>
+          </div>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" checked class="sr-only peer">
+          <div class="w-11 h-6 bg-slate-300 peer-focus:ring-2 peer-focus:ring-rose-500/50 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-500"></div>
+        </label>
+      </div>
+      <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="flex items-center gap-3">
+          <i class="ri-user-star-line text-lg text-purple-500"></i>
+          <div>
+            <p class="text-sm font-600 text-slate-900 dark:text-white">Manager Review</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Direct manager evaluation required</p>
+          </div>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" checked class="sr-only peer">
+          <div class="w-11 h-6 bg-slate-300 peer-focus:ring-2 peer-focus:ring-rose-500/50 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-500"></div>
+        </label>
+      </div>
+      <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="flex items-center gap-3">
+          <i class="ri-scales-3-line text-lg text-amber-500"></i>
+          <div>
+            <p class="text-sm font-600 text-slate-900 dark:text-white">Calibration Required</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Mandatory calibration before finalization</p>
+          </div>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" checked class="sr-only peer">
+          <div class="w-11 h-6 bg-slate-300 peer-focus:ring-2 peer-focus:ring-rose-500/50 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-500"></div>
+        </label>
+      </div>
+      <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="flex items-center gap-3">
+          <i class="ri-chat-check-line text-lg text-cyan-500"></i>
+          <div>
+            <p class="text-sm font-600 text-slate-900 dark:text-white">One-on-One Discussion</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Require manager-employee review meeting</p>
+          </div>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" class="sr-only peer">
+          <div class="w-11 h-6 bg-slate-300 peer-focus:ring-2 peer-focus:ring-rose-500/50 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-500"></div>
+        </label>
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end">
+      <button onclick="HRM.toast('Review settings saved successfully')" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rating Scale Tab -->
+<div id="tab-rating" data-tab-content class="hidden">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-700 text-slate-900 dark:text-white">Rating Scale</h3>
+      <select class="px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+        <option>5-Point Scale</option><option>4-Point Scale</option><option>3-Point Scale</option>
+      </select>
+    </div>
+    <div class="space-y-3">
+      <div class="flex items-center gap-4 p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-500/10 rounded-xl flex items-center justify-center"><span class="text-2xl font-800 text-emerald-600 dark:text-emerald-400">5</span></div>
+        <div class="flex-1">
+          <input type="text" value="Outstanding" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-900 dark:text-white font-600">
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Consistently exceeds all expectations</p>
+        </div>
+        <div class="text-sm font-600 text-slate-900 dark:text-white">90-100%</div>
+      </div>
+      <div class="flex items-center gap-4 p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-500/10 rounded-xl flex items-center justify-center"><span class="text-2xl font-800 text-blue-600 dark:text-blue-400">4</span></div>
+        <div class="flex-1">
+          <input type="text" value="Exceeds Expectations" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-900 dark:text-white font-600">
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Frequently exceeds expectations</p>
+        </div>
+        <div class="text-sm font-600 text-slate-900 dark:text-white">75-89%</div>
+      </div>
+      <div class="flex items-center gap-4 p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="w-12 h-12 bg-amber-100 dark:bg-amber-500/10 rounded-xl flex items-center justify-center"><span class="text-2xl font-800 text-amber-600 dark:text-amber-400">3</span></div>
+        <div class="flex-1">
+          <input type="text" value="Meets Expectations" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-900 dark:text-white font-600">
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Consistently meets expectations</p>
+        </div>
+        <div class="text-sm font-600 text-slate-900 dark:text-white">60-74%</div>
+      </div>
+      <div class="flex items-center gap-4 p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="w-12 h-12 bg-orange-100 dark:bg-orange-500/10 rounded-xl flex items-center justify-center"><span class="text-2xl font-800 text-orange-600 dark:text-orange-400">2</span></div>
+        <div class="flex-1">
+          <input type="text" value="Needs Improvement" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-900 dark:text-white font-600">
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Occasionally falls below expectations</p>
+        </div>
+        <div class="text-sm font-600 text-slate-900 dark:text-white">40-59%</div>
+      </div>
+      <div class="flex items-center gap-4 p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div class="w-12 h-12 bg-red-100 dark:bg-red-500/10 rounded-xl flex items-center justify-center"><span class="text-2xl font-800 text-red-600 dark:text-red-400">1</span></div>
+        <div class="flex-1">
+          <input type="text" value="Unsatisfactory" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-900 dark:text-white font-600">
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Consistently fails to meet expectations</p>
+        </div>
+        <div class="text-sm font-600 text-slate-900 dark:text-white">0-39%</div>
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end">
+      <button onclick="HRM.toast('Rating scale updated')" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all">Save Scale</button>
+    </div>
+  </div>
+</div>
+
+<!-- Weightage Tab -->
+<div id="tab-weightage" data-tab-content class="hidden">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in">
+    <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-1">Performance Weightage Distribution</h3>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Total must equal 100%. Adjust sliders to distribute weightage.</p>
+
+    <div class="space-y-6">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2"><i class="ri-target-line text-rose-500"></i><span class="text-sm font-600 text-slate-900 dark:text-white">Goals & OKRs</span></div>
+          <span class="text-sm font-700 text-rose-600 dark:text-rose-400" id="w-goals">40%</span>
+        </div>
+        <input type="range" min="0" max="100" value="40" class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-rose-500" oninput="document.getElementById('w-goals').textContent=this.value+'%'">
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2"><i class="ri-bar-chart-grouped-line text-blue-500"></i><span class="text-sm font-600 text-slate-900 dark:text-white">Competencies</span></div>
+          <span class="text-sm font-700 text-blue-600 dark:text-blue-400" id="w-comp">25%</span>
+        </div>
+        <input type="range" min="0" max="100" value="25" class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500" oninput="document.getElementById('w-comp').textContent=this.value+'%'">
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2"><i class="ri-star-line text-amber-500"></i><span class="text-sm font-600 text-slate-900 dark:text-white">Core Values</span></div>
+          <span class="text-sm font-700 text-amber-600 dark:text-amber-400" id="w-values">15%</span>
+        </div>
+        <input type="range" min="0" max="100" value="15" class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500" oninput="document.getElementById('w-values').textContent=this.value+'%'">
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2"><i class="ri-trophy-line text-emerald-500"></i><span class="text-sm font-600 text-slate-900 dark:text-white">Achievements</span></div>
+          <span class="text-sm font-700 text-emerald-600 dark:text-emerald-400" id="w-achieve">10%</span>
+        </div>
+        <input type="range" min="0" max="100" value="10" class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500" oninput="document.getElementById('w-achieve').textContent=this.value+'%'">
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2"><i class="ri-book-open-line text-purple-500"></i><span class="text-sm font-600 text-slate-900 dark:text-white">Learning & Development</span></div>
+          <span class="text-sm font-700 text-purple-600 dark:text-purple-400" id="w-learn">10%</span>
+        </div>
+        <input type="range" min="0" max="100" value="10" class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-purple-500" oninput="document.getElementById('w-learn').textContent=this.value+'%'">
+      </div>
+    </div>
+
+    <div class="mt-6 p-4 bg-rose-50 dark:bg-rose-500/10 rounded-xl flex items-center justify-between">
+      <span class="text-sm font-600 text-rose-700 dark:text-rose-400">Total Weightage</span>
+      <span class="text-lg font-800 text-rose-600 dark:text-rose-400">100%</span>
+    </div>
+    <div class="mt-6 flex justify-end">
+      <button onclick="HRM.toast('Weightage distribution saved')" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all">Save Weightage</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications Tab -->
+<div id="tab-notifications" data-tab-content class="hidden">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in">
+    <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Notification Triggers</h3>
+    <div class="space-y-4">
+      ${[
+        {icon:'ri-calendar-check-line',color:'blue',title:'Review Cycle Start',desc:'Notify employees when cycle begins',email:true,push:true,inapp:true},
+        {icon:'ri-alarm-line',color:'amber',title:'Self-Assessment Reminder',desc:'Remind employees before deadline',email:true,push:false,inapp:true},
+        {icon:'ri-user-check-line',color:'emerald',title:'Manager Review Pending',desc:'Notify managers of pending reviews',email:true,push:true,inapp:true},
+        {icon:'ri-team-line',color:'purple',title:'Peer Review Request',desc:'Notify peers of review requests',email:true,push:true,inapp:true},
+        {icon:'ri-scales-3-line',color:'rose',title:'Calibration Session',desc:'Remind about upcoming calibration',email:false,push:true,inapp:true},
+        {icon:'ri-mail-check-line',color:'cyan',title:'Final Rating Published',desc:'Notify employees of final ratings',email:true,push:true,inapp:true},
+      ].map(n=>`
+        <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-${n.color}-100 dark:bg-${n.color}-500/10 rounded-lg flex items-center justify-center"><i class="${n.icon} text-lg text-${n.color}-500"></i></div>
+            <div>
+              <p class="text-sm font-600 text-slate-900 dark:text-white">${n.title}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${n.desc}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <label class="flex items-center gap-1.5 text-xs text-slate-500"><input type="checkbox" ${n.email?'checked':''} class="rounded border-slate-300 text-rose-500 focus:ring-rose-500/50">Email</label>
+            <label class="flex items-center gap-1.5 text-xs text-slate-500"><input type="checkbox" ${n.push?'checked':''} class="rounded border-slate-300 text-rose-500 focus:ring-rose-500/50">Push</label>
+            <label class="flex items-center gap-1.5 text-xs text-slate-500"><input type="checkbox" ${n.inapp?'checked':''} class="rounded border-slate-300 text-rose-500 focus:ring-rose-500/50">In-App</label>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="mt-6 flex justify-end">
+      <button onclick="HRM.toast('Notification preferences saved')" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all">Save Notifications</button>
+    </div>
+  </div>
+
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 fade-in">
+    <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Reminder Schedule</h3>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Self-Assessment Reminder</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>3 days before deadline</option><option>1 day before</option><option>Same day</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Manager Review Reminder</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>5 days before deadline</option><option>3 days before</option><option>1 day before</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Escalation After</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>2 overdue days</option><option>5 overdue days</option><option>7 overdue days</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Escalate To</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>Skip-level Manager</option><option>HR Business Partner</option><option>Department Head</option>
+        </select>
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end">
+      <button onclick="HRM.toast('Reminder schedule saved')" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all">Save Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- Navigation links -->
+<div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3">
+  <a href="competency-framework.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-bar-chart-grouped-line text-lg text-purple-500"></i>Competencies</a>
+  <a href="calibration.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-scales-3-line text-lg text-amber-500"></i>Calibration</a>
+  <a href="goal-cascade.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-git-merge-line text-lg text-blue-500"></i>Goal Cascade</a>
+  <a href="team-performance.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-team-fill text-lg text-rose-500"></i>Team Perf.</a>
+</div>
+`;
+document.addEventListener('DOMContentLoaded',()=>{HRM.initTabs('settings-tabs');});
+</script>
+</div></body></html>

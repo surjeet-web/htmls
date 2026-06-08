@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAMPA Code Parser & Generator</title>
+    
+    <!-- External Libraries for Syntax Highlighting and Zipping -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #1e1e1e;
+            --sidebar-bg: #252526;
+            --text-color: #d4d4d4;
+            --accent-color: #007acc;
+            --border-color: #3e3e42;
+            --hover-color: #2a2d2e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background-color: #333333;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            height: 50px;
+        }
+
+        h1 { font-size: 16px; font-weight: 600; }
+
+        button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 2px;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+
+        button:hover { background-color: #005fa3; }
+        button.secondary { background-color: #444; margin-right: 10px; }
+        button.secondary:hover { background-color: #555; }
+
+        /* Main Layout */
+        .container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 50px);
+        }
+
+        /* Input Section (Initial State) */
+        #input-section {
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        textarea {
+            flex: 1;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            resize: none;
+            outline: none;
+        }
+
+        /* Workspace Section (Hidden initially) */
+        #workspace {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Sidebar (File Tree) */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            padding: 10px 0;
+            user-select: none;
+        }
+
+        .tree-item {
+            padding: 4px 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .tree-item:hover { background-color: var(--hover-color); }
+        .tree-item.active { background-color: #37373d; color: white; }
+        
+        .icon { margin-right: 6px; width: 14px; text-align: center; display: inline-block;}
+        .folder-icon { color: #dcb67a; }
+        .file-icon { color: #519aba; }
+
+        /* Indentation for tree */
+        .indent-1 { padding-left: 20px; }
+        .indent-2 { padding-left: 35px; }
+        .indent-3 { padding-left: 50px; }
+        .indent-4 { padding-left: 65px; }
+
+        /* Editor Area */
+        .editor-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-color);
+            overflow: hidden;
+        }
+
+        .tab-bar {
+            height: 35px;
+            background-color: var(--sidebar-bg);
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 0 15px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-color);
+            border-top: 1px solid var(--accent-color);
+            font-size: 13px;
+            color: white;
+        }
+
+        .code-viewer {
+            flex: 1;
+            overflow: auto;
+            padding: 20px;
+        }
+
+        pre { margin: 0; }
+        code { font-family: 'Consolas', 'Monaco', monospace; font-size: 14px; }
+
+        /* Utility */
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>STAMPA Project Parser</h1>
+        <div id="actions" class="hidden">
+            <button class="secondary" onclick="resetParser()">Reset / Paste New</button>
+            <button onclick="downloadProject()">Download Full Project (.zip)</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Input Section -->
+        <div id="input-section">
+            <p style="color: #aaa; font-size: 14px;">Paste your combined code file below. Ensure files are separated by comments like <code>// FILE: path/to/file.ts</code></p>
+            <textarea id="code-input" placeholder="// ============================================================================
+// FILE: package.json
+// ============================================================================
+{ ... }
+
+// ============================================================================
+// FILE: src/main.ts
+// ============================================================================
+..."></textarea>
+            <button onclick="parseCode()" style="align-self: flex-end; padding: 10px 20px;">Parse & Generate Project</button>
+        </div>
+
+        <!-- Workspace Section -->
+        <div id="workspace">
+            <div class="sidebar" id="file-tree">
+                <!-- Tree generated here -->
+            </div>
+            <div class="editor-area">
+                <div class="tab-bar">
+                    <div class="tab" id="active-filename">Select a file</div>
+                </div>
+                <div class="code-viewer">
+                    <pre><code id="code-display" class="language-typescript">// Select a file from the tree to view contents</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Store parsed files: { "path/to/file.ts": "content..." }
+        let projectFiles = {};
+
+        function parseCode() {
+            const input = document.getElementById('code-input').value;
+            if (!input.trim()) {
+                alert("Please paste some code first.");
+                return;
+            }
+
+            projectFiles = {}; // Reset
+            
+            // Regex to find "// FILE: path/to/file.ext" or "// FILE: path/to/file.ext — Description"
+            // It looks for the separator line followed by the FILE declaration
+            const regex = /\/\/\s*={10,}\s*\n\/\/\s*FILE:\s*(.+?)\s*\n\/\/\s*={10,}/g;
+            
+            let match;
+            let lastIndex = 0;
+            
+            // We need to split the whole text based on these headers
+            // A simpler approach for robust parsing:
+            
+            const lines = input.split('\n');
+            let currentFilePath = null;
+            let currentContent = [];
+            
+            // Helper to save the previous file buffer
+            const saveCurrentFile = () => {
+                if (currentFilePath) {
+                    // Clean up trailing/leading empty lines slightly
+                    let content = currentContent.join('\n');
+                    // Remove the specific header comment from the content itself if captured
+                    projectFiles[currentFilePath.trim()] = content;
+                }
+            };
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                // Check for standard separator pattern provided in prompt
+                if (line.includes('// ============================================================================') && i + 1 < lines.length) {
+                    const nextLine = lines[i+1];
+                    const fileMatch = nextLine.match(/\/\/\s*FILE:\s*(.*)/);
+                    
+                    if (fileMatch) {
+                        // We found a new file header
+                        saveCurrentFile(); // Save previous
+                        
+                        currentFilePath = fileMatch[1].trim();
+                        currentContent = []; 
+                        
+                        // Skip the separator lines and the filename line in the output content
+                        // Usually we want the clean code, so we skip i, i+1, i+2 (separator, name, separator)
+                        i += 2; 
+                        continue;
+                    }
+                }
+                
+                if (currentFilePath) {
+                    currentContent.push(line);
+                }
+            }
+            
+            // Save the last file
+            saveCurrentFile();
+
+            console.log("Parsed Files:", Object.keys(projectFiles));
+
+            if (Object.keys(projectFiles).length === 0) {
+                alert("No files detected. Make sure you use the format:\n// FILE: path/to/file.ts");
+                return;
+            }
+
+            // Switch UI
+            document.getElementById('input-section').classList.add('hidden');
+            document.getElementById('workspace').style.display = 'flex';
+            document.getElementById('actions').classList.remove('hidden');
+
+            renderTree();
+            
+            // Auto-select first file
+            const firstFile = Object.keys(projectFiles)[0];
+            showFile(firstFile);
+        }
+
+        function renderTree() {
+            const treeContainer = document.getElementById('file-tree');
+            treeContainer.innerHTML = '';
+
+            // Sort keys to make tree look nice
+            const sortedPaths = Object.keys(projectFiles).sort();
+
+            sortedPaths.forEach(path => {
+                const parts = path.split('/');
+                let currentPath = '';
+                
+                parts.forEach((part, index) => {
+                    const isFile = index === parts.length - 1;
+                    const indentClass = `indent-${index}`;
+                    
+                    // Construct DOM ID for uniqueness if needed, but simple rendering is fine
+                    const div = document.createElement('div');
+                    div.className = `tree-item ${indentClass}`;
+                    
+                    if (isFile) {
+                        div.innerHTML = `<span class="icon file-icon">#</span> ${part}`;
+                        div.onclick = () => showFile(path);
+                        div.dataset.path = path; // For highlighting
+                    } else {
+                        // Simple folder representation
+                        div.innerHTML = `<span class="icon folder-icon">📁</span> ${part}`;
+                        div.style.fontWeight = 'bold';
+                        div.style.color = '#aaa';
+                    }
+                    treeContainer.appendChild(div);
+                });
+            });
+        }
+
+        function showFile(path) {
+            // Update Active State in Tree
+            document.querySelectorAll('.tree-item').forEach(el => el.classList.remove('active'));
+            const activeEl = document.querySelector(`.tree-item[data-path="${path}"]`);
+            if(activeEl) activeEl.classList.add('active');
+
+            // Update Tab Name
+            const fileName = path.split('/').pop();
+            document.getElementById('active-filename').innerText = fileName;
+
+            // Update Code Content
+            const content = projectFiles[path];
+            const codeBlock = document.getElementById('code-display');
+            
+            // Determine language for highlighting
+            let lang = 'javascript';
+            if (path.endsWith('.ts') || path.endsWith('.tsx')) lang = 'typescript';
+            if (path.endsWith('.json')) lang = 'json';
+            if (path.endsWith('.js')) lang = 'javascript';
+            if (path.endsWith('.css')) lang = 'css';
+            if (path.endsWith('.md')) lang = 'markdown';
+
+            codeBlock.className = `language-${lang}`;
+            codeBlock.textContent = content; // Use textContent to escape HTML
+            
+            hljs.highlightElement(codeBlock);
+        }
+
+        function resetParser() {
+            location.reload();
+        }
+
+        async function downloadProject() {
+            const zip = new JSZip();
+
+            // Add every file to the zip
+            for (const [path, content] of Object.entries(projectFiles)) {
+                zip.file(path, content);
+            }
+
+            // Generate and download
+            try {
+                const content = await zip.generateAsync({type:"blob"});
+                const url = URL.createObjectURL(content);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "stampa-project.zip";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            } catch (err) {
+                alert("Error generating zip: " + err);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Requisitions - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Requisitions','Manage hiring requisitions and approval workflows',`
+  <button onclick="HRM.openModal('create-requisition-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors"><i class="ri-add-line mr-1"></i>Create Requisition</button>
+`)}
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-file-add-line','Total Requisitions','24','This quarter','rose')}
+  ${HRM.statCard('ri-loader-line','In Progress','8','Awaiting approval','blue')}
+  ${HRM.statCard('ri-check-double-line','Approved','14','Ready to hire','green')}
+  ${HRM.statCard('ri-close-circle-line','Rejected','2','This quarter','amber')}
+</div>
+
+<!-- Requisition Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  ${[
+    {title:'Senior Frontend Dev',dept:'Engineering',priority:'high',status:'Approved',req:'REQ-001',by:'Sarah M',date:'Jun 5',applicants:32,chain:[{n:'Sarah M',s:'done'},{n:'VP Eng',s:'done'},{n:'CFO',s:'done'}]},
+    {title:'Product Manager',dept:'Product',priority:'high',status:'Pending',req:'REQ-002',by:'Mike R',date:'Jun 3',applicants:0,chain:[{n:'Mike R',s:'done'},{n:'VP Prod',s:'active'},{n:'CEO',s:'pending'}]},
+    {title:'UX Designer',dept:'Design',priority:'medium',status:'Pending',req:'REQ-003',by:'Lisa C',date:'Jun 1',applicants:0,chain:[{n:'Lisa C',s:'done'},{n:'Design Lead',s:'active'},{n:'VP Prod',s:'pending'}]},
+    {title:'Data Engineer',dept:'Engineering',priority:'high',status:'Approved',req:'REQ-004',by:'Tom W',date:'May 28',applicants:45,chain:[{n:'Tom W',s:'done'},{n:'VP Eng',s:'done'},{n:'CTO',s:'done'}]},
+    {title:'HR Business Partner',dept:'HR',priority:'medium',status:'Draft',req:'REQ-005',by:'Jane D',date:'May 25',applicants:0,chain:[{n:'Jane D',s:'active'},{n:'CHRO',s:'pending'},{n:'CEO',s:'pending'}]},
+    {title:'Sales Manager',dept:'Sales',priority:'high',status:'Approved',req:'REQ-006',by:'Alex P',date:'May 22',applicants:28,chain:[{n:'Alex P',s:'done'},{n:'VP Sales',s:'done'},{n:'CRO',s:'done'}]},
+    {title:'DevOps Engineer',dept:'Engineering',priority:'low',status:'Rejected',req:'REQ-007',by:'Sarah M',date:'May 20',applicants:0,chain:[{n:'Sarah M',s:'done'},{n:'VP Eng',s:'rejected'}]},
+    {title:'Content Writer',dept:'Marketing',priority:'low',status:'Pending',req:'REQ-008',by:'Emma L',date:'May 18',applicants:0,chain:[{n:'Emma L',s:'done'},{n:'Mktg Lead',s:'active'},{n:'CMO',s:'pending'}]}
+  ].map(r=>{
+    const statusMap = {Approved:'active',Pending:'pending',Draft:'info',Rejected:'inactive'};
+    const prioColors = {high:'border-l-red-500',medium:'border-l-amber-500',low:'border-l-blue-500'};
+    return `
+    <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-l-4 ${prioColors[r.priority]} p-4 fade-in">
+      <div class="flex items-start justify-between mb-2">
+        ${HRM.badge(r.priority==='high'?'Urgent':r.priority==='medium'?'Medium':'Low', r.priority==='high'?'inactive':r.priority==='medium'?'pending':'info')}
+        ${HRM.badge(r.status, statusMap[r.status])}
+      </div>
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white">${r.title}</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${r.dept} · ${r.req}</p>
+      <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <p class="text-xs text-slate-500 mb-2 font-600">Approval Chain</p>
+        <div class="flex items-center gap-1">
+          ${r.chain.map((c,i)=>`
+            <div class="flex items-center gap-1">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-600 ${c.s==='done'?'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400':c.s==='active'?'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400':c.s==='rejected'?'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400':'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500'}">
+                ${c.s==='done'?'✓':c.s==='rejected'?'✕':c.s==='active'?'●':'○'}
+              </div>
+              <span class="text-[10px] text-slate-500 dark:text-slate-400">${c.n}</span>
+              ${i<r.chain.length-1?'<i class="ri-arrow-right-s-line text-slate-300 dark:text-slate-600 text-xs"></i>':''}
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="flex items-center justify-between mt-3">
+        <span class="text-xs text-slate-500">By ${r.by} · ${r.date}</span>
+        ${r.applicants>0?`<span class="text-xs font-600 text-rose-500">${r.applicants} apps</span>`:''}
+      </div>
+    </div>`;
+  }).join('')}
+</div>
+
+${HRM.modalTemplate('create-requisition-modal','Create Requisition',`
+  <div class="space-y-4">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Position Title</label>
+    <input type="text" placeholder="e.g. Software Engineer" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Department</label>
+      <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>Engineering</option><option>Product</option><option>Design</option><option>Marketing</option><option>Sales</option><option>HR</option></select></div>
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Priority</label>
+      <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>High</option><option>Medium</option><option>Low</option></select></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Positions</label>
+      <input type="number" value="1" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Target Date</label>
+      <input type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    </div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Job Description</label>
+    <textarea rows="3" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white" placeholder="Requirements, responsibilities..."></textarea></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Salary Range ($)</label>
+    <div class="grid grid-cols-2 gap-2">
+      <input type="number" placeholder="Min" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+      <input type="number" placeholder="Max" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+    </div></div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('create-requisition-modal')" class="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('create-requisition-modal');HRM.toast('Requisition created')" class="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 rounded-xl text-sm font-600 text-white">Submit</button>
+    </div>
+  </div>
+`)}
+`;
+</script>
+</div>
+</body></html>

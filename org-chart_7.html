@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Org Chart — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']},colors:{primary:{50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519'}}}}};
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--sidebar-bg:#fff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#fff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#fff;--header-border:#e2e8f0}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b}
+    *{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s ease;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}
+    .nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s ease}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}.sidebar-overlay.active{display:block}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px)and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .animate-in{animation:fadeInUp .5s ease forwards;opacity:0}
+    .delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}
+
+    /* Org Chart Styles */
+    .org-chart{display:flex;flex-direction:column;align-items:center;overflow:auto;padding:20px 10px}
+    .org-level{display:flex;justify-content:center;gap:0;position:relative}
+    .org-branch{display:flex;flex-direction:column;align-items:center;position:relative}
+    .org-children{display:flex;justify-content:center;gap:24px;position:relative;padding-top:30px}
+    .org-children::before{content:'';position:absolute;top:0;left:50%;width:2px;height:30px;background:var(--card-border);transform:translateX(-50%)}
+    .org-children>.org-branch{position:relative}
+    .org-children>.org-branch::before{content:'';position:absolute;top:-30px;left:50%;width:2px;height:30px;background:var(--card-border);transform:translateX(-50%)}
+    .org-children>.org-branch::after{content:'';position:absolute;top:-30px;left:0;width:100%;height:2px;background:var(--card-border)}
+    .org-children>.org-branch:first-child::after{left:50%;width:50%}
+    .org-children>.org-branch:last-child::after{width:50%}
+    .org-children>.org-branch:only-child::after{display:none}
+
+    .org-card{position:relative;display:flex;align-items:center;gap:3px;padding:10px 16px;border-radius:12px;border:2px solid var(--card-border);background:var(--card-bg);cursor:pointer;transition:all .2s ease;min-width:160px;justify-content:center}
+    .org-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+    .org-card.highlighted{border-color:var(--color-primary)!important;box-shadow:0 0 0 3px rgba(225,29,72,.2)}
+    .org-card.dimmed{opacity:.3}
+    .org-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.75rem;flex-shrink:0}
+    .org-info{text-align:left;min-width:0}
+    .org-info .name{font-size:.75rem;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .org-info .title{font-size:.625rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    /* Department colors */
+    .dept-executive{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+    .dept-engineering{background:linear-gradient(135deg,#3b82f6,#60a5fa)}
+    .dept-product{background:linear-gradient(135deg,#8b5cf6,#a78bfa)}
+    .dept-finance{background:linear-gradient(135deg,#10b981,#34d399)}
+    .dept-hr{background:linear-gradient(135deg,#ec4899,#f472b6)}
+    .dept-marketing{background:linear-gradient(135deg,#f59e0b,#fbbf24)}
+
+    /* Expand/collapse */
+    .collapse-btn{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:var(--card-bg);border:2px solid var(--card-border);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;transition:all .15s ease;font-size:.625rem;color:var(--text-muted)}
+    .collapse-btn:hover{border-color:var(--color-primary);color:var(--color-primary)}
+
+    /* Tooltip on hover */
+    .org-tooltip{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);background:var(--text-primary);color:var(--card-bg);padding:8px 12px;border-radius:8px;font-size:.6875rem;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:20}
+    .org-card:hover .org-tooltip{opacity:1}
+    .org-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--text-primary)}
+
+    /* Zoom */
+    .chart-wrapper{overflow:auto;transition:transform .2s ease;transform-origin:top center}
+
+    /* Search highlight */
+    .search-highlight{animation:searchPulse 1s ease infinite}
+    @keyframes searchPulse{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.4)}50%{box-shadow:0 0 0 8px rgba(225,29,72,0)}}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-building-2-fill text-white text-lg"></i></div>
+      <div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span><span class="block text-[0.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">People</div>
+      <a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Employee Directory</span></a>
+      <a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Employee Profile</span></a>
+      <div class="nav-section-title">Organization</div>
+      <a href="departments.html" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a>
+      <a href="designations.html" class="nav-item"><i class="ri-briefcase-4-line"></i><span>Designations</span></a>
+      <a href="locations.html" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time & Attendance</div>
+      <a href="shifts.html" class="nav-item"><i class="ri-time-line"></i><span>Shifts</span></a>
+      <a href="shift-roster.html" class="nav-item"><i class="ri-calendar-schedule-line"></i><span>Shift Roster</span></a>
+      <a href="attendance.html" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a>
+      <a href="regularization.html" class="nav-item"><i class="ri-leaf-line"></i><span>Regularization</span></a>
+      <a href="leave-applications.html" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Payroll</div>
+      <a href="salary-components.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary Components</span></a>
+      <a href="salary-structures.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary Structures</span></a>
+      <a href="payroll-run.html" class="nav-item"><i class="ri-play-circle-line"></i><span>Payroll Run</span></a>
+      <a href="payslips.html" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Recruitment</div>
+      <a href="job-postings.html" class="nav-item"><i class="ri-search-eye-line"></i><span>Job Postings</span></a>
+      <a href="candidate-pipeline.html" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a>
+      <a href="interview-schedule.html" class="nav-item"><i class="ri-video-chat-line"></i><span>Interviews</span></a>
+      <a href="offer-management.html" class="nav-item"><i class="ri-mail-send-line"></i><span>Offers</span></a>
+      <div class="nav-section-title">Performance</div>
+      <a href="performance-cycles.html" class="nav-item"><i class="ri-trophy-line"></i><span>Cycles</span></a>
+      <a href="goals.html" class="nav-item"><i class="ri-target-line"></i><span>Goals & OKRs</span></a>
+      <a href="feedback.html" class="nav-item"><i class="ri-chat-voice-line"></i><span>360° Feedback</span></a>
+      <a href="nine-box.html" class="nav-item"><i class="ri-grid-line"></i><span>Nine Box Grid</span></a>
+      <div class="nav-section-title">Management</div>
+      <a href="training.html" class="nav-item"><i class="ri-book-open-line"></i><span>Training</span></a>
+      <a href="expenses.html" class="nav-item"><i class="ri-receipt-line"></i><span>Expenses</span></a>
+      <a href="tickets.html" class="nav-item"><i class="ri-customer-service-2-line"></i><span>Tickets</span></a>
+      <a href="projects.html" class="nav-item"><i class="ri-kanban-view-2"></i><span>Projects</span></a>
+      <a href="timesheets.html" class="nav-item"><i class="ri-timer-line"></i><span>Timesheets</span></a>
+      <a href="assets.html" class="nav-item"><i class="ri-computer-line"></i><span>Assets</span></a>
+      <a href="policies.html" class="nav-item"><i class="ri-shield-check-line"></i><span>Policies</span></a>
+      <a href="benefits.html" class="nav-item"><i class="ri-gift-line"></i><span>Benefits</span></a>
+      <div class="nav-section-title">Engagement</div>
+      <a href="surveys.html" class="nav-item"><i class="ri-survey-line"></i><span>Surveys</span></a>
+      <a href="onboarding.html" class="nav-item"><i class="ri-user-follow-line"></i><span>Onboarding</span></a>
+      <a href="offboarding.html" class="nav-item"><i class="ri-user-unfollow-line"></i><span>Offboarding</span></a>
+      <a href="announcements.html" class="nav-item"><i class="ri-megaphone-line"></i><span>Announcements</span></a>
+      <a href="documents.html" class="nav-item"><i class="ri-folder-line"></i><span>Documents</span></a>
+      <a href="notifications.html" class="nav-item"><i class="ri-notification-3-line"></i><span>Notifications</span></a>
+      <div class="nav-section-title">Admin</div>
+      <a href="reports.html" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a>
+      <a href="workforce-planning.html" class="nav-item"><i class="ri-team-fill"></i><span>Workforce Planning</span></a>
+      <a href="succession.html" class="nav-item"><i class="ri-exchange-line"></i><span>Succession</span></a>
+      <a href="career-pathways.html" class="nav-item"><i class="ri-road-map-line"></i><span>Career Pathways</span></a>
+      <a href="attrition-risk.html" class="nav-item"><i class="ri-alarm-warning-line"></i><span>Attrition Risk</span></a>
+      <a href="org-chart.html" class="nav-item active"><i class="ri-node-tree"></i><span>Org Chart</span></a>
+      <a href="settings.html" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i><input type="text" id="orgSearch" placeholder="Search employees..." oninput="searchOrg(this.value)" class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"/></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i></button>
+      <button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-notification-3-line text-lg" style="color:var(--text-secondary)"></i><span class="notif-badge"></span></button>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="w-9 h-9 bg-gradient-to-br from-rose-400 to-rose-600 rounded-full flex items-center justify-center text-white text-sm font-600 cursor-pointer">JD</div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="animate-in delay-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-node-tree text-white text-base"></i></div>
+          <h1 class="text-xl font-bold" style="color:var(--text-primary)">Org Chart</h1>
+        </div>
+        <p class="text-sm" style="color:var(--text-muted)">Interactive organizational hierarchy visualization</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Department filter -->
+        <select id="deptFilter" onchange="filterDept(this.value)" class="px-3 py-1.5 rounded-lg text-xs font-medium outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--card-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+          <option value="all">All Departments</option>
+          <option value="engineering">Engineering</option>
+          <option value="product">Product</option>
+          <option value="finance">Finance</option>
+          <option value="hr">HR</option>
+          <option value="marketing">Marketing</option>
+        </select>
+        <!-- Zoom -->
+        <div class="flex items-center gap-1">
+          <button onclick="zoomChart(-0.1)" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm" style="background:var(--card-bg);border:1px solid var(--card-border);color:var(--text-primary)" title="Zoom Out"><i class="ri-subtract-line"></i></button>
+          <span id="zoomLevel" class="text-xs font-semibold w-12 text-center" style="color:var(--text-secondary)">100%</span>
+          <button onclick="zoomChart(0.1)" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm" style="background:var(--card-bg);border:1px solid var(--card-border);color:var(--text-primary)" title="Zoom In"><i class="ri-add-line"></i></button>
+          <button onclick="zoomChart(0)" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm" style="background:var(--card-bg);border:1px solid var(--card-border);color:var(--text-primary)" title="Reset"><i class="ri-focus-3-line"></i></button>
+        </div>
+        <!-- Export -->
+        <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all" style="background:var(--card-bg);border:1px solid var(--card-border);color:var(--text-primary)"><i class="ri-download-line"></i>Export</button>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="animate-in delay-2 card p-3 mb-5">
+      <div class="flex flex-wrap items-center gap-4">
+        <span class="text-xs font-semibold" style="color:var(--text-secondary)">Departments:</span>
+        <span class="flex items-center gap-1.5 text-xs font-medium" style="color:var(--text-secondary)"><span class="w-3 h-3 rounded-full dept-executive"></span>Executive</span>
+        <span class="flex items-center gap-1.5 text-xs font-medium" style="color:var(--text-secondary)"><span class="w-3 h-3 rounded-full dept-engineering"></span>Engineering</span>
+        <span class="flex items-center gap-1.5 text-xs font-medium" style="color:var(--text-secondary)"><span class="w-3 h-3 rounded-full dept-product"></span>Product</span>
+        <span class="flex items-center gap-1.5 text-xs font-medium" style="color:var(--text-secondary)"><span class="w-3 h-3 rounded-full dept-finance"></span>Finance</span>
+        <span class="flex items-center gap-1.5 text-xs font-medium" style="color:var(--text-secondary)"><span class="w-3 h-3 rounded-full dept-hr"></span>HR</span>
+        <span class="flex items-center gap-1.5 text-xs font-medium" style="color:var(--text-secondary)"><span class="w-3 h-3 rounded-full dept-marketing"></span>Marketing</span>
+        <span class="ml-auto text-xs" style="color:var(--text-muted)">Click cards to expand/collapse</span>
+      </div>
+    </div>
+
+    <!-- Org Chart Container -->
+    <div class="animate-in delay-3 card overflow-auto" style="min-height:500px">
+      <div id="chartWrapper" class="chart-wrapper" style="padding:40px 20px">
+        <div class="org-chart" id="orgChart">
+          <!-- CEO -->
+          <div class="org-branch" data-dept="executive">
+            <div class="org-card" data-name="James Mitchell" data-dept="executive" data-email="james.mitchell@company.com" data-phone="+1 555-0100" onclick="selectCard(this)">
+              <div class="org-tooltip">CEO &bull; james.mitchell@company.com &bull; +1 555-0100</div>
+              <div class="org-avatar dept-executive">JM</div>
+              <div class="org-info"><div class="name">James Mitchell</div><div class="title">CEO</div></div>
+            </div>
+            <!-- C-Suite -->
+            <div class="org-children" id="cSuite">
+              <!-- CTO -->
+              <div class="org-branch" data-dept="engineering">
+                <div class="org-card" data-name="Michael Chen" data-dept="engineering" data-email="michael.chen@company.com" data-phone="+1 555-0200" onclick="selectCard(this)">
+                  <div class="org-tooltip">CTO &bull; michael.chen@company.com &bull; +1 555-0200</div>
+                  <div class="org-avatar dept-engineering">MC</div>
+                  <div class="org-info"><div class="name">Michael Chen</div><div class="title">CTO</div></div>
+                  <div class="collapse-btn" onclick="event.stopPropagation();toggleChildren(this)"><i class="ri-arrow-down-s-line"></i></div>
+                </div>
+                <div class="org-children">
+                  <!-- VP Engineering -->
+                  <div class="org-branch" data-dept="engineering">
+                    <div class="org-card" data-name="Sarah Williams" data-dept="engineering" data-email="sarah.w@company.com" data-phone="+1 555-0210" onclick="selectCard(this)">
+                      <div class="org-tooltip">VP Engineering &bull; sarah.w@company.com &bull; +1 555-0210</div>
+                      <div class="org-avatar dept-engineering">SW</div>
+                      <div class="org-info"><div class="name">Sarah Williams</div><div class="title">VP Engineering</div></div>
+                      <div class="collapse-btn" onclick="event.stopPropagation();toggleChildren(this)"><i class="ri-arrow-down-s-line"></i></div>
+                    </div>
+                    <div class="org-children">
+                      <div class="org-branch" data-dept="engineering">
+                        <div class="org-card" data-name="David Park" data-dept="engineering" data-email="david.p@company.com" data-phone="+1 555-0211" onclick="selectCard(this)">
+                          <div class="org-tooltip">Eng. Manager &bull; david.p@company.com &bull; 3 direct reports</div>
+                          <div class="org-avatar dept-engineering">DP</div>
+                          <div class="org-info"><div class="name">David Park</div><div class="title">Eng. Manager</div></div>
+                        </div>
+                      </div>
+                      <div class="org-branch" data-dept="engineering">
+                        <div class="org-card" data-name="Lisa Wang" data-dept="engineering" data-email="lisa.w@company.com" data-phone="+1 555-0212" onclick="selectCard(this)">
+                          <div class="org-tooltip">QA Manager &bull; lisa.w@company.com &bull; 2 direct reports</div>
+                          <div class="org-avatar dept-engineering">LW</div>
+                          <div class="org-info"><div class="name">Lisa Wang</div><div class="title">QA Manager</div></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- VP Product -->
+                  <div class="org-branch" data-dept="product">
+                    <div class="org-card" data-name="Robert Kim" data-dept="product" data-email="robert.k@company.com" data-phone="+1 555-0220" onclick="selectCard(this)">
+                      <div class="org-tooltip">VP Product &bull; robert.k@company.com &bull; +1 555-0220</div>
+                      <div class="org-avatar dept-product">RK</div>
+                      <div class="org-info"><div class="name">Robert Kim</div><div class="title">VP Product</div></div>
+                      <div class="collapse-btn" onclick="event.stopPropagation();toggleChildren(this)"><i class="ri-arrow-down-s-line"></i></div>
+                    </div>
+                    <div class="org-children">
+                      <div class="org-branch" data-dept="product">
+                        <div class="org-card" data-name="Emily Chen" data-dept="product" data-email="emily.c@company.com" data-phone="+1 555-0221" onclick="selectCard(this)">
+                          <div class="org-tooltip">Product Manager &bull; emily.c@company.com &bull; +1 555-0221</div>
+                          <div class="org-avatar dept-product">EC</div>
+                          <div class="org-info"><div class="name">Emily Chen</div><div class="title">Product Manager</div></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CFO -->
+              <div class="org-branch" data-dept="finance">
+                <div class="org-card" data-name="Thomas Brown" data-dept="finance" data-email="thomas.b@company.com" data-phone="+1 555-0300" onclick="selectCard(this)">
+                  <div class="org-tooltip">CFO &bull; thomas.b@company.com &bull; +1 555-0300</div>
+                  <div class="org-avatar dept-finance">TB</div>
+                  <div class="org-info"><div class="name">Thomas Brown</div><div class="title">CFO</div></div>
+                  <div class="collapse-btn" onclick="event.stopPropagation();toggleChildren(this)"><i class="ri-arrow-down-s-line"></i></div>
+                </div>
+                <div class="org-children">
+                  <div class="org-branch" data-dept="finance">
+                    <div class="org-card" data-name="Jennifer Lee" data-dept="finance" data-email="jennifer.l@company.com" data-phone="+1 555-0310" onclick="selectCard(this)">
+                      <div class="org-tooltip">Finance Director &bull; jennifer.l@company.com &bull; +1 555-0310</div>
+                      <div class="org-avatar dept-finance">JL</div>
+                      <div class="org-info"><div class="name">Jennifer Lee</div><div class="title">Finance Director</div></div>
+                    </div>
+                  </div>
+                  <div class="org-branch" data-dept="finance">
+                    <div class="org-card" data-name="James Wilson" data-dept="finance" data-email="james.w@company.com" data-phone="+1 555-0320" onclick="selectCard(this)">
+                      <div class="org-tooltip">Accounting Manager &bull; james.w@company.com &bull; +1 555-0320</div>
+                      <div class="org-avatar dept-finance">JW</div>
+                      <div class="org-info"><div class="name">James Wilson</div><div class="title">Accounting Manager</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CHRO -->
+              <div class="org-branch" data-dept="hr">
+                <div class="org-card" data-name="Amanda Johnson" data-dept="hr" data-email="amanda.j@company.com" data-phone="+1 555-0400" onclick="selectCard(this)">
+                  <div class="org-tooltip">CHRO &bull; amanda.j@company.com &bull; +1 555-0400</div>
+                  <div class="org-avatar dept-hr">AJ</div>
+                  <div class="org-info"><div class="name">Amanda Johnson</div><div class="title">CHRO</div></div>
+                  <div class="collapse-btn" onclick="event.stopPropagation();toggleChildren(this)"><i class="ri-arrow-down-s-line"></i></div>
+                </div>
+                <div class="org-children">
+                  <div class="org-branch" data-dept="hr">
+                    <div class="org-card" data-name="Maria Garcia" data-dept="hr" data-email="maria.g@company.com" data-phone="+1 555-0410" onclick="selectCard(this)">
+                      <div class="org-tooltip">HR Director &bull; maria.g@company.com &bull; +1 555-0410</div>
+                      <div class="org-avatar dept-hr">MG</div>
+                      <div class="org-info"><div class="name">Maria Garcia</div><div class="title">HR Director</div></div>
+                    </div>
+                  </div>
+                  <div class="org-branch" data-dept="hr">
+                    <div class="org-card" data-name="Alex Turner" data-dept="hr" data-email="alex.t@company.com" data-phone="+1 555-0420" onclick="selectCard(this)">
+                      <div class="org-tooltip">Talent Acquisition Lead &bull; alex.t@company.com &bull; +1 555-0420</div>
+                      <div class="org-avatar dept-hr">AT</div>
+                      <div class="org-info"><div class="name">Alex Turner</div><div class="title">Talent Acquisition Lead</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CMO -->
+              <div class="org-branch" data-dept="marketing">
+                <div class="org-card" data-name="Christopher Davis" data-dept="marketing" data-email="chris.d@company.com" data-phone="+1 555-0500" onclick="selectCard(this)">
+                  <div class="org-tooltip">CMO &bull; chris.d@company.com &bull; +1 555-0500</div>
+                  <div class="org-avatar dept-marketing">CD</div>
+                  <div class="org-info"><div class="name">Christopher Davis</div><div class="title">CMO</div></div>
+                  <div class="collapse-btn" onclick="event.stopPropagation();toggleChildren(this)"><i class="ri-arrow-down-s-line"></i></div>
+                </div>
+                <div class="org-children">
+                  <div class="org-branch" data-dept="marketing">
+                    <div class="org-card" data-name="Rachel Green" data-dept="marketing" data-email="rachel.g@company.com" data-phone="+1 555-0510" onclick="selectCard(this)">
+                      <div class="org-tooltip">Marketing Director &bull; rachel.g@company.com &bull; +1 555-0510</div>
+                      <div class="org-avatar dept-marketing">RG</div>
+                      <div class="org-info"><div class="name">Rachel Green</div><div class="title">Marketing Director</div></div>
+                    </div>
+                  </div>
+                  <div class="org-branch" data-dept="marketing">
+                    <div class="org-card" data-name="Kevin Lee" data-dept="marketing" data-email="kevin.l@company.com" data-phone="+1 555-0520" onclick="selectCard(this)">
+                      <div class="org-tooltip">Brand Manager &bull; kevin.l@company.com &bull; +1 555-0520</div>
+                      <div class="org-avatar dept-marketing">KL</div>
+                      <div class="org-info"><div class="name">Kevin Lee</div><div class="title">Brand Manager</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Link -->
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border)">
+      <a href="dashboard.html" class="inline-flex items-center gap-2 text-sm hover:text-primary-600 transition-colors" style="color:var(--text-muted)"><i class="ri-arrow-left-line"></i>Back to Dashboard</a>
+    </div>
+  </main>
+
+  <script>
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active')}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'))}
+
+    // Toggle children expand/collapse
+    function toggleChildren(btn){
+      const card=btn.parentElement;
+      const children=card.nextElementSibling;
+      if(!children||!children.classList.contains('org-children'))return;
+      const isHidden=children.style.display==='none';
+      children.style.display=isHidden?'flex':'none';
+      btn.innerHTML=isHidden?'<i class="ri-arrow-down-s-line"></i>':'<i class="ri-arrow-right-s-line"></i>';
+    }
+
+    // Select card
+    let selectedCard=null;
+    function selectCard(card){
+      if(selectedCard)selectedCard.classList.remove('highlighted');
+      card.classList.add('highlighted');
+      selectedCard=card;
+    }
+
+    // Zoom
+    let currentZoom=1;
+    function zoomChart(delta){
+      if(delta===0){currentZoom=1}
+      else{currentZoom=Math.min(2,Math.max(0.4,currentZoom+delta))}
+      document.getElementById('chartWrapper').style.transform='scale('+currentZoom+')';
+      document.getElementById('zoomLevel').textContent=Math.round(currentZoom*100)+'%';
+    }
+
+    // Department filter
+    function filterDept(dept){
+      const allCards=document.querySelectorAll('.org-card');
+      const allBranches=document.querySelectorAll('.org-branch');
+      if(dept==='all'){
+        allCards.forEach(c=>{c.classList.remove('dimmed','highlighted')});
+        allBranches.forEach(b=>{b.style.display='flex'});
+      }else{
+        allCards.forEach(c=>{
+          if(c.dataset.dept===dept){c.classList.remove('dimmed');c.classList.add('highlighted')}
+          else{c.classList.add('dimmed');c.classList.remove('highlighted')}
+        });
+        // Hide branches that have no visible children
+        allBranches.forEach(b=>{
+          const visibleCards=b.querySelectorAll('.org-card:not(.dimmed)');
+          b.style.display=visibleCards.length?'flex':'none';
+        });
+      }
+    }
+
+    // Search
+    function searchOrg(query){
+      const allCards=document.querySelectorAll('.org-card');
+      query=query.toLowerCase().trim();
+      // Clear previous search highlights
+      allCards.forEach(c=>{c.classList.remove('dimmed','highlighted','search-highlight')});
+      if(!query)return;
+      let found=false;
+      allCards.forEach(c=>{
+        const name=c.dataset.name.toLowerCase();
+        const title=c.querySelector('.title').textContent.toLowerCase();
+        if(name.includes(query)||title.includes(query)){
+          c.classList.add('search-highlight','highlighted');
+          found=true;
+          // Expand all parents
+          let parent=c.closest('.org-branch');
+          while(parent){
+            const children=parent.querySelector(':scope > .org-children');
+            if(children)children.style.display='flex';
+            const parentBranch=parent.parentElement?.closest('.org-branch');
+            parent=parentBranch;
+          }
+        }else{
+          c.classList.add('dimmed');
+        }
+      });
+      // Also ensure parent branches are visible for found cards
+      if(found){
+        document.querySelectorAll('.org-branch').forEach(b=>{
+          if(b.querySelector('.org-card.search-highlight'))b.style.display='flex';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

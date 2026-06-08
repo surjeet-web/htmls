@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contracts - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<div id="con-content"></div>
+<div id="con-modals"></div>
+<script>
+const empName = HRM.getData('view_employee') || 'Sarah Johnson';
+const contracts = [
+  {id:'CTR-2025-001',type:'Employment',start:'Jan 15, 2025',end:'Jan 14, 2028',status:'Active',salary:'$92,000/yr',signDate:'Jan 10, 2025'},
+  {id:'CTR-2022-003',type:'Employment',start:'Jan 10, 2020',end:'Jan 14, 2025',status:'Completed',salary:'$78,000/yr',signDate:'Jan 05, 2020'},
+  {id:'CTR-2024-007',type:'NDA',start:'Mar 01, 2024',end:'Mar 01, 2026',status:'Active',salary:'—',signDate:'Feb 25, 2024'},
+  {id:'CTR-2023-005',type:'Non-Compete',start:'Jun 15, 2023',end:'Jun 15, 2025',status:'Active',salary:'—',signDate:'Jun 10, 2023'},
+  {id:'CTR-2023-002',type:'Training Bond',start:'Aug 01, 2023',end:'Aug 01, 2025',status:'Active',salary:'—',signDate:'Jul 28, 2023'},
+  {id:'CTR-2021-001',type:'Probation',start:'Jan 10, 2020',end:'Jul 09, 2020',status:'Completed',salary:'$65,000/yr',signDate:'Jan 10, 2020'},
+];
+
+const statusBadge = s => s==='Active'?'active':s==='Completed'?'info':'pending';
+
+document.getElementById('con-content').innerHTML = `
+  <div class="mb-4 flex items-center gap-2 text-xs text-slate-500">
+    <button onclick="HRM.navigate('employee-profile')" class="hover:text-rose-500 transition-colors"><i class="ri-arrow-left-s-line"></i> Back to Profile</button>
+    <span class="text-slate-300">|</span><span>${empName}</span>
+  </div>
+  ${HRM.pageHeader('Contracts',`${empName}'s contract documents`,
+    `<button onclick="HRM.openModal('gen-contract-modal')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 hover:shadow-lg hover:shadow-rose-500/25 transition-all">
+      <i class="ri-file-add-line"></i> Generate Contract</button>`)}
+
+  <!-- Active Contract Card -->
+  <div class="bg-gradient-to-br from-rose-500 to-rose-600 rounded-2xl p-6 text-white mb-6 fade-in">
+    <div class="flex items-start justify-between mb-4">
+      <div>
+        <p class="text-rose-100 text-xs font-500 mb-1">Current Employment Contract</p>
+        <h3 class="text-xl font-800">${contracts[0].id}</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-3 py-1 bg-white/20 rounded-full text-xs font-600 backdrop-blur-sm">Full-Time</span>
+        <span class="px-3 py-1 bg-emerald-400/30 rounded-full text-xs font-600 backdrop-blur-sm">Active</span>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div><p class="text-rose-100 text-xs">Start Date</p><p class="font-700 text-sm">${contracts[0].start}</p></div>
+      <div><p class="text-rose-100 text-xs">End Date</p><p class="font-700 text-sm">${contracts[0].end}</p></div>
+      <div><p class="text-rose-100 text-xs">Annual Salary</p><p class="font-700 text-sm">${contracts[0].salary}</p></div>
+      <div><p class="text-rose-100 text-xs">Signed On</p><p class="font-700 text-sm">${contracts[0].signDate}</p></div>
+    </div>
+    <div class="mt-4 pt-4 border-t border-white/20 flex items-center gap-3">
+      <button class="px-4 py-2 bg-white/20 rounded-xl text-xs font-600 backdrop-blur-sm hover:bg-white/30 transition-colors"><i class="ri-download-line mr-1"></i>Download PDF</button>
+      <button class="px-4 py-2 bg-white/20 rounded-xl text-xs font-600 backdrop-blur-sm hover:bg-white/30 transition-colors"><i class="ri-eye-line mr-1"></i>Preview</button>
+      <button class="px-4 py-2 bg-white/20 rounded-xl text-xs font-600 backdrop-blur-sm hover:bg-white/30 transition-colors"><i class="ri-send-plane-line mr-1"></i>Send to Employee</button>
+    </div>
+  </div>
+
+  <!-- All Contracts Table -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white">All Contracts</h3>
+    </div>
+    ${HRM.tableHTML(['Contract ID','Type','Start','End','Salary','Status','Actions'],
+      contracts.map(c=>`<td class="px-4 py-3 font-600 text-rose-500 text-xs">${c.id}</td>
+        <td class="px-4 py-3 text-xs text-slate-700 dark:text-slate-200">${c.type}</td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${c.start}</td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${c.end}</td>
+        <td class="px-4 py-3 text-xs font-600 text-slate-900 dark:text-white">${c.salary}</td>
+        <td class="px-4 py-3">${HRM.badge(c.status, statusBadge(c.status))}</td>
+        <td class="px-4 py-3"><button class="text-xs text-slate-400 hover:text-rose-500"><i class="ri-download-line"></i></button></td>`))}
+  </div>`;
+
+document.getElementById('con-modals').innerHTML = HRM.modalTemplate('gen-contract-modal','Generate New Contract',`
+  <div class="space-y-4">
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Contract Type</label>
+      <select class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white">
+        <option>Employment Contract</option><option>NDA</option><option>Non-Compete</option><option>Training Bond</option><option>Consulting Agreement</option></select></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Start Date</label>
+        <input type="date" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">End Date</label>
+        <input type="date" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+    </div>
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Template</label>
+      <select class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white">
+        <option>Standard Employment — V2.1</option><option>Senior Level — V1.3</option><option>Contract Worker — V1.0</option></select></div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('gen-contract-modal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('gen-contract-modal');HRM.toast('Contract generated!')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-gradient-to-r from-rose-500 to-rose-600 text-white">Generate</button>
+    </div>
+  </div>`);
+</script>
+</div>
+</body></html>

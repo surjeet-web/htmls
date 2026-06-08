@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Reveal Effect</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #111;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* Hero Section */
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      opacity: 0.7;
+    }
+
+    /* Grid Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Individual Cell */
+    .cell {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+    }
+
+    .cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Loader Overlay */
+    .loader {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      /* Ensure it sits above the image */
+      z-index: 1; 
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <h1>Image Reveal</h1>
+    <p>Scroll down to see the falling loader effect</p>
+  </header>
+
+  <main class="grid">
+    <!-- 6 Demo Cells -->
+    <div class="cell"><img src="https://picsum.photos/600/800?random=1" alt="Image 1"><div class="loader"></div></div>
+    <div class="cell"><img src="https://picsum.photos/600/800?random=2" alt="Image 2"><div class="loader"></div></div>
+    <div class="cell"><img src="https://picsum.photos/600/800?random=3" alt="Image 3"><div class="loader"></div></div>
+    <div class="cell"><img src="https://picsum.photos/600/800?random=4" alt="Image 4"><div class="loader"></div></div>
+    <div class="cell"><img src="https://picsum.photos/600/800?random=5" alt="Image 5"><div class="loader"></div></div>
+    <div class="cell"><img src="https://picsum.photos/600/800?random=6" alt="Image 6"><div class="loader"></div></div>
+  </main>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  
+  <!-- Lenis Smooth Scroll -->
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+  <script>
+    // 1. Register ScrollTrigger (optional but recommended)
+    gsap.registerPlugin(ScrollTrigger);
+
+    // 2. Initialize Lenis for smooth scrolling
+    const lenis = new Lenis();
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+
+    // 3. Select all cells
+    const cells = document.querySelectorAll('.cell');
+
+    // 4. Loop through each cell to apply the animation
+    cells.forEach((cell, i) => {
+      // Dynamically set z-index so top cells overlap subsequent ones during the fall
+      cell.style.zIndex = cells.length - i;
+
+      const loader = cell.querySelector('.loader');
+
+      // Generate random values per the tutorial
+      const randomX = gsap.utils.random(-100, 100);
+      const fallDistance = window.innerHeight * 2 + gsap.utils.random(0, 400);
+      const randomRotation = gsap.utils.random(-180, 180);
+
+      // 5. Animate the loader
+      gsap.to(loader, {
+        x: randomX,
+        y: fallDistance,
+        rotation: randomRotation,
+        duration: 1.2,
+        ease: "power2.inOut",
+        scrollTrigger: {
+          trigger: cell,
+          start: "top 80%", // Triggers when top of cell hits 80% of viewport
+          once: true,       // Runs only once per cell
+        },
+        onComplete: () => {
+          // Remove loader from DOM/layout after animation finishes
+          loader.style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

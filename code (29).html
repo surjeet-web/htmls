@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Visual System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F7F7F9;
+            --surface: #FFFFFF;
+            --border: #EAEAEA;
+            --accent-start: #A78BFA;
+            --accent-end: #7C3AED;
+            --accent-mid: #C4B5FD;
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --shadow-card: 0 4px 24px rgba(0,0,0,0.04);
+            --radius-card: 16px;
+            --stroke: #2B2B3B;
+            --ground: #E8E8EC;
+            --ground-rear: #F0F0F4;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+            background-size: 200px;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 56px 40px 80px;
+        }
+
+        header {
+            margin-bottom: 52px;
+            opacity: 0;
+            animation: fadeUp 0.6s ease forwards;
+        }
+
+        header .eyebrow {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            max-width: 540px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 680px) {
+            .grid { grid-template-columns: 1fr; }
+            .container { padding: 32px 16px 60px; }
+            header h1 { font-size: 28px; }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+            opacity: 0;
+            animation: fadeUp 0.6s ease forwards;
+        }
+        .card:nth-child(1) { animation-delay: 0.08s; }
+        .card:nth-child(2) { animation-delay: 0.16s; }
+        .card:nth-child(3) { animation-delay: 0.24s; }
+        .card:nth-child(4) { animation-delay: 0.32s; }
+        .card:nth-child(5) { animation-delay: 0.40s; }
+        .card:nth-child(6) { animation-delay: 0.48s; }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.09);
+        }
+
+        .card-illustration {
+            position: relative;
+            padding: 20px 20px 0;
+            overflow: hidden;
+        }
+
+        .card-illustration::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='3' cy='3' r='0.6' fill='%23000' opacity='0.025'/%3E%3C/svg%3E");
+            pointer-events: none;
+            border-radius: var(--radius-card) var(--radius-card) 0 0;
+        }
+
+        .card-illustration svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-content {
+            padding: 20px 24px 24px;
+        }
+
+        .card-content h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+
+        .card-content .desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            margin-bottom: 16px;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .meta-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .meta-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-family: 'DM Mono', monospace;
+        }
+
+        .accent-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        /* Checklist section */
+        .checklist-section {
+            margin-top: 56px;
+            opacity: 0;
+            animation: fadeUp 0.6s ease forwards;
+            animation-delay: 0.6s;
+        }
+
+        .checklist-section h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .checklist {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 24px 28px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px 32px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            padding: 6px 0;
+        }
+
+        .check-item .check {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 1.5px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .check-item .check.checked {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            border-color: transparent;
+        }
+
+        .check-item .check.checked svg {
+            opacity: 1;
+        }
+
+        .check-item .check svg {
+            width: 12px;
+            height: 12px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .check-item .check:hover {
+            border-color: var(--accent-start);
+        }
+
+        .check-item.done {
+            color: var(--text-primary);
+        }
+
+        .check-item.done .check {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            border-color: transparent;
+        }
+
+        .check-item.done .check svg { opacity: 1; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* LED blink animation for telecom card */
+        @keyframes ledPulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .led-blink {
+            animation: ledPulse 2s ease-in-out infinite;
+        }
+
+        .led-blink:nth-child(2) { animation-delay: 0.5s; }
+        .led-blink:nth-child(3) { animation-delay: 1s; }
+        .led-blink:nth-child(4) { animation-delay: 1.5s; }
+
+        /* Glow pulse for fiber cables */
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+
+        .glow-pulse {
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="eyebrow">Design System v1.0</div>
+            <h1>Global Visual System</h1>
+            <p>Isometric architectural illustration framework across six industry verticals — unified palette, material consistency, and production-grade texture specifications.</p>
+        </header>
+
+        <main class="grid">
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 CARD 1 — FINANCIAL SERVICES
+                 ═══════════════════════════════════════════════════════════════ -->
+            <div class="card">
+                <div class="card-illustration">
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="g1accent" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#A78BFA"/>
+                                <stop offset="100%" stop-color="#7C3AED"/>
+                            </linearGradient>
+                            <linearGradient id="g1palm" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#D1FAE5"/>
+                                <stop offset="100%" stop-color="#10B981"/>
+                            </linearGradient>
+                            <linearGradient id="g1gold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FEF3C7"/>
+                                <stop offset="100%" stop-color="#FDE68A"/>
+                            </linearGradient>
+                            <filter id="g1shadow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="6" dy="10" stdDeviation="10" flood-color="#D1D1D6" flood-opacity="0.22"/>
+                            </filter>
+                            <clipPath id="g1clip"><rect width="400" height="260" rx="0"/></clipPath>
+                        </defs>
+                        <g clip-path="url(#g1clip)">
+                            <!-- Ground plane -->
+                            <polygon points="200,185 340,265 200,345 60,265" fill="#E8E8EC"/>
+                            <polygon points="200,185 340,265 200,345 60,265" fill="#F0F0F4" opacity="0.4"/>
+                            <!-- Ground grid etching -->
+                            <g opacity="0.08" stroke="#2B2B3B" stroke-width="0.5" fill="none">
+                                <line x1="130" y1="225" x2="270" y2="305"/>
+                                <line x1="90" y1="245" x2="310" y2="245"/>
+                                <line x1="160" y1="205" x2="300" y2="285"/>
+                                <line x1="200" y1="185" x2="200" y2="345"/>
+                                <line x1="200" y1="185" x2="340" y2="265"/>
+                                <line x1="200" y1="185" x2="60" y2="265"/>
+                                <line x1="170" y1="200" x2="310" y2="280"/>
+                                <line x1="240" y1="200" x2="100" y2="280"/>
+                            </g>
+
+                            <!-- Building shadow on ground -->
+                            <polygon points="195,195 290,250 220,290 125,235" fill="#D1D1D6" opacity="0.12"/>
+
+                            <g filter="url(#g1shadow)">
+                                <!-- Bank right face -->
+                                <polygon points="180,175 278,232 278,128 180,71" fill="#F3F4F6"/>
+                                <polygon points="180,175 278,232 278,128 180,71" fill="none" stroke="#E5E7EB" stroke-width="0.75"/>
+                                <!-- Bank left face -->
+                                <polygon points="180,175 100,221 100,117 180,71" fill="#E5E7EB"/>
+                                <polygon points="180,175 100,221 100,117 180,71" fill="none" stroke="#D1D5DB" stroke-width="0.75"/>
+                                <!-- Bank top face -->
+                                <polygon points="180,71 278,128 198,174 100,117" fill="#FFFFFF"/>
+                                <polygon points="180,71 278,128 198,174 100,117" fill="none" stroke="#E5E7EB" stroke-width="0.75"/>
+
+                                <!-- Pediment triangle -->
+                                <polygon points="180,71 278,128 229,42" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="0.75"/>
+                                <line x1="180" y1="71" x2="229" y2="42" stroke="#E5E7EB" stroke-width="0.5"/>
+                                <line x1="278" y1="128" x2="229" y2="42" stroke="#E5E7EB" stroke-width="0.5"/>
+
+                                <!-- Columns on right face -->
+                                <g fill="#FFFFFF" stroke="#E5E7EB" stroke-width="0.5">
+                                    <rect x="198" y="108" width="5" height="67" rx="2" transform="skewY(30) translate(-34,-56)"/>
+                                    <rect x="218" y="118" width="5" height="67" rx="2" transform="skewY(30) translate(-34,-56)"/>
+                                    <rect x="238" y="128" width="5" height="67" rx="2" transform="skewY(30) translate(-34,-56)"/>
+                                    <rect x="258" y="138" width="5" height="67" rx="2" transform="skewY(30) translate(-34,-56)"/>
+                                </g>
+
+                                <!-- Dollar sign emblem -->
+                                <text x="229" y="170" font-size="26" font-weight="700" fill="url(#g1accent)" text-anchor="middle" font-family="DM Sans, sans-serif" opacity="0.9">$</text>
+                            </g>
+
+                            <!-- Steps -->
+                            <polygon points="180,175 278,232 288,238 190,181" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="0.5"/>
+                            <polygon points="180,175 190,181 110,227 100,221" fill="#E5E7EB" stroke="#D1D5DB" stroke-width="0.5"/>
+                            <polygon points="190,181 288,238 298,244 200,187" fill="#F3F4F6" stroke="#E5E7EB" stroke-width="0.4"/>
+                            <polygon points="190,181 200,187 120,233 110,227" fill="#E5E7EB" stroke="#D1D5DB" stroke-width="0.4"/>
+
+                            <!-- Coin stack 1 (tall) -->
+                            <g transform="translate(310,230)">
+                                <ellipse cx="0" cy="0" rx="16" ry="9" fill="#FDE68A" stroke="#D4A017" stroke-width="0.3" opacity="0.8"/>
+                                <ellipse cx="0" cy="-5" rx="16" ry="9" fill="#FEF3C7" stroke="#D4A017" stroke-width="0.3"/>
+                                <ellipse cx="0" cy="-10" rx="16" ry="9" fill="#FDE68A" stroke="#D4A017" stroke-width="0.3"/>
+                                <ellipse cx="0" cy="-15" rx="16" ry="9" fill="#FEF3C7" stroke="#D4A017" stroke-width="0.3"/>
+                                <ellipse cx="0" cy="-20" rx="16" ry="9" fill="#FDE68A" stroke="#D4A017" stroke-width="0.3"/>
+                                <ellipse cx="0" cy="-25" rx="16" ry="9" fill="#FEF3C7" stroke="#D4A017" stroke-width="0.3"/>
+                                <!-- Sheen highlight -->
+                                <ellipse cx="-5" cy="-12" rx="6" ry="14" fill="#FFFFFF" opacity="0.15"/>
+                            </g>
+
+                            <!-- Coin stack 2 (short) -->
+                            <g transform="translate(332,248)">
+                                <ellipse cx="0" cy="0" rx="12" ry="7" fill="#FDE68A" stroke="#D4A017" stroke-width="0.3"/>
+                                <ellipse cx="0" cy="-4" rx="12" ry="7" fill="#FEF3C7" stroke="#D4A017" stroke-width="0.3"/>
+                                <ellipse cx="0" cy="-8" rx="12" ry="7" fill="#FDE68A" stroke="#D4A017" stroke-width="0.3"/>
+                                <ellipse cx="-3" cy="-4" rx="4" ry="8" fill="#FFFFFF" opacity="0.12"/>
+                            </g>
+
+                            <!-- Loose coins -->
+                            <ellipse cx="295" cy="255" rx="10" ry="6" fill="#FEF3C7" stroke="#D4A017" stroke-width="0.3" transform="rotate(-10,295,255)"/>
+
+                            <!-- Palm tree 1 (left) -->
+                            <rect x="76" y="170" width="4" height="52" rx="2" fill="#9CA3AF"/>
+                            <g transform="translate(78,165)">
+                                <ellipse cx="-12" cy="4" rx="18" ry="8" fill="url(#g1palm)" opacity="0.8" transform="rotate(-20,-12,4)"/>
+                                <ellipse cx="10" cy="2" rx="20" ry="7" fill="url(#g1palm)" opacity="0.85" transform="rotate(15,10,2)"/>
+                                <ellipse cx="-4" cy="-2" rx="14" ry="6" fill="#10B981" opacity="0.7" transform="rotate(-5,-4,-2)"/>
+                                <ellipse cx="6" cy="6" rx="16" ry="5" fill="#D1FAE5" opacity="0.6" transform="rotate(10,6,6)"/>
+                            </g>
+
+                            <!-- Palm tree 2 (smaller) -->
+                            <rect x="112" y="192" width="3" height="38" rx="1.5" fill="#9CA3AF"/>
+                            <g transform="translate(113,188)">
+                                <ellipse cx="-10" cy="3" rx="14" ry="6" fill="url(#g1palm)" opacity="0.75" transform="rotate(-15,-10,3)"/>
+                                <ellipse cx="8" cy="1" rx="15" ry="5" fill="#10B981" opacity="0.7" transform="rotate(12,8,1)"/>
+                                <ellipse cx="0" cy="-1" rx="10" ry="4" fill="#D1FAE5" opacity="0.5"/>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <h3>Financial Services</h3>
+                    <p class="desc">Cast matte concrete bank with polished marble columns, brushed gold currency, and financial district plaza ground.</p>
+                    <div class="card-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Palette</span>
+                            <span class="meta-value"><span class="accent-dot"></span>#F3F4F6</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Material</span>
+                            <span class="meta-value">Concrete</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Lighting</span>
+                            <span class="meta-value">45° Key</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 CARD 2 — HEALTHCARE
+                 ═══════════════════════════════════════════════════════════════ -->
+            <div class="card">
+                <div class="card-illustration">
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="g2parchment" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#DBEAFE"/>
+                                <stop offset="100%" stop-color="#BFDBFE"/>
+                            </linearGradient>
+                            <linearGradient id="g2amber" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#FEF3C7"/>
+                                <stop offset="100%" stop-color="#FDE68A"/>
+                            </linearGradient>
+                            <filter id="g2glow">
+                                <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#EF4444" flood-opacity="0.25"/>
+                            </filter>
+                            <filter id="g2shadow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="6" dy="10" stdDeviation="10" flood-color="#D1D1D6" flood-opacity="0.18"/>
+                            </filter>
+                        </defs>
+                        <!-- Ground plane -->
+                        <polygon points="200,185 340,265 200,345 60,265" fill="#E8E8EC"/>
+                        <polygon points="200,185 340,265 200,345 60,265" fill="#F0F0F4" opacity="0.4"/>
+                        <g opacity="0.06" stroke="#2B2B3B" stroke-width="0.5" fill="none">
+                            <line x1="130" y1="225" x2="270" y2="305"/>
+                            <line x1="90" y1="245" x2="310" y2="245"/>
+                            <line x1="200" y1="185" x2="200" y2="345"/>
+                            <line x1="200" y1="185" x2="340" y2="265"/>
+                            <line x1="200" y1="185" x2="60" y2="265"/>
+                        </g>
+
+                        <!-- Building shadow -->
+                        <polygon points="190,195 285,250 215,290 120,235" fill="#D1D1D6" opacity="0.1"/>
+
+                        <g filter="url(#g2shadow)">
+                            <!-- Hospital right face (ice blue tint on left-facing = right face in iso) -->
+                            <polygon points="175,172 280,233 280,123 175,62" fill="#EFF6FF"/>
+                            <polygon points="175,172 280,233 280,123 175,62" fill="none" stroke="#E0E7FF" stroke-width="0.75"/>
+                            <!-- Hospital left face -->
+                            <polygon points="175,172 90,222 90,112 175,62" fill="#FFFFFF"/>
+                            <polygon points="175,172 90,222 90,112 175,62" fill="none" stroke="#E5E7EB" stroke-width="0.75"/>
+                            <!-- Hospital top face -->
+                            <polygon points="175,62 280,123 195,173 90,112" fill="#FFFFFF"/>
+                            <polygon points="175,62 280,123 195,173 90,112" fill="none" stroke="#E5E7EB" stroke-width="0.75"/>
+
+                            <!-- Ceramic panel lines on right face -->
+                            <g stroke="#E5E7EB" stroke-width="0.4" opacity="0.5">
+                                <line x1="175" y1="82" x2="280" y2="143"/>
+                                <line x1="175" y1="102" x2="280" y2="163"/>
+                                <line x1="175" y1="122" x2="280" y2="183"/>
+                                <line x1="175" y1="142" x2="280" y2="203"/>
+                            </g>
+
+                            <!-- Cross emblem on right face -->
+                            <g filter="url(#g2glow)" transform="translate(228,148)">
+                                <rect x="-14" y="-4" width="28" height="8" rx="1" fill="#EF4444"/>
+                                <rect x="-4" y="-14" width="8" height="28" rx="1" fill="#EF4444"/>
+                            </g>
+
+                            <!-- Windows on right face -->
+                            <g fill="#DBEAFE" opacity="0.5" stroke="#BFDBFE" stroke-width="0.3">
+                                <rect x="190" y="145" width="12" height="10" rx="1" transform="skewY(30) translate(-25,-79)"/>
+                                <rect x="208" y="155" width="12" height="10" rx="1" transform="skewY(30) translate(-25,-79)"/>
+                                <rect x="248" y="155" width="12" height="10" rx="1" transform="skewY(30) translate(-25,-79)"/>
+                            </g>
+                        </g>
+
+                        <!-- Pharmacy kiosk (small structure to the right) -->
+                        <polygon points="300,218 340,241 340,225 300,202" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="0.5"/>
+                        <polygon points="300,218 280,230 280,214 300,202" fill="#CCFBF1" stroke="#99F6E4" stroke-width="0.5"/>
+                        <polygon points="300,202 340,225 320,237 280,214" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="0.5"/>
+
+                        <!-- Pill bottles -->
+                        <g transform="translate(310,198)">
+                            <rect x="-5" y="-12" width="10" height="14" rx="2" fill="url(#g2parchment)" stroke="#93C5FD" stroke-width="0.5"/>
+                            <rect x="-5" y="-16" width="10" height="5" rx="2" fill="#E0E7FF" stroke="#C7D2FE" stroke-width="0.3"/>
+                            <circle cx="0" cy="-5" r="2" fill="#93C5FD" opacity="0.6"/>
+                        </g>
+                        <g transform="translate(325,205)">
+                            <rect x="-4" y="-10" width="8" height="12" rx="2" fill="url(#g2amber)" stroke="#F59E0B" stroke-width="0.4" opacity="0.9"/>
+                            <rect x="-4" y="-13" width="8" height="4" rx="2" fill="#FEF3C7" stroke="#FDE68A" stroke-width="0.3"/>
+                            <circle cx="0" cy="-4" r="1.5" fill="#F59E0B" opacity="0.5"/>
+                        </g>
+
+                        <!-- Steps -->
+                        <polygon points="175,172 280,233 290,239 185,178" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="0.4"/>
+                        <polygon points="175,172 185,178 100,228 90,222" fill="#E5E7EB" stroke="#D1D5DB" stroke-width="0.4"/>
+
+                        <!-- Ambulance bay stripes -->
+                        <g opacity="0.6">
+                            <polygon points="80,232 90,226 92,228 82,234" fill="#FEE2E2"/>
+                            <polygon points="84,235 94,229 96,231 86,237" fill="#FCA5A5"/>
+                            <polygon points="88,238 98,232 100,234 90,240" fill="#FEE2E2"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <h3>Healthcare</h3>
+                    <p class="desc">White ceramic paneling with frosted glass pharmacy, backlit acrylic cross emblem, and clinical ice-blue lighting.</p>
+                    <div class="card-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Palette</span>
+                            <span class="meta-value"><span class="accent-dot"></span>#EFF6FF</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Material</span>
+                            <span class="meta-value">Ceramic</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Accent</span>
+                            <span class="meta-value">#EF4444</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 CARD 3 — INSURANCE
+                 ═══════════════════════════════════════════════════════════════ -->
+            <div class="card">
+                <div class="card-illustration">
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="g3shield" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#EDE9FE"/>
+                                <stop offset="100%" stop-color="#C4B5FD"/>
+                            </linearGradient>
+                            <linearGradient id="g3flag" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#34D399"/>
+                                <stop offset="100%" stop-color="#10B981"/>
+                            </linearGradient>
+                            <filter id="g3shadow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="6" dy="10" stdDeviation="10" flood-color="#D1D1D6" flood-opacity="0.18"/>
+                            </filter>
+                        </defs>
+                        <!-- Ground plane -->
+                        <polygon points="200,185 340,265 200,345 60,265" fill="#E8E8EC"/>
+                        <polygon points="200,185 340,265 200,345 60,265" fill="#F0F0F4" opacity="0.4"/>
+                        <g opacity="0.06" stroke="#2B2B3B" stroke-width="0.5" fill="none">
+                            <line x1="130" y1="225" x2="270" y2="305"/>
+                            <line x1="90" y1="245" x2="310" y2="245"/>
+                            <line x1="200" y1="185" x2="200" y2="345"/>
+                            <line x1="200" y1="185" x2="340" y2="265"/>
+                            <line x1="200" y1="185" x2="60" y2="265"/>
+                        </g>
+
+                        <!-- Shield caustic color bleed on steps -->
+                        <polygon points="165,190 250,240 230,255 145,205" fill="#C4B5FD" opacity="0.08"/>
+
+                        <g filter="url(#g3shadow)">
+                            <!-- Building right face (slate-white) -->
+                            <polygon points="180,172 275,228 275,132 180,76" fill="#F8FAFC"/>
+                            <polygon points="180,172 275,228 275,132 180,76" fill="none" stroke="#E2E8F0" stroke-width="0.75"/>
+                            <!-- Building left face -->
+                            <polygon points="180,172 105,215 105,119 180,76" fill="#F1F5F9"/>
+                            <polygon points="180,172 105,215 105,119 180,76" fill="none" stroke="#E2E8F0" stroke-width="0.75"/>
+                            <!-- Building top face -->
+                            <polygon points="180,76 275,132 200,175 105,119" fill="#FFFFFF"/>
+                            <polygon points="180,76 275,132 200,175 105,119" fill="none" stroke="#E2E8F0" stroke-width="0.75"/>
+
+                            <!-- Sandblasted texture lines -->
+                            <g stroke="#E2E8F0" stroke-width="0.3" opacity="0.4">
+                                <line x1="180" y1="96" x2="275" y2="152"/>
+                                <line x1="180" y1="116" x2="275" y2="172"/>
+                                <line x1="180" y1="136" x2="275" y2="192"/>
+                                <line x1="180" y1="156" x2="275" y2="212"/>
+                            </g>
+
+                            <!-- Shield gable (integrated into roofline) -->
+                            <polygon points="180,76 228,48 275,76" fill="url(#g3shield)" opacity="0.85"/>
+                            <polygon points="180,76 228,48 275,76" fill="none" stroke="#C4B5FD" stroke-width="0.75"/>
+                            <!-- Shield glass trusses visible through tinted panel -->
+                            <g stroke="#C4B5FD" stroke-width="0.4" opacity="0.3">
+                                <line x1="195" y1="72" x2="215" y2="56"/>
+                                <line x1="215" y1="56" x2="240" y2="72"/>
+                                <line x1="240" y1="72" x2="260" y2="56"/>
+                                <line x1="260" y1="56" x2="275" y2="72"/>
+                            </g>
+
+                            <!-- Checkmark flag on roof -->
+                            <line x1="255" y1="82" x2="255" y2="52" stroke="#6B7280" stroke-width="1.5"/>
+                            <polygon points="255,52 275,56 275,62 255,58" fill="url(#g3flag)"/>
+                            <!-- Fabric weave texture -->
+                            <g stroke="#FFFFFF" stroke-width="0.3" opacity="0.15">
+                                <line x1="257" y1="53" x2="257" y2="57"/>
+                                <line x1="261" y1="53.5" x2="261" y2="57.5"/>
+                                <line x1="265" y1="54" x2="265" y2="58"/>
+                                <line x1="269" y1="54.5" x2="269" y2="58.5"/>
+                                <line x1="273" y1="55" x2="273" y2="59"/>
+                            </g>
+                            <!-- Checkmark on flag -->
+                            <polyline points="260,57 264,60 272,54" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                            <!-- Windows -->
+                            <g fill="#E0E7FF" opacity="0.4" stroke="#C7D2FE" stroke-width="0.3">
+                                <rect x="195" y="140" width="14" height="11" rx="1" transform="skewY(30) translate(-24,-79)"/>
+                                <rect x="215" y="150" width="14" height="11" rx="1" transform="skewY(30) translate(-24,-79)"/>
+                                <rect x="245" y="150" width="14" height="11" rx="1" transform="skewY(30) translate(-24,-79)"/>
+                            </g>
+                        </g>
+
+                        <!-- Steps -->
+                        <polygon points="180,172 275,228 285,234 190,178" fill="#F9FAFB" stroke="#E2E8F0" stroke-width="0.4"/>
+                        <polygon points="180,172 190,178 115,221 105,215" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="0.4"/>
+
+                        <!-- Document scroll on steps -->
+                        <g transform="translate(155,195)">
+                            <rect x="0" y="0" width="28" height="18" rx="1" fill="#FEFCE8" stroke="#D4D4D8" stroke-width="0.5" transform="rotate(-15)"/>
+                            <ellipse cx="0" cy="9" rx="3" ry="9" fill="#FEFCE8" stroke="#D4D4D8" stroke-width="0.5"/>
+                            <ellipse cx="28" cy="9" rx="3" ry="9" fill="#FEFCE8" stroke="#D4D4D8" stroke-width="0.5"/>
+                            <g stroke="#D4D4D8" stroke-width="0.4" opacity="0.5" transform="rotate(-15)">
+                                <line x1="5" y1="5" x2="23" y2="5"/>
+                                <line x1="5" y1="9" x2="20" y2="9"/>
+                                <line x1="5" y1="13" x2="18" y2="13"/>
+                            </g>
+                        </g>
+
+                        <!-- Pen -->
+                        <g transform="translate(185,205) rotate(25)">
+                            <rect x="0" y="0" width="3" height="22" rx="1" fill="#4B5563"/>
+                            <rect x="0" y="0" width="3" height="5" rx="1" fill="#9CA3AF"/>
+                            <polygon points="0,22 3,22 1.5,26" fill="#4B5563"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <h3>Insurance</h3>
+                    <p class="desc">Modern civic building with tinted glass shield gable, emerald checkmark flag, and parchment document scroll.</p>
+                    <div class="card-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Palette</span>
+                            <span class="meta-value"><span class="accent-dot"></span>#C4B5FD</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Material</span>
+                            <span class="meta-value">Limestone</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Accent</span>
+                            <span class="meta-value">#10B981</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 CARD 4 — REAL ESTATE & TRADITIONAL SERVICES
+                 ═══════════════════════════════════════════════════════════════ -->
+            <div class="card">
+                <div class="card-illustration">
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="g4warm" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.2"/>
+                                <stop offset="100%" stop-color="#FEF3C7" stop-opacity="0"/>
+                            </linearGradient>
+                            <radialGradient id="g4lamp" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.5"/>
+                                <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="g4dish" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#E0E7FF"/>
+                                <stop offset="100%" stop-color="#C7D2FE"/>
+                            </linearGradient>
+                            <filter id="g4shadow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="6" dy="10" stdDeviation="10" flood-color="#D1D1D6" flood-opacity="0.18"/>
+                            </filter>
+                        </defs>
+                        <!-- Ground plane -->
+                        <polygon points="200,185 340,265 200,345 60,265" fill="#E8E8EC"/>
+                        <polygon points="200,185 340,265 200,345 60,265" fill="#F0F0F4" opacity="0.4"/>
+                        <!-- Street pavement -->
+                        <polygon points="200,240 310,303 200,366 90,303" fill="#F3F4F6" opacity="0.5"/>
+                        <g opacity="0.06" stroke="#2B2B3B" stroke-width="0.5" fill="none">
+                            <line x1="200" y1="185" x2="200" y2="345"/>
+                            <line x1="200" y1="185" x2="340" y2="265"/>
+                            <line x1="200" y1="185" x2="60" y2="265"/>
+                        </g>
+
+                        <!-- Golden hour warm bounce -->
+                        <polygon points="60,265 200,345 200,185" fill="url(#g4warm)"/>
+
+                        <g filter="url(#g4shadow)">
+                            <!-- Residential tower (tall) — right face -->
+                            <polygon points="155,168 220,206 220,70 155,32" fill="#FFFBEB"/>
+                            <polygon points="155,168 220,206 220,70 155,32" fill="none" stroke="#FDE68A" stroke-width="0.75"/>
+                            <!-- Residential tower — left face -->
+                            <polygon points="155,168 110,194 110,58 155,32" fill="#FEF3C7"/>
+                            <polygon points="155,168 110,194 110,58 155,32" fill="none" stroke="#FDE68A" stroke-width="0.75"/>
+                            <!-- Residential tower — top face -->
+                            <polygon points="155,32 220,70 175,96 110,58" fill="#FFFBEB"/>
+                            <polygon points="155,32 220,70 175,96 110,58" fill="none" stroke="#FDE68A" stroke-width="0.75"/>
+
+                            <!-- Stucco texture lines -->
+                            <g stroke="#FDE68A" stroke-width="0.3" opacity="0.3">
+                                <line x1="155" y1="52" x2="220" y2="90"/>
+                                <line x1="155" y1="72" x2="220" y2="110"/>
+                                <line x1="155" y1="92" x2="220" y2="130"/>
+                                <line x1="155" y1="112" x2="220" y2="150"/>
+                                <line x1="155" y1="132" x2="220" y2="170"/>
+                                <line x1="155" y1="152" x2="220" y2="190"/>
+                            </g>
+
+                            <!-- Balconies (right face) -->
+                            <g fill="#FDE68A" stroke="#F59E0B" stroke-width="0.3" opacity="0.7">
+                                <polygon points="175,88 210,108 210,112 175,92"/>
+                                <polygon points="175,118 210,138 210,142 175,122"/>
+                                <polygon points="175,148 210,168 210,172 175,152"/>
+                            </g>
+
+                            <!-- Commercial unit (lower, to the right) -->
+                            <polygon points="250,210 320,250 320,190 250,150" fill="#ECFCCB"/>
+                            <polygon points="250,210 320,250 320,190 250,150" fill="none" stroke="#84CC16" stroke-width="0.75" opacity="0.6"/>
+                            <polygon points="250,210 215,230 215,170 250,150" fill="#D9F99D"/>
+                            <polygon points="250,210 215,230 215,170 250,150" fill="none" stroke="#84CC16" stroke-width="0.75" opacity="0.5"/>
+                            <polygon points="250,150 320,190 285,210 215,170" fill="#ECFCCB"/>
+                            <polygon points="250,150 320,190 285,210 215,170" fill="none" stroke="#84CC16" stroke-width="0.5" opacity="0.4"/>
+
+                            <!-- Awning stripe on commercial -->
+                            <polygon points="250,168 320,208 320,200 250,160" fill="#84CC16" opacity="0.5"/>
+                        </g>
+
+                        <!-- Street lamp 1 -->
+                        <line x1="100" y1="185" x2="100" y2="230" stroke="#374151" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="100" cy="183" r="8" fill="url(#g4lamp)"/>
+                        <circle cx="100" cy="183" r="3" fill="#FEF08A"/>
+
+                        <!-- Street lamp 2 -->
+                        <line x1="290" y1="225" x2="290" y2="260" stroke="#374151" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="290" cy="223" r="6" fill="url(#g4lamp)"/>
+                        <circle cx="290" cy="223" r="2.5" fill="#FEF08A"/>
+
+                        <!-- Satellite dish on tower -->
+                        <g transform="translate(140,50)">
+                            <ellipse cx="0" cy="0" rx="10" ry="7" fill="url(#g4dish)" stroke="#A5B4FC" stroke-width="0.5"/>
+                            <line x1="0" y1="0" x2="8" y2="-4" stroke="#64748B" stroke-width="0.8"/>
+                            <!-- Signal wave decal -->
+                            <path d="M12,-6 Q18,-2 12,2" fill="none" stroke="#A78BFA" stroke-width="0.6" opacity="0.5"/>
+                            <path d="M15,-8 Q23,-2 15,4" fill="none" stroke="#A78BFA" stroke-width="0.5" opacity="0.3"/>
+                        </g>
+
+                        <!-- Palm tree (lush) -->
+                        <rect x="85" y="195" width="3" height="35" rx="1.5" fill="#9CA3AF"/>
+                        <g transform="translate(86,190)">
+                            <ellipse cx="-10" cy="3" rx="16" ry="7" fill="#86EFAC" opacity="0.7" transform="rotate(-18,-10,3)"/>
+                            <ellipse cx="8" cy="1" rx="18" ry="6" fill="#10B981" opacity="0.75" transform="rotate(12,8,1)"/>
+                            <ellipse cx="-2" cy="-2" rx="12" ry="5" fill="#34D399" opacity="0.6"/>
+                            <ellipse cx="5" cy="5" rx="14" ry="4" fill="#D1FAE5" opacity="0.5"/>
+                        </g>
+
+                        <!-- Curb lines -->
+                        <line x1="160" y1="248" x2="300" y2="328" stroke="#D1D5DB" stroke-width="0.8" opacity="0.5"/>
+                        <line x1="100" y1="278" x2="240" y2="358" stroke="#D1D5DB" stroke-width="0.8" opacity="0.5"/>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <h3>Real Estate</h3>
+                    <p class="desc">Warm cream residential tower with stucco texture, golden-hour lighting, and lived-in neighborhood street scene.</p>
+                    <div class="card-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Palette</span>
+                            <span class="meta-value"><span class="accent-dot"></span>#FFFBEB</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Material</span>
+                            <span class="meta-value">Stucco</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Lighting</span>
+                            <span class="meta-value">Golden Hour</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 CARD 5 — RETAIL & E-COMMERCE
+                 ═══════════════════════════════════════════════════════════════ -->
+            <div class="card">
+                <div class="card-illustration">
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="g5glass" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#F0F9FF" stop-opacity="0.9"/>
+                                <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.7"/>
+                            </linearGradient>
+                            <linearGradient id="g5awning" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#FDA4AF"/>
+                                <stop offset="100%" stop-color="#FB7185"/>
+                            </linearGradient>
+                            <linearGradient id="g5van" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#DBEAFE"/>
+                                <stop offset="100%" stop-color="#BFDBFE"/>
+                            </linearGradient>
+                            <linearGradient id="g5ribbon" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#A78BFA"/>
+                                <stop offset="100%" stop-color="#7C3AED"/>
+                            </linearGradient>
+                            <filter id="g5shadow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="6" dy="10" stdDeviation="10" flood-color="#D1D1D6" flood-opacity="0.18"/>
+                            </filter>
+                        </defs>
+                        <!-- Ground plane -->
+                        <polygon points="200,185 340,265 200,345 60,265" fill="#E8E8EC"/>
+                        <polygon points="200,185 340,265 200,345 60,265" fill="#F0F0F4" opacity="0.4"/>
+                        <g opacity="0.06" stroke="#2B2B3B" stroke-width="0.5" fill="none">
+                            <line x1="200" y1="185" x2="200" y2="345"/>
+                            <line x1="200" y1="185" x2="340" y2="265"/>
+                            <line x1="200" y1="185" x2="60" y2="265"/>
+                        </g>
+
+                        <g filter="url(#g5shadow)">
+                            <!-- Storefront right face (glass) -->
+                            <polygon points="175,175 285,239 285,139 175,75" fill="url(#g5glass)" stroke="#BAE6FD" stroke-width="0.75"/>
+                            <!-- Glass reflection streak -->
+                            <line x1="195" y1="175" x2="195" y2="75" stroke="#FFFFFF" stroke-width="1.5" opacity="0.2" transform="skewY(30) translate(-10,-55)"/>
+                            <!-- Interior shelving (faintly visible) -->
+                            <g opacity="0.12" stroke="#94A3B8" stroke-width="0.4">
+                                <line x1="200" y1="160" x2="280" y2="206"/>
+                                <line x1="200" y1="140" x2="280" y2="186"/>
+                                <line x1="200" y1="120" x2="280" y2="166"/>
+                            </g>
+                            <!-- Interior warm glow -->
+                            <polygon points="200,170 275,214 275,145 200,101" fill="#FFF7ED" opacity="0.15"/>
+
+                            <!-- Storefront left face -->
+                            <polygon points="175,175 100,219 100,119 175,75" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="0.75" opacity="0.85"/>
+                            <!-- Left face glass -->
+                            <line x1="137" y1="119" x2="137" y2="219" stroke="#FFFFFF" stroke-width="1" opacity="0.15"/>
+
+                            <!-- Storefront top face -->
+                            <polygon points="175,75 285,139 210,183 100,119" fill="#FFFFFF" stroke="#E0F2FE" stroke-width="0.75"/>
+
+                            <!-- Awning (rose-pink canvas) -->
+                            <polygon points="175,95 285,159 285,149 175,85" fill="url(#g5awning)"/>
+                            <!-- Scallop edge -->
+                            <path d="M175,95 Q185,102 195,95 Q205,102 215,95 Q225,102 235,95 Q245,102 255,95 Q265,102 275,95 Q285,102 285,100" fill="none" stroke="#FB7185" stroke-width="1.5"/>
+                            <!-- Awning shadow -->
+                            <path d="M175,95 Q185,102 195,95 Q205,102 215,95 Q225,102 235,95 Q245,102 255,95 Q265,102 275,95 Q285,102 285,100" fill="none" stroke="#E11D48" stroke-width="0.5" opacity="0.3" transform="translate(0,3)"/>
+                            <!-- Canvas weave texture -->
+                            <g stroke="#FFFFFF" stroke-width="0.3" opacity="0.12">
+                                <line x1="180" y1="87" x2="280" y2="151"/>
+                                <line x1="180" y1="90" x2="280" y2="154"/>
+                                <line x1="180" y1="93" x2="280" y2="157"/>
+                            </g>
+                        </g>
+
+                        <!-- Shopping bags -->
+                        <g transform="translate(120,195)">
+                            <!-- Bag 1 (kraft paper) -->
+                            <rect x="0" y="0" width="22" height="26" rx="1" fill="#FEF3C7" stroke="#D4A017" stroke-width="0.5" opacity="0.8"/>
+                            <!-- Fold crease -->
+                            <line x1="5" y1="3" x2="5" y2="23" stroke="#D4A017" stroke-width="0.3" opacity="0.3"/>
+                            <line x1="17" y1="3" x2="17" y2="23" stroke="#D4A017" stroke-width="0.3" opacity="0.3"/>
+                            <!-- Ribbon handles -->
+                            <path d="M6,0 Q6,-8 11,-8 Q16,-8 16,0" fill="none" stroke="url(#g5ribbon)" stroke-width="1.5"/>
+                        </g>
+                        <g transform="translate(138,200)">
+                            <!-- Bag 2 (white) -->
+                            <rect x="0" y="0" width="18" height="22" rx="1" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="0.5"/>
+                            <path d="M4,0 Q4,-6 9,-6 Q14,-6 14,0" fill="none" stroke="url(#g5ribbon)" stroke-width="1.2"/>
+                        </g>
+
+                        <!-- Delivery van -->
+                        <g transform="translate(280,235)">
+                            <!-- Van body -->
+                            <rect x="0" y="-18" width="42" height="18" rx="3" fill="url(#g5van)" stroke="#93C5FD" stroke-width="0.5"/>
+                            <!-- Van roof -->
+                            <polygon points="0,-18 42,-18 42,-22 0,-22" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="0.3"/>
+                            <!-- Cab -->
+                            <rect x="30" y="-14" width="12" height="14" rx="2" fill="#DBEAFE" stroke="#93C5FD" stroke-width="0.4"/>
+                            <!-- Windshield -->
+                            <rect x="32" y="-12" width="8" height="6" rx="1" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="0.3"/>
+                            <!-- Headlights -->
+                            <circle cx="42" cy="-8" r="2" fill="#FEF08A" opacity="0.8"/>
+                            <circle cx="42" cy="-8" r="4" fill="#FEF08A" opacity="0.15"/>
+                            <!-- Wheels -->
+                            <circle cx="10" cy="0" r="3.5" fill="#374151"/>
+                            <circle cx="10" cy="0" r="1.5" fill="#6B7280"/>
+                            <circle cx="34" cy="0" r="3.5" fill="#374151"/>
+                            <circle cx="34" cy="0" r="1.5" fill="#6B7280"/>
+                        </g>
+
+                        <!-- Steps -->
+                        <polygon points="175,175 285,239 292,243 182,179" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="0.4"/>
+                        <polygon points="175,175 182,179 107,223 100,219" fill="#E5E7EB" stroke="#D1D5DB" stroke-width="0.4"/>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <h3>Retail & E-Commerce</h3>
+                    <p class="desc">Frosted glass storefront with rose-pink canvas awning, kraft paper shopping bags, and matte delivery van.</p>
+                    <div class="card-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Palette</span>
+                            <span class="meta-value"><span class="accent-dot"></span>#FDA4AF</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Material</span>
+                            <span class="meta-value">Glass / Canvas</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Lighting</span>
+                            <span class="meta-value">Commercial</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 CARD 6 — TELECOMMUNICATIONS & SAAS
+                 ═══════════════════════════════════════════════════════════════ -->
+            <div class="card">
+                <div class="card-illustration">
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="g6fiber" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#A78BFA"/>
+                                <stop offset="100%" stop-color="#7C3AED"/>
+                            </linearGradient>
+                            <linearGradient id="g6cloud" x1="0%" y1="100%" x2="0%" y2="0%">
+                                <stop offset="0%" stop-color="#E0E7FF" stop-opacity="0.8"/>
+                                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.6"/>
+                            </linearGradient>
+                            <filter id="g6glow">
+                                <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#38BDF8" flood-opacity="0.5"/>
+                            </filter>
+                            <filter id="g6purglow">
+                                <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#7C3AED" flood-opacity="0.35"/>
+                            </filter>
+                            <filter id="g6shadow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="6" dy="10" stdDeviation="10" flood-color="#D1D1D6" flood-opacity="0.18"/>
+                            </filter>
+                        </defs>
+                        <!-- Ground plane -->
+                        <polygon points="200,185 340,265 200,345 60,265" fill="#E8E8EC"/>
+                        <polygon points="200,185 340,265 200,345 60,265" fill="#F0F0F4" opacity="0.4"/>
+                        <g opacity="0.06" stroke="#2B2B3B" stroke-width="0.5" fill="none">
+                            <line x1="200" y1="185" x2="200" y2="345"/>
+                            <line x1="200" y1="185" x2="340" y2="265"/>
+                            <line x1="200" y1="185" x2="60" y2="265"/>
+                        </g>
+
+                        <!-- Fiber cable glow on ground -->
+                        <g filter="url(#g6purglow)">
+                            <path d="M120,270 Q160,250 200,265 Q240,280 280,260" fill="none" stroke="url(#g6fiber)" stroke-width="2.5" opacity="0.5" class="glow-pulse"/>
+                            <path d="M100,285 Q150,265 200,280 Q250,295 300,275" fill="none" stroke="url(#g6fiber)" stroke-width="2" opacity="0.35" class="glow-pulse"/>
+                        </g>
+                        <!-- Fiber cable base lines -->
+                        <path d="M120,270 Q160,250 200,265 Q240,280 280,260" fill="none" stroke="#A78BFA" stroke-width="1.5" opacity="0.6"/>
+                        <path d="M100,285 Q150,265 200,280 Q250,295 300,275" fill="none" stroke="#7C3AED" stroke-width="1.2" opacity="0.45"/>
+
+                        <g filter="url(#g6shadow)">
+                            <!-- Server tower — right face (cool gray) -->
+                            <polygon points="175,175 240,213 240,83 175,45" fill="#F1F5F9"/>
+                            <polygon points="175,175 240,213 240,83 175,45" fill="none" stroke="#E2E8F0" stroke-width="0.75"/>
+                            <!-- Server tower — left face -->
+                            <polygon points="175,175 125,204 125,74 175,45" fill="#E2E8F0"/>
+                            <polygon points="175,175 125,204 125,74 175,45" fill="none" stroke="#CBD5E1" stroke-width="0.75"/>
+                            <!-- Server tower — top face -->
+                            <polygon points="175,45 240,83 190,112 125,74" fill="#F8FAFC"/>
+                            <polygon points="175,45 240,83 190,112 125,74" fill="none" stroke="#E2E8F0" stroke-width="0.75"/>
+
+                            <!-- Vent grille lines on right face -->
+                            <g stroke="#94A3B8" stroke-width="0.5" opacity="0.5">
+                                <line x1="180" y1="100" x2="235" y2="132"/>
+                                <line x1="180" y1="108" x2="235" y2="140"/>
+                                <line x1="180" y1="116" x2="235" y2="148"/>
+                                <line x1="180" y1="124" x2="235" y2="156"/>
+                                <line x1="180" y1="132" x2="235" y2="164"/>
+                                <line x1="180" y1="140" x2="235" y2="172"/>
+                                <line x1="180" y1="148" x2="235" y2="180"/>
+                                <line x1="180" y1="156" x2="235" y2="188"/>
+                                <line x1="180" y1="164" x2="235" y2="196"/>
+                            </g>
+
+                            <!-- Vent grille lines on left face -->
+                            <g stroke="#94A3B8" stroke-width="0.4" opacity="0.4">
+                                <line x1="175" y1="65" x2="130" y2="91"/>
+                                <line x1="175" y1="75" x2="130" y2="101"/>
+                                <line x1="175" y1="85" x2="130" y2="111"/>
+                                <line x1="175" y1="95" x2="130" y2="121"/>
+                                <line x1="175" y1="105" x2="130" y2="131"/>
+                                <line x1="175" y1="115" x2="130" y2="141"/>
+                                <line x1="175" y1="125" x2="130" y2="151"/>
+                                <line x1="175" y1="135" x2="130" y2="161"/>
+                                <line x1="175" y1="145" x2="130" y2="171"/>
+                                <line x1="175" y1="155" x2="130" y2="181"/>
+                                <line x1="175" y1="165" x2="130" y2="191"/>
+                            </g>
+
+                            <!-- Honeycomb mesh on top -->
+                            <g stroke="#CBD5E1" stroke-width="0.3" opacity="0.3">
+                                <line x1="145" y1="70" x2="220" y2="108"/>
+                                <line x1="155" y1="65" x2="230" y2="103"/>
+                                <line x1="165" y1="60" x2="240" y2="98"/>
+                            </g>
+
+                            <!-- Status LEDs on right face -->
+                            <circle cx="232" y="100" r="2" fill="#38BDF8" opacity="0.8" class="led-blink"/>
+                            <circle cx="232" y="108" r="2" fill="#38BDF8" opacity="0.8" class="led-blink"/>
+                            <circle cx="232" y="116" r="2" fill="#10B981" opacity="0.8" class="led-blink"/>
+                            <circle cx="232" y="124" r="2" fill="#10B981" opacity="0.8" class="led-blink"/>
+                            <!-- LED glow -->
+                            <circle cx="232" y="100" r="4" fill="#38BDF8" opacity="0.15" class="led-blink"/>
+                            <circle cx="232" y="108" r="4" fill="#38BDF8" opacity="0.15" class="led-blink"/>
+                        </g>
+
+                        <!-- Antenna array -->
+                        <g transform="translate(265,100)">
+                            <line x1="0" y1="0" x2="0" y2="75" stroke="#64748B" stroke-width="1.5"/>
+                            <line x1="0" y1="0" x2="0" y2="75" stroke="#475569" stroke-width="1"/>
+                            <!-- Antenna crossbars -->
+                            <line x1="-8" y1="15" x2="8" y2="15" stroke="#64748B" stroke-width="1"/>
+                            <line x1="-6" y1="25" x2="6" y2="25" stroke="#64748B" stroke-width="0.8"/>
+                            <line x1="-4" y1="35" x2="4" y2="35" stroke="#64748B" stroke-width="0.6"/>
+                            <!-- Cyan LED pin-lights -->
+                            <circle cx="-8" cy="15" r="2" fill="#38BDF8" opacity="0.8" filter="url(#g6glow)" class="led-blink"/>
+                            <circle cx="8" cy="15" r="2" fill="#38BDF8" opacity="0.8" filter="url(#g6glow)" class="led-blink"/>
+                            <circle cx="0" cy="5" r="2" fill="#38BDF8" opacity="0.9" filter="url(#g6glow)" class="led-blink"/>
+                        </g>
+
+                        <!-- Second antenna (smaller) -->
+                        <g transform="translate(290,140)">
+                            <line x1="0" y1="0" x2="0" y2="40" stroke="#64748B" stroke-width="1"/>
+                            <line x1="-5" y1="10" x2="5" y2="10" stroke="#64748B" stroke-width="0.7"/>
+                            <line x1="-3" y1="18" x2="3" y2="18" stroke="#64748B" stroke-width="0.5"/>
+                            <circle cx="-5" cy="10" r="1.5" fill="#38BDF8" opacity="0.7" filter="url(#g6glow)" class="led-blink"/>
+                            <circle cx="5" cy="10" r="1.5" fill="#38BDF8" opacity="0.7" filter="url(#g6glow)" class="led-blink"/>
+                        </g>
+
+                        <!-- Cloud node -->
+                        <g transform="translate(310,115)">
+                            <!-- Cloud shape -->
+                            <ellipse cx="0" cy="0" rx="28" ry="18" fill="url(#g6cloud)" stroke="#C7D2FE" stroke-width="0.75"/>
+                            <ellipse cx="-12" cy="-5" rx="18" ry="14" fill="url(#g6cloud)" stroke="#C7D2FE" stroke-width="0.5"/>
+                            <ellipse cx="12" cy="-3" rx="20" ry="15" fill="url(#g6cloud)" stroke="#C7D2FE" stroke-width="0.5"/>
+                            <!-- Inner trusses visible through frosted glass -->
+                            <g stroke="#C7D2FE" stroke-width="0.4" opacity="0.3">
+                                <line x1="-15" y1="5" x2="15" y2="5"/>
+                                <line x1="-10" y1="-2" x2="10" y2="-2"/>
+                                <line x1="-8" y1="-8" x2="8" y2="-8"/>
+                            </g>
+                            <!-- Cloud shadow -->
+                            <ellipse cx="3" cy="22" rx="25" ry="5" fill="#E0E7FF" opacity="0.2"/>
+                        </g>
+
+                        <!-- Connection lines from server to cloud -->
+                        <g stroke="#A78BFA" stroke-width="0.8" stroke-dasharray="3,3" opacity="0.4">
+                            <line x1="240" y1="100" x2="282" y2="115"/>
+                            <line x1="240" y1="110" x2="282" y2="118"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <h3>Telecommunications & SaaS</h3>
+                    <p class="desc">Anodized aluminum server tower with honeycomb vents, frosted glass cloud node, and glowing purple fiber cables.</p>
+                    <div class="card-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Palette</span>
+                            <span class="meta-value"><span class="accent-dot"></span>#F1F5F9</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Material</span>
+                            <span class="meta-value">Aluminum</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Accent</span>
+                            <span class="meta-value">#38BDF8</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Deliverable Checklist -->
+        <section class="checklist-section">
+            <h2>Deliverable Checklist</h2>
+            <div class="checklist">
+                <div class="check-item done" onclick="this.classList.toggle('done')">
+                    <div class="check">
+                        <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <span>No duplicates — 6 unique architectural illustrations</span>
+                </div>
+                <div class="check-item done" onclick="this.classList.toggle('done')">
+                    <div class="check">
+                        <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <span>Typo fixed — "Healthcare" with the l</span>
+                </div>
+                <div class="check-item done" onclick="this.classList.toggle('done')">
+                    <div class="check">
+                        <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <span>Color unification — #A78BFA → #7C3AED accent family</span>
+                </div>
+                <div class="check-item done" onclick="this.classList.toggle('done')">
+                    <div class="check">
+                        <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <span>Material consistency — same lighting angle & noise scale</span>
+                </div>
+                <div class="check-item done" onclick="this.classList.toggle('done')">
+                    <div class="check">
+                        <svg viewBox="0

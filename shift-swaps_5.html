@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shift Swaps - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<div id="ss-content"></div>
+<div id="ss-modals"></div>
+<script>
+const swaps = [
+  {id:'SW-089',from:'Emily Davis',to:'Lisa Wang',date:'Mar 28',shift:'Morning (6AM-2PM)',reason:'Medical appointment',status:'Pending',dept:'Engineering'},
+  {id:'SW-088',from:'David Lee',to:'Robert Taylor',date:'Mar 29',shift:'Evening (2PM-10PM)',reason:'Family event',status:'Pending',dept:'Engineering'},
+  {id:'SW-087',from:'Priya Sharma',to:'Jessica Martinez',date:'Mar 31',shift:'Morning (6AM-2PM)',reason:'Personal work',status:'Pending',dept:'HR'},
+  {id:'SW-086',from:'Ahmad Khan',to:'Daniel Kim',date:'Mar 28',shift:'Night (10PM-6AM)',reason:'Project deadline',status:'Approved',dept:'Engineering'},
+  {id:'SW-085',from:'Sarah Chen',to:'Michael Brown',date:'Mar 27',shift:'Morning (6AM-2PM)',reason:'Client meeting',status:'Approved',dept:'Marketing'},
+  {id:'SW-084',from:'Tom Richards',to:'Jake Foster',date:'Mar 26',shift:'Evening (2PM-10PM)',reason:'Training',status:'Approved',dept:'Operations'},
+  {id:'SW-083',from:'Rachel Green',to:'Amy Chen',date:'Mar 30',shift:'Morning (6AM-2PM)',reason:'Personal',status:'Rejected',dept:'Sales'},
+  {id:'SW-082',from:'Sophie Liu',to:'Nathan Park',date:'Mar 27',shift:'Night (10PM-6AM)',reason:'Travel',status:'Rejected',dept:'Support'},
+  {id:'SW-081',from:'James Wilson',to:'Lisa Wang',date:'Mar 25',shift:'Morning (6AM-2PM)',reason:'Interview',status:'Approved',dept:'Engineering'},
+  {id:'SW-080',from:'Emily Davis',to:'Ahmad Khan',date:'Mar 24',shift:'Evening (2PM-10PM)',reason:'Sprint demo',status:'Approved',dept:'Engineering'},
+];
+const autoMatch = [
+  {emp1:'Emily Davis',emp2:'Lisa Wang',date:'Mar 28',shift:'Morning',score:'95%'},
+  {emp1:'David Lee',emp2:'Robert Taylor',date:'Mar 29',shift:'Evening',score:'88%'},
+  {emp1:'Priya Sharma',emp2:'Jessica Martinez',date:'Mar 31',shift:'Morning',score:'82%'},
+];
+const statusBadge = s => s==='Pending'?'pending':s==='Approved'?'active':'inactive';
+
+document.getElementById('ss-content').innerHTML = `
+  ${HRM.pageHeader('Shift Swaps','Manage and review shift exchange requests',
+    `<button onclick="HRM.openModal('request-swap-modal')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 hover:shadow-lg hover:shadow-rose-500/25 transition-all">
+      <i class="ri-repeat-line"></i> Request Swap</button>`)}
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Main Table -->
+    <div class="lg:col-span-2 space-y-5">
+      <!-- Auto Match -->
+      <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-5 text-white fade-in">
+        <h3 class="text-sm font-700 mb-3"><i class="ri-sparkling-line mr-1"></i>Auto-Match Suggestions</h3>
+        <div class="space-y-2">
+          ${autoMatch.map(m=>`<div class="flex items-center justify-between p-3 bg-white/10 rounded-xl backdrop-blur-sm">
+            <div class="flex items-center gap-3">
+              <div class="flex items-center"><span class="text-xs font-600">${m.emp1}</span><i class="ri-arrow-right-line mx-2 text-blue-200"></i><span class="text-xs font-600">${m.emp2}</span></div>
+              <span class="text-xs text-blue-100">${m.date} · ${m.shift}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-700 bg-white/20 px-2 py-0.5 rounded-full">${m.score}</span>
+              <button onclick="HRM.toast('Swap auto-matched!')" class="px-3 py-1 bg-white text-blue-600 rounded-lg text-xs font-600 hover:bg-blue-50">Apply</button>
+            </div></div>`).join('')}
+        </div>
+      </div>
+
+      <!-- Swap Requests Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+        <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+          <h3 class="text-sm font-700 text-slate-900 dark:text-white">Swap Requests</h3>
+        </div>
+        ${HRM.tableHTML(['ID','From','To','Date','Shift','Status','Actions'],
+          swaps.map(s=>`<td class="px-4 py-3 text-xs font-600 text-rose-500">${s.id}</td>
+            <td class="px-4 py-3"><div class="flex items-center gap-1.5">${HRM.avatar(s.from,'w-6 h-6')}<span class="text-xs font-600 text-slate-900 dark:text-white">${s.from}</span></div></td>
+            <td class="px-4 py-3"><div class="flex items-center gap-1"><i class="ri-arrow-right-line text-slate-300 text-xs"></i><span class="text-xs font-500 text-slate-600 dark:text-slate-300">${s.to}</span></div></td>
+            <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${s.date}</td>
+            <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${s.shift.split('(')[0]}</td>
+            <td class="px-4 py-3">${HRM.badge(s.status, statusBadge(s.status))}</td>
+            <td class="px-4 py-3">${s.status==='Pending'?`<div class="flex gap-1">
+              <button onclick="HRM.toast('Swap approved!')" class="w-6 h-6 rounded bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-500"><i class="ri-check-line text-xs"></i></button>
+              <button onclick="HRM.toast('Swap rejected','warning')" class="w-6 h-6 rounded bg-red-50 dark:bg-red-500/10 flex items-center justify-center text-red-500"><i class="ri-close-line text-xs"></i></button>
+            </div>`:'—'}</td>`))}
+      </div>
+    </div>
+
+    <!-- Sidebar Calendar -->
+    <div class="space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-700 text-slate-900 dark:text-white">March 2025</h3>
+          <div class="flex gap-1">
+            <button class="w-7 h-7 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-400"><i class="ri-arrow-left-s-line text-sm"></i></button>
+            <button class="w-7 h-7 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-400"><i class="ri-arrow-right-s-line text-sm"></i></button>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center mb-2">
+          ${['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<div class="text-[10px] font-600 text-slate-400 py-1">${d}</div>`).join('')}
+        </div>
+        <div class="grid grid-cols-7 gap-1">
+          ${(() => {
+            const swapDays = [24,25,26,27,28,29,30,31];
+            const today = 26;
+            let html = '';
+            for(let i=0;i<6;i++) html += '<div></div>';
+            for(let d=1;d<=31;d++){
+              const dow = new Date(2025,2,d).getDay();
+              const isSwap = swapDays.includes(d);
+              const isToday = d===today;
+              const cls = isToday ? 'bg-rose-500 text-white font-700 rounded-lg' :
+                         isSwap ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 font-600 rounded-lg' :
+                         dow===0||dow===6 ? 'text-slate-300 dark:text-slate-600' : 'text-slate-700 dark:text-slate-200';
+              html += `<div class="h-8 flex items-center justify-center text-xs ${cls}">${d}</div>`;
+            }
+            return html;
+          })()}
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3 text-[10px] text-slate-400">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-500"></span>Today</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-blue-100 dark:bg-blue-500/10"></span>Swap</span>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+        <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-3">Pending Swaps</h3>
+        <div class="space-y-2">
+          ${swaps.filter(s=>s.status==='Pending').map(s=>`
+          <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+            <p class="text-xs font-600 text-slate-900 dark:text-white">${s.from} → ${s.to}</p>
+            <p class="text-[10px] text-slate-400">${s.date} · ${s.shift.split('(')[0]}</p></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+document.getElementById('ss-modals').innerHTML = HRM.modalTemplate('request-swap-modal','Request Shift Swap',`
+  <div class="space-y-4">
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Swap With</label>
+      <select class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white">
+        <option>Select colleague...</option><option>Lisa Wang — Morning</option><option>Robert Taylor — Evening</option><option>Daniel Kim — Night</option></select></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Your Shift</label>
+        <select class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white">
+          <option>Morning (6AM-2PM)</option><option>Evening (2PM-10PM)</option><option>Night (10PM-6AM)</option></select></div>
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Date</label>
+        <input type="date" value="2025-03-28" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+    </div>
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Reason</label>
+      <textarea rows="2" placeholder="Reason for swap..." class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white resize-none"></textarea></div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('request-swap-modal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('request-swap-modal');HRM.toast('Swap request submitted!')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-gradient-to-r from-rose-500 to-rose-600 text-white">Submit</button>
+    </div>
+  </div>`);
+</script>
+</div>
+</body></html>

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notion-style Card Fan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 50px;
+      background: linear-gradient(160deg, #b8a5e8 0%, #95b8f5 50%, #a5c8f5 100%);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Soft light effects */
+    body::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: 
+        radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.4) 0%, transparent 40%),
+        radial-gradient(ellipse at 70% 60%, rgba(180,200,255,0.3) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* Penguin mascot - Notion style */
+    .penguin {
+      position: absolute;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 90px;
+      z-index: 100;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .penguin svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-8px); }
+    }
+
+    /* Card fan container */
+    .fan-container {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      height: 500px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .card {
+      position: absolute;
+      bottom: -100px;
+      left: 50%;
+      width: 200px;
+      height: 280px;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 
+        0 8px 32px rgba(0,0,0,0.12),
+        0 2px 8px rgba(0,0,0,0.08);
+      transform-origin: bottom center;
+      opacity: 0;
+      animation: fanOut 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      overflow: hidden;
+    }
+
+    /* Card variations */
+    .card:nth-child(1) {
+      background: linear-gradient(135deg, rgba(230,210,250,0.95) 0%, rgba(200,180,240,0.9) 100%);
+      transform: translateX(-50%) rotate(-55deg);
+      animation-delay: 0.1s;
+    }
+
+    .card:nth-child(2) {
+      background: linear-gradient(135deg, rgba(255,220,240,0.95) 0%, rgba(240,190,220,0.9) 100%);
+      transform: translateX(-50%) rotate(-40deg);
+      animation-delay: 0.15s;
+    }
+
+    .card:nth-child(3) {
+      background: linear-gradient(135deg, rgba(200,230,255,0.95) 0%, rgba(170,210,250,0.9) 100%);
+      transform: translateX(-50%) rotate(-25deg);
+      animation-delay: 0.2s;
+    }
+
+    .card:nth-child(4) {
+      background: linear-gradient(135deg, rgba(240,200,230,0.95) 0%, rgba(220,170,210,0.9) 100%);
+      transform: translateX(-50%) rotate(-10deg);
+      animation-delay: 0.25s;
+    }
+
+    .card:nth-child(5) {
+      background: linear-gradient(135deg, rgba(190,220,250,0.95) 0%, rgba(160,200,240,0.9) 100%);
+      transform: translateX(-50%) rotate(5deg);
+      animation-delay: 0.3s;
+    }
+
+    .card:nth-child(6) {
+      background: linear-gradient(135deg, rgba(220,200,250,0.95) 0%, rgba(190,170,240,0.9) 100%);
+      transform: translateX(-50%) rotate(20deg);
+      animation-delay: 0.35s;
+    }
+
+    .card:nth-child(7) {
+      background: linear-gradient(135deg, rgba(255,230,210,0.95) 0%, rgba(240,200,180,0.9) 100%);
+      transform: translateX(-50%) rotate(35deg);
+      animation-delay: 0.4s;
+    }
+
+    .card:nth-child(8) {
+      background: linear-gradient(135deg, rgba(200,240,230,0.95) 0%, rgba(170,220,210,0.9) 100%);
+      transform: translateX(-50%) rotate(50deg);
+      animation-delay: 0.45s;
+    }
+
+    .card:nth-child(9) {
+      background: linear-gradient(135deg, rgba(240,220,240,0.95) 0%, rgba(220,190,220,0.9) 100%);
+      transform: translateX(-50%) rotate(65deg);
+      animation-delay: 0.5s;
+    }
+
+    .card:nth-child(10) {
+      background: linear-gradient(135deg, rgba(210,230,250,0.95) 0%, rgba(180,210,240,0.9) 100%);
+      transform: translateX(-50%) rotate(80deg);
+      animation-delay: 0.55s;
+    }
+
+    @keyframes fanOut {
+      0% {
+        opacity: 0;
+        transform: translateX(-50%) rotate(0deg) translateY(150px) scale(0.6);
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+
+    /* Card content styling */
+    .card-header {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(50,50,60,0.9);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .card-body {
+      font-size: 11px;
+      color: rgba(60,60,70,0.7);
+      line-height: 1.8;
+    }
+
+    .card-body .item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .checkbox {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(0,0,0,0.2);
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .checkbox.filled {
+      background: rgba(100,100,120,0.3);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: rgba(0,0,0,0.06);
+      border-radius: 4px;
+      font-size: 10px;
+    }
+
+    /* Grid pattern for spreadsheet cards */
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+      background-size: 20px 20px;
+      pointer-events: none;
+    }
+
+    /* Progress bar */
+    .progress {
+      width: 100%;
+      height: 6px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 3px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: rgba(80,80,100,0.4);
+      border-radius: 3px;
+    }
+
+    /* Title text on cards */
+    .title-vertical {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%) rotate(90deg);
+      font-size: 10px;
+      color: rgba(0,0,0,0.15);
+      white-space: nowrap;
+      letter-spacing: 1px;
+    }
+
+    /* Hover effect */
+    .card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      z-index: 50;
+      box-shadow: 
+        0 16px 48px rgba(0,0,0,0.2),
+        0 4px 16px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <!-- Notion-style penguin mascot -->
+  <div class="penguin">
+    <svg viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body -->
+      <ellipse cx="50" cy="70" rx="32" ry="38" fill="#2d2d3a"/>
+      <!-- Belly -->
+      <ellipse cx="50" cy="75" rx="22" ry="28" fill="#f5f5f8"/>
+      <!-- Left wing -->
+      <ellipse cx="18" cy="65" rx="10" ry="20" fill="#2d2d3a" transform="rotate(-15 18 65)"/>
+      <!-- Right wing -->
+      <ellipse cx="82" cy="65" rx="10" ry="20" fill="#2d2d3a" transform="rotate(15 82 65)"/>
+      <!-- Head -->
+      <ellipse cx="50" cy="35" rx="26" ry="24" fill="#2d2d3a"/>
+      <!-- Face patch -->
+      <ellipse cx="50" cy="38" rx="18" ry="16" fill="#f5f5f8"/>
+      <!-- Left eye -->
+      <ellipse cx="40" cy="34" rx="5" ry="6" fill="#1a1a2a"/>
+      <ellipse cx="41" cy="33" rx="2" ry="2" fill="white"/>
+      <!-- Right eye -->
+      <ellipse cx="60" cy="34" rx="5" ry="6" fill="#1a1a2a"/>
+      <ellipse cx="61" cy="33" rx="2" ry="2" fill="white"/>
+      <!-- Beak -->
+      <ellipse cx="50" cy="44" rx="8" ry="5" fill="#ff9f43"/>
+      <!-- Left foot -->
+      <ellipse cx="35" cy="105" rx="12" ry="6" fill="#ff9f43"/>
+      <!-- Right foot -->
+      <ellipse cx="65" cy="105" rx="12" ry="6" fill="#ff9f43"/>
+    </svg>
+  </div>
+
+  <div class="fan-container">
+    <!-- Card 1 - Follow-ups -->
+    <div class="card">
+      <div class="card-header">Follow-ups</div>
+      <div class="card-body">
+        <div class="item"><div class="checkbox filled"></div>Schedule review</div>
+        <div class="item"><div class="checkbox"></div>Send summary</div>
+        <div class="item"><div class="checkbox filled"></div>Update docs</div>
+        <div class="item"><div class="checkbox"></div>Team sync</div>
+      </div>
+    </div>
+
+    <!-- Card 2 - Ideas for November -->
+    <div class="card">
+      <div class="card-header">Ideas for November event</div>
+      <div class="card-body">
+        <div class="item">📝 Brainstorm session</div>
+        <div class="item">🎯 Set objectives</div>
+        <div class="item">👥 Team activities</div>
+        <div class="item">🎉 Social planning</div>
+      </div>
+    </div>
+
+    <!-- Card 3 - Task List -->
+    <div class="card">
+      <div class="card-header">Task List</div>
+      <div class="card-body">
+        <div class="item"><div class="checkbox filled"></div>Design review</div>
+        <div class="item"><div class="checkbox filled"></div>Code cleanup</div>
+        <div class="item"><div class="checkbox"></div>Testing phase</div>
+        <div class="item"><div class="checkbox"></div>Documentation</div>
+        <div class="progress"><div class="progress-fill" style="width: 60%"></div></div>
+      </div>
+    </div>
+
+    <!-- Card 4 - Pink card -->
+    <div class="card">
+      <div class="card-header">Meeting Notes</div>
+      <div class="card-body">
+        <div Planning</span></div>
+        <div class="item class="item"><span class="tag">Q4">📅 Nov 15, 2024</div>
+        <div class="item">👥 8 attendees</div>
+        <div class="item">✅ Action items: 5</div>
+      </div>
+    </div>
+
+    <!-- Card 5 - Status tracking -->
+    <div class="card">
+      <div class="grid-overlay"></div>
+      <div class="card-header">Status tracking for November</div>
+      <div class="card-body">
+        <div class="item"><div class="checkbox filled"></div>Week 1 - Planning</div>
+        <div class="item"><div class="checkbox filled"></div>Week 2 - Design</div>
+        <div class="item"><div class="checkbox"></div>Week 3 - Dev</div>
+        <div class="item"><div class="checkbox"></div>Week 4 - Launch</div>
+      </div>
+    </div>
+
+    <!-- Card 6 - Purple gradient -->
+    <div class="card">
+      <div class="card-header">Project Dashboard</div>
+      <div class="card-body">
+        <div class="item">Alpha: <span class="tag">Complete</span></div>
+        <div class="item">Beta: <span class="tag">In Progress</span></div>
+        <div class="item">RC: <span class="tag">Planned</span></div>
+        <div class="progress"><div class="progress-fill" style="width: 45%"></div></div>
+      </div>
+    </div>
+
+    <!-- Card 7 - Warm tones -->
+    <div class="card">
+      <div class="card-header">Budget Tracker</div>
+      <div class="card-body">
+        <div class="item">Total: $25,000</div>
+        <div class="item">Spent: $14,200</div>
+        <div class="item">Remaining: $10,800</div>
+        <div class="progress"><div class="progress-fill" style="width: 57%"></div></div>
+      </div>
+    </div>
+
+    <!-- Card 8 - Green tint -->
+    <div class="card">
+      <div class="card-header">Team Directory</div>
+      <div class="card-body">
+        <div class="item">🎨 Design: 3</div>
+        <div class="item">💻 Dev: 5</div>
+        <div class="item">📊 PM: 2</div>
+        <div class="item">🔧 Ops: 2</div>
+      </div>
+    </div>
+
+    <!-- Card 9 - Pink -->
+    <div class="card">
+      <div class="card-header">Resources</div>
+      <div class="card-body">
+        <div class="item"><div class="checkbox filled"></div>Figma files</div>
+        <div class="item"><div class="checkbox filled"></div>API docs</div>
+        <div class="item"><div class="checkbox"></div>Style guide</div>
+        <div class="item"><div class="checkbox"></div>Components</div>
+      </div>
+    </div>
+
+    <!-- Card 1>
+      <div class="card-body">
+        <div class="item">🚀 Launch      <div class="card-header0 - Blue -->
+    <div class="card">
+">Timeline</div: Dec 1</div>
+        <div class="item">🧪 Testing: Nov 20</div>
+        <div class="item">📝 Freeze: Nov 15</div>
+        <div class="item">🎯 Kickoff: Nov 1</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

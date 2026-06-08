@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help Center - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const categories=[
+  {name:'Getting Started',icon:'ri-rocket-line',count:12,color:'rose'},
+  {name:'Leave & Attendance',icon:'ri-calendar-line',count:18,color:'blue'},
+  {name:'Payroll & Salary',icon:'ri-money-dollar-circle-line',count:15,color:'emerald'},
+  {name:'Recruitment',icon:'ri-user-add-line',count:10,color:'amber'},
+  {name:'Performance',icon:'ri-trophy-line',count:8,color:'purple'},
+  {name:'Time Tracking',icon:'ri-timer-line',count:11,color:'cyan'},
+  {name:'Benefits & Insurance',icon:'ri-gift-line',count:9,color:'pink'},
+  {name:'System Settings',icon:'ri-settings-3-line',count:14,color:'slate'},
+];
+const faqs=[
+  {q:'How do I apply for leave?',a:'Go to Leave > Leave Applications, click "New Request", select leave type, dates, and submit for approval.'},
+  {q:'When is payroll processed?',a:'Payroll is processed on the 25th of every month. Salary is credited by the last working day.'},
+  {q:'How to update my bank details?',a:'Navigate to My Self-Service > Bank Details, update the information and upload a cancelled cheque.'},
+  {q:'Can I check my tax savings?',a:'Yes! Go to Payroll > Tax Declarations to view and manage your tax-saving investments.'},
+  {q:'How do I raise a support ticket?',a:'Click on the "Submit Ticket" button below or go to Tickets > Create Ticket from the sidebar.'},
+];
+const articles=[
+  {t:'Complete Guide to Leave Management',cat:'Leave',views:1234,updated:'Jan 10'},
+  {t:'Understanding Your Payslip',cat:'Payroll',views:987,updated:'Jan 8'},
+  {t:'Setting Up Your Profile',cat:'Getting Started',views:856,updated:'Jan 5'},
+  {t:'Performance Review Process',cat:'Performance',views:723,updated:'Dec 28'},
+  {t:'Expense Claim Submission',cat:'Payroll',views:654,updated:'Dec 22'},
+  {t:'Attendance Regularization',cat:'Time',views:543,updated:'Dec 18'},
+  {t:'Tax Saving Investments Guide',cat:'Payroll',views:512,updated:'Dec 15'},
+  {t:'Interview Process Overview',cat:'Recruitment',views:432,updated:'Dec 10'},
+];
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Help Center','Find answers and get support',`
+    <button onclick="HRM.navigate('tickets')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-customer-service-2-line"></i>Submit Ticket</button>
+  `)}
+  <!-- Search -->
+  <div class="relative mb-6"><i class="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-xl text-slate-400"></i><input type="text" placeholder="Search help articles, FAQs, and more..." class="w-full pl-12 pr-4 py-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+  <!-- FAQ Categories -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+    ${categories.map(c=>`
+      <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 cursor-pointer text-center" onclick="HRM.toast('Browsing ${c.name}','info')">
+        <div class="w-10 h-10 bg-${c.color}-50 dark:bg-${c.color}-500/10 rounded-xl flex items-center justify-center mx-auto mb-2"><i class="${c.icon} text-lg text-${c.color}-500"></i></div>
+        <p class="text-sm font-600 text-slate-900 dark:text-white">${c.name}</p>
+        <p class="text-xs text-slate-500">${c.count} articles</p>
+      </div>
+    `).join('')}
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- FAQs -->
+    <div class="lg:col-span-2">
+      <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Frequently Asked Questions</h2>
+      <div class="space-y-2">
+        ${faqs.map((f,i)=>`
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <button onclick="this.nextElementSibling.classList.toggle('hidden');this.querySelector('i:last-child').classList.toggle('ri-arrow-down-s-line');this.querySelector('i:last-child').classList.toggle('ri-arrow-up-s-line')" class="w-full flex items-center justify-between p-4 text-left">
+              <span class="text-sm font-600 text-slate-900 dark:text-white">${f.q}</span>
+              <i class="ri-arrow-down-s-line text-slate-400"></i>
+            </button>
+            <div class="${i>0?'hidden':''} px-4 pb-4 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${f.a}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <!-- Sidebar -->
+    <div class="space-y-6">
+      <!-- Popular Articles -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-700 text-slate-900 dark:text-white mb-4">Popular Articles</h3>
+        <div class="space-y-3">
+          ${articles.slice(0,5).map(a=>`
+            <a href="#" class="flex items-start gap-2 group" onclick="event.preventDefault();HRM.toast('Opening article','info')">
+              <i class="ri-file-text-line text-slate-400 mt-0.5 group-hover:text-rose-500 transition-colors"></i>
+              <div><p class="text-sm text-slate-700 dark:text-slate-300 group-hover:text-rose-600 transition-colors">${a.t}</p><p class="text-xs text-slate-500">${a.views} views · ${a.updated}</p></div>
+            </a>
+          `).join('')}
+        </div>
+      </div>
+      <!-- Contact Support -->
+      <div class="bg-gradient-to-br from-rose-500 to-rose-600 rounded-2xl p-5 text-white">
+        <i class="ri-headphone-line text-3xl mb-3"></i>
+        <h3 class="font-700 text-lg mb-1">Need More Help?</h3>
+        <p class="text-sm text-rose-100 mb-4">Our support team is available Mon-Fri, 9AM-6PM</p>
+        <div class="space-y-2 text-sm">
+          <div class="flex items-center gap-2"><i class="ri-mail-line"></i><span>support@hrm.com</span></div>
+          <div class="flex items-center gap-2"><i class="ri-phone-line"></i><span>+1 (555) 000-1234</span></div>
+        </div>
+        <button onclick="HRM.navigate('tickets')" class="w-full mt-4 py-2 bg-white text-rose-600 rounded-xl text-sm font-600 hover:bg-rose-50 transition-colors">Submit a Ticket</button>
+      </div>
+    </div>
+  </div>
+`;
+});
+</script>
+</div></body></html>

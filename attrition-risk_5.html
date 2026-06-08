@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attrition Risk — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            primary: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--color-primary-dark:#9f1239;--color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--color-danger:#ef4444;--sidebar-bg:#fff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#fff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#fff;--header-border:#e2e8f0}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,0.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b}
+    *{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s ease;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}
+    .nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s ease}
+    .card-hover:hover{border-color:var(--color-primary);box-shadow:0 4px 24px rgba(225,29,72,.08);transform:translateY(-1px)}
+    .stat-card{position:relative;overflow:hidden}
+    .progress-bar-track{height:8px;border-radius:4px;background:var(--body-bg);overflow:hidden}.dark .progress-bar-track{background:#1e293b}
+    .progress-bar-fill{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+    .toast{position:fixed;bottom:24px;right:24px;z-index:100;transform:translateY(120%);opacity:0;transition:all .4s cubic-bezier(.4,0,.2,1)}.toast.show{transform:translateY(0);opacity:1}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .animate-in{animation:fadeInUp .5s ease forwards;opacity:0}
+    .delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}.delay-5{animation-delay:.25s}.delay-6{animation-delay:.3s}.delay-7{animation-delay:.35s}.delay-8{animation-delay:.4s}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}.sidebar-overlay.active{display:block}
+    .dropdown-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:200px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.12);opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .2s ease;z-index:50}.dark .dropdown-menu{box-shadow:0 12px 40px rgba(0,0,0,.4)}.dropdown-menu.open{opacity:1;visibility:visible;transform:translateY(0)}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    .avatar-ring{border:2px solid transparent;background-image:linear-gradient(var(--header-bg),var(--header-bg)),linear-gradient(135deg,var(--color-primary),#f59e0b);background-origin:border-box;background-clip:content-box,border-box}
+    .bar-group{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+    .bar-container{display:flex;align-items:flex-end;gap:3px;height:140px;width:100%}
+    .bar{border-radius:4px 4px 0 0;min-height:4px;transition:height .6s cubic-bezier(.4,0,.2,1);position:relative;width:16px}.bar:hover{opacity:.85}
+    .bar-tooltip{position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:var(--text-primary);color:var(--card-bg);font-size:.6875rem;font-weight:600;padding:2px 6px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}.bar:hover .bar-tooltip{opacity:1}
+    .donut-chart{width:200px;height:200px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center}
+    .donut-center{width:120px;height:120px;border-radius:50%;background:var(--card-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;z-index:2}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px)and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+    .risk-bar{height:10px;border-radius:5px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+    @keyframes pulse-glow{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.3)}50%{box-shadow:0 0 0 8px rgba(225,29,72,0)}}
+    .pulse-danger{animation:pulse-glow 2s infinite}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-building-2-fill text-white text-lg"></i></div>
+      <div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span><span class="block text-[0.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">People</div>
+      <a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Employee Directory</span></a>
+      <a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Employee Profile</span></a>
+      <div class="nav-section-title">Organization</div>
+      <a href="departments.html" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a>
+      <a href="designations.html" class="nav-item"><i class="ri-briefcase-4-line"></i><span>Designations</span></a>
+      <a href="locations.html" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time & Attendance</div>
+      <a href="shifts.html" class="nav-item"><i class="ri-time-line"></i><span>Shifts</span></a>
+      <a href="shift-roster.html" class="nav-item"><i class="ri-calendar-schedule-line"></i><span>Shift Roster</span></a>
+      <a href="attendance.html" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a>
+      <a href="regularization.html" class="nav-item"><i class="ri-leaf-line"></i><span>Regularization</span></a>
+      <a href="leave-applications.html" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Payroll</div>
+      <a href="salary-components.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary Components</span></a>
+      <a href="salary-structures.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary Structures</span></a>
+      <a href="payroll-run.html" class="nav-item"><i class="ri-play-circle-line"></i><span>Payroll Run</span></a>
+      <a href="payslips.html" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Recruitment</div>
+      <a href="job-postings.html" class="nav-item"><i class="ri-search-eye-line"></i><span>Job Postings</span></a>
+      <a href="candidate-pipeline.html" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a>
+      <a href="interview-schedule.html" class="nav-item"><i class="ri-video-chat-line"></i><span>Interviews</span></a>
+      <a href="offer-management.html" class="nav-item"><i class="ri-mail-send-line"></i><span>Offers</span></a>
+      <div class="nav-section-title">Performance</div>
+      <a href="performance-cycles.html" class="nav-item"><i class="ri-trophy-line"></i><span>Cycles</span></a>
+      <a href="goals.html" class="nav-item"><i class="ri-target-line"></i><span>Goals & OKRs</span></a>
+      <a href="feedback.html" class="nav-item"><i class="ri-chat-voice-line"></i><span>360° Feedback</span></a>
+      <a href="nine-box.html" class="nav-item"><i class="ri-grid-line"></i><span>Nine Box Grid</span></a>
+      <div class="nav-section-title">Management</div>
+      <a href="training.html" class="nav-item"><i class="ri-book-open-line"></i><span>Training</span></a>
+      <a href="expenses.html" class="nav-item"><i class="ri-receipt-line"></i><span>Expenses</span></a>
+      <a href="tickets.html" class="nav-item"><i class="ri-customer-service-2-line"></i><span>Tickets</span></a>
+      <a href="projects.html" class="nav-item"><i class="ri-kanban-view-2"></i><span>Projects</span></a>
+      <a href="timesheets.html" class="nav-item"><i class="ri-timer-line"></i><span>Timesheets</span></a>
+      <a href="assets.html" class="nav-item"><i class="ri-computer-line"></i><span>Assets</span></a>
+      <a href="policies.html" class="nav-item"><i class="ri-shield-check-line"></i><span>Policies</span></a>
+      <a href="benefits.html" class="nav-item"><i class="ri-gift-line"></i><span>Benefits</span></a>
+      <div class="nav-section-title">Engagement</div>
+      <a href="surveys.html" class="nav-item"><i class="ri-survey-line"></i><span>Surveys</span></a>
+      <a href="onboarding.html" class="nav-item"><i class="ri-user-follow-line"></i><span>Onboarding</span></a>
+      <a href="offboarding.html" class="nav-item"><i class="ri-user-unfollow-line"></i><span>Offboarding</span></a>
+      <a href="announcements.html" class="nav-item"><i class="ri-megaphone-line"></i><span>Announcements</span></a>
+      <a href="documents.html" class="nav-item"><i class="ri-folder-line"></i><span>Documents</span></a>
+      <a href="notifications.html" class="nav-item"><i class="ri-notification-3-line"></i><span>Notifications</span></a>
+      <div class="nav-section-title">Admin</div>
+      <a href="reports.html" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a>
+      <a href="workforce-planning.html" class="nav-item"><i class="ri-team-fill"></i><span>Workforce Planning</span></a>
+      <a href="succession.html" class="nav-item"><i class="ri-exchange-line"></i><span>Succession</span></a>
+      <a href="career-pathways.html" class="nav-item"><i class="ri-road-map-line"></i><span>Career Pathways</span></a>
+      <a href="attrition-risk.html" class="nav-item active"><i class="ri-alarm-warning-line"></i><span>Attrition Risk</span></a>
+      <a href="org-chart.html" class="nav-item"><i class="ri-node-tree"></i><span>Org Chart</span></a>
+      <a href="settings.html" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i><input type="text" placeholder="Search employees..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"/></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i></button>
+      <button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-notification-3-line text-lg" style="color:var(--text-secondary)"></i><span class="notif-badge"></span></button>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="w-9 h-9 bg-gradient-to-br from-rose-400 to-rose-600 rounded-full flex items-center justify-center text-white text-sm font-600 cursor-pointer">JD</div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="animate-in delay-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-alarm-warning-line text-white text-base"></i></div>
+          <h1 class="text-xl font-bold" style="color:var(--text-primary)">Attrition Risk</h1>
+        </div>
+        <p class="text-sm" style="color:var(--text-muted)">AI-powered employee attrition prediction and risk analysis</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all" style="background:var(--card-bg);border:1px solid var(--card-border);color:var(--text-primary)" onmouseover="this.style.borderColor='var(--color-primary)'" onmouseout="this.style.borderColor='var(--card-border)'"><i class="ri-download-line"></i>Export Report</button>
+        <button class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-white transition-all" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-sparkling-2-fill"></i>Run AI Analysis</button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="animate-in delay-2 card p-4 mb-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2"><i class="ri-filter-3-line text-sm" style="color:var(--text-muted)"></i><span class="text-xs font-semibold" style="color:var(--text-secondary)">Filters:</span></div>
+        <select class="px-3 py-1.5 rounded-lg text-xs font-medium outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+          <option>All Departments</option><option>Engineering</option><option>Design</option><option>Sales</option><option>Marketing</option><option>HR</option><option>Finance</option>
+        </select>
+        <select class="px-3 py-1.5 rounded-lg text-xs font-medium outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+          <option>All Risk Levels</option><option>High Risk</option><option>Medium Risk</option><option>Low Risk</option>
+        </select>
+        <select class="px-3 py-1.5 rounded-lg text-xs font-medium outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+          <option>All Tenure</option><option>0-6 months</option><option>6-12 months</option><option>1-3 years</option><option>3-5 years</option><option>5+ years</option>
+        </select>
+        <button class="ml-auto text-xs font-semibold text-primary-600 hover:text-primary-700 transition-colors">Clear All</button>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      <div class="animate-in delay-2 card card-hover p-5 border-l-4 border-l-red-500">
+        <div class="flex items-center justify-between mb-3"><span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400">HIGH RISK</span><i class="ri-error-warning-line text-red-500 text-lg"></i></div>
+        <p class="text-3xl font-extrabold" style="color:var(--text-primary)">23</p>
+        <p class="text-xs mt-0.5" style="color:var(--text-muted)">Employees flagged</p>
+        <p class="text-xs mt-2 font-semibold text-red-600">2.7% of total</p>
+      </div>
+      <div class="animate-in delay-3 card card-hover p-5 border-l-4 border-l-amber-500">
+        <div class="flex items-center justify-between mb-3"><span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400">MEDIUM RISK</span><i class="ri-alert-line text-amber-500 text-lg"></i></div>
+        <p class="text-3xl font-extrabold" style="color:var(--text-primary)">67</p>
+        <p class="text-xs mt-0.5" style="color:var(--text-muted)">Employees flagged</p>
+        <p class="text-xs mt-2 font-semibold text-amber-600">7.9% of total</p>
+      </div>
+      <div class="animate-in delay-4 card card-hover p-5 border-l-4 border-l-emerald-500">
+        <div class="flex items-center justify-between mb-3"><span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400">LOW RISK</span><i class="ri-shield-check-line text-emerald-500 text-lg"></i></div>
+        <p class="text-3xl font-extrabold" style="color:var(--text-primary)">757</p>
+        <p class="text-xs mt-0.5" style="color:var(--text-muted)">Employees stable</p>
+        <p class="text-xs mt-2 font-semibold text-emerald-600">89.4% of total</p>
+      </div>
+      <div class="animate-in delay-5 card card-hover p-5 border-l-4 border-l-primary-500 pulse-danger">
+        <div class="flex items-center justify-between mb-3"><span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400">ATTRITION RATE</span><i class="ri-line-chart-line text-primary-500 text-lg"></i></div>
+        <p class="text-3xl font-extrabold" style="color:var(--text-primary)">6.2%</p>
+        <p class="text-xs mt-0.5" style="color:var(--text-muted)">Current rate (annualized)</p>
+        <p class="text-xs mt-2 font-semibold text-red-600"><i class="ri-arrow-up-s-fill"></i> +1.3% from last quarter</p>
+      </div>
+    </div>
+
+    <!-- Charts Row: Donut + AI Insights -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+      <!-- Donut Chart -->
+      <div class="animate-in delay-6 card p-5">
+        <h3 class="text-sm font-bold mb-4" style="color:var(--text-primary)">Risk Distribution</h3>
+        <div class="flex justify-center mb-4">
+          <div class="donut-chart" style="background:conic-gradient(#10b981 0deg 321.8deg, #f59e0b 321.8deg 350.3deg, #ef4444 350.3deg 360deg)">
+            <div class="donut-center">
+              <p class="text-2xl font-extrabold" style="color:var(--text-primary)">847</p>
+              <p class="text-[0.625rem] font-medium" style="color:var(--text-muted)">Total Employees</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-center gap-5">
+          <span class="flex items-center gap-1.5 text-xs font-medium" style="color:var(--text-secondary)"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Low (89.4%)</span>
+          <span class="flex items-center gap-1.5 text-xs font-medium" style="color:var(--text-secondary)"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Med (7.9%)</span>
+          <span class="flex items-center gap-1.5 text-xs font-medium" style="color:var(--text-secondary)"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>High (2.7%)</span>
+        </div>
+      </div>
+
+      <!-- AI Insights -->
+      <div class="animate-in delay-7 lg:col-span-2 card p-5" style="background:linear-gradient(135deg,rgba(225,29,72,.03),rgba(99,102,241,.03));border-color:rgba(225,29,72,.2)">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#8b5cf6,#6366f1)"><i class="ri-sparkling-2-fill text-white text-base"></i></div>
+          <div><h3 class="text-sm font-bold" style="color:var(--text-primary)">AI Insights</h3><p class="text-[0.625rem]" style="color:var(--text-muted)">Powered by predictive analytics</p></div>
+          <span class="ml-auto text-[0.625rem] font-semibold px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400">Last updated: 2h ago</span>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-start gap-3 p-3 rounded-lg" style="background:var(--card-bg);border:1px solid var(--card-border)">
+            <div class="w-6 h-6 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="ri-focus-3-line text-xs text-red-600 dark:text-red-400"></i></div>
+            <div><p class="text-xs font-semibold" style="color:var(--text-primary)">Top 3 risk factors identified</p><p class="text-xs mt-0.5" style="color:var(--text-secondary)">Compensation (34%), Career Growth (28%), Work-Life Balance (22%)</p></div>
+          </div>
+          <div class="flex items-start gap-3 p-3 rounded-lg" style="background:var(--card-bg);border:1px solid var(--card-border)">
+            <div class="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="ri-user-unfollow-line text-xs text-amber-600 dark:text-amber-400"></i></div>
+            <div><p class="text-xs font-semibold" style="color:var(--text-primary)">Engineering dept critical</p><p class="text-xs mt-0.5" style="color:var(--text-secondary)">12 employees in Engineering are at high risk due to below-market compensation</p></div>
+          </div>
+          <div class="flex items-start gap-3 p-3 rounded-lg" style="background:var(--card-bg);border:1px solid var(--card-border)">
+            <div class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="ri-lightbulb-line text-xs text-blue-600 dark:text-blue-400"></i></div>
+            <div><p class="text-xs font-semibold" style="color:var(--text-primary)">Recommendation</p><p class="text-xs mt-0.5" style="color:var(--text-secondary)">Review salary bands for Senior Developers and above</p></div>
+          </div>
+          <div class="flex items-start gap-3 p-3 rounded-lg" style="background:var(--card-bg);border:1px solid var(--card-border)">
+            <div class="w-6 h-6 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="ri-calendar-line text-xs text-violet-600 dark:text-violet-400"></i></div>
+            <div><p class="text-xs font-semibold" style="color:var(--text-primary)">Seasonal pattern detected</p><p class="text-xs mt-0.5" style="color:var(--text-secondary)">40% increase in attrition risk during Q4 — plan retention campaigns early</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- High Risk Employees Table -->
+    <div class="animate-in delay-8 card mb-6 overflow-hidden">
+      <div class="p-5 border-b" style="border-color:var(--card-border)">
+        <div class="flex items-center justify-between">
+          <div><h3 class="text-sm font-bold" style="color:var(--text-primary)">High-Risk Employees</h3><p class="text-xs mt-0.5" style="color:var(--text-muted)">23 employees require immediate attention</p></div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400">Sorted by risk score</span>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead><tr style="background:var(--body-bg)">
+            <th class="text-left px-5 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Employee</th>
+            <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Department</th>
+            <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Designation</th>
+            <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Tenure</th>
+            <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Risk Score</th>
+            <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Top Factor</th>
+            <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Last Review</th>
+            <th class="text-left px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Actions</th>
+          </tr></thead>
+          <tbody id="riskTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Department Risk + Trend -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+      <!-- Department Risk -->
+      <div class="animate-in delay-8 card p-5">
+        <h3 class="text-sm font-bold mb-4" style="color:var(--text-primary)">Department-wise Risk</h3>
+        <div class="space-y-4" id="deptRiskChart">
+          <div class="flex items-center gap-3"><span class="text-xs font-medium w-24 flex-shrink-0" style="color:var(--text-secondary)">Engineering</span><div class="flex-1 progress-bar-track"><div class="progress-bar-fill" style="width:0%;background:linear-gradient(90deg,#ef4444,#f87171)" data-target="82"></div></div><span class="text-xs font-bold w-12 text-right" style="color:var(--text-primary)">8.2%</span></div>
+          <div class="flex items-center gap-3"><span class="text-xs font-medium w-24 flex-shrink-0" style="color:var(--text-secondary)">Design</span><div class="flex-1 progress-bar-track"><div class="progress-bar-fill" style="width:0%;background:linear-gradient(90deg,#f59e0b,#fbbf24)" data-target="75"></div></div><span class="text-xs font-bold w-12 text-right" style="color:var(--text-primary)">7.5%</span></div>
+          <div class="flex items-center gap-3"><span class="text-xs font-medium w-24 flex-shrink-0" style="color:var(--text-secondary)">Sales</span><div class="flex-1 progress-bar-track"><div class="progress-bar-fill" style="width:0%;background:linear-gradient(90deg,#f59e0b,#fbbf24)" data-target="68"></div></div><span class="text-xs font-bold w-12 text-right" style="color:var(--text-primary)">6.8%</span></div>
+          <div class="flex items-center gap-3"><span class="text-xs font-medium w-24 flex-shrink-0" style="color:var(--text-secondary)">Marketing</span><div class="flex-1 progress-bar-track"><div class="progress-bar-fill" style="width:0%;background:linear-gradient(90deg,#3b82f6,#60a5fa)" data-target="52"></div></div><span class="text-xs font-bold w-12 text-right" style="color:var(--text-primary)">5.2%</span></div>
+          <div class="flex items-center gap-3"><span class="text-xs font-medium w-24 flex-shrink-0" style="color:var(--text-secondary)">HR</span><div class="flex-1 progress-bar-track"><div class="progress-bar-fill" style="width:0%;background:linear-gradient(90deg,#10b981,#34d399)" data-target="31"></div></div><span class="text-xs font-bold w-12 text-right" style="color:var(--text-primary)">3.1%</span></div>
+          <div class="flex items-center gap-3"><span class="text-xs font-medium w-24 flex-shrink-0" style="color:var(--text-secondary)">Finance</span><div class="flex-1 progress-bar-track"><div class="progress-bar-fill" style="width:0%;background:linear-gradient(90deg,#10b981,#34d399)" data-target="28"></div></div><span class="text-xs font-bold w-12 text-right" style="color:var(--text-primary)">2.8%</span></div>
+        </div>
+      </div>
+
+      <!-- Monthly Trend -->
+      <div class="animate-in delay-9 card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div><h3 class="text-sm font-bold" style="color:var(--text-primary)">Monthly Attrition Risk Trend</h3><p class="text-xs mt-0.5" style="color:var(--text-muted)">Last 12 months</p></div>
+        </div>
+        <div class="flex gap-1.5" id="trendChart">
+          <div class="bar-group"><div class="bar-container"><div class="bar" style="height:0%;width:100%;background:#f59e0b" data-target="45"><span class="bar-tooltip">4.5%</span></div></div><span class="text-[0.625rem] font-medium" style="color:var(--text-muted)">Apr</span></div>
+          <div class="bar-group"><div class="bar-container"><div class="bar" style="height:0%;width:100%;background:#f59e0b" data-target="48"><span class="bar-tooltip">4.8%</span></div></div><span class="text-[0.625rem] font-medium" style="color:var(--text-muted)">May</span></div>
+          <div class="bar-group"><div class="bar-container"><div class="bar" style="height:0%;width:100%;background:#f59e0b" data-target="52"><span class="bar-tooltip">5.2%</span></div></div><span class="text-[0.625rem] font-medium" style="color:var(--text-muted)">Jun</span></div>
+          <div class="bar-group"><div class="bar-container"><div class="bar" style="height:0%;width:100%;background:#ef4444" data-target="58"><span class="bar-tooltip">5.8%</span></div></div><span class="text-[0.625rem] font-medium" style="color:var(--text-muted)">Jul</span></div>
+          <div class="bar-group"><div class="bar-container"><div class="bar" style="height:0%;width:100%;background:#ef4444" data-target="61"><span class="bar-tooltip">6.1%</span></div></div><span class="text-[0.625rem] font-medium" style="color:var(--text-muted)">Aug</span></div>
+          <div class="bar-group"><div class="bar-container"><div class="bar" style="height:0%;width:100%;background:#ef4444" data-target="55"><span class="bar-tooltip">5.5%</span></div></div><span class="text-[0.625rem] font-medium" style="color:var(--text-muted)">Sep</span></div>
+          <div class="bar-group"><div class="bar-container"><div class="bar" style="height:0%;width:100%;background:#f59e0b" data-target="50"><span class="bar-tooltip">5.0%</span></div></div><span class="text-[0.625rem] font-medium" style="color:var(--text-muted)">Oct</span></div>
+          <div class="bar-group"><div class="bar-container"><div class="bar" style="height:0%;width:100%;background:#f59e0b" data-target="47"><span class="bar-tooltip">4.7%</span></div></div><span class="text-[0.625rem] font-medium" style="color:var(--text-muted)">Nov</span></div>
+          <div class="bar-group"><div class="bar-container"><div class="bar" style="height:0%;width:100%;background:#ef4444" data-target="63"><span class="bar-tooltip">6.3%</span></div></div><span class="text-[0.625rem] font-medium" style="color:var(--text-muted)">Dec</span></div>
+          <div class="bar-group"><div class="bar-container"><div class="bar" style="height:0%;width:100%;background:#10b981" data-target="42"><span class="bar-tooltip">4.2%</span></div></div><span class="text-[0.625rem] font-medium" style="color:var(--text-muted)">Jan</span></div>
+          <div class="bar-group"><div class="bar-container"><div class="bar" style="height:0%;width:100%;background:#10b981" data-target="44"><span class="bar-tooltip">4.4%</span></div></div><span class="text-[0.625rem] font-medium" style="color:var(--text-muted)">Feb</span></div>
+          <div class="bar-group"><div class="bar-container"><div class="bar" style="height:0%;width:100%;background:#f59e0b" data-target="62"><span class="bar-tooltip">6.2%</span></div></div><span class="text-[0.625rem] font-medium" style="color:var(--text-muted)">Mar</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Link -->
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border)">
+      <a href="dashboard.html" class="inline-flex items-center gap-2 text-sm hover:text-primary-600 transition-colors" style="color:var(--text-muted)"><i class="ri-arrow-left-line"></i>Back to Dashboard</a>
+    </div>
+  </main>
+
+  <script>
+    // Dark mode init
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active')}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'))}
+
+    // Employee data
+    const employees=[
+      {name:'Ryan Foster',dept:'Engineering',title:'Senior Developer',tenure:'4.2 yrs',score:95,factor:'Compensation',review:'Feb 15, 2024',color:'#ef4444'},
+      {name:'Sarah Kim',dept:'Engineering',title:'Lead Engineer',tenure:'3.8 yrs',score:92,factor:'Career Growth',review:'Jan 28, 2024',color:'#ef4444'},
+      {name:'Marcus Johnson',dept:'Sales',title:'Sales Manager',tenure:'2.1 yrs',score:89,factor:'Work-Life Balance',review:'Mar 1, 2024',color:'#ef4444'},
+      {name:'Priya Patel',dept:'Design',title:'Senior Designer',tenure:'5.3 yrs',score:87,factor:'Compensation',review:'Feb 20, 2024',color:'#ef4444'},
+      {name:'David Chen',dept:'Engineering',title:'Tech Lead',tenure:'3.5 yrs',score:85,factor:'Management',review:'Jan 15, 2024',color:'#ef4444'},
+      {name:'Emily Rodriguez',dept:'Marketing',title:'Marketing Lead',tenure:'2.8 yrs',score:83,factor:'Career Growth',review:'Mar 5, 2024',color:'#ef4444'},
+      {name:'Alex Thompson',dept:'Engineering',title:'Senior DevOps',tenure:'1.9 yrs',score:81,factor:'Compensation',review:'Feb 28, 2024',color:'#ef4444'},
+      {name:'Jessica Lee',dept:'Sales',title:'Account Executive',tenure:'1.5 yrs',score:78,factor:'Work-Life Balance',review:'Mar 10, 2024',color:'#f59e0b'},
+      {name:'Michael Brown',dept:'Design',title:'UX Designer',tenure:'2.3 yrs',score:76,factor:'Career Growth',review:'Feb 8, 2024',color:'#f59e0b'},
+      {name:'Amanda Wilson',dept:'Engineering',title:'Backend Developer',tenure:'1.7 yrs',score:74,factor:'Compensation',review:'Jan 20, 2024',color:'#f59e0b'},
+      {name:'Kevin Park',dept:'Marketing',title:'Content Strategist',tenure:'3.1 yrs',score:72,factor:'Management',review:'Mar 3, 2024',color:'#f59e0b'},
+      {name:'Lisa Martinez',dept:'HR',title:'HR Specialist',tenure:'4.0 yrs',score:70,factor:'Career Growth',review:'Feb 12, 2024',color:'#f59e0b'},
+      {name:'Chris Taylor',dept:'Engineering',title:'QA Lead',tenure:'2.6 yrs',score:68,factor:'Work-Life Balance',review:'Jan 30, 2024',color:'#f59e0b'},
+      {name:'Rachel Adams',dept:'Sales',title:'Business Dev',tenure:'1.2 yrs',score:65,factor:'Compensation',review:'Mar 8, 2024',color:'#f59e0b'},
+      {name:'James Nguyen',dept:'Finance',title:'Financial Analyst',tenure:'2.0 yrs',score:62,factor:'Career Growth',review:'Feb 18, 2024',color:'#f59e0b'},
+    ];
+
+    function getInitials(n){return n.split(' ').map(w=>w[0]).join('')}
+    function getAvatarColor(n){const colors=['#3b82f6','#8b5cf6','#ec4899','#f59e0b','#10b981','#06b6d4'];let h=0;for(let i=0;i<n.length;i++)h=n.charCodeAt(i)+((h<<5)-h);return colors[Math.abs(h)%colors.length]}
+    function scoreColor(s){return s>=80?'#ef4444':s>=60?'#f59e0b':'#10b981'}
+
+    const tbody=document.getElementById('riskTable');
+    employees.forEach(e=>{
+      const c=scoreColor(e.score);
+      tbody.innerHTML+=`<tr class="border-t" style="border-color:var(--card-border)" onmouseover="this.style.background='var(--sidebar-hover-bg)'" onmouseout="this.style.background='transparent'">
+        <td class="px-5 py-3"><div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-[0.625rem] font-bold flex-shrink-0" style="background:${getAvatarColor(e.name)}">${getInitials(e.name)}</div><div><p class="text-xs font-semibold" style="color:var(--text-primary)">${e.name}</p></div></div></td>
+        <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-secondary)">${e.dept}</td>
+        <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-secondary)">${e.title}</td>
+        <td class="px-4 py-3 text-xs" style="color:var(--text-muted)">${e.tenure}</td>
+        <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-20 h-2.5 rounded-full" style="background:var(--body-bg)"><div class="risk-bar" style="width:${e.score}%;background:${c}"></div></div><span class="text-xs font-bold" style="color:${c}">${e.score}</span></div></td>
+        <td class="px-4 py-3"><span class="text-xs font-medium px-2 py-0.5 rounded-full" style="background:${c}15;color:${c}">${e.factor}</span></td>
+        <td class="px-4 py-3 text-xs" style="color:var(--text-muted)">${e.review}</td>
+        <td class="px-4 py-3"><div class="flex items-center gap-1"><button class="p-1 rounded hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors" title="Schedule 1-on-1"><i class="ri-calendar-check-line text-sm text-blue-500"></i></button><button class="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="View Profile"><i class="ri-user-line text-sm" style="color:var(--text-muted)"></i></button><button class="p-1 rounded hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" title="Create Retention Plan"><i class="ri-shield-star-line text-sm text-primary-500"></i></button></div></td>
+      </tr>`;
+    });
+
+    // Animate bars & progress
+    function animateBars(){
+      document.querySelectorAll('.bar[data-target]').forEach(b=>{b.style.height=b.dataset.target+'%'});
+      document.querySelectorAll('.progress-bar-fill[data-target]').forEach(p=>{p.style.width=p.dataset.target+'%'});
+      document.querySelectorAll('.risk-bar').forEach(r=>{const w=r.style.width;r.style.width='0%';setTimeout(()=>{r.style.width=w},100)});
+    }
+    window.addEventListener('DOMContentLoaded',()=>setTimeout(animateBars,300));
+  </script>
+</body>
+</html>

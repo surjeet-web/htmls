@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Realistic Fluid Lava Lamp</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --warm: rgba(255, 176, 72, 0.18);
+      --glass: rgba(255, 244, 214, 0.12);
+      --glass-edge: rgba(255, 255, 255, 0.34);
+      --metal-light: #d9d9d9;
+      --metal-mid: #7d7d7d;
+      --metal-dark: #222;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(255, 169, 66, 0.10), rgba(0,0,0,0) 34%),
+        radial-gradient(circle at 50% 58%, rgba(255, 133, 45, 0.06), rgba(0,0,0,0) 18%),
+        var(--bg);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+    }
+
+    .lamp-wrap {
+      position: relative;
+      width: min(360px, 78vw);
+      height: min(760px, 90vh);
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 0 26px rgba(255, 171, 73, 0.13));
+    }
+
+    .glow {
+      position: absolute;
+      inset: 18% 5% 10% 5%;
+      background: radial-gradient(circle at 50% 56%, rgba(255, 171, 73, 0.16), rgba(255, 133, 45, 0.06) 25%, rgba(0,0,0,0) 68%);
+      filter: blur(30px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .reflection {
+      position: absolute;
+      bottom: 5%;
+      width: 42%;
+      height: 26%;
+      background: linear-gradient(to bottom, rgba(255, 180, 96, 0.11), rgba(255, 180, 96, 0.03) 30%, rgba(255,255,255,0));
+      transform: scaleY(-1) translateY(22px);
+      opacity: 0.3;
+      filter: blur(8px);
+      border-radius: 50% 50% 42% 42%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    canvas#webgl {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 2;
+    }
+
+    canvas#dust {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 4;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    .glass {
+      position: absolute;
+      left: 50%;
+      top: 9%;
+      width: 66%;
+      height: 72%;
+      transform: translateX(-50%);
+      border-radius: 40% / 10%;
+      background:
+        linear-gradient(90deg,
+          rgba(255,255,255,0.06) 0%,
+          rgba(255,255,255,0.02) 10%,
+          rgba(255,255,255,0.00) 20%,
+          rgba(255,255,255,0.02) 82%,
+          rgba(255,255,255,0.08) 100%),
+        linear-gradient(180deg,
+          rgba(255, 231, 192, 0.04),
+          rgba(255, 231, 192, 0.015) 55%,
+          rgba(255, 231, 192, 0.04));
+      border: 2px solid rgba(255,255,255,0.10);
+      box-shadow:
+        inset 0 0 0 10px rgba(255,255,255,0.02),
+        inset 15px 0 30px rgba(255,255,255,0.03),
+        inset -10px 0 24px rgba(0,0,0,0.16),
+        0 0 0 1px rgba(255,255,255,0.03);
+      overflow: hidden;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        linear-gradient(180deg,
+          rgba(255,255,255,0.22) 0%,
+          rgba(255,255,255,0.13) 8%,
+          rgba(255,255,255,0.03) 32%,
+          rgba(255,255,255,0.01) 60%,
+          rgba(255,255,255,0.12) 100%);
+      clip-path: inset(0 0 0 0 round 40% / 10%);
+      opacity: 0.34;
+      mix-blend-mode: screen;
+    }
+
+    .glass::after {
+      content: "";
+      position: absolute;
+      left: 9%;
+      top: 3%;
+      bottom: 3%;
+      width: 8%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0.08) 70%, rgba(255,255,255,0));
+      filter: blur(1px);
+      opacity: 0.9;
+    }
+
+    .base {
+      position: absolute;
+      left: 50%;
+      bottom: 5.5%;
+      width: 72%;
+      height: 13%;
+      transform: translateX(-50%);
+      border-radius: 18px 18px 26px 26px;
+      background:
+        linear-gradient(90deg,
+          #111 0%, #5b5b5b 7%, #d0d0d0 13%, #7a7a7a 22%, #1d1d1d 50%, #8f8f8f 78%, #ececec 87%, #5b5b5b 94%, #111 100%),
+        linear-gradient(180deg, #222, #666 55%, #101010);
+      box-shadow:
+        inset 0 14px 18px rgba(255,255,255,0.10),
+        inset 0 -12px 18px rgba(0,0,0,0.55),
+        0 18px 24px rgba(0,0,0,0.38);
+      z-index: 6;
+    }
+
+    .base::before {
+      content: "";
+      position: absolute;
+      left: 18%;
+      top: 12%;
+      width: 6%;
+      height: 76%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.62), rgba(255,255,255,0.05));
+      filter: blur(0.6px);
+      opacity: 0.8;
+    }
+
+    .cap {
+      position: absolute;
+      left: 50%;
+      top: 4.5%;
+      width: 24%;
+      height: 8%;
+      transform: translateX(-50%);
+      border-radius: 50% 50% 28% 28% / 70% 70% 30% 30%;
+      background: linear-gradient(90deg, #121212 0%, #e5e5e5 13%, #646464 36%, #ececec 52%, #6a6a6a 72%, #f6f6f6 87%, #111 100%);
+      box-shadow:
+        inset 0 10px 14px rgba(255,255,255,0.1),
+        inset 0 -10px 10px rgba(0,0,0,0.45),
+        0 2px 6px rgba(0,0,0,0.25);
+      z-index: 6;
+    }
+
+    .cap::before {
+      content: "";
+      position: absolute;
+      left: 13%;
+      top: 10%;
+      width: 10%;
+      height: 80%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.62), rgba(255,255,255,0.03));
+      opacity: 0.7;
+    }
+
+    .label {
+      position: absolute;
+      bottom: 1.6%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 234, 209, 0.18);
+      font-size: 12px;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      z-index: 7;
+      user-select: none;
+    }
+
+    .hint {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.34);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      z-index: 10;
+      user-select: none;
+      text-align: center;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="hint">Realistic fluid lava lamp • metaballs + viscous convection</div>
+    <div class="lamp-wrap" id="lampWrap">
+      <div class="glow"></div>
+      <div class="reflection"></div>
+      <canvas id="webgl"></canvas>
+      <canvas id="dust"></canvas>
+      <div class="glass"></div>
+      <div class="cap"></div>
+      <div class="base"></div>
+      <div class="label">LAVA LAMP</div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const glCanvas = document.getElementById('webgl');
+      const dustCanvas = document.getElementById('dust');
+      const wrap = document.getElementById('lampWrap');
+
+      const gl = glCanvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: false })
+        || glCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+
+      if (!gl) {
+        document.body.innerHTML = '<div style="color:white;padding:2rem;font-family:sans-serif">WebGL is not available in this browser.</div>';
+        return;
+      }
+
+      const isWebGL2 = !!gl.texStorage2D;
+
+      const vertSrc = isWebGL2 ? `#version 300 es
+        precision highp float;
+        in vec2 a_position;
+        void main() {
+          gl_Position = vec4(a_position, 0.0, 1.0);
+        }
+      ` : `
+        precision highp float;
+        attribute vec2 a_position;
+        void main() {
+          gl_Position = vec4(a_position, 0.0, 1.0);
+        }
+      `;
+
+      const fragSrc = isWebGL2 ? `#version 300 es
+        precision highp float;
+        precision highp int;
+        out vec4 outColor;
+
+        uniform vec2 u_resolution;
+        uniform float u_time;
+        uniform int u_count;
+        uniform vec2 u_pos[32];
+        uniform float u_rad[32];
+        uniform float u_temp[32];
+        uniform vec2 u_lampMin;
+        uniform vec2 u_lampMax;
+
+        float sdCapsule(vec2 p, vec2 a, vec2 b, float r) {
+          vec2 pa = p - a, ba = b - a;
+          float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+          return length(pa - ba * h) - r;
+        }
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        }
+
+        void main() {
+          vec2 uv = gl_FragCoord.xy;
+          vec2 p = uv / u_resolution;
+
+          vec2 center = 0.5 * (u_lampMin + u_lampMax);
+          vec2 halfSize = 0.5 * (u_lampMax - u_lampMin);
+          float bodyR = halfSize.x;
+          float bodyH = halfSize.y;
+
+          float dOuter = sdCapsule(uv, vec2(center.x, u_lampMin.y), vec2(center.x, u_lampMax.y), bodyR);
+          float dInner = sdCapsule(uv, vec2(center.x, u_lampMin.y + 10.0), vec2(center.x, u_lampMax.y - 12.0), bodyR - 10.0);
+
+          // Background inside lamp.
+          vec3 bg = vec3(0.02, 0.01, 0.012);
+          float roomGlow = exp(-dot((uv - center) / vec2(420.0, 520.0), (uv - center) / vec2(420.0, 520.0)) * 2.0);
+          bg += vec3(0.07, 0.03, 0.008) * roomGlow;
+
+          // Glass interior fill.
+          if (dOuter > 0.0) {
+            outColor = vec4(bg, 1.0);
+            return;
+          }
+
+          // Wax field with bridge metaballs.
+          float field = 0.0;
+          float nearest = 1e9;
+          int nearestIdx = 0;
+
+          for (int i = 0; i < 32; i++) {
+            if (i >= u_count) break;
+            vec2 bp = u_pos[i];
+            float r = u_rad[i];
+            vec2 d = uv - bp;
+            float dist2 = dot(d, d) + 1.0;
+            field += (r * r) / dist2;
+            float dist = sqrt(dist2);
+            if (dist < nearest) {
+              nearest = dist;
+              nearestIdx = i;
+            }
+          }
+
+          // Wax strings between nearby blobs.
+          for (int i = 0; i < 32; i++) {
+            if (i >= u_count) break;
+            for (int j = i + 1; j < 32; j++) {
+              if (j >= u_count) break;
+              vec2 a = u_pos[i];
+              vec2 b = u_pos[j];
+              float ra = u_rad[i];
+              float rb = u_rad[j];
+              float d = distance(a, b);
+              float squeeze = clamp(1.0 - d / (ra + rb + 20.0), 0.0, 1.0);
+              if (squeeze > 0.0) {
+                vec2 mid = 0.5 * (a + b);
+                vec2 dir = normalize(b - a + vec2(0.001, 0.0));
+                float bend = sin(u_time * 1.4 + float(i) * 2.3 + float(j) * 1.7) * 0.12;
+                vec2 c1 = mix(a, mid, 0.34) + vec2(-dir.y, dir.x) * bend * 11.0;
+                vec2 c2 = mix(mid, b, 0.66) - vec2(-dir.y, dir.x) * bend * 11.0;
+                float rr = min(ra, rb) * 0.16 * squeeze;
+                field += (rr * rr) / (dot(uv - c1, uv - c1) + 1.0);
+                field += (rr * rr) / (dot(uv - mid, uv - mid) + 1.0) * 0.85;
+                field += (rr * rr) / (dot(uv - c2, uv - c2) + 1.0);
+              }
+            }
+          }
+
+          float threshold = 1.0;
+          float lavaMask = smoothstep(threshold * 0.65, threshold * 1.25, field);
+
+          // Base liquid tint and glass interior color.
+          float yNorm = clamp((uv.y - u_lampMin.y) / (u_lampMax.y - u_lampMin.y), 0.0, 1.0);
+          vec3 clearTint = mix(vec3(0.03, 0.01, 0.012), vec3(0.045, 0.017, 0.008), yNorm);
+
+          // Subtle refraction-like inward compression near edges.
+          float edge = 1.0 - smoothstep(0.0, 22.0, abs(uv.x - center.x) - (bodyR - 12.0));
+          float compression = 1.0 - edge * 0.03;
+          vec2 puv = vec2(center.x + (uv.x - center.x) * compression, uv.y);
+
+          // Recompute slight field on compressed space for a softer edge illusion.
+          float softField = 0.0;
+          for (int i = 0; i < 32; i++) {
+            if (i >= u_count) break;
+            vec2 bp = u_pos[i];
+            float r = u_rad[i];
+            vec2 d = puv - bp;
+            softField += (r * r) / (dot(d, d) + 1.0);
+          }
+          float softMask = smoothstep(threshold * 0.62, threshold * 1.2, softField);
+          lavaMask = max(lavaMask, softMask * 0.2);
+
+          // Temperature-aware color.
+          int idx = clamp(nearestIdx, 0, u_count - 1);
+          float temp = u_temp[idx];
+          vec3 hot = vec3(1.00, 0.60, 0.14);
+          vec3 mid = vec3(0.95, 0.33, 0.07);
+          vec3 cool = vec3(0.48, 0.05, 0.02);
+          vec3 base = mix(cool, hot, yNorm * 0.72 + temp * 0.28);
+          base = mix(base, mid, smoothstep(0.2, 0.85, temp));
+
+          // Fake 3D shading using field gradients.
+          vec2 e = vec2(1.5, 0.0);
+          float fx1 = 0.0; float fx2 = 0.0; float fy1 = 0.0; float fy2 = 0.0;
+          for (int i = 0; i < 32; i++) {
+            if (i >= u_count) break;
+            vec2 bp = u_pos[i];
+            float r = u_rad[i];
+            fx1 += (r * r) / (dot((puv + e.xy) - bp, (puv + e.xy) - bp) + 1.0);
+            fx2 += (r * r) / (dot((puv - e.xy) - bp, (puv - e.xy) - bp) + 1.0);
+            fy1 += (r * r) / (dot((puv + e.yx) - bp, (puv + e.yx) - bp) + 1.0);
+            fy2 += (r * r) / (dot((puv - e.yx) - bp, (puv - e.yx) - bp) + 1.0);
+          }
+          vec2 grad = vec2(fx1 - fx2, fy1 - fy2);
+          vec3 normal = normalize(vec3(-grad * 0.035, 1.0));
+
+          vec3 lightPos = vec3(center.x, u_lampMin.y + 32.0, 88.0);
+          vec3 fragPos = vec3(uv, 0.0);
+          vec3 lightDir = normalize(lightPos - fragPos);
+          float diffuse = max(dot(normal, lightDir), 0.0);
+          diffuse = diffuse * 0.7 + 0.35;
+          vec3 viewDir = vec3(0.0, 0.0, 1.0);
+          vec3 halfDir = normalize(lightDir + viewDir);
+          float spec = pow(max(dot(normal, halfDir), 0.0), 54.0);
+          float rim = pow(1.0 - max(normal.z, 0.0), 2.4);
+
+          // Subsurface glow and edge darkening.
+          float thickness = smoothstep(threshold * 0.9, threshold * 2.6, field);
+          float edgeDark = smoothstep(threshold * 0.55, threshold * 1.0, field);
+          vec3 lava = base * diffuse;
+          lava += vec3(0.24, 0.08, 0.015) * thickness;
+          lava += vec3(1.0, 0.86, 0.63) * spec * 0.82;
+          lava += vec3(0.14, 0.05, 0.01) * rim * 0.7;
+          lava *= mix(0.70, 1.0, edgeDark);
+
+          // Moving micro-variation, like turbulent wax skin.
+          float n = noise(p * vec2(6.0, 10.0) + vec2(u_time * 0.08, -u_time * 0.05));
+          lava += (n - 0.5) * 0.035;
+
+          // Heat glow near bottom.
+          float bottomGlow = smoothstep(0.92, 0.58, yNorm);
+          lava += vec3(0.18, 0.07, 0.01) * bottomGlow * 0.5;
+
+          // Clear liquid inside lamp.
+          vec3 liquid = clearTint;
+          liquid += vec3(0.02, 0.008, 0.0) * (1.0 - yNorm);
+          liquid += vec3(0.03, 0.01, 0.0) * roomGlow * 0.3;
+
+          vec3 col = mix(liquid, lava, lavaMask);
+
+          // Inner glass boundary shading.
+          float innerEdge = smoothstep(10.0, 0.0, abs(abs(uv.x - center.x) - (bodyR - 10.0)));
+          col += vec3(1.0) * innerEdge * 0.06;
+
+          // Top and bottom fade in glass boundaries.
+          float topFade = smoothstep(u_lampMin.y + 18.0, u_lampMin.y + 46.0, uv.y);
+          float bottomFade = 1.0 - smoothstep(u_lampMax.y - 64.0, u_lampMax.y - 8.0, uv.y);
+          col *= mix(0.90, 1.0, topFade * bottomFade);
+
+          // Clip inside rounded shape.
+          float glassAlpha = 1.0 - smoothstep(0.0, 1.5, dOuter);
+          float liquidAlpha = mix(0.25, 1.0, lavaMask);
+          vec3 finalCol = mix(bg, col, glassAlpha * 0.92);
+          finalCol = mix(finalCol, vec3(0.0), smoothstep(1.0, 5.0, dOuter));
+
+          outColor = vec4(finalCol, max(1.0, glassAlpha * liquidAlpha));
+        }
+      ` : `
+        precision highp float;
+        precision highp int;
+        uniform vec2 u_resolution;
+        uniform float u_time;
+        uniform int u_count;
+        uniform vec2 u_pos[32];
+        uniform float u_rad[32];
+        uniform float u_temp[32];
+        uniform vec2 u_lampMin;
+        uniform vec2 u_lampMax;
+        float sdCapsule(vec2 p, vec2 a, vec2 b, float r) {
+          vec2 pa = p - a, ba = b - a;
+          float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+          return length(pa - ba * h) - r;
+        }
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        }
+        void main() {
+          vec2 uv = gl_FragCoord.xy;
+          vec2 center = 0.5 * (u_lampMin + u_lampMax);
+          float bodyR = 0.5 * (u_lampMax.x - u_lampMin.x);
+          float dOuter = sdCapsule(uv, vec2(center.x, u_lampMin.y), vec2(center.x, u_lampMax.y), bodyR);
+          vec3 bg = vec3(0.02, 0.01, 0.012);
+          float roomGlow = exp(-dot((uv - center) / vec2(420.0, 520.0), (uv - center) / vec2(420.0, 520.0)) * 2.0);
+          bg += vec3(0.07, 0.03, 0.008) * roomGlow;
+          if (dOuter > 0.0) {
+            gl_FragColor = vec4(bg, 1.0);
+            return;
+          }
+          float field = 0.0;
+          float nearest = 1e9;
+          int nearestIdx = 0;
+          for (int i = 0; i < 32; i++) {
+            if (i >= u_count) break;
+            vec2 bp = u_pos[i];
+            float r = u_rad[i];
+            vec2 d = uv - bp;
+            float dist2 = dot(d, d) + 1.0;
+            field += (r * r) / dist2;
+            float dist = sqrt(dist2);
+            if (dist < nearest) { nearest = dist; nearestIdx = i; }
+          }
+          for (int i = 0; i < 32; i++) {
+            if (i >= u_count) break;
+            for (int j = i + 1; j < 32; j++) {
+              if (j >= u_count) break;
+              vec2 a = u_pos[i]; vec2 b = u_pos[j];
+              float ra = u_rad[i]; float rb = u_rad[j];
+              float d = distance(a, b);
+              float squeeze = clamp(1.0 - d / (ra + rb + 20.0), 0.0, 1.0);
+              if (squeeze > 0.0) {
+                vec2 mid = 0.5 * (a + b);
+                vec2 dir = normalize(b - a + vec2(0.001, 0.0));
+                float bend = sin(u_time * 1.4 + float(i) * 2.3 + float(j) * 1.7) * 0.12;
+                vec2 c1 = mix(a, mid, 0.34) + vec2(-dir.y, dir.x) * bend * 11.0;
+                vec2 c2 = mix(mid, b, 0.66) - vec2(-dir.y, dir.x) * bend * 11.0;
+                float rr = min(ra, rb) * 0.16 * squeeze;
+                field += (rr * rr) / (dot(uv - c1, uv - c1) + 1.0);
+                field += (rr * rr) / (dot(uv - mid, uv - mid) + 1.0) * 0.85;
+                field += (rr * rr) / (dot(uv - c2, uv - c2) + 1.0);
+              }
+            }
+          }
+          float yNorm = clamp((uv.y - u_lampMin.y) / (u_lampMax.y - u_lampMin.y), 0.0, 1.0);
+          vec3 clearTint = mix(vec3(0.03, 0.01, 0.012), vec3(0.045, 0.017, 0.008), yNorm);
+          float threshold = 1.0;
+          float lavaMask = smoothstep(threshold * 0.65, threshold * 1.25, field);
+          int idx = clamp(nearestIdx, 0, u_count - 1);
+          float temp = u_temp[idx];
+          vec3 hot = vec3(1.00, 0.60, 0.14);
+          vec3 mid = vec3(0.95, 0.33, 0.07);
+          vec3 cool = vec3(0.48, 0.05, 0.02);
+          vec3 base = mix(cool, hot, yNorm * 0.72 + temp * 0.28);
+          base = mix(base, mid, smoothstep(0.2, 0.85, temp));
+          vec2 e = vec2(1.5, 0.0);
+          float fx1 = 0.0; float fx2 = 0.0; float fy1 = 0.0; float fy2 = 0.0;
+          for (int i = 0; i < 32; i++) {
+            if (i >= u_count) break;
+            vec2 bp = u_pos[i];
+            float r = u_rad[i];
+            fx1 += (r * r) / (dot((uv + e.xy) - bp, (uv + e.xy) - bp) + 1.0);
+            fx2 += (r * r) / (dot((uv - e.xy) - bp, (uv - e.xy) - bp) + 1.0);
+            fy1 += (r * r) / (dot((uv + e.yx) - bp, (uv + e.yx) - bp) + 1.0);
+            fy2 += (r * r) / (dot((uv - e.yx) - bp, (uv - e.yx) - bp) + 1.0);
+          }
+          vec2 grad = vec2(fx1 - fx2, fy1 - fy2);
+          vec3 normal = normalize(vec3(-grad * 0.035, 1.0));
+          vec3 lightPos = vec3(center.x, u_lampMin.y + 32.0, 88.0);
+          vec3 fragPos = vec3(uv, 0.0);
+          vec3 lightDir = normalize(lightPos - fragPos);
+          float diffuse = max(dot(normal, lightDir), 0.0);
+          diffuse = diffuse * 0.7 + 0.35;
+          vec3 viewDir = vec3(0.0, 0.0, 1.0);
+          vec3 halfDir = normalize(lightDir + viewDir);
+          float spec = pow(max(dot(normal, halfDir), 0.0), 54.0);
+          float rim = pow(1.0 - max(normal.z, 0.0), 2.4);
+          float thickness = smoothstep(threshold * 0.9, threshold * 2.6, field);
+          float edgeDark = smoothstep(threshold * 0.55, threshold * 1.0, field);
+          vec3 lava = base * diffuse;
+          lava += vec3(0.24, 0.08, 0.015) * thickness;
+          lava += vec3(1.0, 0.86, 0.63) * spec * 0.82;
+          lava += vec3(0.14, 0.05, 0.01) * rim * 0.7;
+          lava *= mix(0.70, 1.0, edgeDark);
+          float n = noise((uv / u_resolution) * vec2(6.0, 10.0) + vec2(u_time * 0.08, -u_time * 0.05));
+          lava += (n - 0.5) * 0.035;
+          float bottomGlow = smoothstep(0.92, 0.58, yNorm);
+          lava += vec3(0.18, 0.07, 0.01) * bottomGlow * 0.5;
+          vec3 liquid = clearTint;
+          liquid += vec3(0.02, 0.008, 0.0) * (1.0 - yNorm);
+          liquid += vec3(0.03, 0.01, 0.0) * roomGlow * 0.3;
+          vec3 col = mix(liquid, lava, lavaMask);
+          float glassAlpha = 1.0 - smoothstep(0.0, 1.5, dOuter);
+          vec3 finalCol = mix(bg, col, glassAlpha * 0.92);
+          gl_FragColor = vec4(finalCol, max(1.0, glassAlpha));
+        }
+      `;
+
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const info = gl.getShaderInfoLog(shader);
+          gl.deleteShader(shader);
+          throw new Error(info || 'Shader compile failed');
+        }
+        return shader;
+      }
+
+      function createProgram(vs, fs) {
+        const program = gl.createProgram();
+        gl.attachShader(program, compileShader(gl.VERTEX_SHADER, vs));
+        gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          throw new Error(gl.getProgramInfoLog(program) || 'Program link failed');
+        }
+        return program;
+      }
+
+      let program;
+      try {
+        program = createProgram(vertSrc, fragSrc);
+      } catch (err) {
+        console.error(err);
+        document.body.innerHTML = '<div style="color:white;padding:2rem;font-family:sans-serif">Shader error: ' + String(err.message || err) + '</div>';
+        return;
+      }
+
+      gl.useProgram(program);
+
+      const quad = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        -1, -1,
+         1, -1,
+        -1,  1,
+        -1,  1,
+         1, -1,
+         1,  1,
+      ]), gl.STATIC_DRAW);
+
+      const posLoc = gl.getAttribLocation(program, 'a_position');
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+      const uni = {
+        resolution: gl.getUniformLocation(program, 'u_resolution'),
+        time: gl.getUniformLocation(program, 'u_time'),
+        count: gl.getUniformLocation(program, 'u_count'),
+        pos: gl.getUniformLocation(program, 'u_pos'),
+        rad: gl.getUniformLocation(program, 'u_rad'),
+        temp: gl.getUniformLocation(program, 'u_temp'),
+        lampMin: gl.getUniformLocation(program, 'u_lampMin'),
+        lampMax: gl.getUniformLocation(program, 'u_lampMax'),
+      };
+
+      const maxBlobs = 32;
+      const blobs = [];
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      const state = {
+        last: performance.now(),
+        time: 0,
+        width: 0,
+        height: 0,
+        lamp: { x: 0, y: 0, w: 0, h: 0 },
+      };
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = wrap.getBoundingClientRect();
+        state.width = Math.floor(rect.width * dpr);
+        state.height = Math.floor(rect.height * dpr);
+        glCanvas.width = state.width;
+        glCanvas.height = state.height;
+        dustCanvas.width = Math.floor(rect.width * dpr);
+        dustCanvas.height = Math.floor(rect.height * dpr);
+        gl.viewport(0, 0, state.width, state.height);
+        const cw = rect.width;
+        const ch = rect.height;
+        const cx = cw * 0.5;
+        const top = ch * 0.085;
+        const glassH = ch * 0.725;
+        const glassW = Math.min(cw * 0.66, 260);
+        state.lamp = {
+          x: cx,
+          y: top + 12,
+          w: glassW,
+          h: glassH,
+          minX: cx - glassW * 0.5,
+          maxX: cx + glassW * 0.5,
+          minY: top + 12,
+          maxY: top + 12 + glassH,
+        };
+      }
+      window.addEventListener('resize', resize, { passive: true });
+      resize();
+
+      function initBlobs() {
+        blobs.length = 0;
+        const { minX, maxX, minY, maxY, w, h, x } = state.lamp;
+        const centerX = x;
+        const bottomY = maxY - 32;
+        const poolY = bottomY - 18;
+
+        // Bottom pool mass.
+        const poolR = w * 0.34;
+        blobs.push({ x: centerX - poolR * 0.20, y: poolY, vx: 0.00, vy: 0.0, r: poolR * 0.58, temp: 0.95, phase: Math.random() * 10, hue: 0.0, pool: true, drift: 0.0 });
+        blobs.push({ x: centerX + poolR * 0.15, y: poolY + 8, vx: 0.01, vy: 0.0, r: poolR * 0.50, temp: 0.98, phase: Math.random() * 10, hue: 0.0, pool: true, drift: 0.0 });
+        blobs.push({ x: centerX - poolR * 0.02, y: poolY + 18, vx: -0.01, vy: 0.0, r: poolR * 0.46, temp: 0.90, phase: Math.random() * 10, hue: 0.0, pool: true, drift: 0.0 });
+
+        // Main masses.
+        const count = 12;
+        for (let i = 0; i < count; i++) {
+          const r = rnd(w * 0.05, w * 0.11) * (i < 2 ? 1.15 : 1);
+          blobs.push({
+            x: rnd(minX + r, maxX - r),
+            y: rnd(minY + h * 0.46, maxY - r - 18),
+            vx: rnd(-0.3, 0.3),
+            vy: rnd(-0.2, 0.2),
+            r,
+            temp: rnd(0.15, 0.9),
+            phase: rnd(0, Math.PI * 2),
+            hue: rnd(-0.04, 0.05),
+            pool: false,
+            drift: rnd(0.2, 1.0),
+            life: 0,
+          });
+        }
+
+        // Tiny floating bits.
+        for (let i = 0; i < 4; i++) {
+          blobs.push({
+            x: rnd(minX + 30, maxX - 30),
+            y: rnd(minY + 80, minY + h * 0.6),
+            vx: rnd(-0.2, 0.2),
+            vy: rnd(-0.15, 0.15),
+            r: rnd(w * 0.025, w * 0.04),
+            temp: rnd(0.2, 0.6),
+            phase: rnd(0, Math.PI * 2),
+            hue: rnd(-0.03, 0.03),
+            pool: false,
+            drift: rnd(0.4, 0.9),
+            life: 0,
+          });
+        }
+      }
+      initBlobs();
+      window.addEventListener('resize', initBlobs, { passive: true });
+
+      const dustCtx = dustCanvas.getContext('2d');
+      const dust = Array.from({ length: 10 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        s: rnd(0.8, 1.8),
+        a: rnd(0.04, 0.12),
+        v: rnd(0.02, 0.05),
+        phase: rnd(0, Math.PI * 2),
+      }));
+
+      function updateDust(dt) {
+        const w = dustCanvas.width, h = dustCanvas.height;
+        dustCtx.clearRect(0, 0, w, h);
+        dustCtx.globalCompositeOperation = 'lighter';
+        for (const d of dust) {
+          d.y -= d.v * dt * 0.45;
+          d.x += Math.sin(state.time * 0.25 + d.phase) * 0.0009 * dt;
+          if (d.y < 0.08) {
+            d.y = 0.92;
+            d.x = Math.random();
+          }
+          const px = d.x * w;
+          const py = d.y * h;
+          const r = d.s * (w * 0.003);
+          const g = dustCtx.createRadialGradient(px, py, 0, px, py, r * 5);
+          g.addColorStop(0, `rgba(255,245,220,${d.a})`);
+          g.addColorStop(1, 'rgba(255,245,220,0)');
+          dustCtx.fillStyle = g;
+          dustCtx.beginPath();
+          dustCtx.arc(px, py, r * 3, 0, Math.PI * 2);
+          dustCtx.fill();
+        }
+      }
+
+      function sampleFlow(x, y) {
+        // A soft swirly convection field, stronger near the center, inward at the top, upward at the bottom.
+        const { x: cx, minY, maxY, w, h } = state.lamp;
+        const nY = (y - minY) / (maxY - minY);
+        const dx = (x - cx) / w;
+        const dy = (y - (minY + maxY) * 0.5) / h;
+        const swirl = Math.sin(state.time * 0.7 + dy * 7.0 + dx * 5.0) * 0.35;
+        const vertical = lerp(-0.32, 0.36, nY);
+        return {
+          vx: (dy * 0.18 + swirl * 0.02) * 0.6,
+          vy: vertical * 0.16 + Math.cos(state.time * 0.6 + dx * 6.0) * 0.01,
+        };
+      }
+
+      function updateBlobs(dt) {
+        const { minX, maxX, minY, maxY, w, h, x: cx } = state.lamp;
+        const centerY = (minY + maxY) * 0.5;
+        const innerPad = 6;
+
+        // Heat and convection.
+        for (const b of blobs) {
+          const yNorm = clamp((b.y - minY) / (maxY - minY), 0, 1);
+          const heatGradient = 1.0 - yNorm;
+
+          if (b.y > maxY - h * 0.25) b.temp = lerp(b.temp, 1.0, 0.0022 * dt);
+          if (b.y < minY + h * 0.28) b.temp = lerp(b.temp, 0.0, 0.0016 * dt);
+          if (b.pool) b.temp = lerp(b.temp, 1.0, 0.004 * dt);
+
+          const buoyancy = (b.temp - 0.5) * -0.06;
+          const current = (b.y > centerY ? 0.014 : -0.014) * dt;
+          const micro = Math.sin(state.time * 1.7 + b.phase + b.x * 0.013 + b.y * 0.017) * 0.006;
+          const noise = Math.sin(state.time * 0.95 + b.phase * 1.3 + b.x * 0.01) * 0.004;
+          const flow = sampleFlow(b.x, b.y);
+
+          b.vx += current + micro + noise + flow.vx;
+          b.vy += buoyancy * dt + flow.vy * dt;
+
+          // Viscosity, the syrupy spell.
+          const damp = b.pool ? 0.975 : 0.972;
+          b.vx *= Math.pow(damp, dt);
+          b.vy *= Math.pow(damp, dt);
+
+          // Tiny horizontal wobble to avoid robot motion.
+          b.vx += Math.sin(state.time * 0.5 + b.phase) * 0.0008 * dt;
+
+          // Wall repulsion, using inner capsule width.
+          const wall = (maxX - minX) * 0.5 - b.r - innerPad;
+          const off = b.x - cx;
+          if (Math.abs(off) > wall * 0.82) {
+            const push = (Math.abs(off) - wall * 0.82) * 0.011;
+            b.vx -= Math.sign(off) * push * dt;
+          }
+
+          // Top and bottom boundaries.
+          if (b.y < minY + b.r + innerPad) {
+            b.vy += (minY + b.r + innerPad - b.y) * 0.012 * dt;
+          }
+          if (b.y > maxY - b.r - innerPad) {
+            b.vy -= (b.y - (maxY - b.r - innerPad)) * 0.014 * dt;
+          }
+
+          // Gentle center bias: keeps lamp masses visually inside the capsule.
+          b.x += (cx - b.x) * 0.0003 * dt;
+
+          // Integrate.
+          b.x += b.vx * dt * 1.25;
+          b.y += b.vy * dt * 1.25;
+        }
+
+        // Soft collisions.
+        for (let i = 0; i < blobs.length; i++) {
+          for (let j = i + 1; j < blobs.length; j++) {
+            const a = blobs[i], b = blobs[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 0.0001;
+            const minDist = (a.r + b.r) * 0.82;
+            if (dist < minDist) {
+              const overlap = minDist - dist;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const push = overlap * 0.014;
+              a.vx -= nx * push * dt;
+              a.vy -= ny * push * dt;
+              b.vx += nx * push * dt;
+              b.vy += ny * push * dt;
+
+              // Adhesion: if very close, they melt together a little.
+              const mergeBias = clamp(1.0 - dist / minDist, 0, 1);
+              a.r += (mergeBias * 0.01) * dt * 0.4;
+              b.r += (mergeBias * 0.01) * dt * 0.4;
+            }
+          }
+        }
+
+        // Droplet pinch-off.
+        if (blobs.length < maxBlobs && Math.random() < 0.004 * dt) {
+          const candidates = blobs.filter(b => !b.pool && b.r > state.lamp.w * 0.06 && b.vy < -0.16);
+          if (candidates.length) {
+            const p = candidates[(Math.random() * candidates.length) | 0];
+            blobs.push({
+              x: p.x + rnd(-10, 10),
+              y: p.y - p.r * 0.72,
+              vx: p.vx * 0.8 + rnd(-0.08, 0.08),
+              vy: p.vy * 1.3 - 0.12,
+              r: Math.max(8, p.r * rnd(0.15, 0.3)),
+              temp: 0.84,
+              phase: rnd(0, Math.PI * 2),
+              hue: rnd(-0.02, 0.02),
+              pool: false,
+              drift: rnd(0.3, 0.8),
+              life: 0,
+            });
+            p.r *= 0.93;
+          }
+        }
+
+        // Keep population under control.
+        if (blobs.length > maxBlobs) blobs.length = maxBlobs;
+
+        // Pool mass slowly reforms at the bottom.
+        const pool = blobs.filter(b => b.pool);
+        const nonPool = blobs.filter(b => !b.pool);
+        for (const p of pool) {
+          p.y = lerp(p.y, maxY - 42 + (p.phase || 0), 0.018 * dt);
+          p.vx += Math.sin(state.time * 0.55 + p.phase) * 0.0015 * dt;
+          p.vy *= 0.9;
+          p.x += p.vx * dt * 0.25;
+        }
+
+        // Some blobs that touch the pool get absorbed and lose some height.
+        for (const b of nonPool) {
+          if (b.y > maxY - b.r * 0.55) {
+            b.vy += (maxY - b.y) * 0.01 * dt;
+            b.r *= 0.9996;
+          }
+        }
+
+        // Position bounds.
+        for (const b of blobs) {
+          b.x = clamp(b.x, minX + b.r * 0.9, maxX - b.r * 0.9);
+          b.y = clamp(b.y, minY + b.r * 0.9, maxY - b.r * 0.9);
+        }
+      }
+
+      function uploadAndDraw() {
+        gl.clearColor(0, 0, 0, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        const pos = new Float32Array(maxBlobs * 2);
+        const rad = new Float32Array(maxBlobs);
+        const temp = new Float32Array(maxBlobs);
+        const count = Math.min(blobs.length, maxBlobs);
+
+        for (let i = 0; i < count; i++) {
+          pos[i * 2 + 0] = blobs[i].x * (state.width / wrap.getBoundingClientRect().width);
+          pos[i * 2 + 1] = blobs[i].y * (state.height / wrap.getBoundingClientRect().height);
+          rad[i] = blobs[i].r * (state.width / wrap.getBoundingClientRect().width);
+          temp[i] = blobs[i].temp;
+        }
+
+        gl.uniform2f(uni.resolution, state.width, state.height);
+        gl.uniform1f(uni.time, state.time);
+        gl.uniform1i(uni.count, count);
+        gl.uniform2fv(uni.pos, pos);
+        gl.uniform1fv(uni.rad, rad);
+        gl.uniform1fv(uni.temp, temp);
+        gl.uniform2f(uni.lampMin, state.lamp.minX * (state.width / wrap.getBoundingClientRect().width), state.lamp.minY * (state.height / wrap.getBoundingClientRect().height));
+        gl.uniform2f(uni.lampMax, state.lamp.maxX * (state.width / wrap.getBoundingClientRect().width), state.lamp.maxY * (state.height / wrap.getBoundingClientRect().height));
+
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+
+      function frame(now) {
+        const dt = Math.min((now - state.last) / 16.6667, 2.0);
+        state.last = now;
+        state.time = now / 1000;
+
+        // Gentle re-initialization if window size changed dramatically.
+        if (wrap.clientWidth !== glCanvas.clientWidth || wrap.clientHeight !== glCanvas.clientHeight) {
+          resize();
+        }
+
+        updateBlobs(dt);
+        uploadAndDraw();
+        updateDust(dt);
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

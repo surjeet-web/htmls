@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoices - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Invoices','Manage client invoices and billing',`
+  <button onclick="HRM.openModal('create-invoice-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors"><i class="ri-add-line mr-1"></i>Create Invoice</button>
+`)}
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-file-invoice-line','Total Invoices','156','This year','rose')}
+  ${HRM.statCard('ri-money-dollar-circle-line','Total Revenue','$2.4M','All time','blue')}
+  ${HRM.statCard('ri-clock-line','Pending','12','$89K outstanding','amber')}
+  ${HRM.statCard('ri-check-double-line','Paid','128','82% paid rate','green')}
+</div>
+
+${HRM.tableHTML(['Invoice #','Client','Amount','Tax','Status','Date','Actions'],[
+  `<td class="px-4 py-3 font-600 text-rose-600 dark:text-rose-400">INV-001</td><td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Acme Corp','w-7 h-7')}<span class="font-500 text-slate-900 dark:text-white">Acme Corp</span></div></td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$15,000</td><td class="px-4 py-3 text-slate-500">$2,700</td><td class="px-4 py-3">${HRM.badge('Paid','active')}</td><td class="px-4 py-3 text-slate-500">Jun 10</td><td class="px-4 py-3"><button class="text-rose-500 text-sm font-500">View</button></td>`,
+  `<td class="px-4 py-3 font-600 text-rose-600 dark:text-rose-400">INV-002</td><td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('TechStart','w-7 h-7')}<span class="font-500 text-slate-900 dark:text-white">TechStart Inc</span></div></td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$8,500</td><td class="px-4 py-3 text-slate-500">$1,530</td><td class="px-4 py-3">${HRM.badge('Pending','pending')}</td><td class="px-4 py-3 text-slate-500">Jun 8</td><td class="px-4 py-3"><button class="text-rose-500 text-sm font-500">View</button></td>`,
+  `<td class="px-4 py-3 font-600 text-rose-600 dark:text-rose-400">INV-003</td><td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Global Ltd','w-7 h-7')}<span class="font-500 text-slate-900 dark:text-white">Global Solutions</span></div></td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$22,000</td><td class="px-4 py-3 text-slate-500">$3,960</td><td class="px-4 py-3">${HRM.badge('Overdue','inactive')}</td><td class="px-4 py-3 text-slate-500">May 28</td><td class="px-4 py-3"><button class="text-rose-500 text-sm font-500">View</button></td>`,
+  `<td class="px-4 py-3 font-600 text-rose-600 dark:text-rose-400">INV-004</td><td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Nexus','w-7 h-7')}<span class="font-500 text-slate-900 dark:text-white">Nexus Digital</span></div></td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$12,400</td><td class="px-4 py-3 text-slate-500">$2,232</td><td class="px-4 py-3">${HRM.badge('Paid','active')}</td><td class="px-4 py-3 text-slate-500">May 25</td><td class="px-4 py-3"><button class="text-rose-500 text-sm font-500">View</button></td>`,
+  `<td class="px-4 py-3 font-600 text-rose-600 dark:text-rose-400">INV-005</td><td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Zenith','w-7 h-7')}<span class="font-500 text-slate-900 dark:text-white">Zenith Labs</span></div></td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$6,800</td><td class="px-4 py-3 text-slate-500">$1,224</td><td class="px-4 py-3">${HRM.badge('Paid','active')}</td><td class="px-4 py-3 text-slate-500">May 20</td><td class="px-4 py-3"><button class="text-rose-500 text-sm font-500">View</button></td>`,
+  `<td class="px-4 py-3 font-600 text-rose-600 dark:text-rose-400">INV-006</td><td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Alpha Inc','w-7 h-7')}<span class="font-500 text-slate-900 dark:text-white">Alpha Industries</span></div></td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$18,200</td><td class="px-4 py-3 text-slate-500">$3,276</td><td class="px-4 py-3">${HRM.badge('Pending','pending')}</td><td class="px-4 py-3 text-slate-500">May 18</td><td class="px-4 py-3"><button class="text-rose-500 text-sm font-500">View</button></td>`,
+  `<td class="px-4 py-3 font-600 text-rose-600 dark:text-rose-400">INV-007</td><td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Beta Co','w-7 h-7')}<span class="font-500 text-slate-900 dark:text-white">Beta Consulting</span></div></td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$9,300</td><td class="px-4 py-3 text-slate-500">$1,674</td><td class="px-4 py-3">${HRM.badge('Paid','active')}</td><td class="px-4 py-3 text-slate-500">May 15</td><td class="px-4 py-3"><button class="text-rose-500 text-sm font-500">View</button></td>`,
+  `<td class="px-4 py-3 font-600 text-rose-600 dark:text-rose-400">INV-008</td><td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Omega','w-7 h-7')}<span class="font-500 text-slate-900 dark:text-white">Omega Systems</span></div></td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$14,600</td><td class="px-4 py-3 text-slate-500">$2,628</td><td class="px-4 py-3">${HRM.badge('Paid','active')}</td><td class="px-4 py-3 text-slate-500">May 12</td><td class="px-4 py-3"><button class="text-rose-500 text-sm font-500">View</button></td>`,
+  `<td class="px-4 py-3 font-600 text-rose-600 dark:text-rose-400">INV-009</td><td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Prism','w-7 h-7')}<span class="font-500 text-slate-900 dark:text-white">Prism Analytics</span></div></td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$7,200</td><td class="px-4 py-3 text-slate-500">$1,296</td><td class="px-4 py-3">${HRM.badge('Overdue','inactive')}</td><td class="px-4 py-3 text-slate-500">May 5</td><td class="px-4 py-3"><button class="text-rose-500 text-sm font-500">View</button></td>`,
+  `<td class="px-4 py-3 font-600 text-rose-600 dark:text-rose-400">INV-010</td><td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Vertex','w-7 h-7')}<span class="font-500 text-slate-900 dark:text-white">Vertex Media</span></div></td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$11,500</td><td class="px-4 py-3 text-slate-500">$2,070</td><td class="px-4 py-3">${HRM.badge('Paid','active')}</td><td class="px-4 py-3 text-slate-500">May 1</td><td class="px-4 py-3"><button class="text-rose-500 text-sm font-500">View</button></td>`
+])}
+
+${HRM.modalTemplate('create-invoice-modal','Create Invoice',`
+  <div class="space-y-4">
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Client</label>
+      <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>Select client...</option><option>Acme Corp</option><option>TechStart Inc</option><option>Global Solutions</option></select></div>
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Due Date</label>
+      <input type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    </div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-2">Line Items</label>
+      <div class="space-y-2" id="line-items">
+        <div class="grid grid-cols-12 gap-2 items-end">
+          <input placeholder="Description" class="col-span-5 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <input type="number" placeholder="Qty" class="col-span-2 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <input type="number" placeholder="Rate" class="col-span-3 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <button class="col-span-2 p-2 text-rose-400 hover:text-rose-600"><i class="ri-delete-bin-line"></i></button>
+        </div>
+      </div>
+      <button onclick="this.previousElementSibling.insertAdjacentHTML('beforeend',this.previousElementSibling.firstElementChild.outerHTML)" class="mt-2 text-sm text-rose-500 font-600 hover:text-rose-700"><i class="ri-add-line mr-1"></i>Add Line Item</button>
+    </div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Notes</label>
+    <textarea rows="2" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white" placeholder="Payment terms, notes..."></textarea></div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('create-invoice-modal')" class="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('create-invoice-modal');HRM.toast('Invoice created')" class="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 rounded-xl text-sm font-600 text-white">Create Invoice</button>
+    </div>
+  </div>
+`)}
+`;
+</script>
+</div>
+</body></html>

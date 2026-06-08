@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rivo SaaS Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #000000;
+            --card-bg: rgba(12, 12, 12, 0.85);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --green-primary: #A8E063;
+            --green-dark: #56AB2F;
+            --green-glow: rgba(168, 224, 99, 0.15);
+            --green-subtle: rgba(168, 224, 99, 0.08);
+            --text-primary: #FFFFFF;
+            --text-secondary: #888888;
+            --text-muted: #666666;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background glow */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(ellipse 60% 40% at 30% 30%, rgba(168, 224, 99, 0.04) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 50% at 70% 60%, rgba(168, 224, 99, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse 80% 60% at 50% 50%, rgba(86, 171, 47, 0.02) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Noise texture overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.015;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .dashboard-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        /* Base card styles */
+        .card {
+            position: relative;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 32px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            border-color: rgba(168, 224, 99, 0.2);
+            transform: translateY(-4px);
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 80px rgba(168, 224, 99, 0.08);
+        }
+
+        /* Card top glow */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 200px;
+            background: radial-gradient(ellipse at center, var(--green-glow) 0%, transparent 70%);
+            pointer-events: none;
+            opacity: 0.6;
+            transition: opacity 0.4s ease;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        /* Inner border highlight */
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1) 30%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.1) 70%, transparent);
+            pointer-events: none;
+        }
+
+        /* Card content wrapper */
+        .card-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ============================================
+           CARD 1: INSPIRATION CENTER
+           ============================================ */
+        .card-inspiration {
+            .inspiration-visual {
+            position: relative;
+            min-height: 420px;
+        }
+
+        height: 240px;
+            margin: -32px -32px 24px -32px;
+            background: linear-gradient(180deg, rgba(20, 20, 20, 0.6) 0%, rgba(8, 8, 8, 0.9) 100%);
+            border-radius: 24px 24px 0 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .phone-container {
+            position: relative;
+            width: 280px;
+            height: 200px;
+        }
+
+        .phone-mockup {
+            position: absolute;
+            width: 120px;
+            height: 180px;
+            background: linear-gradient(145deg, #1a1a1a 0%, #0a0a0a 100%);
+            border-radius: 20px;
+            border: 2px solid rgba(168, 224, 99, 0.25);
+            box-shadow:
+                0 25px 50px rgba(0, 0, 0, 0.6),
+                0 0 40px rgba(168, 224, 99, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+
+        .phone-mockup::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            background: linear-gradient(180deg, rgba(168, 224, 99, 0.05) 0%, transparent 50%);
+            border-radius: 14px;
+        }
+
+        .phone-mockup::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+
+        .phone-left {
+            left: 30px;
+            top: 10px;
+            transform: rotate(-12deg);
+            z-index: 1;
+        }
+
+        .phone-right {
+            right: 30px;
+            top: 10px;
+            transform: rotate(8deg);
+            z-index: 2;
+        }
+
+        .phone-screen {
+            position: absolute;
+            top: 25px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            background: linear-gradient(180deg, rgba(168, 224, 99, 0.08) 0%, rgba(0, 0, 0, 0.3) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .phone-screen-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--green-primary) 0%, var(--green-dark) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(168, 224, 99, 0.3);
+        }
+
+        .center-glow {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(168, 224, 99, 0.25) 0%, rgba(168, 224, 99, 0.08) 40%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        /* Floating elements */
+        .floating-element {
+            position: absolute;
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid rgba(168, 224, 99, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .float-1 {
+            width: 36px;
+            height: 36px;
+            top: 20px;
+            right: 40px;
+            animation-delay: 0s;
+        }
+
+        .float-2 {
+            width: 32px;
+            height: 32px;
+            bottom: 30px;
+            left: 30px;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            letter-spacing: -0.02em;
+        }
+
+        .card-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .card-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* Button styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: rgba(168, 224, 99, 0.12);
+            color: var(--green-primary);
+            border: 1px solid rgba(168, 224, 99, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: rgba(168, 224, 99, 0.2);
+            box-shadow: 0 8px 24px rgba(168, 224, 99, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        /* ============================================
+           CARD 2: PRICING
+           ============================================ */
+        .card-pricing {
+            min-height: 420px;
+            position: relative;
+        }
+
+        .pricing-bg-years {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 12px;
+            padding-right: 24px;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .pricing-bg-year {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--green-primary);
+            text-align: right;
+            line-height: 1;
+        }
+
+        .pricing-bg-year:nth-child(odd) {
+            opacity: 0.5;
+        }
+
+        .diagonal-light {
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(168, 224, 99, 0.08) 0%, transparent 60%);
+            transform: rotate(25deg);
+            pointer-events: none;
+        }
+
+        .pricing-toggle {
+            position: relative;
+            display: flex;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 5px;
+            margin: 28px 0;
+            z-index: 2;
+        }
+
+        .toggle-option {
+            flex: 1;
+            text-align: center;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .toggle-option:hover {
+            color: var(--text-secondary);
+        }
+
+        .toggle-option.active {
+            background: rgba(168, 224, 99, 0.12);
+            color: var(--green-primary);
+            border: 1px solid rgba(168, 224, 99, 0.25);
+        }
+
+        .toggle-option.active::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, rgba(168, 224, 99, 0.1) 0%, transparent 100%);
+            z-index: -1;
+        }
+
+        .pricing-plans {
+            position: relative;
+            z-index: 2;
+            margin-bottom: 20px;
+        }
+
+        .pricing-plan {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .pricing-plan:last-child {
+            border-bottom: none;
+        }
+
+        .plan-name {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .plan-price {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* ============================================
+           CARD 3: INTEGRATIONS
+           ============================================ */
+        .card-integrations {
+            min-height: 420px;
+        }
+
+        .integrations-visual {
+            position: relative;
+            height: 200px;
+            margin: 0 -32px 24px -32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .gauge-container {
+            position: relative;
+            width: 260px;
+            height: 140px;
+        }
+
+        .gauge-arc {
+            position: absolute;
+            width: 260px;
+            height: 130px;
+            border: 8px solid transparent;
+            border-top: 8px solid rgba(168, 224, 99, 0.3);
+            border-left: 8px solid rgba(168, 224, 99, 0.3);
+            border-right: 8px solid rgba(168, 224, 99, 0.6);
+            border-radius: 130px 130px 0 0;
+            top: 10px;
+            left: 0;
+            box-shadow:
+                0 -4px 20px rgba(168, 224, 99, 0.2),
+                inset 0 -4px 20px rgba(168, 224, 99, 0.1);
+        }
+
+        .gauge-glow {
+            position: absolute;
+            width: 200px;
+            height: 100px;
+            background: radial-gradient(ellipse at center bottom, rgba(168, 224, 99, 0.25) 0%, transparent 70%);
+            bottom: 0;
+            left: 30px;
+        }
+
+        .gauge-needle {
+            position: absolute;
+            width: 4px;
+            height: 100px;
+            background: linear-gradient(to top, var(--green-primary), rgba(168, 224, 99, 0.3));
+            bottom: 10px;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(45deg);
+            border-radius: 4px;
+            box-shadow: 0 0 15px rgba(168, 224, 99, 0.5);
+            animation: needleMove 4s ease-in-out infinite;
+        }
+
+        @keyframes needleMove {
+            0%, 100% { transform: translateX(-50%) rotate(35deg); }
+            50% { transform: translateX(-50%) rotate(55deg); }
+        }
+
+        .gauge-center {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--green-primary);
+            border-radius: 50%;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 20px rgba(168, 224, 99, 0.6);
+        }
+
+        .brand-names {
+            position: absolute;
+            width: 280px;
+            top: -5px;
+            left: -10px;
+        }
+
+        .brand-name {
+            position: absolute;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .brand-1 { left: 0; top: 10px; }
+        .brand-2 { left: 70px; top: -5px; }
+        .brand-3 { right: 70px; top: -5px; }
+        .brand-4 { right: 0; top: 10px; }
+
+        .grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(168, 224, 99, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(168, 224, 99, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.5;
+        }
+
+        /* ============================================
+           CARD 4: API DEVELOPER TOOLKIT
+           ============================================ */
+        .card-api {
+            min-height: 420px;
+        }
+
+        .api-visual {
+            position: relative;
+            height: 200px;
+            margin: 0 -32px 24px -32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .network-container {
+            position: relative;
+            width: 220px;
+            height: 180px;
+        }
+
+        .api-node {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            background: rgba(15, 15, 15, 0.9);
+            border: 1px solid rgba(168, 224, 99, 0.25);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .api-node:hover {
+            border-color: rgba(168, 224, 99, 0.5);
+            transform: scale(1.1);
+        }
+
+        .node-top-left { top: 0; left: 0; }
+        .node-top-right { top: 0; right: 0; }
+        .node-bottom-left { bottom: 0; left: 0; }
+        .node-bottom-right { bottom: 0; right: 0; }
+
+        .api-node-center {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: rgba(168, 224, 99, 0.1);
+            border: 2px solid rgba(168, 224, 99, 0.4);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+            box-shadow:
+                0 0 40px rgba(168, 224, 99, 0.3),
+                0 0 80px rgba(168, 224, 99, 0.15);
+        }
+
+        .center-glow-ring {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 1px solid rgba(168, 224, 99, 0.15);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: ringPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes ringPulse {
+            0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.6; transform: translate(-50%, -50%) scale(1.15); }
+        }
+
+        .api-connection {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(168, 224, 99, 0.1), rgba(168, 224, 99, 0.4), rgba(168, 224, 99, 0.1));
+            transform-origin: left center;
+            z-index: 1;
+        }
+
+        .conn-tl {
+            width: 65px;
+            top: 45px;
+            left: 44px;
+            transform: rotate(-35deg);
+        }
+
+        .conn-tr {
+            width: 65px;
+            top: 45px;
+            right: 44px;
+            transform: rotate(35deg);
+            transform-origin: right center;
+        }
+
+        .conn-bl {
+            width: 65px;
+            bottom: 45px;
+            left: 44px;
+            transform: rotate(35deg);
+        }
+
+        .conn-br {
+            width: 65px;
+            bottom: 45px;
+            right: 44px;
+            transform: rotate(-35deg);
+            transform-origin: right center;
+        }
+
+        .small-icon {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid rgba(168, 224, 99, 0.15);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.6;
+        }
+
+        .icon-1 { top: 50px; left: 80px; }
+        .icon-2 { bottom: 50px; right: 80px; }
+        .icon-3 { top: 30px; left: 110px; }
+
+        /* Light rays from center */
+        .light-rays {
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: conic-gradient(
+                from 0deg,
+                transparent 0deg,
+                rgba(168, 224, 99, 0.05) 10deg,
+                transparent 20deg,
+                transparent 45deg,
+                rgba(168, 224, 99, 0.05) 55deg,
+                transparent 65deg,
+                transparent 90deg,
+                rgba(168, 224, 99, 0.05) 100deg,
+                transparent 110deg,
+                transparent 135deg,
+                rgba(168, 224, 99, 0.05) 145deg,
+                transparent 155deg,
+                transparent 180deg,
+                rgba(168, 224, 99, 0.05) 190deg,
+                transparent 200deg,
+                transparent 225deg,
+                rgba(168, 224, 99, 0.05) 235deg,
+                transparent 245deg,
+                transparent 270deg,
+                rgba(168, 224, 99, 0.05) 280deg,
+                transparent 290deg,
+                transparent 315deg,
+                rgba(168, 224, 99, 0.05) 325deg,
+                transparent 335deg,
+                transparent 360deg
+            );
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .card {
+                padding: 24px;
+            }
+
+            .inspiration-visual,
+            .integrations-visual,
+            .api-visual {
+                margin: -24px -24px 20px -24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="dashboard-grid">
+
+            <!-- Card 1: Inspiration Center -->
+            <div class="card card-inspiration">
+                <div class="inspiration-visual">
+                    <div class="center-glow"></div>
+
+                    <div class="floating-element float-1">
+                        <i data-lucide="sparkles" style="width: 18px; height: 18px; color: #A8E063;"></i>
+                    </div>
+                    <div class="floating-element float-2">
+                        <i data-lucide="star" style="width: 16px; height: 16px; color: #666;"></i>
+                    </div>
+
+                    <div class="phone-container">
+                        <div class="phone-mockup phone-left">
+                            <div class="phone-screen">
+                                <div class="phone-screen-icon">
+                                    <i data-lucide="layout" style="width: 20px; height: 20px; color: white;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="phone-mockup phone-right">
+                            <div class="phone-screen">
+                                <div class="phone-screen-icon">
+                                    <i data-lucide="zap" style="width: 20px; height: 20px; color: white;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-content">
+                    <h2 class="card-title">Inspiration Center</h2>
+                    <p class="card-subtitle">See how other brands are using Rivo and get inspired.</p>
+                    <div class="card-footer">
+                        <button class="btn btn-primary">
+                            Get Inspired
+                            <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Pricing -->
+            <div class="card card-pricing">
+                <div class="diagonal-light"></div>
+                <div class="pricing-bg-years">
+                    <div class="pricing-bg-year">2026</div>
+                    <div class="pricing-bg-year">2027</div>
+                    <div class="pricing-bg-year">2028</div>
+                    <div class="pricing-bg-year">2029</div>
+                </div>
+
+                <div class="card-content">
+                    <h2 class="card-title">Pricing</h2>
+                    <p class="card-subtitle">We keep it simple with straightforward monthly pricing, no hidden fees, no surprises.</p>
+
+                    <div class="pricing-toggle">
+                        <div class="toggle-option">Free</div>
+                        <div class="toggle-option active">Monthly</div>
+                        <div class="toggle-option">2025</div>
+                    </div>
+
+                    <div class="pricing-plans">
+                        <div class="pricing-plan">
+                            <span class="plan-name">Starter</span>
+                            <span class="plan-price">Pro</span>
+                        </div>
+                        <div class="pricing-plan">
+                            <span class="plan-name">Quarterly</span>
+                            <span class="plan-price">Yearly</span>
+                        </div>
+                        <div class="pricing-plan">
+                            <span class="plan-name">Business</span>
+                            <span class="plan-price">Lifetime</span>
+                        </div>
+                        <div class="pricing-plan">
+                            <span class="plan-name">Enterprise</span>
+                            <span class="plan-price">Custom</span>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <button class="btn btn-secondary">
+                            See Pricing
+                            <i data-lucide="external-link" style="width: 14px; height: 14px;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: 50+ Integrations -->
+            <div class="card card-integrations">
+                <div class="integrations-visual">
+                    <div class="grid-bg"></div>
+                    <div class="gauge-container">
+                        <div class="brand-names">
+                            <span class="brand-name brand-1">Klaviyo</span>
+                            <span class="brand-name brand-2">Postscript</span>
+                            <span class="brand-name brand-3">Gorias</span>
+                            <span class="brand-name brand-4">Skio</span>
+                        </div>
+                        <div class="gauge-arc"></div>
+                        <div class="gauge-glow"></div>
+                        <div class="gauge-needle"></div>
+                        <div class="gauge-center"></div>
+                    </div>
+                </div>
+
+                <div class="card-content">
+                    <h2 class="card-title">50+ Integrations</h2>
+                    <p class="card-subtitle">Connect Rivo with +50 integrations like Klaviyo, Postscript, Gorias and Skio.</p>
+                    <div class="card-footer">
+                        <button class="btn btn-secondary">
+                            View All
+                            <i data-lucide="grid" style="width: 14px; height: 14px;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: API Developer Toolkit -->
+            <div class="card card-api">
+                <div class="api-visual">
+                    <div class="light-rays"></div>
+
+                    <div class="small-icon icon-1">
+                        <i data-lucide="plus" style="width: 12px; height: 12px; color: #A8E063;"></i>
+                    </div>
+                    <div class="small-icon icon-2">
+                        <i data-lucide="settings" style="width: 12px; height: 12px; color: #666;"></i>
+                    </div>
+                    <div class="small-icon icon-3">
+                        <i data-lucide="hexagon" style="width: 12px; height: 12px; color: #555;"></i>
+                    </div>
+
+                    <div class="network-container">
+                        <div class="api-connection conn-tl"></div>
+                        <div class="api-connection conn-tr"></div>
+                        <div class="api-connection conn-bl"></div>
+                        <div class="api-connection conn-br"></div>
+
+                        <div class="api-node node-top-left">
+                            <i data-lucide="user" style="width: 20px; height: 20px; color: #888;"></i>
+                        </div>
+                        <div class="api-node node-top-right">
+                            <i data-lucide="settings" style="width: 20px; height: 20px; color: #888;"></i>
+                        </div>
+                        <div class="api-node node-bottom-left">
+                            <i data-lucide="shield" style="width: 20px; height: 20px; color: #888;"></i>
+                        </div>
+                        <div class="api-node node-bottom-right">
+                            <i data-lucide="database" style="width: 20px; height: 20px; color: #888;"></i>
+                        </div>
+
+                        <div class="center-glow-ring"></div>
+                        <div class="api-node-center">
+                            <i data-lucide="code" style="width: 28px; height: 28px; color: #A8E063;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-content">
+                    <h2 class="card-title">API Developer Toolkit</h2>
+                    <p class="card-subtitle">Ship custom loyalty experiences using great developer tools.</p>
+                    <div class="card-footer">
+                        <button class="btn btn-primary">
+                            Explore API docs
+                            <i data-lucide="book-open" style="width: 14px; height: 14px;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Toggle functionality for pricing
+        document.querySelectorAll('.toggle-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.toggle-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+
+        // Add subtle parallax effect on mouse move
+        document.addEventListener('mousemove', (e) => {
+            const cards = document.querySelectorAll('.card');
+            const x = (e.clientX / window.innerWidth - 0.5) * 10;
+            const y = (e.clientY / window.innerHeight - 0.5) * 10;
+
+            cards.forEach((card, index) => {
+                const factor = (index + 1) * 0.3;
+                card.style.transform = `translateY(${-4 * factor}px) perspective(1000px) rotateY(${x * factor * 0.1}deg) rotateX(${-y * factor * 0.1}deg)`;
+            });
+        });
+
+        // Reset transform on mouse leave
+        document.addEventListener('mouseleave', () => {
+            document.querySelectorAll('.card').forEach(card => {
+                card.style.transform = '';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INTERACTIVE — SVG Menu</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #050508;
+            --cream: #e8e4dc;
+            --accent: #00ff88;
+            --hot: #ff3366;
+            --blue: #00aaff;
+            --purple: #aa44ff;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--cream);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            cursor: none;
+            min-height: 100vh;
+        }
+
+        img { display: block; max-width: 100%; }
+        a { color: inherit; text-decoration: none; }
+
+        /* ============================================
+           CUSTOM CURSOR
+           ============================================ */
+        .cursor-main {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100000;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+        }
+
+        .cursor-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(0, 255, 136, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+        }
+
+        /* ============================================
+           SVG CANVAS — interactive background
+           ============================================ */
+        .svg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ============================================
+           HERO
+           ============================================ */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-text {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(6rem, 18vw, 14rem);
+            color: var(--cream);
+            opacity: 0.06;
+            letter-spacing: -0.02em;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .hero-hint {
+            position: absolute;
+            bottom: 6rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--accent);
+            opacity: 0.5;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        /* ============================================
+           TOGGLE
+           ============================================ */
+        .toggle-area {
+            position: fixed;
+            top: 2rem;
+            right: 2.5rem;
+            z-index: 10001;
+            cursor: none;
+        }
+
+        .toggle-btn {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            user-select: none;
+        }
+
+        .toggle-label {
+            font-size: 0.6rem;
+            font-weight: 500;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--cream);
+            transition: color 0.3s ease;
+        }
+
+        .toggle-area:hover .toggle-label {
+            color: var(--accent);
+        }
+
+        .toggle-svg {
+            width: 44px;
+            height: 44px;
+            overflow: visible;
+        }
+
+        .toggle-svg rect {
+            fill: none;
+            stroke: var(--cream);
+            stroke-width: 1.5;
+            transition: stroke 0.3s ease;
+        }
+
+        .toggle-area:hover .toggle-svg rect {
+            stroke: var(--accent);
+        }
+
+        .toggle-svg line {
+            stroke: var(--cream);
+            stroke-width: 1.5;
+            transition: stroke 0.3s ease, x2 0.3s ease;
+        }
+
+        .toggle-area:hover .toggle-svg line {
+            stroke: var(--accent);
+        }
+
+        /* ============================================
+           MENU OVERLAY
+           ============================================ */
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: var(--bg);
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .menu-overlay.is-open {
+            pointer-events: auto;
+            opacity: 1;
+        }
+
+        /* ============================================
+           INTERACTIVE SVG BACKGROUND — inside menu
+           ============================================ */
+        .menu-svg-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* ============================================
+           MAGNETIC LINKS
+           ============================================ */
+        .menu-content {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 4rem;
+        }
+
+        .menu-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .menu-link-item {
+            position: relative;
+            overflow: visible;
+        }
+
+        .menu-link {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 9vw, 8rem);
+            color: var(--cream);
+            display: inline-flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 0.3rem 0;
+            position: relative;
+            cursor: none;
+            transition: color 0.3s ease;
+            letter-spacing: 0.02em;
+        }
+
+        .menu-link:hover {
+            color: var(--accent);
+        }
+
+        .menu-link-num {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 300;
+            color: var(--accent);
+            opacity: 0.4;
+            min-width: 2rem;
+            transition: opacity 0.3s ease;
+        }
+
+        .menu-link:hover .menu-link-num {
+            opacity: 1;
+        }
+
+        /* SVG underline that draws on hover */
+        .menu-link-underline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            overflow: visible;
+        }
+
+        .menu-link-underline line {
+            stroke: var(--accent);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .menu-link:hover .menu-link-underline line {
+            stroke-dashoffset: 0;
+        }
+
+        /* Arrow SVG — slides in on hover */
+        .menu-link-arrow {
+            width: 30px;
+            height: 30px;
+            overflow: visible;
+            opacity: 0;
+            transform: translateX(-15px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .menu-link:hover .menu-link-arrow {
+            opacity: 0.6;
+            transform: translateX(0);
+        }
+
+        .menu-link-arrow line,
+        .menu-link-arrow polyline {
+            stroke: var(--hot);
+            stroke-width: 1.5;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* ============================================
+           CORNER SVG DECORATIONS
+           ============================================ */
+        .corner-svg {
+            position: fixed;
+            z-index: 10001;
+            width: 60px;
+            height: 60px;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        .corner-svg--tl { top: 1.5rem; left: 1.5rem; }
+        .corner-svg--tr { top: 1.5rem; right: 1.5rem; }
+        .corner-svg--bl { bottom: 1.5rem; left: 1.5rem; }
+        .corner-svg--br { bottom: 1.5rem; right: 1.5rem; }
+
+        .corner-svg line {
+            stroke: var(--cream);
+            stroke-width: 1;
+            opacity: 0.15;
+        }
+
+        .corner-svg circle {
+            fill: var(--accent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .corner-svg.active circle {
+            opacity: 0.6;
+        }
+
+        /* ============================================
+           SIDE INFO — with SVG connector
+           ============================================ */
+        .side-info {
+            position: fixed;
+            right: 2.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10001;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.3rem;
+            pointer-events: none;
+        }
+
+        .side-info-item {
+            font-size: 0.55rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--cream);
+            opacity: 0.25;
+            transition: opacity 0.3s ease, color 0.3s ease;
+        }
+
+        .side-info-item.active {
+            opacity: 1;
+            color: var(--accent);
+        }
+
+        /* ============================================
+           CLOSE BUTTON — SVG
+           ============================================ */
+        .close-area {
+            position: fixed;
+            top: 2rem;
+            right: 8rem;
+            z-index: 10002;
+            cursor: none;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .close-area.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .close-label {
+            font-size: 0.55rem;
+            font-weight: 500;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--cream);
+            transition: color 0.3s ease;
+        }
+
+        .close-area:hover .close-label {
+            color: var(--hot);
+        }
+
+        .close-svg {
+            width: 36px;
+            height: 36px;
+            overflow: visible;
+        }
+
+        .close-svg rect {
+            fill: none;
+            stroke: var(--cream);
+            stroke-width: 1;
+            transition: stroke 0.3s ease;
+        }
+
+        .close-area:hover .close-svg rect {
+            stroke: var(--hot);
+        }
+
+        .close-svg line {
+            stroke: var(--cream);
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            transition: stroke 0.3s ease;
+        }
+
+        .close-area:hover .close-svg line {
+            stroke: var(--hot);
+        }
+
+        /* ============================================
+           BOTTOM STATUS — SVG progress
+           ============================================ */
+        .bottom-status {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            pointer-events: none;
+        }
+
+        .progress-svg {
+            width: 120px;
+            height: 4px;
+            overflow: visible;
+        }
+
+        .progress-svg rect {
+            fill: rgba(255,255,255,0.06);
+        }
+
+        .progress-svg rect.progress-fill {
+            fill: var(--accent);
+            transition: width 0.4s ease;
+        }
+
+        .status-text {
+            font-size: 0.5rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            color: var(--cream);
+            opacity: 0.3;
+        }
+
+        /* ============================================
+           FLOATING SVG PARTICLES
+           ============================================ */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99998;
+            opacity: 0;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 768px) {
+            .menu-content {
+                padding: 6rem 2rem 4rem;
+                align-items: flex-end;
+            }
+
+            .menu-link {
+                font-size: clamp(2.5rem, 12vw, 4.5rem);
+            }
+
+            .side-info {
+                display: none;
+            }
+
+            .corner-svg {
+                display: none;
+            }
+
+            .close-area {
+                right: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==========================================
+         SVG BACKGROUND CANVAS
+         ========================================== -->
+    <svg class="svg-canvas" id="svgCanvas">
+        <defs>
+            <radialGradient id="glowGreen" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#00ff88" stop-opacity="0.15"/>
+                <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="glowHot" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff3366" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#ff3366" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="glowBlue" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#00aaff" stop-opacity="0.08"/>
+                <stop offset="100%" stop-color="#00aaff" stop-opacity="0"/>
+            </radialGradient>
+        </defs>
+        <!-- Mouse-following blobs -->
+        <circle id="blob1" r="150" fill="url(#glowGreen)" cx="-200" cy="-200"/>
+        <circle id="blob2" r="200" fill="url(#glowHot)" cx="-200" cy="-200"/>
+        <circle id="blob3" r="120" fill="url(#glowBlue)" cx="-200" cy="-200"/>
+        <!-- Grid lines -->
+        <g id="gridLines" opacity="0.03">
+            <line x1="25%" y1="0" x2="25%" y2="100%" stroke="#fff" stroke-width="1"/>
+            <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#fff" stroke-width="1"/>
+            <line x1="75%" y1="0" x2="75%" y2="100%" stroke="#fff" stroke-width="1"/>
+            <line x1="0" y1="33%" x2="100%" y2="33%" stroke="#fff" stroke-width="1"/>
+            <line x1="0" y1="66%" x2="100%" y2="66%" stroke="#fff" stroke-width="1"/>
+        </g>
+        <!-- Connection lines between blobs -->
+        <line id="conn1" stroke="#00ff88" stroke-width="0.5" opacity="0.1" x1="0" y1="0" x2="0" y2="0"/>
+        <line id="conn2" stroke="#ff3366" stroke-width="0.5" opacity="0.1" x1="0" y1="0" x2="0" y2="0"/>
+        <line id="conn3" stroke="#00aaff" stroke-width="0.5" opacity="0.1" x1="0" y1="0" x2="0" y2="0"/>
+    </svg>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-main" id="cursorMain"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- Corner SVGs -->
+    <svg class="corner-svg corner-svg--tl" id="cornerTL">
+        <line x1="0" y1="0" x2="30" y2="0"/>
+        <line x1="0" y1="0" x2="0" y2="30"/>
+        <circle cx="0" cy="0" r="3"/>
+    </svg>
+    <svg class="corner-svg corner-svg--tr" id="cornerTR">
+        <line x1="30" y1="0" x2="60" y2="0"/>
+        <line x1="60" y1="0" x2="60" y2="30"/>
+        <circle cx="60" cy="0" r="3"/>
+    </svg>
+    <svg class="corner-svg corner-svg--bl" id="cornerBL">
+        <line x1="0" y1="60" x2="30" y2="60"/>
+        <line x1="0" y1="30" x2="0" y2="60"/>
+        <circle cx="0" cy="60" r="3"/>
+    </svg>
+    <svg class="corner-svg corner-svg--br" id="cornerBR">
+        <line x1="30" y1="60" x2="60" y2="60"/>
+        <line x1="60" y1="30" x2="60" y2="60"/>
+        <circle cx="60" cy="60" r="3"/>
+    </svg>
+
+    <!-- Side Info -->
+    <div class="side-info" id="sideInfo">
+        <span class="side-info-item" data-index="0">HOME</span>
+        <span class="side-info-item" data-index="1">WORK</span>
+        <span class="side-info-item" data-index="2">STUDIO</span>
+        <span class="side-info-item" data-index="3">PROCESS</span>
+        <span class="side-info-item" data-index="4">JOURNAL</span>
+        <span class="side-info-item" data-index="5">CONTACT</span>
+    </div>
+
+    <!-- Bottom Status -->
+    <div class="bottom-status">
+        <svg class="progress-svg" viewBox="0 0 120 4">
+            <rect x="0" y="0" width="120" height="4" rx="2"/>
+            <rect class="progress-fill" id="progressFill" x="0" y="0" width="0" height="4" rx="2"/>
+        </svg>
+        <span class="status-text" id="statusText">0 / 6</span>
+    </div>
+
+    <!-- ==========================================
+         HERO
+         ========================================== -->
+    <section class="hero">
+        <h1 class="hero-text">INTERACT</h1>
+        <div class="hero-hint">↓ HOVER THE BUTTON ↓</div>
+    </section>
+
+    <!-- ==========================================
+         TOGGLE
+         ========================================== -->
+    <div class="toggle-area" id="toggleArea">
+        <div class="toggle-btn">
+            <span class="toggle-label">Menu</span>
+            <svg class="toggle-svg" viewBox="0 0 44 44">
+                <rect x="1" y="1" width="42" height="42" rx="0"/>
+                <line x1="14" y1="16" x2="30" y2="16"/>
+                <line x1="14" y1="22" x2="30" y2="22"/>
+                <line x1="14" y1="28" x2="30" y2="28"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         CLOSE
+         ========================================== -->
+    <div class="close-area" id="closeArea">
+        <span class="close-label">Close</span>
+        <svg class="close-svg" viewBox="0 0 36 36">
+            <rect x="1" y="1" width="34" height="34" rx="0"/>
+            <line x1="12" y1="12" x2="24" y2="24"/>
+            <line x1="24" y1="12" x2="12" y2="24"/>
+        </svg>
+    </div>
+
+    <!-- ==========================================
+         MENU OVERLAY
+         ========================================== -->
+    <div class="menu-overlay" id="menuOverlay">
+
+        <!-- Interactive SVG Background -->
+        <svg class="menu-svg-bg" id="menuSvgBg" preserveAspectRatio="none">
+            <defs>
+                <radialGradient id="menuGlow1" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#00ff88" stop-opacity="0.06"/>
+                    <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="menuGlow2" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ff3366" stop-opacity="0.04"/>
+                    <stop offset="100%" stop-color="#ff3366" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="goo">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur"/>
+                    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -10" result="goo"/>
+                    <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
+                </filter>
+            </defs>
+
+            <!-- Mouse-reactive blob -->
+            <g filter="url(#goo)">
+                <circle id="menuBlob1" r="200" fill="url(#menuGlow1)" cx="0" cy="0"/>
+                <circle id="menuBlob2" r="250" fill="url(#menuGlow2)" cx="0" cy="0"/>
+            </g>
+
+            <!-- Interactive grid dots -->
+            <g id="gridDots"></g>
+
+            <!-- Connection lines -->
+            <g id="connections"></g>
+
+            <!-- Morphing shape -->
+            <path id="morphPath" d="" fill="none" stroke="#00ff88" stroke-width="0.5" opacity="0.15"/>
+
+            <!-- Reactive rings -->
+            <circle id="ring1" r="80" fill="none" stroke="#00ff88" stroke-width="0.5" opacity="0.1" cx="0" cy="0"/>
+            <circle id="ring2" r="120" fill="none" stroke="#ff3366" stroke-width="0.5" opacity="0.08" cx="0" cy="0"/>
+            <circle id="ring3" r="160" fill="none" stroke="#00aaff" stroke-width="0.5" opacity="0.06" cx="0" cy="0"/>
+        </svg>
+
+        <!-- Content -->
+        <div class="menu-content">
+            <ul class="menu-links" id="menuLinks">
+                <li class="menu-link-item" data-index="0">
+                    <a class="menu-link magnetic" href="#">
+                        <span class="menu-link-num">01</span>
+                        <span>HOME</span>
+                        <svg class="menu-link-arrow" viewBox="0 0 30 30">
+                            <line x1="5" y1="15" x2="22" y2="15"/>
+                            <polyline points="17,10 22,15 17,20"/>
+                        </svg>
+                        <svg class="menu-link-underline" viewBox="0 0 100 4" preserveAspectRatio="none">
+                            <line x1="0" y1="2" x2="100" y2="2"/>
+                        </svg>
+                    </a>
+                </li>
+                <li class="menu-link-item" data-index="1">
+                    <a class="menu-link magnetic" href="#">
+                        <span class="menu-link-num">02</span>
+                        <span>WORK</span>
+                        <svg class="menu-link-arrow" viewBox="0 0 30 30">
+                            <line x1="5" y1="15" x2="22" y2="15"/>
+                            <polyline points="17,10 22,15 17,20"/>
+                        </svg>
+                        <svg class="menu-link-underline" viewBox="0 0 100 4" preserveAspectRatio="none">
+                            <line x1="0" y1="2" x2="100" y2="2"/>
+                        </svg>
+                    </a>
+                </li>
+                <li class="menu-link-item" data-index="2">
+                    <a class="menu-link magnetic" href="#">
+                        <span class="menu-link-num">03</span>
+                        <span>STUDIO</span>
+                        <svg class="menu-link-arrow" viewBox="0 0 30 30">
+                            <line x1="5" y1="15" x2="22" y2="15"/>
+                            <polyline points="17,10 22,15 17,20"/>
+                        </svg>
+                        <svg class="menu-link-underline" viewBox="0 0 100 4" preserveAspectRatio="none">
+                            <line x1="0" y1="2" x2="100" y2="2"/>
+                        </svg>
+                    </a>
+                </li>
+                <li class="menu-link-item" data-index="3">
+                    <a class="menu-link magnetic" href="#">
+                        <span class="menu-link-num">04</span>
+                        <span>PROCESS</span>
+                        <svg class="menu-link-arrow" viewBox="0 0 30 30">
+                            <line x1="5" y1="15" x2="22" y2="15"/>
+                            <polyline points="17,10 22,15 17,20"/>
+                        </svg>
+                        <svg class="menu-link-underline" viewBox="0 0 100 4" preserveAspectRatio="none">
+                            <line x1="0" y1="2" x2="100" y2="2"/>
+                        </svg>
+                    </a>
+                </li>
+                <li class="menu-link-item" data-index="4">
+                    <a class="menu-link magnetic" href="#">
+                        <span class="menu-link-num">05</span>
+                        <span>JOURNAL</span>
+                        <svg class="menu-link-arrow" viewBox="0 0 30 30">
+                            <line x1="5" y1="15" x2="22" y2="15"/>
+                            <polyline points="17,10 22,15 17,20"/>
+                        </svg>
+                        <svg class="menu-link-underline" viewBox="0 0 100 4" preserveAspectRatio="none">
+                            <line x1="0" y1="2" x2="100" y2="2"/>
+                        </svg>
+                    </a>
+                </li>
+                <li class="menu-link-item" data-index="5">
+                    <a class="menu-link magnetic" href="#">
+                        <span class="menu-link-num">06</span>
+                        <span>CONTACT</span>
+                        <svg class="menu-link-arrow" viewBox="0 0 30 30">
+                            <line x1="5" y1="15" x2="22" y2="15"/>
+                            <polyline points="17,10 22,15 17,20"/>
+                        </svg>
+                        <svg class="menu-link-underline" viewBox="0 0 100 4" preserveAspectRatio="none">
+                            <line x1="0" y1="2" x2="100" y2="2"/>
+                        </svg>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT
+         ========================================== -->
+    <script>
+        // ==========================================
+        // DOM
+        // ==========================================
+        const cursorMain    = document.getElementById('cursorMain');
+        const cursorRing    = document.getElementById('cursorRing');
+        const toggleArea    = document.getElementById('toggleArea');
+        const closeArea     = document.getElementById('closeArea');
+        const menuOverlay   = document.getElementById('menuOverlay');
+        const menuLinks     = document.querySelectorAll('.menu-link');
+        const linkItems     = document.querySelectorAll('.menu-link-item');
+        const sideItems     = document.querySelectorAll('.side-info-item');
+        const progressFill  = document.getElementById('progressFill');
+        const statusText    = document.getElementById('statusText');
+        const cornerSvgs    = document.querySelectorAll('.corner-svg');
+
+        // Background canvas blobs
+        const blob1 = document.getElementById('blob1');
+        const blob2 = document.getElementById('blob2');
+        const blob3 = document.getElementById('blob3');
+        const conn1 = document.getElementById('conn1');
+        const conn2 = document.getElementById('conn2');
+        const conn3 = document.getElementById('conn3');
+
+        // Menu SVG elements
+        const menuBlob1 = document.getElementById('menuBlob1');
+        const menuBlob2 = document.getElementById('menuBlob2');
+        const ring1 = document.getElementById('ring1');
+        const ring2 = document.getElementById('ring2');
+        const ring3 = document.getElementById('ring3');
+        const morphPath = document.getElementById('morphPath');
+        const gridDots = document.getElementById('gridDots');
+        const menuSvgBg = document.getElementById('menuSvgBg');
+
+        // ==========================================
+        // STATE
+        // ==========================================
+        let isOpen = false;
+        let isAnimating = false;
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let smoothX = mouseX;
+        let smoothY = mouseY;
+        let hoveredIndex = -1;
+
+        // ==========================================
+        // CURSOR
+        // ==========================================
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function updateCursor() {
+            smoothX += (mouseX - smoothX) * 0.15;
+            smoothY += (mouseY - smoothY) * 0.15;
+
+            cursorMain.style.transform = `translate(${mouseX - 6}px, ${mouseY - 6}px)`;
+            cursorRing.style.transform = `translate(${smoothX - 20}px, ${smoothY - 20}px)`;
+
+            requestAnimationFrame(updateCursor);
+        }
+        updateCursor();
+
+        // Cursor hover states
+        const interactives = document.querySelectorAll('a, .toggle-area, .close-area, .magnetic');
+        interactives.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                gsap.to(cursorMain, { width: 20, height: 20, duration: 0.3 });
+                gsap.to(cursorRing, { width: 60, height: 60, borderColor: 'rgba(0, 255, 136, 0.6)', duration: 0.3 });
+            });
+            el.addEventListener('mouseleave', () => {
+                gsap.to(cursorMain, { width: 12, height: 12, duration: 0.3 });
+                gsap.to(cursorRing, { width: 40, height: 40, borderColor: 'rgba(0, 255, 136, 0.4)', duration: 0.3 });
+            });
+        });
+
+        // ==========================================
+        // BACKGROUND BLOBS — follow mouse
+        // ==========================================
+        const blobOffsets = [
+            { x: 0, y: 0 },
+            { x: 100, y: -80 },
+            { x: -60, y: 120 }
+        ];
+
+        function updateBlobs() {
+            const blobs = [blob1, blob2, blob3];
+            const offsets = blobOffsets;
+
+            blobs.forEach((blob, i) => {
+                const targetX = mouseX + offsets[i].x;
+                const targetY = mouseY + offsets[i].y;
+                const currentX = parseFloat(blob.getAttribute('cx')) || 0;
+                const currentY = parseFloat(blob.getAttribute('cy')) || 0;
+                const newX = currentX + (targetX - currentX) * 0.05;
+                const newY = currentY + (targetY - currentY) * 0.05;
+                blob.setAttribute('cx', newX);
+                blob.setAttribute('cy', newY);
+            });
+
+            // Connection lines between blobs
+            const b1x = parseFloat(blob1.getAttribute('cx'));
+            const b1y = parseFloat(blob1.getAttribute('cy'));
+            const b2x = parseFloat(blob2.getAttribute('cx'));
+            const b2y = parseFloat(blob2.getAttribute('cy'));
+            const b3x = parseFloat(blob3.getAttribute('cx'));
+            const b3y = parseFloat(blob3.getAttribute('cy'));
+
+            conn1.setAttribute('x1', b1x); conn1.setAttribute('y1', b1y);
+            conn1.setAttribute('x2', b2x); conn1.setAttribute('y2', b2y);
+
+            conn2.setAttribute('x1', b2x); conn2.setAttribute('y1', b2y);
+            conn2.setAttribute('x2', b3x); conn2.setAttribute('y2', b3y);
+
+            conn3.setAttribute('x1', b3x); conn3.setAttribute('y1', b3y);
+            conn3.setAttribute('x2', b1x); conn3.setAttribute('y2', b1y);
+
+            requestAnimationFrame(updateBlobs);
+        }
+        updateBlobs();
+
+        // ==========================================
+        // GRID DOTS — reactive to mouse proximity
+        // ==========================================
+        const dotSpacing = 80;
+        const dots = [];
+
+        function createGridDots() {
+            const cols = Math.ceil(window.innerWidth / dotSpacing);
+            const rows = Math.ceil(window.innerHeight / dotSpacing);
+
+            for (let i = 0; i < cols; i++) {
+                for (let j = 0; j < rows; j++) {
+                    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    const cx = i * dotSpacing + dotSpacing / 2;
+                    const cy = j * dotSpacing + dotSpacing / 2;
+                    dot.setAttribute('cx', cx);
+                    dot.setAttribute('cy', cy);
+                    dot.setAttribute('r', 1.5);
+                    dot.setAttribute('fill', '#00ff88');
+                    dot.setAttribute('opacity', '0.08');
+                    gridDots.appendChild(dot);
+                    dots.push({ el: dot, baseX: cx, baseY: cy });
+                }
+            }
+        }
+        createGridDots();
+
+        function updateGridDots() {
+            dots.forEach(dot => {
+                const dx = mouseX - dot.baseX;
+                const dy = mouseY - dot.baseY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const maxDist = 200;
+
+                if (dist < maxDist) {
+                    const force = (1 - dist / maxDist) * 15;
+                    const angle = Math.atan2(dy, dx);
+                    const pushX = dot.baseX - Math.cos(angle) * force;
+                    const pushY = dot.baseY - Math.sin(angle) * force;
+                    const opacity = 0.08 + (1 - dist / maxDist) * 0.3;
+                    const scale = 1 + (1 - dist / maxDist) * 1.5;
+
+                    dot.el.setAttribute('cx', pushX);
+                    dot.el.setAttribute('cy', pushY);
+                    dot.el.setAttribute('opacity', opacity);
+                    dot.el.setAttribute('r', 1.5 * scale);
+                } else {
+                    const currentX = parseFloat(dot.el.getAttribute('cx'));
+                    const currentY = parseFloat(dot.el.getAttribute('cy'));
+                    dot.el.setAttribute('cx', currentX + (dot.baseX - currentX) * 0.1);
+                    dot.el.setAttribute('cy', currentY + (dot.baseY - currentY) * 0.1);
+                    dot.el.setAttribute('opacity', '0.08');
+                    dot.el.setAttribute('r', 1.5);
+                }
+            });
+
+            requestAnimationFrame(updateGridDots);
+        }
+        updateGridDots();
+
+        // ==========================================
+        // MORPH PATH — mouse-reactive wave
+        // ==========================================
+        let morphTime = 0;
+
+        function updateMorphPath() {
+            morphTime += 0.015;
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const cx = mouseX / w;
+            const cy = mouseY / h;
+
+            const points = [];
+            const segments = 8;
+
+            for (let i = 0; i <= segments; i++) {
+                const t = i / segments;
+                const x = t * w;
+                const baseY = h * 0.5;
+                const wave1 = Math.sin(t * Math.PI * 3 + morphTime) * 60 * cy;
+                const wave2 = Math.cos(t * Math.PI * 2 + morphTime * 0.7) * 40 * cx;
+                const wave3 = Math.sin(t * Math.PI * 5 + morphTime * 1.3) * 20;
+                const y = baseY + wave1 + wave2 + wave3;
+                points.push({ x, y });
+            }
+
+            let d = `M ${points[0].x},${points[0].y}`;
+            for (let i = 1; i < points.length; i++) {
+                const prev = points[i - 1];
+                const curr = points[i];
+                const cpx1 = prev.x + (curr.x - prev.x) * 0.5;
+                const cpy1 = prev.y;
+                const cpx2 = prev.x + (curr.x - prev.x) * 0.5;
+                const cpy2 = curr.y;
+                d += ` C ${cpx1},${cpy1} ${cpx2},${cpy2} ${curr.x},${curr.y}`;
+            }
+
+            morphPath.setAttribute('d', d);
+
+            if (isOpen) {
+                requestAnimationFrame(updateMorphPath);
+            }
+        }
+
+        // ==========================================
+        // MENU RINGS — follow mouse inside menu
+        // ==========================================
+        function updateMenuRings() {
+            if (!isOpen) return;
+
+            const elements = [
+                { el: ring1, offset: { x: 0, y: 0 }, speed: 0.08 },
+                { el: ring2, offset: { x: 50, y: -40 }, speed: 0.05 },
+                { el: ring3, offset: { x: -30, y: 60 }, speed: 0.03 },
+                { el: menuBlob1, offset: { x: 0, y: 0 }, speed: 0.06 },
+                { el: menuBlob2, offset: { x: -80, y: 50 }, speed: 0.04 }
+            ];
+
+            elements.forEach(item => {
+                const targetX = mouseX + item.offset.x;
+                const targetY = mouseY + item.offset.y;
+                const currentX = parseFloat(item.el.getAttribute('cx')) || 0;
+                const currentY = parseFloat(item.el.getAttribute('cy')) || 0;
+
+                item.el.setAttribute('cx', currentX + (targetX - currentX) * item.speed);
+                item.el.setAttribute('cy', currentY + (targetY - currentY) * item.speed);
+            });
+
+            // Rings pulse based on mouse velocity
+            const pulseScale = 1 + Math.sin(Date.now() * 0.003) * 0.05;
+            ring1.setAttribute('r', 80 * pulseScale);
+            ring2.setAttribute('r', 120 * pulseScale);
+            ring3.setAttribute('r', 160 * pulseScale);
+
+            requestAnimationFrame(updateMenuRings);
+        }
+
+        // ==========================================
+        // MAGNETIC HOVER
+        // ==========================================
+        document.querySelectorAll('.magnetic').forEach(el => {
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const deltaX = (e.clientX - centerX) * 0.3;
+                const deltaY = (e.clientY - centerY) * 0.15;
+
+                gsap.to(el, {
+                    x: deltaX,
+                    y: deltaY,
+                    duration: 0.4,
+                    ease: 'power2.out'
+                });
+            });
+
+            el.addEventListener('mouseleave', () => {
+                gsap.to(el, {
+                    x: 0,
+                    y: 0,
+                    duration: 0.6,
+                    ease: 'elastic.out(1, 0.5)'
+                });
+            });
+        });
+
+        // ==========================================
+        // SIDE INFO — highlight on hover
+        // ==========================================
+        function updateSideInfo(index) {
+            sideItems.forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // ==========================================
+        // PROGRESS BAR
+        // ==========================================
+        function updateProgress(index) {
+            const total = menuLinks.length;
+            const progress = ((index + 1) / total) * 120;
+            progressFill.setAttribute('width', progress);
+            statusText.textContent = `${index + 1} / ${total}`;
+        }
+
+        // ==========================================
+        // CORNER ANIMATIONS
+        // ==========================================
+        function activateCorners() {
+            cornerSvgs.forEach(svg => {
+                svg.classList.add('active');
+            });
+
+            // Animate corner lines drawing
+            document.querySelectorAll('.corner-svg line').forEach((line, i) => {
+                const length = Math.abs(
+                    parseFloat(line.getAttribute('x2')) - parseFloat(line.getAttribute('x1')) +
+                    parseFloat(line.getAttribute('y2')) - parseFloat(line.getAttribute('y1'))
+                );
+                line.style.strokeDasharray = length;
+                line.style.strokeDashoffset = length;
+                gsap.to(line, {
+                    strokeDashoffset: 0,
+                    duration: 0.6,
+                    delay: i * 0.05,
+                    ease: 'power2.out'
+                });
+            });
+        }
+
+        function deactivateCorners() {
+            cornerSvgs.forEach(svg => {
+                svg.classList.remove('active');
+            });
+        }
+
+        // ==========================================
+        // PARTICLE SVG — burst on click
+        // ==========================================
+        function createParticle(x, y) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.classList.add('particle');
+            svg.setAttribute('width', '20');
+            svg.setAttribute('height', '20');
+            svg.setAttribute('viewBox', '0 0 20 20');
+            svg.style.left = (x - 10) + 'px';
+            svg.style.top = (y - 10) + 'px';
+
+            const shapes = ['circle', 'rect', 'line'];
+            const colors = ['#00ff88', '#ff3366', '#00aaff', '#aa44ff'];
+            const shape = shapes[Math.floor(Math.random() * shapes.length)];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+
+            let el;
+            if (shape === 'circle') {
+                el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                el.setAttribute('cx', '10');
+                el.setAttribute('cy', '10');
+                el.setAttribute('r', '3');
+                el.setAttribute('fill', 'none');
+                el.setAttribute('stroke', color);
+                el.setAttribute('stroke-width', '1');
+            } else if (shape === 'rect') {
+                el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                el.setAttribute('x', '5');
+                el.setAttribute('y', '5');
+                el.setAttribute('width', '10');
+                el.setAttribute('height', '10');
+                el.setAttribute('fill', 'none');
+                el.setAttribute('stroke', color);
+                el.setAttribute('stroke-width', '1');
+            } else {
+                el = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                el.setAttribute('x1', '3');
+                el.setAttribute('y1', '10');
+                el.setAttribute('x2', '17');
+                el.setAttribute('y2', '10');
+                el.setAttribute('stroke', color);
+                el.setAttribute('stroke-width', '1');
+            }
+
+            svg.appendChild(el);
+            document.body.appendChild(svg);
+
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 50 + Math.random() * 80;
+            const targetX = Math.cos(angle) * distance;
+            const targetY = Math.sin(angle) * distance;
+            const rotation = Math.random() * 360;
+
+            gsap.fromTo(svg, {
+                opacity: 1,
+                scale: 0
+            }, {
+                opacity: 0,
+                scale: 1,
+                x: targetX,
+                y: targetY,
+                rotation: rotation,
+                duration: 0.8 + Math.random() * 0.4,
+                ease: 'power2.out',
+                onComplete: () => svg.remove()
+            });
+        }
+
+        document.addEventListener('click', (e) => {
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    createParticle(
+                        e.clientX + (Math.random() - 0.5) * 20,
+                        e.clientY + (Math.random() - 0.5) * 20
+                    );
+                }, i * 30);
+            }
+        });
+
+        // ==========================================
+        // LINK HOVER — SVG ripple
+        // ==========================================
+        menuLinks.forEach((link, index) => {
+            link.addEventListener('mouseenter', () => {
+                hoveredIndex = index;
+                updateSideInfo(index);
+                updateProgress(index);
+
+                // Create SVG ripple from link position
+                const rect = link.getBoundingClientRect();
+                createRipple(rect.left, rect.top + rect.height / 2);
+            });
+
+            link.addEventListener('mouseleave', () => {
+                hoveredIndex = -1;
+            });
+        });
+
+        function createRipple(x, y) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.classList.add('particle');
+            svg.style.left = (x - 50) + 'px';
+            svg.style.top = (y - 50) + 'px';
+            svg.setAttribute('width', '100');
+            svg.setAttribute('height', '100');
+            svg.setAttribute('viewBox', '0 0 100 100');
+
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', '50');
+            circle.setAttribute('cy', '50');
+            circle.setAttribute('r', '20');
+            circle.setAttribute('fill', 'none');
+            circle.setAttribute('stroke', '#00ff88');
+            circle.setAttribute('stroke-width', '1');
+
+            svg.appendChild(circle);
+            document.body.appendChild(svg);
+
+            gsap.fromTo(circle, {
+                attr: { r: 5, 'stroke-width': 2 },
+                opacity: 0.6
+            }, {
+                attr: { r: 50, 'stroke-width': 0.5 },
+                opacity: 0,
+                duration: 0.8,
+                ease: 'power2.out',
+                onComplete: () => svg.remove()
+            });
+        }
+
+        // ==========================================
+        // OPEN MENU
+        // ==========================================
+        function openMenu() {
+            menuOverlay.classList.add('is-open');
+            closeArea.classList.add('is-visible');
+            toggleArea.style.opacity = '0';
+            toggleArea.style.pointerEvents = 'none';
+
+            activateCorners();
+
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    isAnimating = false;
+                    updateMorphPath();
+                    updateMenuRings();
+                    // Clear inline styles
+                    linkItems.forEach(el => el.style.cssText = '');
+                }
+            });
+
+            // Overlay fade in
+            tl.fromTo(menuOverlay,
+                { opacity: 0 },
+                { opacity: 1, duration: 0.5, ease: 'power2.out' }
+            );
+
+            // Links stagger
+            tl.fromTo(menuLinks,
+                { y: 80, opacity: 0, skewX: -5 },
+                {
+                    y: 0, opacity: 1, skewX: 0,
+                    duration: 0.8,
+                    ease: 'power3.out',
+                    stagger: 0.08
+                },
+                0.1
+            );
+
+            // Side info
+            tl.fromTo(sideItems,
+                { opacity: 0, x: 20 },
+                {
+                    opacity: 0.25, x: 0,
+                    duration: 0.5,
+                    ease: 'power2.out',
+                    stagger: 0.05
+                },
+                0.3
+            );
+        }
+
+        // ==========================================
+        // CLOSE MENU
+        // ==========================================
+        function closeMenu() {
+            closeArea.classList.remove('is-visible');
+            deactivateCorners();
+
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    menuOverlay.classList.remove('is-open');
+                    toggleArea.style.opacity = '1';
+                    toggleArea.style.pointerEvents = 'auto';
+                    isAnimating = false;
+
+                    // Reset
+                    linkItems.forEach(el => el.style.cssText = '');
+                    gsap.set(menuLinks, { y: 80, opacity: 0, skewX: -5 });
+                    gsap.set(sideItems, { opacity: 0, x: 20 });
+                }
+            });
+
+            // Links exit
+            tl.to(menuLinks, {
+                y: -50,
+                opacity: 0,
+                skewX: 5,
+                duration: 0.4,
+                ease: 'power2.in',
+                stagger: 0.03
+            }, 0);
+
+            // Fade out
+            tl.to(menuOverlay, {
+                opacity: 0,
+                duration: 0.4,
+                ease: 'power2.in'
+            }, 0.15);
+        }
+
+        // ==========================================
+        // HANDLERS
+        // ==========================================
+        toggleArea.addEventListener('click', () => {
+            if (isAnimating) return;
+            isAnimating = true;
+            isOpen = true;
+            openMenu();
+        });
+
+        closeArea.addEventListener('click', () => {
+            if (isAnimating || !isOpen) return;
+            isAnimating = true;
+            isOpen = false;
+            closeMenu();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOpen && !isAnimating) {
+                isAnimating = true;
+                isOpen = false;
+                closeMenu();
+            }
+        });
+
+        menuLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (isAnimating || !isOpen) return;
+                isAnimating = true;
+                isOpen = false;
+                closeMenu();
+            });
+        });
+
+        // ==========================================
+        // HOVER DIM — non-active links
+        // ==========================================
+        linkItems.forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                if (item.style.cssText === '') {
+                    linkItems.forEach(other => {
+                        if (other !== item) {
+                            gsap.to(other, { opacity: 0.1, duration: 0.3 });
+                        }
+                    });
+                }
+            });
+
+            item.addEventListener('mouseleave', () => {
+                if (item.style.cssText === '') {
+                    linkItems.forEach(other => {
+                        gsap.to(other, { opacity: 1, duration: 0.4 });
+                    });
+                }
+            });
+        });
+
+        // ==========================================
+        // RESIZE — rebuild grid dots
+        // ==========================================
+        window.addEventListener('resize', () => {
+            while (gridDots.firstChild) {
+                gridDots.removeChild(gridDots.firstChild);
+            }
+            dots.length = 0;
+            createGridDots();
+        });
+    </script>
+
+</body>
+</html>

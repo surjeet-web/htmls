@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Board - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+<style>.progress-bar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden}.dark .progress-bar{background:#334155}.progress-fill{height:100%;border-radius:999px;transition:width .6s ease}.kanban-col{min-width:280px;max-width:320px}.kanban-scroll::-webkit-scrollbar{height:6px}</style>
+</head><body><div id="page-content">
+<script>
+const columns = [
+  {id:'backlog',title:'Backlog',icon:'ri-inbox-line',color:'slate',cards:[
+    {t:'User research interviews',p:'Low',assignee:'Emily Davis',tags:['Research'],sub:'0/3',sp:3},
+    {t:'Design system documentation',p:'Medium',assignee:'Lisa Anderson',tags:['Design'],sub:'0/5',sp:5},
+    {t:'API rate limiting setup',p:'High',assignee:'David Brown',tags:['Backend'],sub:'0/2',sp:2},
+    {t:'Mobile responsive audit',p:'Low',assignee:'James Wilson',tags:['Frontend'],sub:'0/8',sp:5},
+    {t:'Data backup automation',p:'Medium',assignee:'Robert Taylor',tags:['DevOps'],sub:'0/4',sp:3}
+  ]},
+  {id:'todo',title:'To Do',icon:'ri-circle-line',color:'blue',cards:[
+    {t:'Implement SSO integration',p:'High',assignee:'David Brown',tags:['Backend','Security'],sub:'0/6',sp:8},
+    {t:'Dashboard analytics charts',p:'Medium',assignee:'Emily Davis',tags:['Frontend'],sub:'0/4',sp:5},
+    {t:'Email notification system',p:'Medium',assignee:'Michael Chen',tags:['Backend'],sub:'0/5',sp:3},
+    {t:'Performance optimization',p:'Low',assignee:'Sarah Johnson',tags:['Backend'],sub:'0/3',sp:5}
+  ]},
+  {id:'progress',title:'In Progress',icon:'ri-loader-4-line',color:'amber',cards:[
+    {t:'Payroll module development',p:'High',assignee:'Sarah Johnson',tags:['Backend','Core'],sub:'8/12',sp:13},
+    {t:'Employee self-service portal',p:'High',assignee:'James Wilson',tags:['Frontend'],sub:'5/8',sp:8},
+    {t:'Leave management system',p:'Medium',assignee:'Amanda White',tags:['Backend'],sub:'4/7',sp:5}
+  ]},
+  {id:'review',title:'Review',icon:'ri-eye-line',color:'purple',cards:[
+    {t:'Recruitment pipeline',p:'High',assignee:'Lisa Anderson',tags:['Frontend'],sub:'10/10',sp:8},
+    {t:'Attendance tracking API',p:'Medium',assignee:'David Brown',tags:['Backend'],sub:'6/6',sp:5}
+  ]},
+  {id:'done',title:'Done',icon:'ri-check-double-line',color:'emerald',cards:[
+    {t:'User authentication',p:'High',assignee:'David Brown',tags:['Backend','Security'],sub:'8/8',sp:8},
+    {t:'Department management',p:'Medium',assignee:'Robert Taylor',tags:['Backend'],sub:'5/5',sp:5},
+    {t:'Employee directory',p:'Medium',assignee:'Emily Davis',tags:['Frontend'],sub:'6/6',sp:5},
+    {t:'Role & permissions',p:'High',assignee:'Sarah Johnson',tags:['Backend'],sub:'7/7',sp:8},
+    {t:'Notification system',p:'Medium',assignee:'Michael Chen',tags:['Backend'],sub:'4/4',sp:3},
+    {t:'Settings page',p:'Low',assignee:'Amanda White',tags:['Frontend'],sub:'3/3',sp:2},
+    {t:'Dark mode support',p:'Low',assignee:'James Wilson',tags:['Frontend'],sub:'2/2',sp:3},
+    {t:'Database schema v2',p:'High',assignee:'David Brown',tags:['Backend'],sub:'10/10',sp:8}
+  ]}
+];
+const pColors = {High:'bg-red-500',Medium:'bg-amber-500',Low:'bg-blue-500'};
+const tagColors = {Research:'bg-purple-50 text-purple-700 dark:bg-purple-500/10 dark:text-purple-400',Design:'bg-pink-50 text-pink-700 dark:bg-pink-500/10 dark:text-pink-400',Backend:'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400',Frontend:'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400',DevOps:'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/10 dark:text-cyan-400',Security:'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400',Core:'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400'};
+let html = HRM.pageHeader('Kanban Board','HRM Platform v2.0 Sprint 4',
+  `<div class="flex items-center gap-2">
+    <select class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-300"><option>All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <select class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-300"><option>All Assignees</option><option>Sarah Johnson</option><option>David Brown</option><option>James Wilson</option></select>
+    <button class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-300"><i class="ri-filter-line"></i></button>
+  </div>`);
+html += '<div class="flex gap-4 overflow-x-auto kanban-scroll pb-4">';
+columns.forEach(col => {
+  const colColorMap = {slate:'border-slate-300 dark:border-slate-600',blue:'border-blue-500',amber:'border-amber-500',purple:'border-purple-500',emerald:'border-emerald-500'};
+  const countBg = {slate:'bg-slate-500',blue:'bg-blue-500',amber:'bg-amber-500',purple:'bg-purple-500',emerald:'bg-emerald-500'};
+  html += `<div class="kanban-col flex-shrink-0 flex flex-col">
+    <div class="flex items-center justify-between mb-3 px-1">
+      <div class="flex items-center gap-2"><i class="${col.icon} text-slate-500"></i><h3 class="font-700 text-slate-900 dark:text-white text-sm">${col.title}</h3><span class="${countBg[col.color]} text-white text-xs font-700 px-2 py-0.5 rounded-full">${col.cards.length}</span></div>
+      <button class="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"><i class="ri-add-line text-slate-400"></i></button>
+    </div>
+    <div class="space-y-3 flex-1 min-h-[200px] bg-slate-100/50 dark:bg-slate-800/30 rounded-2xl p-3 border-t-2 ${colColorMap[col.color]}">`;
+  col.cards.forEach(card => {
+    const subParts = card.sub.split('/');
+    const subDone = parseInt(subParts[0]), subTotal = parseInt(subParts[1]);
+    const subPct = subTotal>0?Math.round((subDone/subTotal)*100):0;
+    html += `<div class="card-hover bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex gap-1">${card.tags.map(t=>`<span class="px-2 py-0.5 rounded-full text-[10px] font-600 ${tagColors[t]||'bg-slate-100 text-slate-600'}">${t}</span>`).join('')}</div>
+        <span class="w-2 h-2 ${pColors[card.p]} rounded-full" title="${card.p}"></span>
+      </div>
+      <p class="text-sm font-600 text-slate-900 dark:text-white mb-3">${card.t}</p>
+      <div class="mb-3">
+        <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-500">Subtasks</span><span class="text-slate-500">${card.sub}</span></div>
+        <div class="progress-bar" style="height:4px"><div class="progress-fill bg-rose-500" style="width:${subPct}%"></div></div>
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1">${HRM.avatar(card.assignee,'w-6 h-6')}<span class="text-xs text-slate-500">${card.assignee.split(' ')[0]}</span></div>
+        <span class="text-xs text-slate-400"><i class="ri-flashlight-line"></i> ${card.sp}</span>
+      </div>
+    </div>`;
+  });
+  html += '</div></div>';
+});
+html += '</div>';
+document.getElementById('page-content').innerHTML = html;
+</script>
+</div></body></html>

@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Surveys — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            primary: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--color-primary-dark:#9f1239;--color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--color-danger:#ef4444;--sidebar-bg:#fff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#fff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#fff;--header-border:#e2e8f0}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b}
+    *{box-sizing:border-box}
+    body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s ease;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}
+    .nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s ease}
+    .card-hover:hover{border-color:var(--color-primary);box-shadow:0 4px 24px rgba(225,29,72,.08);transform:translateY(-1px)}
+    .stat-card{position:relative;overflow:hidden}.stat-card::after{content:'';position:absolute;top:0;right:0;width:100px;height:100px;border-radius:50%;opacity:.06;transform:translate(30%,-30%)}
+    .progress-bar-track{height:8px;border-radius:4px;background:var(--body-bg);overflow:hidden}.dark .progress-bar-track{background:#1e293b}
+    .progress-bar-fill{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+    .toast{position:fixed;bottom:24px;right:24px;z-index:100;transform:translateY(120%);opacity:0;transition:all .4s cubic-bezier(.4,0,.2,1)}.toast.show{transform:translateY(0);opacity:1}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}.animate-in{animation:fadeInUp .5s ease forwards;opacity:0}
+    .delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}.delay-5{animation-delay:.25s}.delay-6{animation-delay:.3s}.delay-7{animation-delay:.35s}.delay-8{animation-delay:.4s}.delay-9{animation-delay:.45s}.delay-10{animation-delay:.5s}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}.sidebar-overlay.active{display:block}
+    .dropdown-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:200px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.12);opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .2s ease;z-index:50}.dark .dropdown-menu{box-shadow:0 12px 40px rgba(0,0,0,.4)}.dropdown-menu.open{opacity:1;visibility:visible;transform:translateY(0)}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    .avatar-ring{border:2px solid transparent;background-image:linear-gradient(var(--header-bg),var(--header-bg)),linear-gradient(135deg,var(--color-primary),#f59e0b);background-origin:border-box;background-clip:content-box,border-box}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding-top:5vh}.modal-backdrop.active{display:flex}
+    .modal-content{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;width:90%;max-width:720px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 48px rgba(0,0,0,.15)}
+    .form-input{width:100%;padding:8px 12px;border-radius:8px;font-size:.8125rem;background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border);outline:none;transition:all .2s}.form-input:focus{border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(225,29,72,.1)}
+    .form-label{display:block;font-size:.75rem;font-weight:600;color:var(--text-secondary);margin-bottom:4px}
+    .tab-btn{padding:8px 16px;border-radius:8px;font-size:.75rem;font-weight:600;transition:all .2s;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--text-muted)}
+    .tab-btn:hover{color:var(--text-primary);background:var(--sidebar-hover-bg)}
+    .tab-btn.active{background:var(--color-primary-light);color:var(--color-primary);border-color:rgba(225,29,72,.15)}
+    .result-bar{height:28px;border-radius:6px;background:linear-gradient(90deg,#e11d48,#f43f5e);transition:width .8s cubic-bezier(.4,0,.2,1);position:relative;min-width:4px}
+    .result-bar.alt{background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+    .result-bar.green{background:linear-gradient(90deg,#10b981,#34d399)}
+    .result-bar.amber{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+    .result-bar.purple{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">
+        <i class="ri-building-2-fill text-white text-lg"></i>
+      </div>
+      <div class="logo-text">
+        <span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span>
+        <span class="block text-[0.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">Employees</div>
+      <a href="#" class="nav-item"><i class="ri-team-line"></i><span>Directory</span></a>
+      <a href="#" class="nav-item"><i class="ri-user-star-line"></i><span>Profile</span></a>
+      <div class="nav-section-title">Organization</div>
+      <a href="#" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a>
+      <a href="#" class="nav-item"><i class="ri-briefcase-4-line"></i><span>Designations</span></a>
+      <a href="#" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time</div>
+      <a href="#" class="nav-item"><i class="ri-time-line"></i><span>Shifts</span></a>
+      <a href="#" class="nav-item"><i class="ri-calendar-schedule-line"></i><span>Roster</span></a>
+      <a href="#" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a>
+      <a href="#" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Money</div>
+      <a href="#" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary</span></a>
+      <a href="#" class="nav-item"><i class="ri-play-circle-line"></i><span>Run Payroll</span></a>
+      <a href="#" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <a href="#" class="nav-item"><i class="ri-receipt-line"></i><span>Expenses</span></a>
+      <div class="nav-section-title">Talent</div>
+      <a href="#" class="nav-item"><i class="ri-search-eye-line"></i><span>Jobs</span></a>
+      <a href="#" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a>
+      <a href="#" class="nav-item"><i class="ri-video-chat-line"></i><span>Interviews</span></a>
+      <a href="#" class="nav-item"><i class="ri-mail-send-line"></i><span>Offers</span></a>
+      <a href="#" class="nav-item"><i class="ri-trophy-line"></i><span>Performance</span></a>
+      <a href="#" class="nav-item"><i class="ri-target-line"></i><span>Goals</span></a>
+      <a href="#" class="nav-item"><i class="ri-chat-voice-line"></i><span>Feedback</span></a>
+      <a href="#" class="nav-item"><i class="ri-grid-line"></i><span>Nine Box</span></a>
+      <a href="#" class="nav-item"><i class="ri-book-open-line"></i><span>Training</span></a>
+      <div class="nav-section-title">Manage</div>
+      <a href="#" class="nav-item"><i class="ri-customer-service-2-line"></i><span>Tickets</span></a>
+      <a href="projects.html" class="nav-item"><i class="ri-kanban-view-2"></i><span>Projects</span></a>
+      <a href="timesheets.html" class="nav-item"><i class="ri-timer-line"></i><span>Timesheets</span></a>
+      <a href="assets.html" class="nav-item"><i class="ri-computer-line"></i><span>Assets</span></a>
+      <a href="#" class="nav-item"><i class="ri-shield-check-line"></i><span>Policies</span></a>
+      <a href="#" class="nav-item"><i class="ri-gift-line"></i><span>Benefits</span></a>
+      <div class="nav-section-title">Engage</div>
+      <a href="surveys.html" class="nav-item active"><i class="ri-survey-line"></i><span>Surveys</span></a>
+      <a href="#" class="nav-item"><i class="ri-user-follow-line"></i><span>Onboarding</span></a>
+      <a href="#" class="nav-item"><i class="ri-user-unfollow-line"></i><span>Offboarding</span></a>
+      <a href="#" class="nav-item"><i class="ri-megaphone-line"></i><span>Announcements</span></a>
+      <a href="#" class="nav-item"><i class="ri-folder-line"></i><span>Documents</span></a>
+      <a href="#" class="nav-item"><i class="ri-notification-3-line"></i><span>Notifications</span></a>
+      <div class="nav-section-title">Admin</div>
+      <a href="#" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a>
+      <a href="#" class="nav-item"><i class="ri-team-fill"></i><span>Workforce</span></a>
+      <a href="#" class="nav-item"><i class="ri-exchange-line"></i><span>Succession</span></a>
+      <a href="#" class="nav-item"><i class="ri-road-map-line"></i><span>Career</span></a>
+      <a href="#" class="nav-item"><i class="ri-alarm-warning-line"></i><span>Attrition</span></a>
+      <a href="#" class="nav-item"><i class="ri-node-tree"></i><span>Org Chart</span></a>
+      <a href="#" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+      <i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i>
+    </button>
+    <div class="flex-1 max-w-md">
+      <div class="relative">
+        <i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i>
+        <input type="text" placeholder="Search surveys..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)" />
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+        <i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i>
+        <i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i>
+      </button>
+      <div class="relative">
+        <button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <i class="ri-notification-3-line text-lg" style="color:var(--text-secondary)"></i>
+          <span class="notif-badge"></span>
+        </button>
+      </div>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="relative">
+        <button class="flex items-center gap-2.5 py-1 pl-1 pr-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <div class="avatar-ring w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin&backgroundColor=e11d48" alt="Avatar" class="w-full h-full rounded-full" />
+          </div>
+          <div class="hidden sm:block text-left">
+            <p class="text-xs font-semibold leading-tight" style="color:var(--text-primary)">Admin User</p>
+            <p class="text-[0.625rem] leading-tight" style="color:var(--text-muted)">HR Manager</p>
+          </div>
+          <i class="ri-arrow-down-s-line text-sm" style="color:var(--text-muted)"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold" style="color:var(--text-primary)">Surveys</h1>
+        <p class="text-sm mt-1" style="color:var(--text-muted)">Create and manage employee engagement surveys</p>
+      </div>
+      <button onclick="openModal('createSurveyModal')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:shadow-lg hover:shadow-primary-500/25" style="background:var(--color-primary)">
+        <i class="ri-add-line"></i> Create Survey
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="animate-in delay-1 card card-hover stat-card p-5">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff"><i class="ri-survey-line text-lg text-blue-600 dark:text-blue-400"></i></div>
+        </div>
+        <p class="text-2xl font-extrabold" style="color:var(--text-primary)">15</p>
+        <p class="text-xs font-medium mt-0.5" style="color:var(--text-muted)">Total Surveys</p>
+      </div>
+      <div class="animate-in delay-2 card card-hover stat-card p-5">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#f0fdf4"><i class="ri-play-circle-line text-lg text-emerald-600 dark:text-emerald-400"></i></div>
+        </div>
+        <p class="text-2xl font-extrabold" style="color:var(--text-primary)">3</p>
+        <p class="text-xs font-medium mt-0.5" style="color:var(--text-muted)">Active</p>
+      </div>
+      <div class="animate-in delay-3 card card-hover stat-card p-5">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fffbeb"><i class="ri-chat-voice-line text-lg text-amber-600 dark:text-amber-400"></i></div>
+        </div>
+        <p class="text-2xl font-extrabold" style="color:var(--text-primary)">1,247</p>
+        <p class="text-xs font-medium mt-0.5" style="color:var(--text-muted)">Total Responses</p>
+      </div>
+      <div class="animate-in delay-4 card card-hover stat-card p-5">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fdf2f8"><i class="ri-percent-line text-lg text-primary-600 dark:text-primary-400"></i></div>
+        </div>
+        <p class="text-2xl font-extrabold" style="color:var(--text-primary)">78%</p>
+        <p class="text-xs font-medium mt-0.5" style="color:var(--text-muted)">Avg Completion</p>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="animate-in delay-5 flex items-center gap-2 mb-6 overflow-x-auto pb-1">
+      <button class="tab-btn active" onclick="switchTab(this,'active')">
+        <i class="ri-play-circle-line mr-1"></i> Active <span class="ml-1 px-1.5 py-0.5 rounded-full text-[0.625rem] font-bold" style="background:var(--color-primary);color:white">3</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab(this,'draft')">
+        <i class="ri-edit-line mr-1"></i> Draft <span class="ml-1 px-1.5 py-0.5 rounded-full text-[0.625rem] font-bold bg-gray-200 dark:bg-gray-700" style="color:var(--text-muted)">1</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab(this,'completed')">
+        <i class="ri-checkbox-circle-line mr-1"></i> Completed <span class="ml-1 px-1.5 py-0.5 rounded-full text-[0.625rem] font-bold bg-gray-200 dark:bg-gray-700" style="color:var(--text-muted)">2</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab(this,'results')">
+        <i class="ri-bar-chart-2-line mr-1"></i> Results
+      </button>
+    </div>
+
+    <!-- Survey Cards -->
+    <div id="tab-active" class="tab-content">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+
+        <!-- Survey 1 -->
+        <div class="animate-in delay-5 card card-hover p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">
+              <i class="ri-heart-pulse-line text-lg text-white"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold truncate" style="color:var(--text-primary)">Employee Engagement Survey</h3>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[0.625rem] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 flex-shrink-0">Active</span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[0.625rem] font-semibold bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">Engagement</span>
+              </div>
+              <p class="text-xs mt-2 line-clamp-2" style="color:var(--text-secondary)">Comprehensive annual survey measuring employee satisfaction, work-life balance, and organizational culture.</p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted)">
+            <span class="flex items-center gap-1"><i class="ri-questionnaire-line"></i> 8 Questions</span>
+            <span class="flex items-center gap-1"><i class="ri-calendar-line"></i> Mar 1 – Mar 31</span>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[0.6875rem] font-semibold" style="color:var(--text-secondary)">847 / 847 responses</span>
+              <span class="text-[0.6875rem] font-bold" style="color:var(--color-primary)">100%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" style="width:100%;background:linear-gradient(90deg,#e11d48,#f43f5e)"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-4 mt-4 border-t" style="border-color:var(--card-border)">
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 text-blue-600 dark:text-blue-400 transition-colors"><i class="ri-bar-chart-2-line mr-1"></i>View Results</button>
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-mail-send-line mr-1"></i>Distribute</button>
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-close-circle-line mr-1"></i>Close</button>
+          </div>
+        </div>
+
+        <!-- Survey 2 -->
+        <div class="animate-in delay-6 card card-hover p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#3b82f6,#60a5fa)">
+              <i class="ri-pulse-line text-lg text-white"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold truncate" style="color:var(--text-primary)">Q1 Pulse Check</h3>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[0.625rem] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 flex-shrink-0">Active</span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[0.625rem] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Pulse</span>
+              </div>
+              <p class="text-xs mt-2 line-clamp-2" style="color:var(--text-secondary)">Quick quarterly check-in to gauge team morale and identify any emerging concerns early.</p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted)">
+            <span class="flex items-center gap-1"><i class="ri-questionnaire-line"></i> 5 Questions</span>
+            <span class="flex items-center gap-1"><i class="ri-calendar-line"></i> Mar 15 – Mar 30</span>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[0.6875rem] font-semibold" style="color:var(--text-secondary)">312 / 847 responses</span>
+              <span class="text-[0.6875rem] font-bold" style="color:var(--color-info)">37%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" style="width:37%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-4 mt-4 border-t" style="border-color:var(--card-border)">
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 text-blue-600 dark:text-blue-400 transition-colors"><i class="ri-bar-chart-2-line mr-1"></i>View Results</button>
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-mail-send-line mr-1"></i>Distribute</button>
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-close-circle-line mr-1"></i>Close</button>
+          </div>
+        </div>
+
+        <!-- Survey 3 -->
+        <div class="animate-in delay-7 card card-hover p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#10b981,#34d399)">
+              <i class="ri-user-settings-line text-lg text-white"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold truncate" style="color:var(--text-primary)">Manager Effectiveness Survey</h3>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[0.625rem] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 flex-shrink-0">Active</span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[0.625rem] font-semibold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">360 Feedback</span>
+              </div>
+              <p class="text-xs mt-2 line-clamp-2" style="color:var(--text-secondary)">Evaluate manager performance through peer, subordinate, and self-assessment feedback.</p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted)">
+            <span class="flex items-center gap-1"><i class="ri-questionnaire-line"></i> 12 Questions</span>
+            <span class="flex items-center gap-1"><i class="ri-calendar-line"></i> Mar 10 – Apr 10</span>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[0.6875rem] font-semibold" style="color:var(--text-secondary)">156 / 200 responses</span>
+              <span class="text-[0.6875rem] font-bold" style="color:var(--color-success)">78%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" style="width:78%;background:linear-gradient(90deg,#10b981,#34d399)"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-4 mt-4 border-t" style="border-color:var(--card-border)">
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 text-blue-600 dark:text-blue-400 transition-colors"><i class="ri-bar-chart-2-line mr-1"></i>View Results</button>
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-mail-send-line mr-1"></i>Distribute</button>
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-close-circle-line mr-1"></i>Close</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Draft Tab -->
+    <div id="tab-draft" class="tab-content hidden">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <!-- Training Feedback -->
+        <div class="animate-in delay-5 card card-hover p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">
+              <i class="ri-book-open-line text-lg text-white"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold truncate" style="color:var(--text-primary)">Training Feedback</h3>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[0.625rem] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 flex-shrink-0">Draft</span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[0.625rem] font-semibold bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400">Custom</span>
+              </div>
+              <p class="text-xs mt-2 line-clamp-2" style="color:var(--text-secondary)">Gather feedback on recent training sessions to improve content quality and delivery.</p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted)">
+            <span class="flex items-center gap-1"><i class="ri-questionnaire-line"></i> 6 Questions</span>
+            <span class="flex items-center gap-1"><i class="ri-group-line"></i> 234 target</span>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[0.6875rem] font-semibold" style="color:var(--text-secondary)">0 / 234 responses</span>
+              <span class="text-[0.6875rem] font-bold" style="color:var(--text-muted)">0%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" style="width:0%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-4 mt-4 border-t" style="border-color:var(--card-border)">
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 text-blue-600 dark:text-blue-400 transition-colors"><i class="ri-edit-line mr-1"></i>Edit</button>
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-file-copy-line mr-1"></i>Duplicate</button>
+            <button onclick="showToast('Survey deleted')" class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 transition-colors"><i class="ri-delete-bin-line mr-1"></i>Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completed Tab -->
+    <div id="tab-completed" class="tab-content hidden">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <!-- Onboarding Experience -->
+        <div class="animate-in delay-5 card card-hover p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#8b5cf6,#a78bfa)">
+              <i class="ri-user-follow-line text-lg text-white"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold truncate" style="color:var(--text-primary)">Onboarding Experience</h3>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[0.625rem] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 flex-shrink-0">Completed</span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[0.625rem] font-semibold bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400">Custom</span>
+              </div>
+              <p class="text-xs mt-2 line-clamp-2" style="color:var(--text-secondary)">Feedback from new hires about their onboarding journey and first 90 days experience.</p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted)">
+            <span class="flex items-center gap-1"><i class="ri-questionnaire-line"></i> 10 Questions</span>
+            <span class="flex items-center gap-1"><i class="ri-calendar-line"></i> Jan 1 – Feb 28</span>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[0.6875rem] font-semibold" style="color:var(--text-secondary)">45 / 50 responses</span>
+              <span class="text-[0.6875rem] font-bold" style="color:var(--color-success)">90%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" style="width:90%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-4 mt-4 border-t" style="border-color:var(--card-border)">
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 text-blue-600 dark:text-blue-400 transition-colors"><i class="ri-bar-chart-2-line mr-1"></i>View Results</button>
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-file-copy-line mr-1"></i>Duplicate</button>
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line mr-1"></i>Export</button>
+          </div>
+        </div>
+
+        <!-- Work Environment Survey -->
+        <div class="animate-in delay-6 card card-hover p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#06b6d4,#22d3ee)">
+              <i class="ri-building-line text-lg text-white"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold truncate" style="color:var(--text-primary)">Work Environment Survey</h3>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[0.625rem] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 flex-shrink-0">Completed</span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[0.625rem] font-semibold bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">Engagement</span>
+              </div>
+              <p class="text-xs mt-2 line-clamp-2" style="color:var(--text-secondary)">Evaluate office environment, facilities, and remote work satisfaction across all departments.</p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center gap-4 text-[0.6875rem]" style="color:var(--text-muted)">
+            <span class="flex items-center gap-1"><i class="ri-questionnaire-line"></i> 15 Questions</span>
+            <span class="flex items-center gap-1"><i class="ri-calendar-line"></i> Dec 1 – Jan 15</span>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[0.6875rem] font-semibold" style="color:var(--text-secondary)">780 / 847 responses</span>
+              <span class="text-[0.6875rem] font-bold" style="color:var(--color-success)">92%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" style="width:92%;background:linear-gradient(90deg,#06b6d4,#22d3ee)"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-4 mt-4 border-t" style="border-color:var(--card-border)">
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 text-blue-600 dark:text-blue-400 transition-colors"><i class="ri-bar-chart-2-line mr-1"></i>View Results</button>
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-file-copy-line mr-1"></i>Duplicate</button>
+            <button class="flex-1 text-center text-xs font-semibold py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="color:var(--text-secondary)"><i class="ri-download-line mr-1"></i>Export</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Tab -->
+    <div id="tab-results" class="tab-content hidden">
+      <div class="animate-in delay-5 card p-5 mb-5">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <h2 class="text-sm font-bold" style="color:var(--text-primary)">Employee Engagement Survey — Results</h2>
+            <p class="text-xs mt-0.5" style="color:var(--text-muted)">847 responses · 100% completion rate</p>
+          </div>
+          <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors hover:bg-gray-100 dark:hover:bg-gray-800" style="color:var(--text-secondary);border:1px solid var(--card-border)">
+            <i class="ri-download-line"></i> Export
+          </button>
+        </div>
+
+        <!-- Question 1 -->
+        <div class="mb-6">
+          <p class="text-xs font-semibold mb-3" style="color:var(--text-primary)">1. How satisfied are you with your overall work experience?</p>
+          <div class="space-y-2">
+            <div class="flex items-center gap-3">
+              <span class="text-xs w-24 flex-shrink-0 text-right" style="color:var(--text-secondary)">Very Satisfied</span>
+              <div class="flex-1 rounded-lg overflow-hidden" style="background:var(--body-bg)">
+                <div class="result-bar" style="width:45%"><span class="absolute right-2 top-1/2 -translate-y-1/2 text-[0.625rem] font-bold text-white">45%</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs w-24 flex-shrink-0 text-right" style="color:var(--text-secondary)">Satisfied</span>
+              <div class="flex-1 rounded-lg overflow-hidden" style="background:var(--body-bg)">
+                <div class="result-bar alt" style="width:32%"><span class="absolute right-2 top-1/2 -translate-y-1/2 text-[0.625rem] font-bold text-white">32%</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs w-24 flex-shrink-0 text-right" style="color:var(--text-secondary)">Neutral</span>
+              <div class="flex-1 rounded-lg overflow-hidden" style="background:var(--body-bg)">
+                <div class="result-bar amber" style="width:15%"><span class="absolute right-2 top-1/2 -translate-y-1/2 text-[0.625rem] font-bold text-white">15%</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs w-24 flex-shrink-0 text-right" style="color:var(--text-secondary)">Dissatisfied</span>
+              <div class="flex-1 rounded-lg overflow-hidden" style="background:var(--body-bg)">
+                <div class="result-bar purple" style="width:6%"><span class="absolute right-2 top-1/2 -translate-y-1/2 text-[0.625rem] font-bold text-white">6%</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs w-24 flex-shrink-0 text-right" style="color:var(--text-secondary)">Very Dissatisfied</span>
+              <div class="flex-1 rounded-lg overflow-hidden" style="background:var(--body-bg)">
+                <div class="result-bar" style="width:2%;background:linear-gradient(90deg,#ef4444,#f87171)"><span class="absolute right-2 top-1/2 -translate-y-1/2 text-[0.625rem] font-bold text-white">2%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question 2 - Rating -->
+        <div class="mb-6">
+          <p class="text-xs font-semibold mb-3" style="color:var(--text-primary)">2. Rate your work-life balance (1-5)</p>
+          <div class="flex items-end gap-3 h-32">
+            <div class="flex-1 flex flex-col items-center gap-1">
+              <span class="text-[0.625rem] font-bold" style="color:var(--text-secondary)">3%</span>
+              <div class="w-full rounded-t-md" style="height:9.6%;background:linear-gradient(90deg,#ef4444,#f87171)"></div>
+              <span class="text-[0.625rem]" style="color:var(--text-muted)">1</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-1">
+              <span class="text-[0.625rem] font-bold" style="color:var(--text-secondary)">8%</span>
+              <div class="w-full rounded-t-md" style="height:25.6%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div>
+              <span class="text-[0.625rem]" style="color:var(--text-muted)">2</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-1">
+              <span class="text-[0.625rem] font-bold" style="color:var(--text-secondary)">22%</span>
+              <div class="w-full rounded-t-md" style="height:70.4%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div>
+              <span class="text-[0.625rem]" style="color:var(--text-muted)">3</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-1">
+              <span class="text-[0.625rem] font-bold" style="color:var(--text-secondary)">41%</span>
+              <div class="w-full rounded-t-md" style="height:100%;background:linear-gradient(90deg,#10b981,#34d399)"></div>
+              <span class="text-[0.625rem]" style="color:var(--text-muted)">4</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-1">
+              <span class="text-[0.625rem] font-bold" style="color:var(--text-secondary)">26%</span>
+              <div class="w-full rounded-t-md" style="height:83.2%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div>
+              <span class="text-[0.625rem]" style="color:var(--text-muted)">5</span>
+            </div>
+          </div>
+          <div class="text-center mt-2">
+            <span class="text-xs font-bold" style="color:var(--text-primary)">Average: 3.8 / 5.0</span>
+          </div>
+        </div>
+
+        <!-- Question 3 - Yes/No -->
+        <div class="mb-6">
+          <p class="text-xs font-semibold mb-3" style="color:var(--text-primary)">3. Would you recommend this company as a great place to work?</p>
+          <div class="flex gap-4">
+            <div class="flex-1 rounded-xl p-4 text-center" style="background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15)">
+              <p class="text-2xl font-extrabold" style="color:#10b981">82%</p>
+              <p class="text-[0.6875rem] font-semibold mt-1" style="color:var(--text-secondary)">Yes (694)</p>
+            </div>
+            <div class="flex-1 rounded-xl p-4 text-center" style="background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15)">
+              <p class="text-2xl font-extrabold" style="color:#ef4444">18%</p>
+              <p class="text-[0.6875rem] font-semibold mt-1" style="color:var(--text-secondary)">No (153)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Link -->
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border)">
+      <a href="dashboard.html" class="inline-flex items-center gap-2 text-sm hover:text-primary-600 transition-colors" style="color:var(--text-muted)">
+        <i class="ri-arrow-left-line"></i> Back to Dashboard
+      </a>
+    </div>
+  </main>
+
+  <!-- CREATE SURVEY MODAL -->
+  <div id="createSurveyModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('createSurveyModal')">
+    <div class="modal-content">
+      <div class="p-5 border-b flex items-center justify-between" style="border-color:var(--card-border)">
+        <div>
+          <h2 class="text-base font-bold" style="color:var(--text-primary)">Create New Survey</h2>
+          <p class="text-xs mt-0.5" style="color:var(--text-muted)">Design your survey with questions and settings</p>
+        </div>
+        <button onclick="closeModal('createSurveyModal')" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <i class="ri-close-line text-lg" style="color:var(--text-muted)"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="form-label">Survey Title <span class="text-red-500">*</span></label>
+            <input type="text" placeholder="e.g., Employee Engagement Survey" class="form-input" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="form-label">Description</label>
+            <textarea rows="2" placeholder="Brief description of the survey..." class="form-input" style="resize:vertical"></textarea>
+          </div>
+          <div>
+            <label class="form-label">Type <span class="text-red-500">*</span></label>
+            <select class="form-input">
+              <option value="">Select Type</option>
+              <option>Engagement</option>
+              <option>Pulse</option>
+              <option>360 Feedback</option>
+              <option>Custom</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Target Audience</label>
+            <select class="form-input">
+              <option>All Employees</option>
+              <option>Managers Only</option>
+              <option>Engineering Dept</option>
+              <option>Custom</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Start Date</label>
+            <input type="date" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">End Date</label>
+            <input type="date" class="form-input" />
+          </div>
+        </div>
+
+        <!-- Questions -->
+        <div class="pt-4 border-t" style="border-color:var(--card-border)">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold" style="color:var(--text-primary)">Questions</h3>
+            <button onclick="addQuestion()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors hover:bg-gray-100 dark:hover:bg-gray-800" style="color:var(--color-primary);border:1px solid rgba(225,29,72,.2)">
+              <i class="ri-add-line"></i> Add Question
+            </button>
+          </div>
+          <div id="questionsContainer" class="space-y-4">
+            <!-- Question 1 -->
+            <div class="p-4 rounded-xl" style="background:var(--body-bg);border:1px solid var(--card-border)">
+              <div class="flex items-start justify-between mb-3">
+                <span class="text-xs font-bold" style="color:var(--color-primary)">Question 1</span>
+                <button onclick="this.closest('.p-4').remove()" class="text-red-400 hover:text-red-600 transition-colors"><i class="ri-delete-bin-line text-sm"></i></button>
+              </div>
+              <input type="text" placeholder="Enter your question..." class="form-input mb-3" />
+              <div class="flex items-center gap-3">
+                <select class="form-input py-1.5 text-xs w-auto" style="min-width:140px" onchange="toggleOptions(this)">
+                  <option>Multiple Choice</option>
+                  <option>Rating Scale</option>
+                  <option>Text</option>
+                  <option>Yes-No</option>
+                </select>
+                <div class="flex-1">
+                  <input type="text" placeholder="Option 1" class="form-input py-1.5 text-xs mb-1" />
+                  <input type="text" placeholder="Option 2" class="form-input py-1.5 text-xs mb-1" />
+                  <input type="text" placeholder="Option 3 (optional)" class="form-input py-1.5 text-xs" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-5 border-t flex items-center justify-between" style="border-color:var(--card-border)">
+        <button class="px-4 py-2 rounded-xl text-sm font-semibold transition-colors" style="color:var(--text-secondary);border:1px solid var(--card-border)">
+          <i class="ri-save-line mr-1"></i> Save as Draft
+        </button>
+        <div class="flex items-center gap-3">
+          <button onclick="closeModal('createSurveyModal')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-colors" style="color:var(--text-secondary);border:1px solid var(--card-border)">Cancel</button>
+          <button onclick="closeModal('createSurveyModal');showToast('Survey created successfully!')" class="px-5 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:shadow-lg hover:shadow-primary-500/25" style="background:var(--color-primary)">
+            <i class="ri-send-plane-line mr-1"></i> Create & Distribute
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg" style="background:var(--card-bg);border:1px solid var(--card-border)">
+      <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0">
+        <i class="ri-check-line text-emerald-600 dark:text-emerald-400"></i>
+      </div>
+      <p class="text-sm font-medium" style="color:var(--text-primary)" id="toastMessage">Success!</p>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebarOverlay').classList.toggle('active')}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'))}
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function openModal(id){document.getElementById(id).classList.add('active');document.body.style.overflow='hidden'}
+    function closeModal(id){document.getElementById(id).classList.remove('active');document.body.style.overflow=''}
+    function showToast(msg){const t=document.getElementById('toast');document.getElementById('toastMessage').textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+    function switchTab(btn,tab){
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(c=>c.classList.add('hidden'));
+      document.getElementById('tab-'+tab).classList.remove('hidden');
+    }
+    let qCount=1;
+    function addQuestion(){
+      qCount++;
+      const html=`<div class="p-4 rounded-xl" style="background:var(--body-bg);border:1px solid var(--card-border)">
+        <div class="flex items-start justify-between mb-3">
+          <span class="text-xs font-bold" style="color:var(--color-primary)">Question ${qCount}</span>
+          <button onclick="this.closest('.p-4').remove()" class="text-red-400 hover:text-red-600 transition-colors"><i class="ri-delete-bin-line text-sm"></i></button>
+        </div>
+        <input type="text" placeholder="Enter your question..." class="form-input mb-3" />
+        <div class="flex items-center gap-3">
+          <select class="form-input py-1.5 text-xs w-auto" style="min-width:140px" onchange="toggleOptions(this)">
+            <option>Multiple Choice</option><option>Rating Scale</option><option>Text</option><option>Yes-No</option>
+          </select>
+          <div class="flex-1">
+            <input type="text" placeholder="Option 1" class="form-input py-1.5 text-xs mb-1" />
+            <input type="text" placeholder="Option 2" class="form-input py-1.5 text-xs" />
+          </div>
+        </div>
+      </div>`;
+      document.getElementById('questionsContainer').insertAdjacentHTML('beforeend',html);
+    }
+    function toggleOptions(sel){
+      const opts=sel.parentElement.querySelector('.flex-1');
+      if(!opts)return;
+      const v=sel.value;
+      if(v==='Rating Scale'||v==='Text'||v==='Yes-No'){opts.style.display='none'}
+      else{opts.style.display='block'}
+    }
+  </script>
+</body>
+</html>

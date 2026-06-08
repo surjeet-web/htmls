@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Launchlide - Startup Listing Service</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #faf8f5;
+            min-height: 100vh;
+            padding: 60px 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        /* --- CARD BASE STYLES --- */
+        .card {
+            background: #ffffff;
+            border-radius: 24px; /* Slightly larger radius for modern look */
+            padding: 28px;
+            position: relative;
+            overflow: hidden; /* Crucial for containing the glow */
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        /* --- THE MESH GRADIENT TECHNIQUE (100% Accurate) --- */
+        /* Instead of one linear gradient, we use multiple radial blobs with high blur */
+        
+        .gradient-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px); /* High blur creates the soft mesh effect */
+            opacity: 0.6;
+            z-index: 0;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Card 1 Colors: Peach/Orange/Pink */
+        .card-1 .blob-1 {
+            top: -50px; left: -50px; width: 200px; height: 200px;
+            background: #ffccbc;
+            animation-delay: 0s;
+        }
+        .card-1 .blob-2 {
+            bottom: -50px; right: -50px; width: 220px; height: 220px;
+            background: #ffab91;
+            animation-delay: 2s;
+        }
+        .card-1 .blob-3 {
+            top: 40%; left: 40%; width: 150px; height: 150px;
+            background: #ffe0b2;
+            animation-delay: 1s;
+        }
+
+        /* Card 2 Colors: Warm Orange/Yellow */
+        .card-2 .blob-1 {
+            top: -40px; right: -40px; width: 200px; height: 200px;
+            background: #ffcc80;
+            animation-delay: 1s;
+        }
+        .card-2 .blob-2 {
+            bottom: -60px; left: -60px; width: 240px; height: 240px;
+            background: #ffb74d;
+            animation-delay: 3s;
+        }
+
+        /* Card 3 Colors: Red/Pink/Purple tint */
+        .card-3 .blob-1 {
+            top: -50px; left: 20px; width: 180px; height: 180px;
+            background: #ffcdd2;
+            animation-delay: 0s;
+        }
+        .card-3 .blob-2 {
+            bottom: -40px; right: 20px; width: 200px; height: 200px;
+            background: #ef9a9a;
+            animation-delay: 2s;
+        }
+        .card-3 .blob-3 {
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 160px; height: 160px;
+            background: #fff9c4; /* Yellow hint */
+            animation-delay: 4s;
+        }
+
+        /* Card 4 Colors: Orange/Yellow/Gold */
+        .card-4 .blob-1 {
+            top: -60px; right: -20px; width: 220px; height: 220px;
+            background: #ffe082;
+            animation-delay: 1s;
+        }
+        .card-4 .blob-2 {
+            bottom: -50px; left: -50px; width: 200px; height: 200px;
+            background: #ffcc80;
+            animation-delay: 3s;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 1; /* Ensures text sits on top of gradients */
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- UI COMPONENTS --- */
+
+        /* Card 1 - Form */
+        .form-section {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: auto; /* Pushes footer down */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group:last-child { margin-bottom: 0; }
+
+        .form-label {
+            font-size: 12px;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 10px;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #ff8a65;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(255, 138, 101, 0.15);
+        }
+
+        /* Card 2 - Platform icons */
+        .platforms-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 150px;
+            position: relative;
+            margin-bottom: auto;
+        }
+
+        .center-icon {
+            width: 64px;
+            height: 64px;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(255, 87, 34, 0.15);
+            z-index: 2;
+            position: relative;
+        }
+        
+        .center-icon svg { width: 32px; height: 32px; fill: #ff5722; }
+
+        .orbit-icon {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            background: white;
+            border-radius: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            z-index: 1;
+        }
+        .orbit-icon svg { width: 22px; height: 22px; }
+
+        .orbit-icon:nth-child(2) { top: 0; left: 50%; transform: translateX(-50%); }
+        .orbit-icon:nth-child(3) { top: 50%; right: 0; transform: translateY(-50%); }
+        .orbit-icon:nth-child(4) { bottom: 0; left: 50%; transform: translateX(-50%); }
+        .orbit-icon:nth-child(5) { top: 50%; left: 0; transform: translateY(-50%); }
+
+        /* Card 3 - Listings */
+        .listings-section { margin-bottom: auto; }
+
+        .listing-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        .listing-left { display: flex; align-items: center; gap: 12px; }
+
+        .listing-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+        .listing-icon svg { width: 16px; height: 16px; fill: currentColor; }
+
+        .icon-producthunt { background: #ff6154; }
+        .icon-angellist { background: #1a1a1a; }
+        .icon-crunchbase { background: #003459; }
+        .icon-betalist { background: #4a90d9; }
+
+        .listing-name { font-size: 13px; font-weight: 600; color: #333; }
+
+        .listing-status {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-listed { background: #e8f5e9; color: #2e7d32; }
+        .status-progress { background: #e3f2fd; color: #1565c0; }
+
+        /* Card 4 - Chat */
+        .chat-section {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: auto;
+        }
+
+        .chat-message { display: flex; gap: 12px; margin-bottom: 14px; }
+
+        .chat-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            background: linear-gradient(135deg, #ff7043, #ff5722);
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 87, 34, 0.2);
+        }
+
+        .chat-bubble {
+            background: #f1f3f4;
+            border-radius: 4px 14px 14px 14px;
+            padding: 12px 14px;
+            font-size: 12px;
+            color: #444;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .chat-bubble a { color: #ff5722; text-decoration: none; font-weight: 600; }
+        .chat-bubble a:hover { text-decoration: underline; }
+
+        .chat-reply { display: flex; justify-content: flex-end; margin-top: 10px; }
+
+        .chat-reply .chat-bubble {
+            background: #ff5722;
+            color: white;
+            border-radius: 14px 4px 14px 14px;
+            box-shadow: 0 4px 10px rgba(255, 87, 34, 0.2);
+        }
+
+        /* Card footers */
+        .card-footer {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .footer-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            font-size: 16px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .footer-text h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 4px;
+        }
+
+        .footer-text p {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card { opacity: 0; animation: fadeInUp 0.6s ease-out forwards; }
+        .card-1 { animation-delay: 0.1s; }
+        .card-2 { animation-delay: 0.2s; }
+        .card-3 { animation-delay: 0.3s; }
+        .card-4 { animation-delay: 0.4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(10px, -10px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            body { padding: 40px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="grid">
+            
+            <!-- Card 1: Submit your details -->
+            <div class="card card-1">
+                <!-- Mesh Gradient Blobs -->
+                <div class="gradient-blob blob-1"></div>
+                <div class="gradient-blob blob-2"></div>
+                <div class="gradient-blob blob-3"></div>
+
+                <div class="card-content">
+                    <div class="form-section">
+                        <div class="form-group">
+                            <label class="form-label">What is the name of your startup?</label>
+                            <input type="text" class="form-input" placeholder="Example: JohnDoe Innovations">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">What is your website URL?</label>
+                            <input type="text" class="form-input" placeholder="Example: johndoe.com">
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="footer-icon">📝</div>
+                        <div class="footer-text">
+                            <h3>Submit your details</h3>
+                            <p>Fill out a short form in less than 10 minutes.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: We find the right platforms -->
+            <div class="card card-2">
+                <!-- Mesh Gradient Blobs -->
+                <div class="gradient-blob blob-1"></div>
+                <div class="gradient-blob blob-2"></div>
+
+                <div class="card-content">
+                    <div class="platforms-visual">
+                        <div class="center-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5zm0 2.5L17 8l-5 3-5-3 5-3.5zM6 9.5l5 3v6l-5-3v-6zm12 0v6l-5 3v-6l5-3z"/></svg>
+                        </div>
+                        <div class="orbit-icon"><svg viewBox="0 0 24 24" fill="#ff6154"><circle cx="12" cy="12" r="10"/></svg></div>
+                        <div class="orbit-icon"><svg viewBox="0 0 24 24" fill="#003459"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></div>
+                        <div class="orbit-icon"><svg viewBox="0 0 24 24" fill="#4a90d9"><polygon points="12,2 22,20 2,20"/></svg></div>
+                        <div class="orbit-icon"><svg viewBox="0 0 24 24" fill="#000"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg></div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="footer-icon">🔍</div>
+                        <div class="footer-text">
+                            <h3>We find the right platforms</h3>
+                            <p>Our team matches you to the best directories</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: We handle the listings -->
+            <div class="card card-3">
+                <!-- Mesh Gradient Blobs -->
+                <div class="gradient-blob blob-1"></div>
+                <div class="gradient-blob blob-2"></div>
+                <div class="gradient-blob blob-3"></div>
+
+                <div class="card-content">
+                    <div class="listings-section">
+                        <div class="listing-item">
+                            <div class="listing-left">
+                                <div class="listing-icon icon-producthunt">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2v20M7 12h10"/></svg>
+                                </div>
+                                <span class="listing-name">Product Hunt</span>
+                            </div>
+                            <span class="listing-status status-listed">Listed</span>
+                        </div>
+                        <div class="listing-item">
+                            <div class="listing-left">
+                                <div class="listing-icon icon-angellist">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2z"/></svg>
+                                </div>
+                                <span class="listing-name">AngelList</span>
+                            </div>
+                            <span class="listing-status status-listed">Listed</span>
+                        </div>
+                        <div class="listing-item">
+                            <div class="listing-left">
+                                <div class="listing-icon icon-crunchbase">
+                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+                                </div>
+                                <span class="listing-name">Crunchbase</span>
+                            </div>
+                            <span class="listing-status status-progress">In Progress</span>
+                        </div>
+                        <div class="listing-item">
+                            <div class="listing-left">
+                                <div class="listing-icon icon-betalist">
+                                    <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                                </div>
+                                <span class="listing-name">BetaList</span>
+                            </div>
+                            <span class="listing-status status-listed">Listed</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="footer-icon">📋</div>
+                        <div class="footer-text">
+                            <h3>We handle the listings</h3>
+                            <p>Your startup gets listed manually across platforms</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: You track your progress -->
+            <div class="card card-4">
+                <!-- Mesh Gradient Blobs -->
+                <div class="gradient-blob blob-1"></div>
+                <div class="gradient-blob blob-2"></div>
+
+                <div class="card-content">
+                    <div class="chat-section">
+                        <div class="chat-message">
+                            <div class="chat-avatar"></div>
+                            <div class="chat-bubble">
+                                Hey John, we listed your startup at 124 directories so far, here's <a href="#">this link</a> where you can check them all out.
+                            </div>
+                        </div>
+                        <div class="chat-reply">
+                            <div class="chat-bubble">Thank you 🙏</div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="footer-icon">📊</div>
+                        <div class="footer-text">
+                            <h3>You track your progress</h3>
+                            <p>Receive a detailed report with live links</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

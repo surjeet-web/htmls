@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leave Encashment - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const employees=[
+  ['Mike Chen','Earned Leave',12,5,'$625','Approved',HRM.badge('Approved','active')],
+  ['Lisa Park','Earned Leave',8,3,'$375','Pending',HRM.badge('Pending','pending')],
+  ['Tom Harris','Casual Leave',6,0,'—','N/A',HRM.badge('N/A','gray')],
+  ['Amy Brown','Earned Leave',15,7,'$875','Pending',HRM.badge('Pending','pending')],
+  ['Chris Lee','Earned Leave',10,4,'$500','Rejected',HRM.badge('Rejected','inactive')],
+  ['Diana Ross','Earned Leave',14,6,'$750','Approved',HRM.badge('Approved','active')],
+  ['Eve Johnson','Casual Leave',5,0,'—','N/A',HRM.badge('N/A','gray')],
+  ['Frank Miller','Earned Leave',11,5,'$625','Processing',HRM.badge('Processing','info')],
+];
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Leave Encashment','Manage leave encashment requests',`
+    <button onclick="HRM.openModal('encash-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-add-line"></i>Request Encashment</button>
+    <button onclick="HRM.navigate('leave-balance')" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600">Leave Balance</button>
+  `)}
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    ${HRM.statCard('ri-money-dollar-circle-line','Total Paid Out','$32,450','This FY','green')}
+    ${HRM.statCard('ri-file-list-line','Pending Requests','4','Awaiting approval','amber')}
+    ${HRM.statCard('ri-calendar-line','Avg Eligible Days','5.2','Per employee','blue')}
+    ${HRM.statCard('ri-bar-chart-line','Requests (Q4)','18','+5 vs Q3','rose')}
+  </div>
+  <!-- Policy Card -->
+  <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl p-5 mb-6 text-white">
+    <div class="flex items-start gap-4">
+      <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0"><i class="ri-information-line text-2xl"></i></div>
+      <div><h3 class="font-700 text-lg mb-1">Leave Encashment Policy</h3><p class="text-sm text-blue-100 mb-2">Earned leave balance exceeding the carry-forward limit (5 days) can be encashed at the end of the financial year. Rate: $125/day based on basic salary.</p><div class="flex gap-4 text-xs"><span><strong>Max Encash:</strong> 10 days</span><span><strong>Min Balance:</strong> 5 days</span><span><strong>Rate:</strong> $125/day</span></div></div>
+    </div>
+  </div>
+  <!-- Eligible Table -->
+  <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Eligible Employees</h3>
+  ${HRM.tableHTML(['Employee','Leave Type','Balance','Eligible Days','Amount','Status','Action'],employees.map(r=>r.map((c,i)=>`<td class="px-4 py-3 ${i===0?'font-600 text-slate-900 dark:text-white':''} text-sm whitespace-nowrap">${i===0?HRM.avatar(c,'w-6 h-6 text-[10px]')+' '+c:c}</td>`).join('')))}
+  <!-- History -->
+  <div class="mt-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+    <h3 class="font-700 text-slate-900 dark:text-white mb-4">Encashment History</h3>
+    <div class="space-y-3">
+      ${[{e:'Mike Chen',d:5,a:'$625',t:'Jan 10, 2025',s:'Paid'},{e:'Diana Ross',d:6,a:'$750',t:'Jan 8, 2025',s:'Paid'},{e:'John Davis',d:3,a:'$375',t:'Dec 28, 2024',s:'Paid'},{e:'Sarah Wilson',d:8,a:'$1,000',t:'Dec 20, 2024',s:'Paid'}].map(h=>`
+        <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+          <div class="flex items-center gap-3">${HRM.avatar(h.e,'w-9 h-9 text-xs')}<div><p class="text-sm font-600 text-slate-900 dark:text-white">${h.e}</p><p class="text-xs text-slate-500">${h.d} days · ${h.t}</p></div></div>
+          <div class="text-right"><p class="text-sm font-700 text-emerald-600">${h.a}</p><p class="text-xs text-slate-500">${h.s}</p></div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+  ${HRM.modalTemplate('encash-modal','Request Leave Encashment',`
+    <div class="space-y-4">
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Leave Type</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>Earned Leave (Balance: 12)</option><option>Casual Leave (Not eligible)</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Days to Encash</label><input type="number" max="10" value="5" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><p class="text-xs text-slate-500 mt-1">Max: 10 days · Min balance: 5 days</p></div>
+      <div class="p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl"><p class="text-sm text-emerald-700 dark:text-emerald-400 font-600">Estimated Amount: <strong>$625</strong></p><p class="text-xs text-emerald-600">5 days × $125/day</p></div>
+      <button onclick="HRM.closeModal('encash-modal');HRM.toast('Request submitted!')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Submit Request</button>
+    </div>
+  `)}
+`;
+});
+</script>
+</div></body></html>

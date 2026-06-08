@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leave Settings - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<div id="ls-content"></div>
+<script>
+const toggle = (id,checked=true) => `<label class="relative inline-flex items-center cursor-pointer">
+  <input type="checkbox" ${checked?'checked':''} class="sr-only peer">
+  <div class="w-11 h-6 bg-slate-200 peer-focus:ring-2 peer-focus:ring-rose-300 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600"></div>
+</label>`;
+
+document.getElementById('ls-content').innerHTML = `
+  ${HRM.pageHeader('Leave Settings','Configure leave management policies')}
+
+  <!-- 1. Accrual -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-5 fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-rose-100 dark:bg-rose-500/10 rounded-xl flex items-center justify-center"><i class="ri-add-circle-line text-rose-500 text-lg"></i></div>
+        <div><h3 class="text-sm font-700 text-slate-900 dark:text-white">Accrual Policy</h3><p class="text-xs text-slate-500">How leave balances accumulate</p></div>
+      </div>
+      ${toggle('accrual')}
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+      <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <p class="text-xs text-slate-500 mb-1">Casual Leave</p>
+        <div class="flex items-center gap-2"><input type="number" value="1" class="w-16 px-2 py-1.5 bg-white dark:bg-slate-700 rounded-lg text-sm font-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-600 text-center"><span class="text-xs text-slate-500">day(s) / month</span></div>
+      </div>
+      <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <p class="text-xs text-slate-500 mb-1">Sick Leave</p>
+        <div class="flex items-center gap-2"><input type="number" value="0.83" step="0.01" class="w-16 px-2 py-1.5 bg-white dark:bg-slate-700 rounded-lg text-sm font-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-600 text-center"><span class="text-xs text-slate-500">day(s) / month</span></div>
+      </div>
+      <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <p class="text-xs text-slate-500 mb-1">Earned Leave</p>
+        <div class="flex items-center gap-2"><input type="number" value="1.25" step="0.01" class="w-16 px-2 py-1.5 bg-white dark:bg-slate-700 rounded-lg text-sm font-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-600 text-center"><span class="text-xs text-slate-500">day(s) / month</span></div>
+      </div>
+    </div>
+    <div class="flex items-center justify-between">
+      <p class="text-xs text-slate-500">Accrual happens on: <span class="font-600 text-slate-700 dark:text-slate-200">1st of every month</span></p>
+      <button onclick="HRM.toast('Accrual settings saved!')" class="px-4 py-2 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-xs font-600">Save Accrual</button>
+    </div>
+  </div>
+
+  <!-- 2. Carry Forward -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-5 fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-blue-100 dark:bg-blue-500/10 rounded-xl flex items-center justify-center"><i class="ri-refresh-line text-blue-500 text-lg"></i></div>
+        <div><h3 class="text-sm font-700 text-slate-900 dark:text-white">Carry Forward</h3><p class="text-xs text-slate-500">Unused leave carry-over rules</p></div>
+      </div>
+      ${toggle('carry')}
+    </div>
+    <div class="space-y-3 mb-4">
+      <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div><p class="text-sm font-600 text-slate-900 dark:text-white">Max Carry Forward</p><p class="text-xs text-slate-500">Maximum days carried to next year</p></div>
+        <div class="flex items-center gap-2"><input type="number" value="5" class="w-16 px-2 py-1.5 bg-white dark:bg-slate-700 rounded-lg text-sm font-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-600 text-center"><span class="text-xs text-slate-500">days</span></div>
+      </div>
+      <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div><p class="text-sm font-600 text-slate-900 dark:text-white">Carry Forward Expiry</p><p class="text-xs text-slate-500">When carried leave expires</p></div>
+        <select class="px-3 py-1.5 bg-white dark:bg-slate-700 rounded-lg text-xs font-600 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white"><option>3 months into new year</option><option>6 months</option><option>End of Q1</option><option>Never expires</option></select>
+      </div>
+    </div>
+    <div class="flex justify-end"><button onclick="HRM.toast('Carry forward settings saved!')" class="px-4 py-2 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-xs font-600">Save Carry Forward</button></div>
+  </div>
+
+  <!-- 3. Approval Workflow -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-5 fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-emerald-100 dark:bg-emerald-500/10 rounded-xl flex items-center justify-center"><i class="ri-flow-chart text-emerald-500 text-lg"></i></div>
+        <div><h3 class="text-sm font-700 text-slate-900 dark:text-white">Approval Workflow</h3><p class="text-xs text-slate-500">Leave request approval chain</p></div>
+      </div>
+      ${toggle('approval')}
+    </div>
+    <div class="space-y-3 mb-4">
+      <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div><p class="text-sm font-600 text-slate-900 dark:text-white">Approval Levels</p><p class="text-xs text-slate-500">Number of approval levels</p></div>
+        <select class="px-3 py-1.5 bg-white dark:bg-slate-700 rounded-lg text-xs font-600 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white"><option>1 Level (Manager)</option><option>2 Levels (Manager + HR)</option><option>3 Levels</option></select>
+      </div>
+      <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div><p class="text-sm font-600 text-slate-900 dark:text-white">Auto-approve for ≤</p><p class="text-xs text-slate-500">Skip approval for short leaves</p></div>
+        <div class="flex items-center gap-2"><input type="number" value="1" class="w-16 px-2 py-1.5 bg-white dark:bg-slate-700 rounded-lg text-sm font-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-600 text-center"><span class="text-xs text-slate-500">day(s)</span></div>
+      </div>
+      <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div><p class="text-sm font-600 text-slate-900 dark:text-white">Max Duration Without HR</p><p class="text-xs text-slate-500">Beyond this, HR must approve</p></div>
+        <div class="flex items-center gap-2"><input type="number" value="5" class="w-16 px-2 py-1.5 bg-white dark:bg-slate-700 rounded-lg text-sm font-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-600 text-center"><span class="text-xs text-slate-500">days</span></div>
+      </div>
+    </div>
+    <div class="flex justify-end"><button onclick="HRM.toast('Workflow settings saved!')" class="px-4 py-2 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-xs font-600">Save Workflow</button></div>
+  </div>
+
+  <!-- 4. Restrictions -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-5 fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-amber-100 dark:bg-amber-500/10 rounded-xl flex items-center justify-center"><i class="ri-lock-line text-amber-500 text-lg"></i></div>
+        <div><h3 class="text-sm font-700 text-slate-900 dark:text-white">Restrictions</h3><p class="text-xs text-slate-500">Limitations and blackout dates</p></div>
+      </div>
+      ${toggle('restrict',true)}
+    </div>
+    <div class="space-y-3 mb-4">
+      <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div><p class="text-sm font-600 text-slate-900 dark:text-white">Min Advance Notice</p><p class="text-xs text-slate-500">Minimum days before applying</p></div>
+        <div class="flex items-center gap-2"><input type="number" value="3" class="w-16 px-2 py-1.5 bg-white dark:bg-slate-700 rounded-lg text-sm font-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-600 text-center"><span class="text-xs text-slate-500">days</span></div>
+      </div>
+      <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div><p class="text-sm font-600 text-slate-900 dark:text-white">Max Consecutive Leave</p><p class="text-xs text-slate-500">Maximum days at a time</p></div>
+        <div class="flex items-center gap-2"><input type="number" value="10" class="w-16 px-2 py-1.5 bg-white dark:bg-slate-700 rounded-lg text-sm font-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-600 text-center"><span class="text-xs text-slate-500">days</span></div>
+      </div>
+      <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div><p class="text-sm font-600 text-slate-900 dark:text-white">Weekend Encashment</p><p class="text-xs text-slate-500">Include weekends in leave count</p></div>
+        ${toggle('weekend',false)}
+      </div>
+    </div>
+    <div class="flex justify-end"><button onclick="HRM.toast('Restrictions saved!')" class="px-4 py-2 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-xs font-600">Save Restrictions</button></div>
+  </div>
+
+  <!-- 5. Integration -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-purple-100 dark:bg-purple-500/10 rounded-xl flex items-center justify-center"><i class="ri-plug-line text-purple-500 text-lg"></i></div>
+        <div><h3 class="text-sm font-700 text-slate-900 dark:text-white">Integration & Notifications</h3><p class="text-xs text-slate-500">External systems and alerts</p></div>
+      </div>
+      ${toggle('integration')}
+    </div>
+    <div class="space-y-3 mb-4">
+      ${[
+        {name:'Calendar Sync',desc:'Sync leave with Google/Outlook calendar',on:true},
+        {name:'Slack Notification',desc:'Notify team channel on leave',on:true},
+        {name:'Email Notification',desc:'Send email to manager on request',on:true},
+        {name:'Payroll Integration',desc:'Auto-deduct leave from payroll',on:true},
+        {name:'Biometric Sync',desc:'Sync with attendance system',on:false},
+      ].map(i=>`<div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+        <div><p class="text-sm font-600 text-slate-900 dark:text-white">${i.name}</p><p class="text-xs text-slate-500">${i.desc}</p></div>
+        ${toggle(i.name,i.on)}
+      </div>`).join('')}
+    </div>
+    <div class="flex justify-end"><button onclick="HRM.toast('Integration settings saved!')" class="px-4 py-2 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-xs font-600">Save Integration</button></div>
+  </div>`;
+</script>
+</div>
+</body></html>

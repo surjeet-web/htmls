@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onboarding Templates - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+const T = [
+  {name:'Engineering',icon:'ri-code-s-slash-line',color:'blue',tasks:24,used:47,active:true},
+  {name:'Sales',icon:'ri-megaphone-line',color:'emerald',tasks:18,used:32,active:true},
+  {name:'General',icon:'ri-user-line',color:'purple',tasks:15,used:89,active:true},
+  {name:'Manager',icon:'ri-team-line',color:'amber',tasks:21,used:28,active:true},
+  {name:'Remote',icon:'ri-wifi-line',color:'cyan',tasks:19,used:15,active:false},
+  {name:'Intern',icon:'ri-graduation-cap-line',color:'rose',tasks:12,used:22,active:true}
+];
+const library = {
+  'IT Setup':['Email account setup','Laptop provisioning','VPN access','Software licenses','Dev environment','Access badges'],
+  'HR & Admin':['Benefits enrollment','Tax forms','Emergency contacts','Policy acknowledgment','Direct deposit','ID verification'],
+  'Team Integration':['Welcome lunch','Team introduction','Meet your buddy','Department overview','Org chart review','1-on-1 with manager'],
+  'Training':['Security training','Compliance course','Product orientation','Tools training','Code of conduct','Diversity training']
+};
+document.getElementById('app').innerHTML = `
+${HRM.pageHeader('Onboarding Templates','Manage and customize onboarding workflows',`
+<button onclick="HRM.openModal('create-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2 transition-colors"><i class="ri-add-line"></i>Create Template</button>`)}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+  ${T.map(t=>`<div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <div class="w-11 h-11 bg-gradient-to-br from-${t.color}-500 to-${t.color}-600 rounded-xl flex items-center justify-center"><i class="${t.icon} text-xl text-white"></i></div>
+      ${HRM.badge(t.active?'Active':'Draft',t.active?'active':'pending')}
+    </div>
+    <h3 class="font-700 text-slate-900 dark:text-white mb-1">${t.name}</h3>
+    <div class="flex items-center gap-4 text-sm text-slate-500 dark:text-slate-400 mt-3">
+      <span class="flex items-center gap-1"><i class="ri-task-line"></i>${t.tasks} tasks</span>
+      <span class="flex items-center gap-1"><i class="ri-user-line"></i>${t.used} used</span>
+    </div>
+    <div class="flex gap-2 mt-4">
+      <button onclick="HRM.toast('Template loaded','info')" class="flex-1 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300 transition-colors">Edit</button>
+      <button onclick="HRM.toast('Template duplicated','success')" class="px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300 transition-colors"><i class="ri-file-copy-line"></i></button>
+    </div>
+  </div>`).join('')}
+</div>
+<h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4"><i class="ri-archive-line mr-2"></i>Task Library</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  ${Object.entries(library).map(([cat,tasks])=>`<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+    <h3 class="font-600 text-slate-900 dark:text-white mb-3">${cat}</h3>
+    <div class="space-y-2">${tasks.map(t=>`<div class="flex items-center justify-between py-2 px-3 bg-slate-50 dark:bg-slate-800 rounded-xl text-sm">
+      <span class="text-slate-700 dark:text-slate-300">${t}</span>
+      <button onclick="HRM.toast('Task added','success')" class="text-rose-500 hover:text-rose-600"><i class="ri-add-circle-line text-lg"></i></button>
+    </div>`).join('')}</div>
+  </div>`).join('')}
+</div>
+${HRM.modalTemplate('create-modal','Create Template',`
+<div class="space-y-4">
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Template Name</label>
+  <input type="text" placeholder="e.g., Marketing Team" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Department</label>
+  <select class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white">
+    <option>Engineering</option><option>Sales</option><option>HR</option><option>Finance</option><option>Marketing</option></select></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Duration (days)</label>
+  <input type="number" value="30" class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+  <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Description</label>
+  <textarea rows="3" placeholder="Template description..." class="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></textarea></div>
+  <button onclick="HRM.closeModal('create-modal');HRM.toast('Template created!','success')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors">Create Template</button>
+</div>`)}
+`;
+</script>
+</div></body></html>

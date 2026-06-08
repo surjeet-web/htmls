@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mentoring Program - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+  <div id="stats-row" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 fade-in"></div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6" id="program-cards"></div>
+
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+    <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <h3 class="font-700 text-slate-900 dark:text-white">Mentor-Mentee Pairs</h3>
+      <div class="flex gap-2">
+        <select class="text-xs bg-slate-100 dark:bg-slate-800 border-0 rounded-lg px-3 py-1.5 text-slate-600 dark:text-slate-400"><option>All Programs</option><option>Technical Mentoring</option><option>Leadership Development</option><option>New Hire Buddy</option></select>
+        <button onclick="HRM.openModal('create-pair-modal')" class="text-xs px-3 py-1.5 bg-rose-600 text-white rounded-lg font-600 hover:bg-rose-700">Create Pair</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto" id="pairs-table"></div>
+  </div>
+
+  <div id="create-pair-modal"></div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('stats-row').innerHTML =
+    HRM.statCard('ri-mentor-line','Active Programs','3','1 new this quarter','blue')+
+    HRM.statCard('ri-group-line','Mentor-Mentee Pairs','24','6 new this month','purple')+
+    HRM.statCard('ri-check-double-line','Completion Rate','82%','+5% vs last quarter','green')+
+    HRM.statCard('ri-heart-line','Satisfaction','4.5/5','Based on feedback','amber');
+
+  const programs = [
+    {name:'Technical Mentoring',icon:'ri-code-s-slash-line',color:'blue',pairs:10,completion:85,satisfaction:4.6,desc:'Senior engineers mentor junior developers on technical skills'},
+    {name:'Leadership Development',icon:'ri-team-fill',color:'purple',pairs:8,completion:75,satisfaction:4.3,desc:'Senior leaders mentor high-potential managers'},
+    {name:'New Hire Buddy',icon:'ri-user-follow-line',color:'green',pairs:6,completion:92,satisfaction:4.8,desc:'Buddy system for new employees during onboarding'},
+  ];
+  document.getElementById('program-cards').innerHTML = programs.map(p=>`
+    <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-11 h-11 bg-${p.color}-50 dark:bg-${p.color}-500/10 rounded-xl flex items-center justify-center"><i class="${p.icon} text-xl text-${p.color}-600 dark:text-${p.color}-400"></i></div>
+        <div><h4 class="font-700 text-slate-900 dark:text-white">${p.name}</h4><p class="text-xs text-slate-500 dark:text-slate-400">${p.pairs} pairs</p></div>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">${p.desc}</p>
+      <div class="space-y-2">
+        <div class="flex justify-between text-xs"><span class="text-slate-500 dark:text-slate-400">Completion</span><span class="font-600 text-slate-900 dark:text-white">${p.completion}%</span></div>
+        ${HRM.progressBar(p.completion,100,p.color==='green'?'green':p.color)}
+        <div class="flex justify-between text-xs"><span class="text-slate-500 dark:text-slate-400">Satisfaction</span><span class="font-600 text-amber-600">⭐ ${p.satisfaction}</span></div>
+      </div>
+    </div>`).join('');
+
+  const pairs = [
+    [HRM.avatar('Michael Chen'),'Michael Chen','Sarah Johnson','Engineering','Jan 15, 2025','Monthly','78%',HRM.badge('Active','active')],
+    [HRM.avatar('Emily Davis'),'Emily Davis','Alex Turner','Design','Feb 1, 2025','Bi-weekly','85%',HRM.badge('Active','active')],
+    [HRM.avatar('Robert Kim'),'Robert Kim','Lisa Wang','Finance','Jan 10, 2025','Monthly','92%',HRM.badge('Active','active')],
+    [HRM.avatar('Jennifer Lee'),'Jennifer Lee','David Park','HR','Mar 1, 2025','Weekly','45%',HRM.badge('New','info')],
+    [HRM.avatar('James Wilson'),'James Wilson','Rachel Green','Marketing','Dec 15, 2024','Monthly','88%',HRM.badge('Active','active')],
+    [HRM.avatar('Tom Brown'),'Tom Brown','Kevin Lee','Sales','Feb 15, 2025','Bi-weekly','65%',HRM.badge('Active','active')],
+    [HRM.avatar('Maria Garcia'),'Maria Garcia','Chris Martinez','Engineering','Jan 20, 2025','Monthly','82%',HRM.badge('Active','active')],
+    [HRM.avatar('Daniel Lee'),'Daniel Lee','Sophie Turner','Design','Mar 5, 2025','Weekly','20%',HRM.badge('New','info')],
+    [HRM.avatar('Amy Zhang'),'Amy Zhang','Ryan Park','Product','Nov 1, 2024','Monthly',null,HRM.badge('Completed','gray')],
+    [HRM.avatar('Mark Johnson'),'Mark Johnson','Emily Chen','Engineering','Oct 15, 2024','Monthly',null,HRM.badge('Completed','gray')],
+  ];
+  document.getElementById('pairs-table').innerHTML = `<table class="w-full text-sm"><thead><tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+    <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Mentor</th><th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Mentee</th><th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Department</th><th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Start Date</th><th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Frequency</th><th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Progress</th><th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Status</th></tr></thead>
+    <tbody>${pairs.map(r=>`<tr class="border-b border-slate-100 dark:border-slate-800 table-row-hover">${r.map((c,i)=>`<td class="px-4 py-3 ${i===0||i===1?'font-500 text-slate-900 dark:text-white':'text-slate-600 dark:text-slate-400'}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+  document.getElementById('create-pair-modal').innerHTML = HRM.modalTemplate('create-pair-modal','Create Mentor-Mentee Pair',`
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Mentor</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"><option>Michael Chen - VP Engineering</option><option>Emily Davis - Lead Designer</option><option>Robert Kim - Finance Director</option><option>Jennifer Lee - HR Director</option></select></div>
+        <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Mentee</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"><option>Sarah Johnson - Senior Dev</option><option>Alex Turner - Jr Designer</option><option>Lisa Wang - Accountant</option><option>David Park - HR Exec</option></select></div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Program</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"><option>Technical Mentoring</option><option>Leadership Development</option><option>New Hire Buddy</option></select></div>
+        <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Meeting Frequency</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"><option>Weekly</option><option>Bi-weekly</option><option>Monthly</option></select></div>
+      </div>
+      <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Goals / Focus Areas</label><textarea class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white" rows="2" placeholder="What should this mentoring pair focus on?"></textarea></div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Start Date</label><input type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"></div>
+        <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Duration</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"><option>3 Months</option><option>6 Months</option><option>12 Months</option></select></div>
+      </div>
+      <button onclick="HRM.closeModal('create-pair-modal');HRM.toast('Mentor-mentee pair created')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-600 text-sm">Create Pair</button>
+    </div>`);
+});
+</script>
+</body></html>

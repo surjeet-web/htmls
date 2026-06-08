@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ServiceOS — Landing Page Concept Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+<style>
+/* ============================================
+   ROOT VARIABLES
+   ============================================ */
+:root {
+  --sage: #8FAE7E;
+  --sage-light: #B5CDA8;
+  --sage-muted: #A8C29A;
+  --forest: #3A6B35;
+  --forest-deep: #2D5016;
+  --warm-white: #FAF7F2;
+  --cream: #F0EBE3;
+  --charcoal: #2C2C2C;
+  --charcoal-light: #4A4A4A;
+  --wood: #C4A882;
+  --wood-dark: #A88B68;
+  --wood-light: #D4BFA0;
+  --cork: #C8A870;
+  --paper: #FEFCF8;
+  --ink: #1D1D1D;
+  --muted: #8A8580;
+  --board-bg: #0C0C0C;
+}
+
+/* ============================================
+   RESET & BASE
+   ============================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: auto; }
+body {
+  font-family: 'Source Serif 4', serif;
+  background: var(--board-bg);
+  color: var(--warm-white);
+  overflow-x: hidden;
+  cursor: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================
+   CUSTOM CURSOR
+   ============================================ */
+.cursor {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  background: var(--sage);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  mix-blend-mode: difference;
+  transform: translate(-50%, -50%);
+  transition: width 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              height 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.cursor.expanded {
+  width: 60px;
+  height: 60px;
+  background: rgba(143, 174, 126, 0.3);
+  border: 1px solid var(--sage);
+  mix-blend-mode: normal;
+}
+
+/* ============================================
+   GRAIN OVERLAY
+   ============================================ */
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ============================================
+   BOARD LAYOUT
+   ============================================ */
+.board {
+  min-height: 100vh;
+  padding: 4rem 2rem 2rem;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.board-header {
+  text-align: center;
+  margin-bottom: 3.5rem;
+  opacity: 0;
+  transform: translateY(20px);
+}
+.board-header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  color: var(--warm-white);
+  margin-bottom: 0.5rem;
+}
+.board-header p {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ============================================
+   GRID SYSTEM
+   ============================================ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.cell {
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.35), 0 1px 3px rgba(0,0,0,0.2);
+  opacity: 0;
+  transform: translateY(40px);
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              box-shadow 0.5s ease;
+}
+.cell:hover {
+  transform: scale(1.02) translateY(0);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+  z-index: 10;
+}
+.cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 60px rgba(0,0,0,0.07);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.cell-label {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.35;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* ============================================
+   SHARED COMPONENTS
+   ============================================ */
+.paper {
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+  border-radius: 4px;
+}
+.paper-cream {
+  background: #FDF9F3;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+  border-radius: 4px;
+}
+.card {
+  background: var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1), 0 8px 24px rgba(0,0,0,0.06);
+}
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-family: 'DM Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.line-text {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(0,0,0,0.07);
+  margin-bottom: 5px;
+}
+.line-text.short { width: 60%; }
+.line-text.thin { height: 3px; }
+
+.phone-mockup {
+  background: #1a1a1a;
+  border-radius: 14px;
+  padding: 5px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25), 0 2px 6px rgba(0,0,0,0.15);
+}
+.phone-screen {
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  height: 100%;
+}
+.phone-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 10px;
+  background: #1a1a1a;
+  border-radius: 0 0 6px 6px;
+  z-index: 2;
+}
+
+.pin {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.pin.red { background: #C0392B; }
+.pin.green { background: #27AE60; }
+.pin.blue { background: #2980B9; }
+.pin.orange { background: #E67E22; }
+
+.stamp {
+  border: 1.5px solid var(--forest);
+  color: var(--forest);
+  padding: 3px 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: rotate(-10deg);
+  border-radius: 2px;
+  display: inline-block;
+  opacity: 0.85;
+}
+
+.barcode {
+  display: flex;
+  gap: 1px;
+  height: 14px;
+  align-items: flex-end;
+}
+.barcode-line {
+  background: var(--charcoal);
+  border-radius: 1px;
+  width: 2px;
+}
+.barcode-line:nth-child(odd) { width: 1px; }
+.barcode-line:nth-child(3n) { width: 3px; }
+
+/* ============================================
+   SECTION 1: HERO
+   ============================================ */
+.cell-hero {
+  background:
+    repeating-linear-gradient(87deg, transparent 0px, transparent 60px, rgba(0,0,0,0.012) 60px, rgba(0,0,0,0.012) 61px),
+    repeating-linear-gradient(93deg, transparent 0px, transparent 30px, rgba(0,0,0,0.008) 30px, rgba(0,0,0,0.008) 31px),
+    linear-gradient(180deg, #D4BFA0, #C9B590, #BFA57C);
+}
+.cell-hero .cell-label { color: rgba(0,0,0,0.4); }
+
+.sunbeam {
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 60%;
+  height: 80%;
+  background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 60%);
+  transform: rotate(-15deg);
+  pointer-events: none;
+  animation: shimmer 4s ease-in-out infinite;
+}
+
+.plant {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+.plant-1 {
+  top: -8px;
+  right: -8px;
+  width: 100px;
+  height: 100px;
+}
+.plant-2 {
+  top: 35px;
+  right: 55px;
+  width: 70px;
+  height: 70px;
+  transform: rotate(25deg);
+}
+
+.blueprint {
+  position: absolute;
+  top: 14%;
+  left: 7%;
+  width: 32%;
+  height: 48%;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 13px, rgba(0,0,0,0.035) 13px, rgba(0,0,0,0.035) 14px),
+    repeating-linear-gradient(90deg, transparent, transparent 13px, rgba(0,0,0,0.035) 13px, rgba(0,0,0,0.035) 14px),
+    #F5F5F0;
+  transform: rotate(-4deg);
+  border-radius: 3px;
+  padding: 10px;
+}
+.bp-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 6px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+  padding-bottom: 4px;
+}
+
+.work-order {
+  position: absolute;
+  top: 22%;
+  left: 32%;
+  width: 26%;
+  height: 42%;
+  background: #FDF9F3;
+  transform: rotate(2deg);
+  padding: 10px;
+  z-index: 3;
+}
+.wo-header {
+  font-family: 'DM Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--forest);
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+  padding-bottom: 4px;
+}
+.wo-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #FFEBEE;
+  color: #C0392B;
+  padding: 2px 5px;
+  border-radius: 2px;
+  font-family: 'DM Mono', monospace;
+  font-size: 6px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.customer-note {
+  position: absolute;
+  top: 42%;
+  left: 52%;
+  width: 16%;
+  height: 24%;
+  background: #FFFEF5;
+  transform: rotate(-3deg);
+  padding: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  z-index: 2;
+}
+
+.phone-hero {
+  position: absolute;
+  top: 18%;
+  right: 7%;
+  width: 16%;
+  height: 58%;
+  z-index: 4;
+}
+
+.hero-text {
+  position: absolute;
+  bottom: 10%;
+  left: 7%;
+  z-index: 6;
+}
+.hero-text h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.1rem, 2.2vw, 1.8rem);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 2px rgba(255,255,255,0.3);
+}
+.hero-text p {
+  font-family: 'Source Serif 4', serif;
+  font-size: clamp(0.5rem, 0.9vw, 0.7rem);
+  color: var(--muted);
+  margin-top: 5px;
+  max-width: 180px;
+  line-height: 1.4;
+}
+
+/* ============================================
+   SECTION 2: SCHEDULING
+   ============================================ */
+.cell-scheduling {
+  background:
+    radial-gradient(circle 2px at 10% 15%, rgba(139,90,43,0.12) 50%, transparent 50%),
+    radial-gradient(circle 1.5px at 30% 45%, rgba(139,90,43,0.08) 50%, transparent 50%),
+    radial-gradient(circle 2px at 55% 25%, rgba(139,90,43,0.1) 50%, transparent 50%),
+    radial-gradient(circle 1px at 70% 60%, rgba(139,90,43,0.06) 50%, transparent 50%),
+    radial-gradient(circle 2px at 85% 35%, rgba(139,90,43,0.12) 50%, transparent 50%),
+    radial-gradient(circle 1.5px at 45% 80%, rgba(139,90,43,0.09) 50%, transparent 50%),
+    linear-gradient(135deg, #C8A870, #BFA065, #D0AC78);
+}
+.cell-scheduling .cell-label { color: rgba(0,0,0,0.4); }
+
+.date-strip {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,0.92);
+  padding: 4px 16px;
+  border-radius: 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--charcoal);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  z-index: 3;
+}
+
+.job-card {
+  position: absolute;
+  width: 20%;
+  padding: 8px 6px;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  z-index: 2;
+}
+.job-card .jc-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+.job-card .jc-time {
+  font-family: 'Source Serif 4', serif;
+  font-size: 7px;
+  color: var(--muted);
+}
+.job-card .jc-line {
+  height: 3px;
+  background: rgba(0,0,0,0.08);
+  border-radius: 2px;
+  margin-top: 4px;
+  width: 80%;
+}
+.job-card.green { background: #E8F5E0; border-left: 2px solid var(--sage); }
+.job-card.green .jc-title { color: var(--forest); }
+.job-card.orange { background: #FFF3E0; border-left: 2px solid #E67E22; }
+.job-card.orange .jc-title { color: #E67E22; }
+.job-card.blue { background: #E3F2FD; border-left: 2px solid #2980B9; }
+.job-card.blue .jc-title { color: #2980B9; }
+.job-card.red { background: #FFEBEE; border-left: 2px solid #C0392B; }
+.job-card.red .jc-title { color: #C0392B; }
+
+.jc-1 { top: 20%; left: 8%; transform: rotate(-2deg); }
+.jc-2 { top: 16%; right: 12%; transform: rotate(1deg); }
+.jc-3 { top: 42%; left: 50%; transform: translateX(-50%) rotate(-1deg); }
+.jc-4 { bottom: 18%; left: 12%; transform: rotate(2deg); }
+
+.calendar-mini {
+  position: absolute;
+  bottom: 12%;
+  right: 8%;
+  width: 26%;
+  background: rgba(255,255,255,0.95);
+  border-radius: 4px;
+  padding: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  z-index: 2;
+}
+.cal-header {
+  font-family: 'DM Mono', monospace;
+  font-size: 6px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+  text-align: center;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.cal-day {
+  aspect-ratio: 1;
+  background: rgba(0,0,0,0.04);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 5px;
+  color: var(--charcoal);
+}
+.cal-day.active {
+  background: var(--sage);
+  color: white;
+}
+.cal-day.weekend {
+  background: rgba(0,0,0,0.02);
+  color: var(--muted);
+}
+
+.route-line {
+  position: absolute;
+  top: 28%;
+  left: 18%;
+  width: 64%;
+  height: 44%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ============================================
+   SECTION 3: CUSTOMER MANAGEMENT
+   ============================================ */
+.cell-customers {
+  background: linear-gradient(180deg, #F5F0EA, #EDE7DF);
+}
+.cell-customers .cell-label { color: rgba(0,0,0,0.35); }
+
+.folder {
+  position: absolute;
+  width: 16%;
+  height: 28%;
+  border-radius: 4px 4px 2px 2px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.folder::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 0;
+  width: 50%;
+  height: 9px;
+  border-radius: 4px 4px 0 0;
+}
+.folder-1 { top: 14%; left: 10%; background: #E8F5E0; }
+.folder-1::before { background: #C8E6C9; }
+.folder-2 { top: 14%; left: 36%; background: #E3F2FD; }
+.folder-2::before { background: #BBDEFB; }
+.folder-3 { top: 14%; left: 62%; background: #FFF3E0; }
+.folder-3::before { background: #FFE0B2; }
+.folder-label {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 6px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.profile-card {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 32%;
+  background: white;
+  border-radius: 6px;
+  padding: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  text-align: center;
+  z-index: 3;
+}
+.profile-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sage), var(--forest));
+  margin: 0 auto 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+.profile-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.profile-info {
+  font-family: 'DM Mono', monospace;
+  font-size: 6px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.profile-tags {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  margin-top: 6px;
+}
+.profile-tag {
+  padding: 2px 5px;
+  background: #F5F5F5;
+  border-radius: 2px;
+  font-family: 'DM Mono', monospace;
+  font-size: 5px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.timeline {
+  position: absolute;
+  right: 7%;
+  top: 18%;
+  bottom: 18%;
+  width: 2px;
+  background: rgba(0,0,0,0.08);
+}
+.timeline-dot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sage);
+  border: 2px solid white;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.td-1 { top: 0; }
+.td-2 { top: 33%; }
+.td-3 { top: 66%; }
+.td-4 { top: 100%; }
+.timeline-label {
+  position: absolute;
+  left: 12px;
+  transform: translateY(-50%);
+  font-family: 'DM Mono', monospace;
+  font-size: 5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.doc-stack {
+  position: absolute;
+  bottom: 10%;
+  left: 8%;
+  width: 22%;
+  height: 18%;
+}
+.doc-stack .doc {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: white;
+  border-radius: 3px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+.doc-1 { transform: rotate(-2deg); }
+.doc-2 { transform: rotate(1deg) translate(3px, -3px); }
+.doc-3 { transform: rotate(-1deg) translate(6px, -6px); }
+
+.search-bar {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36%;
+  height: 16px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+}
+.search-bar::before {
+  content: '';
+  width: 25%;
+  height: 3px;
+  background: rgba(0,0,0,0.1);
+  border-radius: 2px;
+}
+
+/* ============================================
+   SECTION 4: INVOICES
+   ============================================ */
+.cell-invoices {
+  background: linear-gradient(180deg, #F0EBE3, #E8E2D8);
+}
+.cell-invoices .cell-label { color: rgba(0,0,0,0.35); }
+
+.invoice-doc {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 42%;
+  height: 68%;
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  padding: 12px;
+  z-index: 2;
+}
+.invoice-header {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  padding-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.invoice-header span {
+  font-family: 'DM Mono', monospace;
+  font-size: 6px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+.invoice-line {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-family: 'DM Mono', monospace;
+  font-size: 6px;
+  color: var(--muted);
+}
+.invoice-line .il-name { width: 60%; height: 4px; background: rgba(0,0,0,0.08); border-radius: 2px; }
+.invoice-line .il-price { width: 20%; height: 4px; background: rgba(0,0,0,0.08); border-radius: 2px; }
+.invoice-total {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+  font-family: 'DM Mono', monospace;
+  font-size: 7px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.payment-badge {
+  position: absolute;
+  top: 10%;
+  right: 18%;
+  background: #E8F5E0;
+  color: var(--forest);
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-family: 'DM Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  z-index: 3;
+}
+
+.approved-stamp {
+  position: absolute;
+  bottom: 22%;
+  right: 20%;
+  z-index: 3;
+}
+
+.credit-card {
+  position: absolute;
+  bottom: 10%;
+  right: 8%;
+  width: 20%;
+  height: 16%;
+  background: linear-gradient(135deg, #4A4A4A, #2C2C2C);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  z-index: 3;
+}
+.cc-chip {
+  position: absolute;
+  top: 18%;
+  left: 10%;
+  width: 14%;
+  height: 18%;
+  background: linear-gradient(135deg, #D4AF37, #B8960C);
+  border-radius: 3px;
+}
+.cc-number {
+  position: absolute;
+  bottom: 22%;
+  left: 10%;
+  width: 65%;
+  height: 7%;
+  background: rgba(255,255,255,0.2);
+  border-radius: 2px;
+}
+
+.calculator {
+  position: absolute;
+  top: 10%;
+  right: 8%;
+  width: 16%;
+  height: 26%;
+  background: #3A3A3A;
+  border-radius: 4px;
+  padding: 5px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  z-index: 3;
+}
+.calc-display {
+  width: 100%;
+  height: 18%;
+  background: #8FAE7E;
+  border-radius: 2px;
+  margin-bottom: 4px;
+}
+.calc-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  height: 72%;
+}
+.calc-btn {
+  background: #4A4A4A;
+  border-radius: 2px;
+}
+.calc-btn.op { background: #5A5A5A; }
+
+/* ============================================
+   SECTION 5: DASHBOARD (CENTERPIECE)
+   ============================================ */
+.cell-dashboard {
+  background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+}
+.cell-dashboard .cell-label { color: rgba(255,255,255,0.3); }
+
+.dashboard-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70%;
+  height: 70%;
+  background: radial-gradient(circle, rgba(143,174,126,0.12) 0%, transparent 70%);
+  pointer-events: none;
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+.dashboard-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 82%;
+  height: 78%;
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.dash-sidebar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 18%;
+  background: rgba(0,0,0,0.2);
+  border-right: 1px solid rgba(255,255,255,0.05);
+  padding: 8px;
+}
+.dash-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 8px;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 8px;
+  letter-spacing: 0.05em;
+}
+.dash-nav-item {
+  height: 5px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  margin-bottom: 4px;
+}
+.dash-nav-item.active { background: var(--sage); }
+.dash-nav-item.short { width: 70%; }
+
+.dash-content {
+  position: absolute;
+  left: 18%;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px;
+}
+
+.dash-stat {
+  position: absolute;
+  width: 20%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 6px;
+}
+.dash-stat .ds-number {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: white;
+  font-weight: 500;
+}
+.dash-stat .ds-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 5px;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.dash-stat .ds-change {
+  font-family: 'DM Mono', monospace;
+  font-size: 6px;
+  color: var(--sage);
+  margin-top: 3px;
+}
+.ds-1 { top: 6%; left: 22%; }
+.ds-2 { top: 6%; left: 48%; }
+.ds-3 { top: 6%; right: 4%; }
+
+.dash-chart {
+  position: absolute;
+  top: 32%;
+  left: 22%;
+  right: 4%;
+  height: 30%;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 4px;
+  padding: 8px;
+}
+.dash-chart svg { width: 100%; height: 100%; }
+
+.dash-list {
+  position: absolute;
+  bottom: 4%;
+  left: 22%;
+  right: 4%;
+  height: 26%;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 4px;
+  padding: 6px;
+}
+.dash-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.dash-row-avatar {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sage);
+  flex-shrink: 0;
+}
+.dash-row-text {
+  flex: 1;
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+}
+.dash-row-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sage);
+  flex-shrink: 0;
+}
+.dash-row-status.pending { background: #F39C12; }
+
+/* ============================================
+   SECTION 6: INVENTORY
+   ============================================ */
+.cell-inventory {
+  background: linear-gradient(180deg, #3A3A3A, #2C2C2C);
+}
+.cell-inventory .cell-label { color: rgba(255,255,255,0.3); }
+
+.toolbox {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 58%;
+  height: 55%;
+  background: #4A4A4A;
+  border-radius: 4px;
+  padding: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 4px;
+}
+
+.toolbox-compartment {
+  background: #5A5A5A;
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+.comp-part {
+  position: absolute;
+  border-radius: 2px;
+}
+.comp-part-1 { width: 40%; height: 40%; top: 20%; left: 20%; background: var(--sage); }
+.comp-part-2 { width: 30%; height: 50%; top: 30%; left: 50%; background: #E67E22; }
+.comp-part-3 { width: 50%; height: 30%; top: 50%; left: 25%; background: #2980B9; }
+.comp-part-4 { width: 35%; height: 35%; top: 25%; left: 30%; background: #C0392B; }
+.comp-part-5 { width: 45%; height: 25%; top: 60%; left: 15%; background: #8E44AD; }
+.comp-part-6 { width: 25%; height: 45%; top: 20%; left: 55%; background: #F39C12; }
+
+.comp-label {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  font-family: 'DM Mono', monospace;
+  font-size: 5px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.05em;
+}
+
+.stock-indicator {
+  position: absolute;
+  right: 7%;
+  top: 18%;
+  width: 10%;
+  height: 64%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.stock-bar {
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  position: relative;
+}
+.stock-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--sage);
+  border-radius: 2px;
+}
+.sf-1 { height: 80%; }
+.sf-2 { height: 60%; }
+.sf-3 { height: 90%; }
+.sf-4 { height: 40%; }
+
+.stock-label {
+  position: absolute;
+  right: 7%;
+  top: 10%;
+  font-family: 'DM Mono', monospace;
+  font-size: 6px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.barcode-inv {
+  position: absolute;
+  bottom: 10%;
+  left: 8%;
+  width: 25%;
+}
+
+/* ============================================
+   SECTION 7: MOBILE
+   ============================================ */
+.cell-mobile {
+  background: linear-gradient(180deg, #B8D4E8 0%, #D4E8D0 50%, #7B9E6B 50%, #5A8A4A 100%);
+}
+.cell-mobile .cell-label { color: rgba(0,0,0,0.35); }
+
+.phone-mobile {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 26%;
+  height: 72%;
+  z-index: 3;
+}
+
+.mobile-screen-content {
+  padding: 16px 6px 6px;
+  height: 100%;
+}
+.mobile-wo-header {
+  font-family: 'DM Mono', monospace;
+  font-size: 6px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--forest);
+  margin-bottom: 6px;
+}
+.mobile-wo-item {
+  background: #f5f5f5;
+  border-radius: 3px;
+  padding: 4px;
+  margin-bottom: 3px;
+}
+.mobile-wo-item .mwi-line {
+  height: 3px;
+  background: rgba(0,0,0,0.1);
+  border-radius: 2px;
+  margin-bottom: 2px;
+}
+.mobile-wo-item .mwi-line.short { width: 60%; }
+
+.mobile-photo-btn {
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--forest);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  border: 2px solid white;
+}
+
+.gps-map {
+  position: absolute;
+  bottom: 10%;
+  right: 7%;
+  width: 24%;
+  height: 32%;
+  background: #E8F5E0;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.gps-route {
+  position: absolute;
+  top: 20%;
+  left: 20%;
+  width: 60%;
+  height: 60%;
+  border: 2px dashed var(--sage);
+  border-radius: 50%;
+  opacity: 0.6;
+}
+.gps-pin {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  background: #C0392B;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+.checklist {
+  position: absolute;
+  top: 18%;
+  right: 7%;
+  width: 18%;
+}
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 3px;
+}
+.check-box {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--forest);
+  border-radius: 2px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.check-box.checked { background: var(--forest); }
+.check-box.checked::after {
+  content: '';
+  width: 3px;
+  height: 3px;
+  background: white;
+  border-radius: 1px;
+}
+.check-text {
+  flex: 1;
+  height: 3px;
+  background: rgba(0,0,0,0.15);
+  border-radius: 2px;
+}
+
+.status-badge {
+  position: absolute;
+  top: 10%;
+  left: 7%;
+  background: var(--forest);
+  color: white;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* ============================================
+   SECTION 8: TESTIMONIALS
+   ============================================ */
+.cell-testimonials {
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 100px, rgba(0,0,0,0.012) 100px, rgba(0,0,0,0.012) 101px),
+    repeating-linear-gradient(90deg, transparent, transparent 100px, rgba(0,0,0,0.012) 100px, rgba(0,0,0,0.012) 101px),
+    linear-gradient(180deg, #F5F0EA, #EDE7DF);
+}
+.cell-testimonials .cell-label { color: rgba(0,0,0,0.35); }
+
+.polaroid {
+  position: absolute;
+  background: white;
+  padding: 5px 5px 16px 5px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  border-radius: 2px;
+}
+.polaroid-img {
+  width: 100%;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, #ddd, #bbb);
+  border-radius: 1px;
+  position: relative;
+  overflow: hidden;
+}
+.polaroid-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.3) 50%, transparent 60%);
+}
+.polaroid-caption {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 7px;
+  color: var(--muted);
+  margin-top: 4px;
+  text-align: center;
+  font-style: italic;
+}
+.pol-1 { top: 12%; left: 8%; width: 20%; transform: rotate(-5deg); animation: wobble 5s ease-in-out infinite; }
+.pol-2 { top: 18%; left: 38%; width: 20%; transform: rotate(3deg); z-index: 2; animation: wobble2 6s ease-in-out infinite; }
+.pol-3 { top: 14%; right: 8%; width: 20%; transform: rotate(-2deg); animation: wobble3 4s ease-in-out infinite; }
+
+.stars {
+  position: absolute;
+  bottom: 38%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+}
+.star {
+  width: 10px;
+  height: 10px;
+  background: #F1C40F;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.quote-text {
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  width: 75%;
+}
+.quote-text p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(0.65rem, 1.4vw, 0.95rem);
+  font-style: italic;
+  color: var(--charcoal);
+  line-height: 1.3;
+}
+.quote-author {
+  font-family: 'DM Mono', monospace;
+  font-size: 6px;
+  color: var(--muted);
+  margin-top: 4px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.handwritten-note {
+  position: absolute;
+  bottom: 6%;
+  right: 6%;
+  width: 18%;
+  height: 16%;
+  background: #FFFEF0;
+  transform: rotate(8deg);
+  padding: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.handwritten-note p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 7px;
+  font-style: italic;
+  color: var(--charcoal);
+  line-height: 1.4;
+}
+
+.award-badge {
+  position: absolute;
+  top: 8%;
+  right: 6%;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(135deg, #F1C40F, #D4AC0D);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  font-size: 11px;
+}
+
+/* ============================================
+   SECTION 9: CTA
+   ============================================ */
+.cell-cta {
+  background: linear-gradient(180deg, #E8F5E0 0%, #C8E6C9 30%, #7B9E6B 60%, #5A8A4A 100%);
+}
+.cell-cta .cell-label { color: rgba(0,0,0,0.35); }
+
+.tree-silhouette {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 35%;
+  height: 45%;
+  pointer-events: none;
+}
+
+.growth-chart {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48%;
+  height: 28%;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  justify-content: center;
+}
+.growth-bar {
+  width: 8%;
+  background: rgba(255,255,255,0.35);
+  border-radius: 2px 2px 0 0;
+  transition: height 0.3s ease;
+}
+.gb-1 { height: 30%; }
+.gb-2 { height: 45%; }
+.gb-3 { height: 60%; }
+.gb-4 { height: 75%; }
+.gb-5 { height: 90%; background: rgba(255,255,255,0.7); }
+
+.cta-wordmark {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(0.9rem, 1.8vw, 1.4rem);
+  font-weight: 600;
+  color: var(--forest-deep);
+  letter-spacing: 0.05em;
+}
+
+.cta-button {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 24px;
+  background: var(--forest-deep);
+  color: white;
+  border-radius: 30px;
+  font-family: 'DM Mono', monospace;
+  font-size: clamp(0.45rem, 0.9vw, 0.65rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(45,80,22,0.3);
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  animation: pulse-glow 2.5s ease-in-out infinite;
+  cursor: none;
+}
+.cta-button:hover {
+  background: var(--forest);
+  transform: translateX(-50%) translateY(-2px);
+}
+
+.cta-supporting {
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  width: 70%;
+}
+.cta-supporting p {
+  font-family: 'Source Serif 4', serif;
+  font-size: clamp(0.45rem, 0.9vw, 0.65rem);
+  color: rgba(255,255,255,0.9);
+  line-height: 1.4;
+}
+
+/* ============================================
+   BOARD FOOTER
+   ============================================ */
+.board-footer {
+  text-align: center;
+  margin-top: 4rem;
+  padding-bottom: 2rem;
+  opacity: 0;
+}
+.board-footer p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  color: var(--muted);
+  font-style: italic;
+}
+.board-footer .board-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top: 0.5rem;
+  font-style: normal;
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+@keyframes shimmer {
+  0% { opacity: 0.1; }
+  50% { opacity: 0.22; }
+  100% { opacity: 0.1; }
+}
+@keyframes wobble {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(-3deg); }
+}
+@keyframes wobble2 {
+  0%, 100% { transform: rotate(3deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes wobble3 {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(-4deg); }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 4px 16px rgba(45,80,22,0.3); }
+  50% { box-shadow: 0 4px 24px rgba(45,80,22,0.5); }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 1024px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; gap: 16px; }
+  .board { padding: 2rem 1rem; }
+  body { cursor: auto; }
+  .cursor { display: none !important; }
+  .cell:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor"></div>
+
+<!-- Film Grain -->
+<div class="grain"></div>
+
+<!-- Board -->
+<div class="board">
+
+  <header class="board-header">
+    <h1>ServiceOS</h1>
+    <p>Landing Page Concept Board — Field Service Management Platform</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- ============================================
+         SECTION 1: HERO
+         ============================================ -->
+    <section class="cell cell-hero">
+      <span class="cell-label">01 — Hero</span>
+      <div class="sunbeam"></div>
+
+      <div class="plant plant-1">
+        <svg viewBox="0 0 100 60" style="width:100%;height:100%;">
+          <defs><linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#5B8C5A"/><stop offset="100%" style="stop-color:#7BA87A"/></linearGradient></defs>
+          <path d="M0,30 Q25,0 50,30 Q75,60 100,30 Q75,0 50,30 Q25,60 0,30" fill="url(#lg1)"/>
+        </svg>
+      </div>
+      <div class="plant plant-2">
+        <svg viewBox="0 0 100 60" style="width:100%;height:100%;">
+          <defs><linearGradient id="lg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#6B9E6A"/><stop offset="100%" style="stop-color:#8FB88E"/></linearGradient></defs>
+          <path d="M0,30 Q25,0 50,30 Q75,60 100,30 Q75,0 50,30 Q25,60 0,30" fill="url(#lg2)"/>
+        </svg>
+      </div>
+
+      <div class="blueprint">
+        <div class="bp-title">Floor Plan</div>
+        <div class="line-text"></div>
+        <div class="line-text short"></div>
+        <div class="line-text thin"></div>
+        <div class="line-text"></div>
+        <div class="line-text short"></div>
+      </div>
+
+      <div class="work-order paper-cream">
+        <div class="wo-header">Work Order</div>
+        <div class="wo-badge">Priority</div>
+        <div class="line-text"></div>
+        <div class="line-text short"></div>
+        <div class="line-text thin"></div>
+        <div class="line-text"></div>
+        <div class="line-text short"></div>
+      </div>
+
+      <div class="customer-note">
+        <div class="line-text"></div>
+        <div class="line-text short"></div>
+        <div class="line-text thin"></div>
+      </div>
+
+      <div class="phone-hero phone-mockup">
+        <div class="phone-screen">
+          <div class="phone-notch"></div>
+          <div style="padding:14px 5px 5px;">
+            <div style="font-family:'DM Mono',monospace;font-size:6px;color:#333;margin-bottom:5px;">Today's Jobs</div>
+            <div style="background:#f5f5f5;border-radius:3px;padding:4px;margin-bottom:3px;">
+              <div style="height:3px;width:70%;background:rgba(0,0,0,0.1);border-radius:2px;margin-bottom:2px;"></div>
+              <div style="height:2px;width:40%;background:rgba(0,0,0,0.06);border-radius:2px;"></div>
+            </div>
+            <div style="background:#f5f5f5;border-radius:3px;padding:4px;margin-bottom:3px;">
+              <div style="height:3px;width:60%;background:rgba(0,0,0,0.1);border-radius:2px;margin-bottom:2px;"></div>
+              <div style="height:2px;width:50%;background:rgba(0,0,0,0.06);border-radius:2px;"></div>
+            </div>
+            <div style="background:#f5f5f5;border-radius:3px;padding:4px;">
+              <div style="height:3px;width:80%;background:rgba(0,0,0,0.1);border-radius:2px;margin-bottom:2px;"></div>
+              <div style="height:2px;width:30%;background:rgba(0,0,0,0.06);border-radius:2px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-text">
+        <h2>Run your<br>service business<br>effortlessly.</h2>
+        <p>One platform for scheduling, invoicing, customers, and growth.</p>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 2: SCHEDULING
+         ============================================ -->
+    <section class="cell cell-scheduling">
+      <span class="cell-label">02 — Scheduling</span>
+      <div class="date-strip">Monday, March 24</div>
+
+      <div class="job-card green jc-1">
+        <div class="pin green"></div>
+        <div class="jc-title">HVAC Repair</div>
+        <div class="jc-time">9:00 AM — Acme Corp</div>
+        <div class="jc-line"></div>
+      </div>
+      <div class="job-card orange jc-2">
+        <div class="pin orange"></div>
+        <div class="jc-title">Plumbing</div>
+        <div class="jc-time">11:30 AM — Main St</div>
+        <div class="jc-line"></div>
+      </div>
+      <div class="job-card blue jc-3">
+        <div class="pin blue"></div>
+        <div class="jc-title">Electrical</div>
+        <div class="jc-time">2:00 PM — Downtown</div>
+        <div class="jc-line"></div>
+      </div>
+      <div class="job-card red jc-4">
+        <div class="pin red"></div>
+        <div class="jc-title">Urgent Fix</div>
+        <div class="jc-time">4:30 PM — Westside</div>
+        <div class="jc-line"></div>
+      </div>
+
+      <div class="calendar-mini">
+        <div class="cal-header">March 2026</div>
+        <div class="cal-grid">
+          <div class="cal-day weekend">S</div><div class="cal-day weekend">M</div><div class="cal-day">T</div><div class="cal-day">W</div><div class="cal-day">T</div><div class="cal-day">F</div><div class="cal-day weekend">S</div>
+          <div class="cal-day"></div><div class="cal-day"></div><div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div><div class="cal-day weekend">5</div>
+          <div class="cal-day weekend">6</div><div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div><div class="cal-day weekend">12</div>
+          <div class="cal-day weekend">13</div><div class="cal-day">14</div><div class="cal-day">15</div><div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day weekend">19</div>
+          <div class="cal-day weekend">20</div><div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day active">24</div><div class="cal-day">25</div><div class="cal-day weekend">26</div>
+        </div>
+      </div>
+
+      <svg class="route-line" viewBox="0 0 200 100">
+        <path d="M20,80 Q60,20 100,50 T180,30" stroke="#3A6B35" stroke-width="1.2" fill="none" stroke-dasharray="3,3" opacity="0.5"/>
+        <circle cx="20" cy="80" r="3" fill="#3A6B35" opacity="0.7"/>
+        <circle cx="100" cy="50" r="3" fill="#3A6B35" opacity="0.7"/>
+        <circle cx="180" cy="30" r="3" fill="#3A6B35" opacity="0.7"/>
+      </svg>
+    </section>
+
+    <!-- ============================================
+         SECTION 3: CUSTOMER MANAGEMENT
+         ============================================ -->
+    <section class="cell cell-customers">
+      <span class="cell-label">03 — Customers</span>
+
+      <div class="search-bar"></div>
+
+      <div class="folder folder-1"><div class="folder-label">Active</div></div>
+      <div class="folder folder-2"><div class="folder-label">Pending</div></div>
+      <div class="folder folder-3"><div class="folder-label">Archive</div></div>
+
+      <div class="profile-card">
+        <div class="profile-avatar">JD</div>
+        <div class="profile-name">Jane Doe</div>
+        <div class="profile-info">Premium Member · 12 Jobs</div>
+        <div class="profile-tags">
+          <div class="profile-tag">HVAC</div>
+          <div class="profile-tag">VIP</div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-dot td-1"><span class="timeline-label">Jan 15</span></div>
+        <div class="timeline-dot td-2"><span class="timeline-label">Feb 03</span></div>
+        <div class="timeline-dot td-3"><span class="timeline-label">Mar 12</span></div>
+        <div class="timeline-dot td-4"><span class="timeline-label">Today</span></div>
+      </div>
+
+      <div class="doc-stack">
+        <div class="doc doc-1"></div>
+        <div class="doc doc-2"></div>
+        <div class="doc doc-3"></div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 4: INVOICES
+         ============================================ -->
+    <section class="cell cell-invoices">
+      <span class="cell-label">04 — Invoices</span>
+
+      <div class="payment-badge">Paid</div>
+
+      <div class="invoice-doc">
+        <div class="invoice-header">Invoice #2047 <span>Mar 24, 2026</span></div>
+        <div class="invoice-line"><div class="il-name"></div><div class="il-price"></div></div>
+        <div class="invoice-line"><div class="il-name"></div><div class="il-price"></div></div>
+        <div class="invoice-line"><div class="il-name"></div><div class="il-price"></div></div>
+        <div class="invoice-line"><div class="il-name"></div><div class="il-price"></div></div>
+        <div class="invoice-line"><div class="il-name"></div><div class="il-price"></div></div>
+        <div class="invoice-total"><span>Total</span><span>$1,247.00</span></div>
+      </div>
+
+      <div class="approved-stamp"><div class="stamp">Approved</div></div>
+
+      <div class="credit-card">
+        <div class="cc-chip"></div>
+        <div class="cc-number"></div>
+      </div>
+
+      <div class="calculator">
+        <div class="calc-display"></div>
+        <div class="calc-buttons">
+          <div class="calc-btn"></div><div class="calc-btn"></div><div class="calc-btn op"></div>
+          <div class="calc-btn"></div><div class="calc-btn"></div><div class="calc-btn op"></div>
+          <div class="calc-btn"></div><div class="calc-btn"></div><div class="calc-btn op"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 5: DASHBOARD
+         ============================================ -->
+    <section class="cell cell-dashboard">
+      <span class="cell-label">05 — Dashboard</span>
+      <div class="dashboard-glow"></div>
+
+      <div class="dashboard-frame">
+        <div class="dash-sidebar">
+          <div class="dash-logo">ServiceOS</div>
+          <div class="dash-nav-item active"></div>
+          <div class="dash-nav-item"></div>
+          <div class="dash-nav-item short"></div>
+          <div class="dash-nav-item"></div>
+          <div class="dash-nav-item short"></div>
+        </div>
+        <div class="dash-content">
+          <div class="dash-stat ds-1">
+            <div class="ds-number">247</div>
+            <div class="ds-label">Active Jobs</div>
+            <div class="ds-change">+12%</div>
+          </div>
+          <div class="dash-stat ds-2">
+            <div class="ds-number">$48K</div>
+            <div class="ds-label">Revenue</div>
+            <div class="ds-change">+8%</div>
+          </div>
+          <div class="dash-stat ds-3">
+            <div class="ds-number">98%</div>
+            <div class="ds-label">Satisfaction</div>
+            <div class="ds-change">+2%</div>
+          </div>
+
+          <div class="dash-chart">
+            <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+              <rect x="5" y="25" width="8" height="15" fill="#8FAE7E" rx="1" opacity="0.8"/>
+              <rect x="18" y="18" width="8" height="22" fill="#8FAE7E" rx="1" opacity="0.8"/>
+              <rect x="31" y="10" width="8" height="30" fill="#3A6B35" rx="1"/>
+              <rect x="44" y="20" width="8" height="20" fill="#8FAE7E" rx="1" opacity="0.8"/>
+              <rect x="57" y="15" width="8" height="25" fill="#8FAE7E" rx="1" opacity="0.8"/>
+              <rect x="70" y="22" width="8" height="18" fill="#8FAE7E" rx="1" opacity="0.8"/>
+              <rect x="83" y="12" width="8" height="28" fill="#8FAE7E" rx="1" opacity="0.8"/>
+            </svg>
+          </div>
+
+          <div class="dash-list">
+            <div class="dash-row">
+              <div class="dash-row-avatar"></div>
+              <div class="dash-row-text"></div>
+              <div class="dash-row-status"></div>
+            </div>
+            <div class="dash-row">
+              <div class="dash-row-avatar"></div>
+              <div class="dash-row-text"></div>
+              <div class="dash-row-status pending"></div>
+            </div>
+            <div class="dash-row">
+              <div class="dash-row-avatar"></div>
+              <div class="dash-row-text"></div>
+              <div class="dash-row-status"></div>
+            </div>
+            <div class="dash-row">
+              <div class="dash-row-avatar"></div>
+              <div class="dash-row-text"></div>
+              <div class="dash-row-status"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 6: INVENTORY
+         ============================================ -->
+    <section class="cell cell-inventory">
+      <span class="cell-label">06 — Inventory</span>
+      <div class="stock-label">Stock</div>
+
+      <div class="toolbox">
+        <div class="toolbox-compartment">
+          <div class="comp-part comp-part-1"></div>
+          <div class="comp-label">Filters</div>
+        </div>
+        <div class="toolbox-compartment">
+          <div class="comp-part comp-part-2"></div>
+          <div class="comp-label">Fittings</div>
+        </div>
+        <div class="toolbox-compartment">
+          <div class="comp-part comp-part-3"></div>
+          <div class="comp-label">Valves</div>
+        </div>
+        <div class="toolbox-compartment">
+          <div class="comp-part comp-part-4"></div>
+          <div class="comp-label">Wire</div>
+        </div>
+        <div class="toolbox-compartment">
+          <div class="comp-part comp-part-5"></div>
+          <div class="comp-label">Tape</div>
+        </div>
+        <div class="toolbox-compartment">
+          <div class="comp-part comp-part-6"></div>
+          <div class="comp-label">Tools</div>
+        </div>
+      </div>
+
+      <div class="stock-indicator">
+        <div class="stock-bar"><div class="stock-fill sf-1"></div></div>
+        <div class="stock-bar"><div class="stock-fill sf-2"></div></div>
+        <div class="stock-bar"><div class="stock-fill sf-3"></div></div>
+        <div class="stock-bar"><div class="stock-fill sf-4"></div></div>
+      </div>
+
+      <div class="barcode-inv">
+        <div class="barcode">
+          <div class="barcode-line" style="height:100%"></div>
+          <div class="barcode-line" style="height:60%"></div>
+          <div class="barcode-line" style="height:80%"></div>
+          <div class="barcode-line" style="height:40%"></div>
+          <div class="barcode-line" style="height:90%"></div>
+          <div class="barcode-line" style="height:70%"></div>
+          <div class="barcode-line" style="height:50%"></div>
+          <div class="barcode-line" style="height:100%"></div>
+          <div class="barcode-line" style="height:30%"></div>
+          <div class="barcode-line" style="height:80%"></div>
+          <div class="barcode-line" style="height:60%"></div>
+          <div class="barcode-line" style="height:100%"></div>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:5px;color:rgba(255,255,255,0.4);margin-top:2px;letter-spacing:0.1em;">SKU-8847</div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 7: MOBILE
+         ============================================ -->
+    <section class="cell cell-mobile">
+      <span class="cell-label">07 — Mobile</span>
+      <div class="status-badge">On Site</div>
+
+      <div class="phone-mobile phone-mockup">
+        <div class="phone-screen">
+          <div class="phone-notch"></div>
+          <div class="mobile-screen-content">
+            <div class="mobile-wo-header">Work Order #1847</div>
+            <div class="mobile-wo-item">
+              <div class="mwi-line"></div>
+              <div class="mwi-line short"></div>
+            </div>
+            <div class="mobile-wo-item">
+              <div class="mwi-line"></div>
+              <div class="mwi-line short"></div>
+            </div>
+            <div class="mobile-wo-item">
+              <div class="mwi-line"></div>
+              <div class="mwi-line short"></div>
+            </div>
+            <div class="mobile-photo-btn"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gps-map">
+        <div class="gps-route"></div>
+        <div class="gps-pin"></div>
+      </div>
+
+      <div class="checklist">
+        <div class="check-item">
+          <div class="check-box checked"></div>
+          <div class="check-text"></div>
+        </div>
+        <div class="check-item">
+          <div class="check-box checked"></div>
+          <div class="check-text"></div>
+        </div>
+        <div class="check-item">
+          <div class="check-box"></div>
+          <div class="check-text"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 8: TESTIMONIALS
+         ============================================ -->
+    <section class="cell cell-testimonials">
+      <span class="cell-label">08 — Trust</span>
+
+      <div class="polaroid pol-1">
+        <div class="polaroid-img"></div>
+        <div class="polaroid-caption">Mike's HVAC</div>
+      </div>
+      <div class="polaroid pol-2">
+        <div class="polaroid-img"></div>
+        <div class="polaroid-caption">Sarah's Plumbing</div>
+      </div>
+      <div class="polaroid pol-3">
+        <div class="polaroid-img"></div>
+        <div class="polaroid-caption">City Electric</div>
+      </div>
+
+      <div class="stars">
+        <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+      </div>
+
+      <div class="quote-text">
+        <p>"ServiceOS transformed how we run our business. Scheduling, invoicing, and customer management — all in one place."</p>
+        <div class="quote-author">— James Carter, Carter HVAC</div>
+      </div>
+
+      <div class="handwritten-note">
+        <p>Thank you for the amazing support!</p>
+      </div>
+
+      <div class="award-badge">★</div>
+    </section>
+
+    <!-- ============================================
+         SECTION 9: CTA
+         ============================================ -->
+    <section class="cell cell-cta">
+      <span class="cell-label">09 — CTA</span>
+      <div class="cta-wordmark">ServiceOS</div>
+
+      <div class="growth-chart">
+        <div class="growth-bar gb-1"></div>
+        <div class="growth-bar gb-2"></div>
+        <div class="growth-bar gb-3"></div>
+        <div class="growth-bar gb-4"></div>
+        <div class="growth-bar gb-5"></div>
+      </div>
+
+      <a href="#" class="cta-button">Start Free Trial</a>
+
+      <div class="cta-supporting">
+        <p>Join 2,400+ service professionals growing their business with ServiceOS.</p>
+      </div>
+
+      <div class="tree-silhouette">
+        <svg viewBox="0 0 100 100" style="width:100%;height:100%;">
+          <path d="M50,100 L50,60 M50,60 L30,40 M50,60 L70,40 M50,50 L35,30 M50,50 L65,30 M50,40 L40,20 M50,40 L60,20" stroke="#2D5016" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.5"/>
+          <circle cx="50" cy="20" r="14" fill="#2D5016" opacity="0.35"/>
+          <circle cx="35" cy="30" r="9" fill="#2D5016" opacity="0.25"/>
+          <circle cx="65" cy="30" r="9" fill="#2D5016" opacity="0.25"/>
+        </svg>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="board-footer">
+    <p>Designed with intention. Built for service professionals.</p>
+    <p class="board-meta">ServiceOS Concept Board — 2026</p>
+  </footer>
+
+</div>
+
+<script>
+// ============================================
+// LENIS SMOOTH SCROLL
+// ============================================
+const lenis = new Lenis({
+  duration: 1.2,
+  easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+  smoothWheel: true,
+});
+function raf(time) {
+  lenis.raf(time);
+  requestAnimationFrame(raf);
+}
+requestAnimationFrame(raf);
+
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+gsap.ticker.lagSmoothing(0);
+
+// ============================================
+// CUSTOM CURSOR
+// ============================================
+const cursor = document.querySelector('.cursor');
+const isTouch = window.matchMedia('(pointer: coarse)').matches;
+
+if (!isTouch && cursor) {
+  let mouseX = 0, mouseY = 0, cursorX = 0, cursorY = 0;
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+  function animateCursor() {
+    cursorX += (mouseX - cursorX) * 0.12;
+    cursorY += (mouseY - cursorY) * 0.12;
+    cursor.style.left = cursorX + 'px';
+    cursor.style.top = cursorY + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  document.querySelectorAll('.cell').forEach(cell => {
+    cell.addEventListener('mouseenter', () => cursor.classList.add('expanded'));
+    cell.addEventListener('mouseleave', () => cursor.classList.remove('expanded'));
+  });
+}
+
+// ============================================
+// GSAP ANIMATIONS
+// ============================================
+gsap.registerPlugin(ScrollTrigger);
+
+// Header reveal
+gsap.to('.board-header', {
+  opacity: 1,
+  y: 0,
+  duration: 1,
+  ease: 'power3.out',
+  delay: 0.2
+});
+
+// Cells stagger reveal
+gsap.to('.cell', {
+  opacity: 1,
+  y: 0,
+  duration: 0.9,
+  stagger: 0.08,
+  ease: 'power3.out',
+  scrollTrigger: {
+    trigger: '.grid',
+    start: 'top 85%',
+  }
+});
+
+// Footer reveal
+gsap.to('.board-footer', {
+  opacity: 1,
+  duration: 1,
+  ease: 'power3.out',
+  scrollTrigger: {
+    trigger: '.board-footer',
+    start: 'top 90%',
+  }
+});
+
+// Dashboard floating stats
+gsap.to('.dash-stat', {
+  y: -3,
+  duration: 2.5,
+  stagger: 0.4,
+  repeat: -1,
+  yoyo: true,
+  ease: 'sine.inOut'
+});
+
+// Hero elements parallax on scroll
+gsap.to('.plant-1', {
+  y: -8,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '.cell-hero',
+    start: 'top bottom',
+    end: 'bottom top',
+    scrub: true
+  }
+});
+
+// Growth bars animate on scroll
+gsap.from('.growth-bar', {
+  scaleY: 0,
+  transformOrigin: 'bottom',
+  duration: 0.8,
+  stagger: 0.1,
+  ease: 'power3.out',
+  scrollTrigger: {
+    trigger: '.cell-cta',
+    start: 'top 80%',
+  }
+});
+
+// Stock bars animate
+gsap.from('.stock-fill', {
+  scaleY: 0,
+  transformOrigin: 'bottom',
+  duration: 1,
+  stagger: 0.15,
+  ease: 'power3.out',
+  scrollTrigger: {
+    trigger: '.cell-inventory',
+    start: 'top 80%',
+  }
+});
+</script>
+
+</body>
+</html>

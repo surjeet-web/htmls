@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light Work - Easy Mode Interface</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-card: rgba(40, 40, 40, 0.6);
+            --light-white: #ffffff;
+            --text-primary: #f0f0f0;
+            --text-secondary: #a0a0a0;
+            --ui-silver: #c0c0c0;
+            --transition-speed: 400ms;
+            --light-intensity: 0.15;
+            --glow-radius: 150px;
+            --spotlight-opacity: 0.1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-primary);
+            background: radial-gradient(ellipse at center, #1a1a1a 0%, #0a0a0a 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden;
+            transition: background var(--transition-speed) ease-out;
+        }
+
+        body.light-active {
+            --bg-primary: #1a1a1a;
+            background: radial-gradient(ellipse at center, #252525 0%, #121212 100%);
+        }
+
+        .card-container {
+            position: relative;
+            width: min(500px, 90vw);
+            padding: 50px;
+            background: var(--bg-card);
+            border-radius: 36px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+                0 2px 4px rgba(255, 255, 255, 0.05) inset;
+            transition: 
+                box-shadow var(--transition-speed) ease-out,
+                background var(--transition-speed) ease-out;
+            overflow: hidden;
+        }
+
+        .card-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.05) 0%,
+                transparent 50%,
+                rgba(0, 0, 0, 0.1) 100%
+            );
+            border-radius: 36px;
+            pointer-events: none;
+        }
+
+        .light-bar {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.3) 20%,
+                rgba(255, 255, 255, 0.9) 50%,
+                rgba(255, 255, 255, 0.3) 80%,
+                transparent 100%
+            );
+            border-radius: 2px;
+            box-shadow: 
+                0 0 calc(var(--glow-radius) * 0.3) var(--light-white),
+                0 0 calc(var(--glow-radius) * 0.5) rgba(255, 255, 255, 0.6),
+                0 -20px 60px rgba(255, 255, 255, var(--spotlight-opacity));
+            transition: 
+                opacity var(--transition-speed) ease-out,
+                box-shadow var(--transition-speed) ease-out,
+                background var(--transition-speed) ease-out;
+            opacity: var(--light-intensity);
+        }
+
+        .spotlight-cone {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 120px solid rgba(255, 255, 255, var(--spotlight-opacity));
+            filter: blur(20px);
+            opacity: var(--light-intensity);
+            transition: opacity var(--transition-speed) ease-out, border-color var(--transition-speed) ease-out;
+        }
+
+        .icon-badge {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 40px;
+            border-radius: 50%;
+            background: linear-gradient(
+                145deg,
+                rgba(200, 200, 200, 0.9),
+                rgba(150, 150, 150, 0.9),
+                rgba(180, 180, 180, 0.9)
+            );
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 
+                0 8px 24px rgba(0, 0, 0, 0.3),
+                0 2px 8px rgba(0, 0, 0, 0.2),
+                inset 0 1px 2px rgba(255, 255, 255, 0.6),
+                inset 0 -1px 2px rgba(0, 0, 0, 0.2);
+            transition: 
+                transform var(--transition-speed) ease-out,
+                box-shadow var(--transition-speed) ease-out,
+                filter var(--transition-speed) ease-out;
+            cursor: default;
+        }
+
+        .icon-badge i {
+            font-size: 36px;
+            background: linear-gradient(
+                145deg,
+                #e8e8e8,
+                #a0a0a0,
+                #c0c0c0
+            );
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+            transition: filter var(--transition-speed) ease-out;
+        }
+
+        .icon-badge::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 15%;
+            width: 70%;
+            height: 25%;
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0.6),
+                transparent
+            );
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .light-active .icon-badge {
+            box-shadow: 
+                0 8px 30px rgba(0, 0, 0, 0.25),
+                0 0 20px rgba(255, 255, 255, 0.1),
+                inset 0 1px 2px rgba(255, 255, 255, 0.7),
+                inset 0 -1px 2px rgba(0, 0, 0, 0.15);
+            filter: brightness(1.1);
+        }
+
+        .content-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 60px;
+        }
+
+        .text-section {
+            flex: 1;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+            margin-bottom: 8px;
+            transition: color var(--transition-speed) ease-out, text-shadow var(--transition-speed) ease-out;
+        }
+
+        .light-active .title {
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+            line-height: 1.5;
+            transition: color var(--transition-speed) ease-out;
+        }
+
+        .status-text {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            letter-spacing: 0.08em;
+            margin-top: 12px;
+            text-transform: uppercase;
+            opacity: 0.8;
+            transition: color var(--transition-speed) ease-out;
+        }
+
+        .status-text.active {
+            color: #90ee90;
+            opacity: 1;
+        }
+
+        .toggle-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: 20px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 32px;
+            background: linear-gradient(
+                145deg,
+                rgba(60, 60, 60, 0.9),
+                rgba(40, 40, 40, 0.9)
+            );
+            border-radius: 16px;
+            border: 1px solid rgba(192, 192, 192, 0.3);
+            box-shadow: 
+                inset 0 2px 4px rgba(0, 0, 0, 0.3),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.1),
+                0 2px 4px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: 
+                background var(--transition-speed) ease-out,
+                border-color var(--transition-speed) ease-out,
+                box-shadow var(--transition-speed) ease-out;
+            overflow: hidden;
+        }
+
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(
+                145deg,
+                #e0e0e0,
+                #b0b0b0
+            );
+            border-radius: 50%;
+            box-shadow: 
+                0 2px 6px rgba(0, 0, 0, 0.3),
+                inset 0 1px 2px rgba(255, 255, 255, 0.6);
+            transition: 
+                transform var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow var(--transition-speed) ease-out;
+        }
+
+        .toggle-switch:hover {
+            border-color: rgba(192, 192, 192, 0.5);
+            box-shadow: 
+                inset 0 2px 4px rgba(0, 0, 0, 0.3),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.15),
+                0 2px 6px rgba(255, 255, 255, 0.1);
+        }
+
+        .toggle-switch:active::before {
+            transform: scaleX(0.95);
+        }
+
+        .toggle-switch.active {
+            background: linear-gradient(
+                145deg,
+                rgba(144, 238, 144, 0.2),
+                rgba(100, 200, 100, 0.15)
+            );
+            border-color: rgba(144, 238, 144, 0.4);
+        }
+
+        .toggle-switch.active::before {
+            transform: translateX(28px);
+            background: linear-gradient(
+                145deg,
+                #90ee90,
+                #70c870
+            );
+            box-shadow: 
+                0 2px 8px rgba(144, 238, 144, 0.4),
+                inset 0 1px 2px rgba(255, 255, 255, 0.7);
+        }
+
+        .toggle-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            transition: color var(--transition-speed) ease-out;
+        }
+
+        .toggle-label.active {
+            color: #90ee90;
+        }
+
+        .ambient-reflection {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(
+                circle at 50% 50%,
+                rgba(255, 255, 255, 0.02) 0%,
+                transparent 70%
+            );
+            opacity: var(--light-intensity);
+            transition: opacity var(--transition-speed) ease-out;
+            pointer-events: none;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .card-container {
+                padding: 30px;
+                border-radius: 24px;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 0.85rem;
+            }
+            
+            .content-section {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .toggle-container {
+                margin-left: 0;
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+
+        /* Hover effects for interactive elements */
+        .icon-badge:hover {
+            transform: scale(1.05);
+        }
+
+        .icon-badge:active {
+            transform: scale(0.98);
+        }
+
+        /* Light intensity animation keyframes */
+        @keyframes lightPulse {
+            0%, 100% { opacity: calc(var(--light-intensity) * 0.95); }
+            50% { opacity: calc(var(--light-intensity) * 1.05); }
+        }
+
+        .light-bar {
+            animation: lightPulse 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container" id="card">
+        <div class="ambient-reflection"></div>
+        <div class="spotlight-cone"></div>
+        
+        <div class="light-bar"></div>
+        
+        <div class="icon-badge">
+            <i class="fas fa-feather-alt"></i>
+        </div>
+        
+        <div class="content-section">
+            <div class="text-section">
+                <h1 class="title">Light Work</h1>
+                <p class="subtitle">Live Life On Easy Mode By Reducing Your Work Load</p>
+                <div class="status-text" id="statusText">Easy Mode Off</div>
+            </div>
+            
+            <div class="toggle-container">
+                <span class="toggle-label" id="toggleLabel">Off</span>
+                <div class="toggle-switch" id="toggleSwitch"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleSwitch = document.getElementById('toggleSwitch');
+            const statusText = document.getElementById('statusText');
+            const toggleLabel = document.getElementById('toggleLabel');
+            const card = document.getElementById('card');
+            const body = document.body;
+            let isOn = false;
+
+            function updateLightIntensity(intensity) {
+                document.documentElement.style.setProperty('--light-intensity', intensity);
+                
+                const glowRadius = intensity * 300;
+                document.documentElement.style.setProperty('--glow-radius', glowRadius + 'px');
+                
+                const spotlightOpacity = intensity * 0.6;
+                document.documentElement.style.setProperty('--spotlight-opacity', spotlightOpacity);
+            }
+
+            toggleSwitch.addEventListener('click', () => {
+                isOn = !isOn;
+                
+                if (isOn) {
+                    toggleSwitch.classList.add('active');
+                    statusText.textContent = 'Easy Mode On';
+                    statusText.classList.add('active');
+                    toggleLabel.textContent = 'On';
+                    toggleLabel.classList.add('active');
+                    card.classList.add('light-active');
+                    body.classList.add('light-active');
+                    updateLightIntensity(1);
+                } else {
+                    toggleSwitch.classList.remove('active');
+                    statusText.textContent = 'Easy Mode Off';
+                    statusText.classList.remove('active');
+                    toggleLabel.textContent = 'Off';
+                    toggleLabel.classList.remove('active');
+                    card.classList.remove('light-active');
+                    body.classList.remove('light-active');
+                    updateLightIntensity(0.15);
+                }
+            });
+
+            // Initialize light state
+            updateLightIntensity(0.15);
+        });
+    </script>
+</body>
+</html>

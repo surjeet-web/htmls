@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HydroFlow — Design System Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary-50:#E8F5E9; --primary-100:#C8E6C9; --primary-400:#66BB6A; --primary-600:#43A047; --primary-900:#1B5E20;
+  --water-50:#E3F2FD; --water-300:#90CAF9; --water-700:#1976D2;
+  --coral-100:#FFCCBC; --surface:#FFFFFF; --background:#F5F7F5;
+  --text-primary:#1A1A1A; --text-secondary:#9E9E9E; --success:#69F0AE;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:24px; --radius-full:9999px;
+  --shadow-1:0 2px 8px rgba(0,0,0,0.04); --shadow-3:0 8px 24px rgba(0,0,0,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:#eef1ee;color:var(--text-primary);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button{font-family:inherit;border:0;background:none;cursor:pointer}
+.ds-header{max-width:1600px;margin:0 auto;padding:48px 32px 24px}
+.ds-header h1{font-size:32px;font-weight:700;letter-spacing:-0.5px}
+.ds-header p{margin-top:8px;color:var(--text-secondary);font-size:15px;max-width:680px;line-height:1.5}
+.ds-badge{display:inline-flex;align-items:center;gap:6px;background:var(--primary-50);color:var(--primary-900);padding:6px 12px;border-radius:var(--radius-full);font-size:12px;font-weight:600;margin-bottom:16px}
+.layout{max-width:1600px;margin:0 auto;display:flex;gap:32px;padding:0 32px 80px;align-items:flex-start}
+.phones{flex:1;min-width:0}
+.prototype-grid{display:grid;grid-template-columns:repeat(3,390px);gap:56px 40px;justify-content:start}
+@media(max-width:1400px){.prototype-grid{grid-template-columns:repeat(2,390px)}}
+@media(max-width:920px){.layout{flex-direction:column}.prototype-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:24px;gap:28px}.prototype-grid::-webkit-scrollbar{display:none}}
+.spec-panel{width:304px;flex-shrink:0;background:white;border-radius:var(--radius-xl);padding:24px;box-shadow:var(--shadow-1);position:sticky;top:24px}
+.spec-panel h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-secondary);margin-bottom:12px;font-weight:600}
+.spec-section{margin-bottom:28px}
+.color-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swatch{display:flex;align-items:center;gap:8px;font-size:12px}
+.dot{width:24px;height:24px;border-radius:8px;border:1px solid rgba(0,0,0,.06);flex-shrink:0}
+.type-sample{padding:10px 0;border-bottom:1px solid #f0f0f0}
+.type-sample:last-child{border:0}
+.phone-wrap{position:relative}
+.phone-label{font-size:11px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:0 0 12px 8px}
+.phone{width:390px;height:844px;background:#0b0b0b;border-radius:56px;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.1);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s;transform-origin:top left;cursor:zoom-in;scroll-snap-align:center;position:relative}
+@media(min-width:921px){.phone{transform:scale(.86)} .phone:hover{transform:scale(.89) translateY(-6px);box-shadow:0 32px 80px rgba(0,0,0,.22)}}
+.screen{width:100%;height:100%;background:var(--surface);border-radius:46px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status-bar{height:47px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;font-size:15px;font-weight:600;flex-shrink:0}
+.spec-hover{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:rgba(20,30,20,.92);color:white;font-size:11px;padding:6px 12px;border-radius:var(--radius-full);opacity:0;transition:.2s;pointer-events:none;z-index:50;backdrop-filter:blur(6px);white-space:nowrap}
+.phone:hover .spec-hover{opacity:1}
+#overlay{position:fixed;inset:0;background:rgba(10,15,10,.75);backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:.3s;z-index:999}
+#overlay.show{opacity:1;pointer-events:auto}
+.phone.expanded{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);z-index:1000;cursor:default;box-shadow:0 40px 120px rgba(0,0,0,.5)}
+@media(max-height:900px){.phone.expanded{transform:translate(-50%,-50%) scale(.85)}}
+
+/* Common */
+.display{font-size:32px;font-weight:700;line-height:1.2;letter-spacing:-.5px}
+.h1{font-size:28px;font-weight:700;line-height:1.25}
+.h2{font-size:22px;font-weight:600}
+.body{font-size:15px;line-height:1.5}
+.caption{font-size:11px;line-height:1.3}
+.btn-primary{height:52px;background:var(--primary-400);color:white;font-weight:600;font-size:16px;border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(102,187,106,.25);transition:transform .12s,box-shadow .2s}
+.btn-primary:active{transform:scale(.97);box-shadow:0 2px 6px rgba(102,187,106,.2)}
+.btn-secondary{height:44px;padding:0 18px;background:#f2f5f2;border-radius:var(--radius-md);font-weight:500;font-size:14px}
+.chip{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;background:#F5F7F5;border-radius:var(--radius-full);font-size:14px;font-weight:500;cursor:pointer;transition:.2s;border:2px solid transparent;user-select:none}
+.chip.active{background:var(--primary-400);color:white;border-color:var(--primary-400)}
+.chip.water{background:var(--water-50);color:var(--water-700)}
+.quick-chip{padding:10px 18px;background:var(--water-50);color:var(--water-700);border-radius:var(--radius-full);font-weight:600;font-size:14px;cursor:pointer;transition:.15s}
+.quick-chip:active{transform:scale(.94)}
+
+/* Screen 1 */
+.drop-wrap{animation:float 3.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.onboard-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:80px}
+
+/* Screen 2 */
+.stepper{display:flex;align-items:center;gap:16px;background:#F8FAF8;border-radius:var(--radius-lg);padding:12px 16px}
+.step-btn{width:36px;height:36px;border-radius:50%;background:white;box-shadow:var(--shadow-1);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:500}
+.chip-group{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Screen 3 */
+.hero-card{background:white;border-radius:var(--radius-xl);padding:24px;box-shadow:var(--shadow-1);margin:16px 20px}
+.progress-wrap{position:relative;width:200px;height:200px;margin:0 auto}
+.progress-ring{transform:rotate(-90deg)}
+.progress-value{transition:stroke-dashoffset 1.2s cubic-bezier(.68,-0.55,.265,1.55)}
+.progress-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.water-rect{transition:y 1.2s ease-out}
+.waves{animation:waveMove 3s linear infinite}
+@keyframes waveMove{0%{transform:translateX(0)}100%{transform:translateX(-40px)}}
+.bubbles{position:absolute;inset:24px;pointer-events:none;overflow:hidden;border-radius:50%}
+.bubbles span{position:absolute;bottom:-10px;width:6px;height:6px;background:rgba(255,255,255,.7);border-radius:50%;left:calc(20% + var(--d)*30%);animation:rise 4s ease-in infinite;animation-delay:calc(var(--d)*.8s)}
+@keyframes rise{0%{transform:translateY(0) scale(.8);opacity:0}10%{opacity:1}100%{transform:translateY(-160px) scale(1.2);opacity:0}}
+.log-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f2f2f2}
+.log-item:last-child{border:0}
+.log-icon{width:36px;height:36px;border-radius:50%;background:var(--water-50);display:flex;align-items:center;justify-content:center;color:var(--water-700)}
+.tab-bar{position:absolute;bottom:0;left:0;right:0;height:88px;background:white;border-top:1px solid #eee;display:flex;align-items:center;justify-content:space-around;padding-bottom:20px}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--text-secondary);font-weight:500}
+.tab-item.active{color:var(--primary-600)}
+.fab{position:absolute;left:50%;top:-28px;transform:translateX(-50%);width:60px;height:60px;background:var(--primary-400);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;box-shadow:0 10px 24px rgba(67,160,71,.35);font-size:28px}
+
+/* Screen 4 */
+.amount-display{font-size:64px;font-weight:700;letter-spacing:-2px;text-align:center;margin:24px 0 8px}
+.amount-display span{font-size:20px;font-weight:500;color:var(--text-secondary);margin-left:4px}
+.water-slider{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:linear-gradient(to right,var(--primary-400) 33%, #E0E0E0 33%);outline:none;margin:24px 0}
+.water-slider::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:white;border:4px solid var(--primary-400);box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}
+.drink-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.drink-card{background:#F8FAF8;border-radius:var(--radius-lg);padding:18px;text-align:center;cursor:pointer;border:2px solid transparent;transition:.2s}
+.drink-card.selected{background:var(--water-50);border-color:var(--water-700);color:var(--water-700)}
+.drink-icon{font-size:24px;margin-bottom:8px}
+
+/* Screen 5 */
+.tabs{display:flex;gap:8px;padding:0 20px;margin:12px 0}
+.tab-pill{padding:8px 14px;border-radius:var(--radius-full);font-size:13px;font-weight:500;color:var(--text-secondary);background:transparent;cursor:pointer}
+.tab-pill.active{background:var(--primary-400);color:white}
+.bars{display:flex;align-items:flex-end;gap:10px;height:140px;padding:0 20px;margin-top:16px}
+.bar{flex:1;background:var(--water-300);border-radius:8px 8px 0 0;min-height:8px;position:relative;transition:height .8s ease-out}
+.bar.today{background:var(--primary-400)}
+.bar-label{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--text-secondary)}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px;margin-top:32px}
+.metric-card{background:white;border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow-1)}
+.insight-card{margin:20px;background:var(--primary-50);border-radius:var(--radius-lg);padding:16px;display:flex;gap:12px;align-items:flex-start;border-left:4px solid var(--primary-400)}
+
+/* Screen 6 */
+.xp-card{margin:20px;background:linear-gradient(135deg,var(--primary-400),var(--primary-600));border-radius:var(--radius-xl);padding:20px;color:white;box-shadow:0 8px 24px rgba(67,160,71,.3)}
+.xp-bar{height:8px;background:rgba(255,255,255,.3);border-radius:4px;overflow:hidden;margin-top:12px}
+.xp-fill{height:100%;width:68%;background:white;border-radius:4px}
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:0 28px;margin-top:24px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:10px}
+.badge-circle{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;position:relative}
+.badge.unlocked .badge-circle{background:var(--primary-100);color:var(--primary-900);animation:pulse 2.5s infinite}
+.badge.locked .badge-circle{background:#EEEEEE;color:#BDBDBD}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(102,187,106,.4)}70%{box-shadow:0 0 0 14px rgba(102,187,106,0)}100%{box-shadow:0 0 0 0 rgba(102,187,106,0)}}
+
+/* Screen 7 */
+.reminder-top{margin:16px 20px 12px;background:white;border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow-1);display:flex;align-items:center;gap:14px}
+.ai-icon{width:44px;height:44px;border-radius:50%;background:var(--primary-50);display:flex;align-items:center;justify-content:center;color:var(--primary-600);font-size:20px;flex-shrink:0}
+.reminder-list{padding:0 20px}
+.reminder-item{background:white;border-radius:var(--radius-lg);padding:16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-1)}
+.switch{width:48px;height:28px;background:#E0E0E0;border-radius:14px;position:relative;cursor:pointer;transition:.25s;flex-shrink:0}
+.switch.on{background:var(--primary-400)}
+.switch-knob{position:absolute;top:2px;left:2px;width:24px;height:24px;background:white;border-radius:50%;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on .switch-knob{transform:translateX(20px)}
+
+/* Screen 8 */
+.profile-head{padding:24px 24px 20px;display:flex;align-items:center;gap:16px;position:relative}
+.avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--primary-100),var(--primary-400));display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--primary-900);font-weight:700}
+.score-pill{position:absolute;right:24px;top:32px;background:var(--primary-50);color:var(--primary-600);padding:6px 12px;border-radius:var(--radius-full);font-weight:700;font-size:14px}
+.settings-group{padding:0 20px;margin-top:8px}
+.settings-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #f2f2f2;cursor:pointer}
+.settings-icon{width:32px;height:32px;border-radius:8px;background:var(--primary-50);display:flex;align-items:center;justify-content:center;color:var(--primary-600);font-size:16px;flex-shrink:0}
+
+/* Screen 9 */
+.chat-head{padding:12px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #f0f0f0;flex-shrink:0}
+.chat-body{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px;background:var(--background)}
+.msg{max-width:78%;padding:12px 16px;border-radius:18px;line-height:1.45;font-size:14px}
+.msg.ai{background:var(--primary-50);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.user{background:white;box-shadow:var(--shadow-1);border-bottom-right-radius:4px;align-self:flex-end}
+.chips-row{display:flex;gap:8px;padding:12px 20px;overflow-x:auto;flex-shrink:0}
+.chips-row::-webkit-scrollbar{display:none}
+.suggestion-chip{white-space:nowrap;padding:8px 14px;background:white;border:1px solid #e8e8e8;border-radius:var(--radius-full);font-size:13px;font-weight:500;cursor:pointer}
+.chat-input{padding:12px 16px 24px;background:var(--background);flex-shrink:0}
+.input-bar{display:flex;align-items:center;gap:10px;background:white;border-radius:var(--radius-full);padding:8px 8px 18px;box-shadow:var(--shadow-1)}
+.input-bar input{flex:1;border:0;outline:0;font-size:15px;background:transparent}
+.mic-btn{width:36px;height:36px;border-radius:50%;background:var(--primary-400);color:white;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+</style>
+</head>
+<body>
+<header class="ds-header">
+  <div class="ds-badge">● HydroFlow Design System v1.0</div>
+  <h1>Water tracking, reimagined for calm focus</h1>
+  <p>A complete prototype showcasing 9 core screens. Built with the HydroFlow tokens: Inter type, soft greens, water blues, 4px spacing base, and gentle motion. Click any phone to expand.</p>
+</header>
+
+<div class="layout">
+  <section class="phones">
+    <div class="prototype-grid">
+
+      <!-- 1 Onboarding -->
+      <div class="phone-wrap">
+        <div class="phone-label">1 — Onboarding Welcome</div>
+        <div class="phone">
+          <div class="screen" style="background:var(--primary-50)">
+            <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+            <div class="onboard-center">
+              <div class="drop-wrap">
+                <svg width="140" height="168" viewBox="0 0 140 168" fill="none">
+                  <defs>
+                    <linearGradient id="drop" x1="70" y1="0" x2="70" y2="168" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#81C784"/><stop offset="1" stop-color="#43A047"/>
+                    </linearGradient>
+                    <filter id="glow"><feGaussianBlur stdDeviation="12" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="atop"/></filter>
+                  </defs>
+                  <path d="M70 8C70 8 20 78 20 112C20 139.6 42.4 162 70 162C97.6 162 120 139.6 120 112C120 78 70 8 70 8Z" fill="url(#drop)" filter="url(#glow)"/>
+                  <ellipse cx="52" cy="92" rx="14" ry="22" fill="white" opacity=".25" transform="rotate(-20 52 92)"/>
+                </svg>
+              </div>
+              <h1 class="display" style="margin-top:28px">HydroFlow</h1>
+              <p style="color:var(--text-secondary);margin-top:8px;font-size:16px">Clarity, calmness, delight</p>
+            </div>
+            <button class="btn-primary" style="position:absolute;bottom:48px;left:24px;right:24px">Get Started</button>
+          </div>
+          <div class="spec-hover">mint #E8F5E9 • 52px CTA • radius 16</div>
+        </div>
+      </div>
+
+      <!-- 2 Goal Setup -->
+      <div class="phone-wrap">
+        <div class="phone-label">2 — Goal Setup</div>
+        <div class="phone">
+          <div class="screen" style="background:white">
+            <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+            <div style="padding:0 24px;flex:1;display:flex;flex-direction:column">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+                <span class="caption" style="text-transform:uppercase;letter-spacing:.5px;font-weight:600;color:var(--text-secondary)">Step 2 of 3</span>
+                <div style="width:88px;height:4px;background:#E8E8E8;border-radius:2px;overflow:hidden"><div style="width:66%;height:100%;background:var(--primary-400)"></div></div>
+              </div>
+              <h1 class="h1" style="margin:20px 0 24px">Set your daily goal</h1>
+              
+              <div style="margin-bottom:24px">
+                <div class="caption" style="color:var(--text-secondary);margin-bottom:8px;font-weight:500">Weight</div>
+                <div class="stepper">
+                  <button class="step-btn">−</button>
+                  <div style="flex:1;text-align:center;font-size:22px;font-weight:600">70 <span style="font-size:14px;color:var(--text-secondary);font-weight:500">kg</span></div>
+                  <button class="step-btn">+</button>
+                </div>
+              </div>
+
+              <div style="margin-bottom:24px">
+                <div class="caption" style="color:var(--text-secondary);margin-bottom:10px;font-weight:500">Activity level</div>
+                <div class="chip-group">
+                  <div class="chip">Sedentary</div>
+                  <div class="chip">Light</div>
+                  <div class="chip active">Moderate</div>
+                  <div class="chip">Active</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="caption" style="color:var(--text-secondary);margin-bottom:10px;font-weight:500">Climate</div>
+                <div class="chip-group">
+                  <div class="chip">Cool</div>
+                  <div class="chip active">Temperate</div>
+                  <div class="chip">Hot</div>
+                </div>
+              </div>
+
+              <div style="margin-top:auto;margin-bottom:24px">
+                <div style="background:var(--primary-50);border-radius:16px;padding:22px;text-align:center">
+                  <div class="caption" style="color:var(--primary-900);text-transform:uppercase;letter-spacing:.5px;font-weight:600">Recommended</div>
+                  <div style="font-size:38px;font-weight:700;color:var(--primary-600);margin-top:4px">2,500 <span style="font-size:18px;font-weight:600">ml / day</span></div>
+                  <div style="font-size:13px;color:var(--primary-900);opacity:.7;margin-top:4px">Based on your profile</div>
+                </div>
+              </div>
+              <button class="btn-primary" style="margin-bottom:12px">Continue</button>
+            </div>
+          </div>
+          <div class="spec-hover">white surface • chips 2px border • result #43A047</div>
+        </div>
+      </div>
+
+      <!-- 3 Home Dashboard -->
+      <div class="phone-wrap">
+        <div class="phone-label">3 — Home Dashboard</div>
+        <div class="phone">
+          <div class="screen" style="background:var(--background)">
+            <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+            <div style="padding:4px 24px 0">
+              <h2 class="h2">Good morning, Alex</h2>
+              <p class="caption" style="color:var(--text-secondary);margin-top:2px">Tuesday, Nov 12 • 74% to goal</p>
+            </div>
+            <div class="hero-card">
+              <div class="progress-wrap">
+                <svg class="progress-ring" width="200" height="200" viewBox="0 0 200 200">
+                  <circle cx="100" cy="100" r="84" fill="none" stroke="var(--primary-50)" stroke-width="16"/>
+                  <circle cx="100" cy="100" r="84" fill="none" stroke="var(--primary-400)" stroke-width="16" stroke-linecap="round" stroke-dasharray="528" stroke-dashoffset="528" class="progress-value"/>
+                  <defs>
+                    <clipPath id="clip3"><circle cx="100" cy="100" r="76"/></clipPath>
+                    <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#90CAF9"/><stop offset="100%" stop-color="#66BB6A"/></linearGradient>
+                  </defs>
+                  <g clip-path="url(#clip3)">
+                    <rect x="14" y="176" width="172" height="172" fill="url(#wg)" class="water-rect"/>
+                    <g class="waves" transform="translate(0,168)">
+                      <path d="M0 8 Q 20 -4 40 8 T80 8 T120 8 T160 8 T200 8 V40 H0 Z" fill="rgba(255,255,255,.35)"/>
+                      <path d="M0 14 Q 25 2 50 14 T100 14 T150 14 T200 14 V40 H0 Z" fill="rgba(255,255,255,.2)" style="animation-delay:.5s"/>
+                    </g>
+                  </g>
+                </svg>
+                <div class="progress-center">
+                  <div style="font-size:34px;font-weight:700;letter-spacing:-1px">1,850</div>
+                  <div style="font-size:13px;color:var(--text-secondary);margin-top:-2px">/ 2,500 ml</div>
+                  <div style="margin-top:8px;background:var(--primary-50);color:var(--primary-600);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600">74%</div>
+                </div>
+                <div class="bubbles"><span style="--d:0"></span><span style="--d:1"></span><span style="--d:2"></span></div>
+              </div>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:20px">
+                <div class="quick-chip">+150</div><div class="quick-chip">+250</div><div class="quick-chip">+330</div><div class="quick-chip">+500</div>
+              </div>
+            </div>
+            <div style="padding:0 24px;margin-top:8px;flex:1;overflow:auto">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <div style="font-weight:600;font-size:15px">Today's log</div>
+                <div class="caption" style="color:var(--primary-600);font-weight:600">See all</div>
+              </div>
+              <div class="log-item"><div class="log-icon">💧</div><div style="flex:1"><div style="font-weight:500">Water</div><div class="caption" style="color:var(--text-secondary)">8:12 AM</div></div><div style="font-weight:600">250 ml</div></div>
+              <div class="log-item"><div class="log-icon">☕</div><div style="flex:1"><div style="font-weight:500">Coffee</div><div class="caption" style="color:var(--text-secondary)">9:05 AM</div></div><div style="font-weight:600">150 ml</div></div>
+              <div class="log-item"><div class="log-icon">💧</div><div style="flex:1"><div style="font-weight:500">Water</div><div class="caption" style="color:var(--text-secondary)">10:30 AM</div></div><div style="font-weight:600">330 ml</div></div>
+            </div>
+            <div class="tab-bar">
+              <div class="fab">+</div>
+              <div class="tab-item active"><span style="font-size:20px">⌂</span><span>Home</span></div>
+              <div class="tab-item"><span style="font-size:20px">◫</span><span>Stats</span></div>
+              <div style="width:60px"></div>
+              <div class="tab-item"><span style="font-size:20px">◈</span><span>Awards</span></div>
+              <div class="tab-item"><span style="font-size:20px">◯</span><span>Profile</span></div>
+            </div>
+          </div>
+          <div class="spec-hover">track #E8F5E9 • stroke #66BB6A • 74% fill 1200ms</div>
+        </div>
+      </div>
+
+      <!-- 4 Add Water -->
+      <div class="phone-wrap">
+        <div class="phone-label">4 — Add Water</div>
+        <div class="phone">
+          <div class="screen" style="background:white">
+            <div class="status-bar"><span>9:41</span><button style="font-size:24px;line-height:1">×</button></div>
+            <div style="padding:0 24px;flex:1;display:flex;flex-direction:column">
+              <h2 class="h2" style="text-align:center;margin-top:8px">Add drink</h2>
+              <div class="amount-display"><strong>250</strong><span>ml</span></div>
+              <input type="range" min="50" max="750" value="250" step="10" class="water-slider">
+              <div style="display:flex;justify-content:space-between" class="caption"><span style="color:var(--text-secondary)">50ml</span><span style="color:var(--text-secondary)">750ml</span></div>
+              
+              <div style="margin-top:28px">
+                <div style="font-weight:600;margin-bottom:12px;font-size:14px">Drink type</div>
+                <div class="drink-grid">
+                  <div class="drink-card selected"><div class="drink-icon">💧</div><div style="font-weight:600">Water</div></div>
+                  <div class="drink-card"><div class="drink-icon">☕</div><div style="font-weight:600">Coffee</div></div>
+                  <div class="drink-card"><div class="drink-icon">🍵</div><div style="font-weight:600">Tea</div></div>
+                  <div class="drink-card"><div class="drink-icon">🧃</div><div style="font-weight:600">Juice</div></div>
+                </div>
+              </div>
+
+              <div style="background:var(--primary-50);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;margin-top:auto">
+                <div style="width:32px;height:32px;border-radius:50%;background:var(--primary-100);display:flex;align-items:center;justify-content:center">⚡</div>
+                <div><div style="font-weight:600;font-size:14px">Smart suggestion</div><div class="caption" style="color:var(--primary-900);opacity:.8">You're 15% behind pace. 250ml now keeps you on track.</div></div>
+              </div>
+              <button class="btn-primary" style="margin:20px 0 24px">Save • 250 ml</button>
+            </div>
+          </div>
+          <div class="spec-hover">slider green track • drink selected #1976D2 • 52px save</div>
+        </div>
+      </div>
+
+      <!-- 5 Statistics -->
+      <div class="phone-wrap">
+        <div class="phone-label">5 — Statistics</div>
+        <div class="phone">
+          <div class="screen" style="background:var(--background)">
+            <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+            <div style="padding:0 4px">
+              <h2 class="h2" style="padding:0 20px;margin-top:4px">Statistics</h2>
+              <div class="tabs">
+                <div class="tab-pill">Day</div><div class="tab-pill active">Week</div><div class="tab-pill">Month</div><div class="tab-pill">Year</div>
+              </div>
+              <div style="background:white;margin:12px 16px 0;border-radius:24px;padding:20px 0 28px;box-shadow:var(--shadow-1)">
+                <div style="padding:0 20px;display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600">Weekly intake</div><div class="caption" style="color:var(--text-secondary)">Nov 6-12</div></div>
+                <div class="bars">
+                  <div class="bar" style="height:58%"><span class="bar-label">M</span></div>
+                  <div class="bar" style="height:72%"><span class="bar-label">T</span></div>
+                  <div class="bar" style="height:65%"><span class="bar-label">W</span></div>
+                  <div class="bar" style="height:78%"><span class="bar-label">T</span></div>
+                  <div class="bar" style="height:68%"><span class="bar-label">F</span></div>
+                  <div class="bar today" style="height:88%"><span class="bar-label">S</span></div>
+                  <div class="bar" style="height:54%"><span class="bar-label">S</span></div>
+                </div>
+              </div>
+              <div class="metric-grid">
+                <div class="metric-card"><div class="caption" style="color:var(--text-secondary)">Average</div><div style="font-size:24px;font-weight:700;margin-top:4px">2.1<span style="font-size:14px;font-weight:500;color:var(--text-secondary)">L</span></div><div class="caption" style="color:var(--success);font-weight:600;margin-top:4px">▲ 12%</div></div>
+                <div class="metric-card"><div class="caption" style="color:var(--text-secondary)">Best streak</div><div style="font-size:24px;font-weight:700;margin-top:4px">12 <span style="font-size:14px;font-weight:500;color:var(--text-secondary)">days</span></div><div class="caption" style="color:var(--primary-600);font-weight:600;margin-top:4px">Personal best</div></div>
+              </div>
+              <div style="margin:16px 16px 0;background:white;border-radius:24px;padding:16px 20px;box-shadow:var(--shadow-1)">
+                <div style="font-weight:600;margin-bottom:12px">Hydration trend</div>
+                <svg width="100%" height="80" viewBox="0 0 320 80" preserveAspectRatio="none">
+                  <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#66BB6A" stop-opacity=".3"/><stop offset="100%" stop-color="#66BB6A" stop-opacity="0"/></linearGradient></defs>
+                  <path d="M0 50 C 40 45, 60 60, 80 40 S 140 20, 160 35 S 220 55, 240 30 S 300 25, 320 35 L320 80 L0 80 Z" fill="url(#lg)"/>
+                  <path d="M0 50 C 40 45, 60 60, 80 40 S 140 20, 160 35 S 220 55, 240 30 S 300 25, 320 35" fill="none" stroke="#66BB6A" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="insight-card">
+                <div style="font-size:20px">🔮</div>
+                <div><div style="font-weight:600;font-size:14px">Predictive insight</div><div class="caption" style="margin-top:2px;color:var(--primary-900);opacity:.85">You'll hit goal by 8:30 PM if you maintain pace. Have 250ml after lunch.</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="spec-hover">bars 8px radius • today #66BB6A • others #90CAF9</div>
+        </div>
+      </div>
+
+      <!-- 6 Achievements -->
+      <div class="phone-wrap">
+        <div class="phone-label">6 — Achievements</div>
+        <div class="phone">
+          <div class="screen" style="background:white">
+            <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+            <h2 class="h2" style="padding:0 24px;margin-top:4px">Achievements</h2>
+            <div class="xp-card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div><div style="opacity:.9;font-size:13px">Level 5 Hydrator</div><div style="font-size:26px;font-weight:700;margin-top:2px">1,250 XP</div></div>
+                <div style="width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:24px">🏆</div>
+              </div>
+              <div class="xp-bar"><div class="xp-fill"></div></div>
+              <div class="caption" style="margin-top:8px;opacity:.9">250 XP to Level 6</div>
+            </div>
+            <div class="badge-grid">
+              <div class="badge unlocked"><div class="badge-circle">💧</div><div style="font-weight:600;font-size:13px">First Sip</div><div class="caption" style="color:var(--text-secondary)">Day 1</div></div>
+              <div class="badge unlocked"><div class="badge-circle">🔥</div><div style="font-weight:600;font-size:13px">7-Day Streak</div><div class="caption" style="color:var(--text-secondary)">Consistent</div></div>
+              <div class="badge unlocked"><div class="badge-circle">🌱</div><div style="font-weight:600;font-size:13px">Early Bird</div><div class="caption" style="color:var(--text-secondary)">Before 8AM</div></div>
+              <div class="badge locked"><div class="badge-circle">🌙</div><div style="font-weight:600;font-size:13px;color:#9E9E9E">Night Owl</div><div class="caption" style="color:#BDBDBD">Locked</div></div>
+              <div class="badge locked"><div class="badge-circle">⚡</div><div style="font-weight:600;font-size:13px;color:#9E9E9E">Perfect Week</div><div class="caption" style="color:#BDBDBD">Locked</div></div>
+              <div class="badge locked"><div class="badge-circle">💎</div><div style="font-weight:600;font-size:13px;color:#9E9E9E">Hydra Master</div><div class="caption" style="color:#BDBDBD">Locked</div></div>
+            </div>
+          </div>
+          <div class="spec-hover">badge 80px • unlocked pulse • locked gray</div>
+        </div>
+      </div>
+
+      <!-- 7 Reminders -->
+      <div class="phone-wrap">
+        <div class="phone-label">7 — Reminders</div>
+        <div class="phone">
+          <div class="screen" style="background:var(--background)">
+            <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+            <h2 class="h2" style="padding:0 24px;margin-top:4px">Reminders</h2>
+            <div class="reminder-top">
+              <div class="ai-icon">✨</div>
+              <div style="flex:1"><div style="font-weight:600">Smart Reminders</div><div class="caption" style="color:var(--text-secondary);margin-top:2px">AI adjusts timing based on your pace</div></div>
+              <div class="switch on"><div class="switch-knob"></div></div>
+            </div>
+            <div class="reminder-list">
+              <div class="reminder-item"><div><div style="font-weight:600">Morning boost</div><div class="caption" style="color:var(--text-secondary);margin-top:2px">7:30 AM • 250 ml</div></div><div class="switch on"><div class="switch-knob"></div></div></div>
+              <div class="reminder-item"><div><div style="font-weight:600">Mid-morning</div><div class="caption" style="color:var(--text-secondary);margin-top:2px">10:00 AM • 200 ml</div></div><div class="switch on"><div class="switch-knob"></div></div></div>
+              <div class="reminder-item"><div><div style="font-weight:600">Lunch time</div><div class="caption" style="color:var(--text-secondary);margin-top:2px">12:30 PM • 300 ml</div></div><div class="switch on"><div class="switch-knob"></div></div></div>
+              <div class="reminder-item"><div><div style="font-weight:600">Afternoon</div><div class="caption" style="color:var(--text-secondary);margin-top:2px">3:00 PM • 250 ml</div></div><div class="switch"><div class="switch-knob"></div></div></div>
+              <div class="reminder-item"><div><div style="font-weight:600">Evening wind-down</div><div class="caption" style="color:var(--text-secondary);margin-top:2px">7:00 PM • 200 ml</div></div><div class="switch on"><div class="switch-knob"></div></div></div>
+            </div>
+          </div>
+          <div class="spec-hover">toggle green #66BB6A • card shadow L1</div>
+        </div>
+      </div>
+
+      <!-- 8 Profile -->
+      <div class="phone-wrap">
+        <div class="phone-label">8 — Profile / Settings</div>
+        <div class="phone">
+          <div class="screen" style="background:white">
+            <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+            <div class="profile-head">
+              <div class="avatar">A</div>
+              <div><div style="font-size:20px;font-weight:700">Alex Chen</div><div class="caption" style="color:var(--text-secondary);margin-top:2px">Hydrating since Oct 2024</div></div>
+              <div class="score-pill">87</div>
+            </div>
+            <div class="settings-group">
+              <div style="font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-secondary);font-weight:600;margin:16px 0 4px">Health</div>
+              <div class="settings-row"><div class="settings-icon">♥</div><div style="flex:1;font-weight:500">Health Sync</div><div style="color:#ccc">›</div></div>
+              <div class="settings-row"><div class="settings-icon">◎</div><div style="flex:1;font-weight:500">Goal Calculator</div><div style="color:#ccc">›</div></div>
+              <div class="settings-row"><div class="settings-icon">👨‍👩‍👧</div><div style="flex:1;font-weight:500">Family Mode</div><div style="color:#ccc">›</div></div>
+              
+              <div style="font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-secondary);font-weight:600;margin:24px 0 4px">Preferences</div>
+              <div class="settings-row"><div class="settings-icon">◐</div><div style="flex:1;font-weight:500">Theme</div><div class="caption" style="color:var(--text-secondary)">Light</div></div>
+              <div class="settings-row"><div class="settings-icon">⇅</div><div style="flex:1;font-weight:500">Data Portability</div><div style="color:#ccc">›</div></div>
+              <div class="settings-row"><div class="settings-icon">🔔</div><div style="flex:1;font-weight:500">Notifications</div><div style="color:#ccc">›</div></div>
+            </div>
+          </div>
+          <div class="spec-hover">32px tinted icons • score 87 • grouped rows</div>
+        </div>
+      </div>
+
+      <!-- 9 AI Coach -->
+      <div class="phone-wrap">
+        <div class="phone-label">9 — AI Hydration Coach</div>
+        <div class="phone">
+          <div class="screen" style="background:var(--background)">
+            <div class="status-bar" style="background:white"><span>9:41</span><span>●●●</span></div>
+            <div class="chat-head" style="background:white">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--primary-50);display:flex;align-items:center;justify-content:center;color:var(--primary-600)">✨</div>
+              <div><div style="font-weight:600">Hydro Coach</div><div class="caption" style="color:var(--success)">Online • AI powered</div></div>
+            </div>
+            <div class="chat-body">
+              <div class="msg ai">Good morning Alex! You're doing great — 74% already. Want me to adjust your afternoon reminders?</div>
+              <div class="msg user">Yes, I have meetings 2-4pm</div>
+              <div class="msg ai">Got it. I'll move your 3pm reminder to 1:45pm (250ml) and add a gentle nudge at 4:15pm. I'll also watch your pace — you're trending to finish by 8:30pm.</div>
+              <div class="msg ai">Pro tip: You're low on electrolytes yesterday. Add a pinch of salt to your next water or have coconut water.</div>
+            </div>
+            <div class="chips-row">
+              <div class="suggestion-chip">Log 250ml now</div>
+              <div class="suggestion-chip">Why am I tired?</div>
+              <div class="suggestion-chip">Adjust my goal</div>
+              <div class="suggestion-chip">Weekly summary</div>
+            </div>
+            <div class="chat-input">
+              <div class="input-bar">
+                <input placeholder="Ask about hydration…">
+                <button class="mic-btn">🎤</button>
+              </div>
+            </div>
+          </div>
+          <div class="spec-hover">AI bubble #E8F5E9 • user white • mint avatar</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <aside class="spec-panel">
+    <div class="spec-section">
+      <h3>Colors</h3>
+      <div class="color-grid">
+        <div class="swatch"><span class="dot" style="background:#E8F5E9"></span>primary-50</div>
+        <div class="swatch"><span class="dot" style="background:#C8E6C9"></span>primary-100</div>
+        <div class="swatch"><span class="dot" style="background:#66BB6A"></span>primary-400</div>
+        <div class="swatch"><span class="dot" style="background:#43A047"></span>primary-600</div>
+        <div class="swatch"><span class="dot" style="background:#E3F2FD"></span>water-50</div>
+        <div class="swatch"><span class="dot" style="background:#90CAF9"></span>water-300</div>
+        <div class="swatch"><span class="dot" style="background:#1976D2"></span>water-700</div>
+        <div class="swatch"><span class="dot" style="background:#F5F7F5"></span>background</div>
+      </div>
+    </div>
+    <div class="spec-section">
+      <h3>Typography · Inter</h3>
+      <div class="type-sample" style="font-size:32px;font-weight:700;line-height:1.2">Display 32 Bold</div>
+      <div class="type-sample" style="font-size:28px;font-weight:700">H1 28 Bold</div>
+      <div class="type-sample" style="font-size:22px;font-weight:600">H2 22 Semibold</div>
+      <div class="type-sample" style="font-size:15px">Body 15 Regular</div>
+      <div class="type-sample" style="font-size:11px;color:var(--text-secondary)">Caption 11</div>
+    </div>
+    <div class="spec-section">
+      <h3>System</h3>
+      <div style="font-size:13px;line-height:1.7;color:var(--text-secondary)">
+        • Spacing base 4px<br>
+        • Radius: 8 / 12 / 16 / 24 / full<br>
+        • Shadow 1: 0 2px 8px rgba(0,0,0,.04)<br>
+        • Shadow 3: 0 8px 24px rgba(0,0,0,.12)<br>
+        • Motion: 1200ms elastic progress<br>
+        • Button press: scale 0.97<br>
+        • iPhone 15: 390×844
+      </div>
+    </div>
+    <div class="spec-section">
+      <h3>Interaction notes</h3>
+      <div style="font-size:13px;line-height:1.6;color:var(--text-secondary)">Hover a phone for specs. Click to expand. Toggles, chips, and slider are live. Water wave and bubbles animate infinitely for calm delight.</div>
+    </div>
+  </aside>
+</div>
+
+<div id="overlay"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Animate progress
+  setTimeout(() => {
+    document.querySelectorAll('.progress-value').forEach(el => {
+      el.style.strokeDashoffset = '137';
+    });
+    document.querySelectorAll('.water-rect').forEach(el => {
+      el.setAttribute('y', '54');
+    });
+  }, 400);
+
+  // Slider
+  const slider = document.querySelector('.water-slider');
+  const amount = document.querySelector('.amount-display strong');
+  if(slider && amount){
+    const update = v => {
+      amount.textContent = v;
+      const pct = ((v-50)/(750-50))*100;
+      slider.style.background = `linear-gradient(to right, var(--primary-400) ${pct}%, #E0E0E0 ${pct}%)`;
+    };
+    slider.addEventListener('input', e => update(e.target.value));
+    update(250);
+  }
+
+  // Chips
+  document.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      const group = c.parentElement;
+      group.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+    });
+  });
+
+  // Drink cards
+  document.querySelectorAll('.drink-card').forEach(d => {
+    d.addEventListener('click', () => {
+      d.parentElement.querySelectorAll('.drink-card').forEach(x => x.classList.remove('selected'));
+      d.classList.add('selected');
+    });
+  });
+
+  // Toggles
+  document.querySelectorAll('.switch').forEach(s => {
+    s.addEventListener('click', () => s.classList.toggle('on'));
+  });
+
+  // Quick chips press
+  document.querySelectorAll('.quick-chip').forEach(q => {
+    q.addEventListener('click', () => {
+      q.style.transform = 'scale(.92)';
+      setTimeout(()=>q.style.transform='',150);
+    });
+  });
+
+  // Expand phones
+  const overlay = document.getElementById('overlay');
+  document.querySelectorAll('.phone').forEach(p => {
+    p.addEventListener('click', e => {
+      if(p.classList.contains('expanded')) return;
+      e.stopPropagation();
+      document.querySelectorAll('.phone.expanded').forEach(x => x.classList.remove('expanded'));
+      p.classList.add('expanded');
+      overlay.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+  const close = () => {
+    document.querySelectorAll('.phone.expanded').forEach(x => x.classList.remove('expanded'));
+    overlay.classList.remove('show');
+    document.body.style.overflow = '';
+  };
+  overlay.addEventListener('click', close);
+  document.addEventListener('keydown', e => { if(e.key==='Escape') close(); });
+});
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Component Library</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config={theme:{extend:{colors:{wheat:{50:'#faf9f6',100:'#f5f3ed',200:'#ebe8de'},navy:'#1e2d5a',coral:'#d94432',slate2:'#64748b'},fontFamily:{sans:['DM Sans','system-ui','sans-serif'],display:['Outfit','system-ui','sans-serif']}}}}
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    @keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes pulse{50%{opacity:.4}}
+    @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+    @keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+    @keyframes toastOut{to{opacity:0;transform:translate(-50%,12px)}}
+    @keyframes dropIn{from{opacity:0;transform:translateY(-8px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes fadeScale{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+    @keyframes check{to{stroke-dashoffset:0}}
+    @keyframes wave1{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    @keyframes wave2{0%{transform:translateX(-50%)}100%{transform:translateX(0)}}
+    @keyframes skeleton{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    @keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    .gpu{will-change:transform,opacity;transform:translateZ(0)}
+    .a-section{animation:appear .3s ease both}
+    .toast-show{animation:toastIn .25s ease forwards}
+    .toast-hide{animation:toastOut .2s ease forwards}
+    .drop-in{animation:dropIn .2s ease both}
+    .fade-scale{animation:fadeScale .25s ease both}
+    .skeleton-bar{background:linear-gradient(90deg,#ebe8de 25%,#f5f3ed 50%,#ebe8de 75%);background-size:200% 100%;animation:skeleton 1.5s ease-in-out infinite}
+    .dl-liquid{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+    .dl-wave{position:absolute;bottom:0;left:0;width:200%;transition:transform 2.5s cubic-bezier(.4,0,.2,1);transform:translateY(100%)}
+    .dl-wave svg{width:100%;display:block}
+    .dl-filling .dl-wave{transform:translateY(0)}
+    .dl-filling .dl-wave.w1{animation:wave1 3s linear infinite}
+    .dl-filling .dl-wave.w2{animation:wave2 4s linear infinite}
+    .check-poly{stroke-dasharray:22;stroke-dashoffset:22;animation:check .3s ease .05s forwards}
+    .ripple span{position:absolute;border-radius:50%;background:rgba(0,0,0,.05);transform:scale(0);opacity:1;pointer-events:none}
+    .ripple span.go{transition:transform .4s ease-out,opacity .4s ease-out;transform:scale(4);opacity:0}
+    .focus-ring:focus-visible{outline:2px solid #1e2d5a;outline-offset:2px}
+    .sidebar-link.active{background:rgba(30,45,90,.08);color:#1e2d5a;font-weight:600}
+    .sidebar-link:hover{background:rgba(30,45,90,.04)}
+    html{scroll-behavior:smooth}
+    ::-webkit-scrollbar{width:6px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+  </style>
+</head>
+<body class="bg-wheat-100 font-sans text-sm">
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-navy text-white text-[13px] font-display font-medium px-5 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none z-[200] whitespace-nowrap" role="status" aria-live="polite"></div>
+
+  <div class="flex min-h-screen">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside id="sidebar" class="w-60 bg-white border-r border-wheat-200 fixed top-0 left-0 h-screen overflow-y-auto z-50 hidden lg:block">
+      <div class="p-5 border-b border-wheat-200">
+        <h1 class="font-display font-800 text-lg text-navy">Components</h1>
+        <p class="text-slate2 text-xs mt-1">90+ production-ready</p>
+      </div>
+      <nav class="p-3" id="sidebarNav"></nav>
+    </aside>
+
+    <!-- Mobile sidebar toggle -->
+    <button id="sidebarToggle" class="fixed top-4 left-4 z-[60] lg:hidden bg-white border border-wheat-200 rounded-lg p-2 shadow-sm" aria-label="Toggle navigation">
+      <svg class="w-5 h-5 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="flex-1 lg:ml-60 p-6 lg:p-10 max-w-6xl mx-auto">
+
+      <!-- Header -->
+      <div class="mb-10 a-section">
+        <h1 class="font-display font-800 text-3xl text-navy mb-2">UI Component Library</h1>
+        <p class="text-slate2">Complete inventory — 90+ components, fully interactive, production-ready.</p>
+      </div>
+
+      <!-- Component Sections Rendered Here -->
+      <div id="componentArea"></div>
+
+    </main>
+  </div>
+
+<script>
+(function(){
+'use strict';
+
+// ===== DATA =====
+const categories = [
+  { id:'action', name:'Action', icon:'⚡' },
+  { id:'navigation', name:'Navigation', icon:'🧭' },
+  { id:'form', name:'Form', icon:'📝' },
+  { id:'data-display', name:'Data Display', icon:'📊' },
+  { id:'overlay', name:'Overlay', icon:'🪟' },
+  { id:'feedback', name:'Feedback', icon:'💬' },
+  { id:'layout', name:'Layout', icon:'📐' },
+  { id:'media', name:'Media', icon:'🎬' },
+  { id:'visualization', name:'Visualization', icon:'📈' },
+  { id:'productivity', name:'Productivity', icon:'🚀' },
+  { id:'content', name:'Content', icon:'✏️' },
+  { id:'developer', name:'Developer', icon:'💻' },
+  { id:'search', name:'Search', icon:'🔍' },
+  { id:'security', name:'Security', icon:'🔒' },
+  { id:'settings', name:'Settings', icon:'⚙️' },
+  { id:'communication', name:'Communication', icon:'💬' },
+  { id:'scheduling', name:'Scheduling', icon:'📅' },
+  { id:'performance', name:'Performance', icon:'⚡' },
+];
+
+const components = [
+  // ACTION
+  {name:'Button',cat:'action',states:['Default','Hover','Active','Disabled','Loading'],html:()=>`
+    <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 active:scale-[.97] transition-all duration-150 focus-ring">Default</button>
+    <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 active:scale-[.97] transition-all duration-150 focus-ring opacity-50 cursor-not-allowed" disabled>Disabled</button>
+    <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm flex items-center gap-2 focus-ring">
+      <svg class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style="animation:spin .6s linear infinite" viewBox="0 0 24 24"></svg>Loading
+    </button>
+    <button class="h-10 px-5 rounded-xl border border-gray-200 text-gray-500 font-display font-semibold text-sm hover:border-navy/25 hover:text-navy transition-all duration-150 focus-ring">Outline</button>
+    <button class="h-10 px-5 rounded-xl bg-coral text-white font-display font-semibold text-sm hover:bg-coral/90 active:scale-[.97] transition-all duration-150 focus-ring">Danger</button>`},
+
+  {name:'Icon Button',cat:'action',states:['Default','Hover','Disabled'],html:()=>`
+    <button class="w-10 h-10 rounded-xl bg-wheat-100 border border-wheat-200 flex items-center justify-center hover:bg-wheat-200 transition-colors focus-ring" title="Edit"><svg class="w-4 h-4 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+    <button class="w-10 h-10 rounded-xl bg-wheat-100 border border-wheat-200 flex items-center justify-center hover:bg-wheat-200 transition-colors focus-ring" title="Delete"><svg class="w-4 h-4 text-coral" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+    <button class="w-10 h-10 rounded-xl bg-wheat-100 border border-wheat-200 flex items-center justify-center opacity-40 cursor-not-allowed" disabled title="Disabled"><svg class="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></button>`},
+
+  {name:'Floating Action Button',cat:'action',states:['Default','Active'],html:()=>`
+    <button class="w-14 h-14 rounded-full bg-navy text-white shadow-lg hover:shadow-xl hover:bg-navy/90 active:scale-95 transition-all duration-150 flex items-center justify-center focus-ring"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+    <button class="w-14 h-14 rounded-full bg-coral text-white shadow-lg hover:shadow-xl active:scale-95 transition-all duration-150 flex items-center justify-center focus-ring rotate-45"><svg class="w-6 h-6 -rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>`},
+
+  {name:'Split Button',cat:'action',states:['Default','Hover'],html:()=>`
+    <div class="inline-flex rounded-xl border border-gray-200 overflow-hidden" id="splitBtn">
+      <button class="h-10 px-4 bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 transition-colors focus-ring" onclick="toast('Primary action')">Action</button>
+      <button class="h-10 w-10 bg-navy/90 text-white border-l border-navy/20 flex items-center justify-center hover:bg-navy/80 transition-colors focus-ring" onclick="document.getElementById('splitDrop').classList.toggle('hidden')"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div id="splitDrop" class="hidden absolute mt-1 bg-white border border-wheat-200 rounded-xl shadow-lg py-1 z-10 drop-in">
+        <button class="w-full text-left px-4 py-2 text-sm hover:bg-wheat-50 transition-colors" onclick="toast('Option 1');document.getElementById('splitDrop').classList.add('hidden')">Option 1</button>
+        <button class="w-full text-left px-4 py-2 text-sm hover:bg-wheat-50 transition-colors" onclick="toast('Option 2');document.getElementById('splitDrop').classList.add('hidden')">Option 2</button>
+      </div>
+    </div>`},
+
+  {name:'Toggle Button',cat:'action',states:['Selected','Unselected'],html:()=>`
+    <div class="inline-flex rounded-xl border border-gray-200 overflow-hidden">
+      <button class="h-10 px-4 bg-navy text-white font-display font-semibold text-sm transition-colors focus-ring" onclick="this.classList.toggle('bg-navy');this.classList.toggle('text-white');this.classList.toggle('bg-wheat-50');this.classList.toggle('text-gray-500');toast('Toggled')">Left</button>
+      <button class="h-10 px-4 bg-wheat-50 text-gray-500 font-display font-semibold text-sm border-l border-gray-200 transition-colors focus-ring" onclick="this.classList.toggle('bg-navy');this.classList.toggle('text-white');this.classList.toggle('bg-wheat-50');this.classList.toggle('text-gray-500');toast('Toggled')">Center</button>
+      <button class="h-10 px-4 bg-wheat-50 text-gray-500 font-display font-semibold text-sm border-l border-gray-200 transition-colors focus-ring" onclick="this.classList.toggle('bg-navy');this.classList.toggle('text-white');this.classList.toggle('bg-wheat-50');this.classList.toggle('text-gray-500');toast('Toggled')">Right</button>
+    </div>`},
+
+  {name:'Link Button',cat:'action',states:['Default','Hover','Visited'],html:()=>`
+    <a href="#" class="text-navy font-display font-semibold text-sm underline underline-offset-2 decoration-navy/30 hover:decoration-navy hover:text-navy/80 transition-colors focus-ring" onclick="event.preventDefault();toast('Navigated')">Link Button</a>
+    <a href="#" class="text-coral font-display font-semibold text-sm underline underline-offset-2 decoration-coral/30 hover:decoration-coral transition-colors focus-ring" onclick="event.preventDefault()">Danger Link</a>`},
+
+  {name:'Dropdown Button',cat:'action',states:['Expanded','Collapsed'],html:()=>`
+    <div class="relative inline-block">
+      <button class="h-10 px-4 bg-navy text-white font-display font-semibold text-sm rounded-xl flex items-center gap-2 hover:bg-navy/90 transition-colors focus-ring" onclick="this.nextElementSibling.classList.toggle('hidden')">
+        Options <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="hidden absolute mt-2 left-0 bg-white border border-wheat-200 rounded-xl shadow-lg py-1 w-44 z-10 drop-in">
+        <button class="w-full text-left px-4 py-2.5 text-sm hover:bg-wheat-50 transition-colors">Profile</button>
+        <button class="w-full text-left px-4 py-2.5 text-sm hover:bg-wheat-50 transition-colors">Settings</button>
+        <hr class="border-wheat-200 my-1">
+        <button class="w-full text-left px-4 py-2.5 text-sm text-coral hover:bg-red-50 transition-colors">Logout</button>
+      </div>
+    </div>`},
+
+  // NAVIGATION
+  {name:'Stepper',cat:'navigation',states:['Completed','Active','Pending'],html:()=>`
+    <div class="flex items-center gap-0">
+      <div class="flex flex-col items-center"><div class="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center text-xs font-display font-bold">1</div><span class="text-[10px] mt-1 font-display font-semibold text-navy">Step</span></div>
+      <div class="w-12 h-0.5 bg-navy mx-1"></div>
+      <div class="flex flex-col items-center"><div class="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center text-xs font-display font-bold">2</div><span class="text-[10px] mt-1 font-display font-semibold text-navy">Step</span></div>
+      <div class="w-12 h-0.5 bg-gray-200 mx-1"></div>
+      <div class="flex flex-col items-center"><div class="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xs font-display font-bold">3</div><span class="text-[10px] mt-1 font-display font-semibold text-gray-400">Step</span></div>
+    </div>`},
+
+  {name:'Tabs',cat:'navigation',states:['Active','Inactive'],html:()=>`
+    <div class="flex border-b border-wheat-200 gap-0">
+      <button class="px-5 py-3 text-sm font-display font-semibold text-navy border-b-2 border-navy transition-colors focus-ring" onclick="this.parentElement.querySelectorAll('button').forEach(b=>{b.classList.remove('text-navy','border-navy');b.classList.add('text-gray-400','border-transparent')});this.classList.add('text-navy','border-navy');this.classList.remove('text-gray-400','border-transparent')">Tab 1</button>
+      <button class="px-5 py-3 text-sm font-display font-semibold text-gray-400 border-b-2 border-transparent hover:text-gray-600 transition-colors focus-ring" onclick="this.parentElement.querySelectorAll('button').forEach(b=>{b.classList.remove('text-navy','border-navy');b.classList.add('text-gray-400','border-transparent')});this.classList.add('text-navy','border-navy');this.classList.remove('text-gray-400','border-transparent')">Tab 2</button>
+      <button class="px-5 py-3 text-sm font-display font-semibold text-gray-400 border-b-2 border-transparent hover:text-gray-600 transition-colors focus-ring" onclick="this.parentElement.querySelectorAll('button').forEach(b=>{b.classList.remove('text-navy','border-navy');b.classList.add('text-gray-400','border-transparent')});this.classList.add('text-navy','border-navy');this.classList.remove('text-gray-400','border-transparent')">Tab 3</button>
+    </div>`},
+
+  {name:'Accordion',cat:'navigation',states:['Open','Closed'],html:()=>`
+    <div class="border border-wheat-200 rounded-xl overflow-hidden w-full max-w-md">
+      <button class="w-full px-4 py-3 flex items-center justify-between text-left font-display font-semibold text-sm text-navy hover:bg-wheat-50 transition-colors focus-ring" onclick="const p=this.nextElementSibling;p.classList.toggle('hidden');this.querySelector('svg').classList.toggle('rotate-180')">
+        Section 1 <svg class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="px-4 pb-3 text-sm text-slate2 hidden">Content for section 1 goes here. This is collapsible content.</div>
+      <hr class="border-wheat-200">
+      <button class="w-full px-4 py-3 flex items-center justify-between text-left font-display font-semibold text-sm text-navy hover:bg-wheat-50 transition-colors focus-ring" onclick="const p=this.nextElementSibling;p.classList.toggle('hidden');this.querySelector('svg').classList.toggle('rotate-180')">
+        Section 2 <svg class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="px-4 pb-3 text-sm text-slate2 hidden">Content for section 2 goes here.</div>
+    </div>`},
+
+  {name:'Breadcrumb',cat:'navigation',states:['Active'],html:()=>`
+    <nav class="flex items-center gap-2 text-sm">
+      <a href="#" class="text-navy font-display font-medium hover:underline focus-ring" onclick="event.preventDefault()">Home</a>
+      <span class="text-gray-300">/</span>
+      <a href="#" class="text-navy font-display font-medium hover:underline focus-ring" onclick="event.preventDefault()">Courses</a>
+      <span class="text-gray-300">/</span>
+      <span class="text-gray-400 font-display">CHM101</span>
+    </nav>`},
+
+  {name:'Pagination',cat:'navigation',states:['Active'],html:()=>`
+    <div class="flex items-center gap-1">
+      <button class="w-9 h-9 rounded-lg text-gray-400 hover:bg-wheat-100 transition-colors flex items-center justify-center focus-ring" disabled><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <button class="w-9 h-9 rounded-lg bg-navy text-white text-xs font-display font-bold transition-colors focus-ring">1</button>
+      <button class="w-9 h-9 rounded-lg text-gray-500 text-xs font-display font-semibold hover:bg-wheat-100 transition-colors focus-ring" onclick="toast('Page 2')">2</button>
+      <button class="w-9 h-9 rounded-lg text-gray-500 text-xs font-display font-semibold hover:bg-wheat-100 transition-colors focus-ring" onclick="toast('Page 3')">3</button>
+      <span class="text-gray-300 text-xs">...</span>
+      <button class="w-9 h-9 rounded-lg text-gray-500 text-xs font-display font-semibold hover:bg-wheat-100 transition-colors focus-ring" onclick="toast('Page 10')">10</button>
+      <button class="w-9 h-9 rounded-lg text-gray-500 hover:bg-wheat-100 transition-colors flex items-center justify-center focus-ring" onclick="toast('Next')"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>`},
+
+  {name:'Navbar',cat:'navigation',states:['Sticky'],html:()=>`
+    <nav class="flex items-center justify-between h-14 px-5 bg-white border border-wheat-200 rounded-xl">
+      <div class="font-display font-800 text-navy">Logo</div>
+      <div class="flex items-center gap-4">
+        <a href="#" class="text-sm text-gray-500 hover:text-navy font-display font-medium transition-colors focus-ring" onclick="event.preventDefault()">Home</a>
+        <a href="#" class="text-sm text-navy font-display font-semibold transition-colors focus-ring" onclick="event.preventDefault()">Courses</a>
+        <a href="#" class="text-sm text-gray-500 hover:text-navy font-display font-medium transition-colors focus-ring" onclick="event.preventDefault()">Profile</a>
+      </div>
+    </nav>`},
+
+  {name:'Sidebar Nav',cat:'navigation',states:['Expanded','Collapsed'],html:()=>`
+    <div class="w-56 bg-white border border-wheat-200 rounded-xl p-3 space-y-1">
+      <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-navy/5 text-navy font-display font-semibold text-sm focus-ring" onclick="event.preventDefault()"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Dashboard</a>
+      <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-500 hover:bg-wheat-50 font-display font-medium text-sm transition-colors focus-ring" onclick="event.preventDefault()"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Courses</a>
+      <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-500 hover:bg-wheat-50 font-display font-medium text-sm transition-colors focus-ring" onclick="event.preventDefault()"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+    </div>`},
+
+  // FORM
+  {name:'Input Field',cat:'form',states:['Default','Focused','Error','Disabled'],html:()=>`
+    <div class="space-y-3 w-full max-w-sm">
+      <div><label class="block text-xs font-display font-semibold text-gray-500 mb-1.5">Default</label><input type="text" placeholder="Type something..." class="h-10 w-full px-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all"></div>
+      <div><label class="block text-xs font-display font-semibold text-coral mb-1.5">Error</label><input type="text" value="bad@" class="h-10 w-full px-3 rounded-xl border border-coral text-sm focus:outline-none focus:ring-2 focus:ring-coral/20 text-coral transition-all"><p class="text-[11px] text-coral mt-1">Invalid email address</p></div>
+      <div><label class="block text-xs font-display font-semibold text-gray-400 mb-1.5">Disabled</label><input type="text" disabled placeholder="Disabled" class="h-10 w-full px-3 rounded-xl border border-gray-200 text-sm bg-gray-50 text-gray-400 cursor-not-allowed"></div>
+    </div>`},
+
+  {name:'Textarea',cat:'form',states:['Default','Error'],html:()=>`
+    <div class="w-full max-w-sm"><label class="block text-xs font-display font-semibold text-gray-500 mb-1.5">Message</label><textarea placeholder="Write your message..." rows="3" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all resize-none"></textarea></div>`},
+
+  {name:'Password Field',cat:'form',states:['Hidden','Visible'],html:()=>`
+    <div class="w-full max-w-sm relative"><label class="block text-xs font-display font-semibold text-gray-500 mb-1.5">Password</label>
+      <input id="pwInput" type="password" placeholder="Enter password" class="h-10 w-full px-3 pr-10 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all">
+      <button class="absolute right-2 top-[26px] p-1.5 hover:bg-wheat-50 rounded-lg transition-colors focus-ring" onclick="const i=document.getElementById('pwInput');i.type=i.type==='password'?'text':'password';this.querySelector('svg').classList.toggle('hidden')"><svg class="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="w-4 h-4 text-gray-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+    </div>`},
+
+  {name:'Search Bar',cat:'form',states:['Active','Loading'],html:()=>`
+    <div class="relative w-full max-w-sm">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search courses..." class="h-10 w-full pl-10 pr-10 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all">
+      <button class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 transition-colors focus-ring"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>`},
+
+  {name:'Checkbox',cat:'form',states:['Checked','Unchecked'],html:()=>`
+    <div class="space-y-2">
+      <label class="flex items-center gap-2.5 cursor-pointer group"><input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-navy focus:ring-navy/20 accent-navy cursor-pointer" checked><span class="text-sm text-gray-600 group-hover:text-navy transition-colors">Checked option</span></label>
+      <label class="flex items-center gap-2.5 cursor-pointer group"><input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-navy focus:ring-navy/20 accent-navy cursor-pointer"><span class="text-sm text-gray-600 group-hover:text-navy transition-colors">Unchecked option</span></label>
+      <label class="flex items-center gap-2.5 cursor-not-allowed opacity-50"><input type="checkbox" disabled class="w-4 h-4 rounded border-gray-300 cursor-not-allowed"><span class="text-sm text-gray-400">Disabled</span></label>
+    </div>`},
+
+  {name:'Radio Button',cat:'form',states:['Selected'],html:()=>`
+    <div class="space-y-2">
+      <label class="flex items-center gap-2.5 cursor-pointer group"><input type="radio" name="radio-demo" value="1" class="w-4 h-4 border-gray-300 text-navy focus:ring-navy/20 accent-navy cursor-pointer" checked><span class="text-sm text-gray-600 group-hover:text-navy transition-colors">Option A</span></label>
+      <label class="flex items-center gap-2.5 cursor-pointer group"><input type="radio" name="radio-demo" value="2" class="w-4 h-4 border-gray-300 text-navy focus:ring-navy/20 accent-navy cursor-pointer"><span class="text-sm text-gray-600 group-hover:text-navy transition-colors">Option B</span></label>
+      <label class="flex items-center gap-2.5 cursor-pointer group"><input type="radio" name="radio-demo" value="3" class="w-4 h-4 border-gray-300 text-navy focus:ring-navy/20 accent-navy cursor-pointer"><span class="text-sm text-gray-600 group-hover:text-navy transition-colors">Option C</span></label>
+    </div>`},
+
+  {name:'Toggle Switch',cat:'form',states:['On','Off'],html:()=>`
+    <div class="flex items-center gap-4">
+      <button class="w-11 h-6 bg-navy rounded-full relative transition-colors duration-200 focus-ring" onclick="this.classList.toggle('bg-navy');this.classList.toggle('bg-gray-200');this.querySelector('div').classList.toggle('translate-x-5');this.querySelector('div').classList.toggle('translate-x-0.5')"><div class="w-5 h-5 bg-white rounded-full shadow-sm absolute top-0.5 translate-x-5 transition-transform duration-200"></div></button>
+      <span class="text-sm text-gray-500 font-display">Toggle me</span>
+    </div>`},
+
+  {name:'Slider',cat:'form',states:['Active'],html:()=>`
+    <div class="w-full max-w-sm"><input type="range" min="0" max="100" value="60" class="w-full h-2 bg-gray-200 rounded-full appearance-none cursor-pointer accent-navy" oninput="this.nextElementSibling.textContent=this.value+'%'"><span class="text-xs text-gray-500 font-display font-semibold">60%</span></div>`},
+
+  {name:'Date Picker',cat:'form',states:['Default'],html:()=>`
+    <div class="w-full max-w-sm relative">
+      <label class="block text-xs font-display font-semibold text-gray-500 mb-1.5">Select Date</label>
+      <input type="date" class="h-10 w-full px-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all font-sans">
+    </div>`},
+
+  {name:'Dropdown Select',cat:'form',states:['Default'],html:()=>`
+    <div class="w-full max-w-sm">
+      <label class="block text-xs font-display font-semibold text-gray-500 mb-1.5">Select Level</label>
+      <select class="h-10 w-full px-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all bg-white font-sans appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[right_12px_center]">
+        <option>100 Level</option><option>200 Level</option><option>300 Level</option><option>400 Level</option>
+      </select>
+    </div>`},
+
+  {name:'File Upload',cat:'form',states:['Default','Uploading','Complete'],html:()=>`
+    <div class="w-full max-w-sm">
+      <div class="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center hover:border-navy/30 hover:bg-navy/[.02] transition-all cursor-pointer" onclick="toast('File picker opened')">
+        <svg class="w-8 h-8 text-gray-300 mx-auto mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p class="text-sm text-gray-500 font-display">Click to upload or drag & drop</p>
+        <p class="text-[11px] text-gray-400 mt-1">PDF, DOC up to 10MB</p>
+      </div>
+    </div>`},
+
+  // DATA DISPLAY
+  {name:'Card',cat:'data-display',states:['Default','Elevated'],html:()=>`
+    <div class="bg-white border border-wheat-200 rounded-xl p-5 w-full max-w-xs hover:shadow-md transition-shadow duration-200">
+      <div class="w-10 h-10 bg-navy/5 rounded-lg flex items-center justify-center mb-3"><svg class="w-5 h-5 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+      <h3 class="font-display font-bold text-navy mb-1">Card Title</h3>
+      <p class="text-sm text-slate2">Card description with some content.</p>
+    </div>`},
+
+  {name:'Avatar',cat:'data-display',states:['Online','Offline'],html:()=>`
+    <div class="flex items-center gap-3">
+      <div class="relative"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-display font-bold text-sm">JD</div><div class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></div></div>
+      <div class="relative"><div class="w-10 h-10 rounded-full bg-coral text-white flex items-center justify-center font-display font-bold text-sm">AB</div><div class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-gray-300 rounded-full border-2 border-white"></div></div>
+      <div class="w-10 h-10 rounded-full bg-wheat-200 flex items-center justify-center"><img src="" alt="" class="w-full h-full rounded-full object-cover"></div>
+    </div>`},
+
+  {name:'Badge',cat:'data-display',states:['Active'],html:()=>`
+    <div class="flex items-center gap-3 flex-wrap">
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-display font-bold bg-coral/10 text-coral">NEW</span>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-display font-bold bg-green-50 text-green-600">Active</span>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-display font-bold bg-navy/10 text-navy">100 Level</span>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-display font-bold bg-amber-50 text-amber-600">Pending</span>
+    </div>`},
+
+  {name:'Chip',cat:'data-display',states:['Selected','Removable'],html:()=>`
+    <div class="flex items-center gap-2 flex-wrap">
+      <button class="h-8 px-3 rounded-full bg-navy text-white text-xs font-display font-semibold flex items-center gap-1.5 transition-colors focus-ring">Chemistry <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <button class="h-8 px-3 rounded-full bg-wheat-100 border border-wheat-200 text-gray-500 text-xs font-display font-semibold flex items-center gap-1.5 hover:bg-wheat-200 transition-colors focus-ring">Physics <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <button class="h-8 px-3 rounded-full bg-wheat-100 border border-wheat-200 text-gray-500 text-xs font-display font-semibold hover:bg-wheat-200 transition-colors focus-ring">Math</button>
+    </div>`},
+
+  {name:'Tag',cat:'data-display',states:['Default','Removable'],html:()=>`
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="inline-flex items-center px-2 py-1 rounded-md bg-wheat-100 border border-wheat-200 text-[11px] font-display font-semibold text-gray-500">Harmattan</span>
+      <span class="inline-flex items-center px-2 py-1 rounded-md bg-wheat-100 border border-wheat-200 text-[11px] font-display font-semibold text-gray-500">2024</span>
+      <button class="inline-flex items-center px-2 py-1 rounded-md bg-coral/5 border border-coral/20 text-[11px] font-display font-semibold text-coral hover:bg-coral/10 transition-colors focus-ring" onclick="this.remove()">Removable <svg class="w-3 h-3 ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>`},
+
+  {name:'List',cat:'data-display',states:['Active'],html:()=>`
+    <div class="bg-white border border-wheat-200 rounded-xl overflow-hidden w-full max-w-sm divide-y divide-wheat-200">
+      <button class="w-full px-4 py-3 flex items-center gap-3 hover:bg-wheat-50 transition-colors text-left focus-ring" onclick="toast('Selected CHM101')"><div class="w-8 h-8 bg-coral/10 rounded-lg flex items-center justify-center flex-shrink-0"><span class="text-[10px] font-display font-bold text-coral">PDF</span></div><div><p class="text-sm font-display font-semibold text-navy">CHM101</p><p class="text-[11px] text-gray-400">Introductory Inorganic Chemistry</p></div></button>
+      <button class="w-full px-4 py-3 flex items-center gap-3 hover:bg-wheat-50 transition-colors text-left focus-ring" onclick="toast('Selected PHY101')"><div class="w-8 h-8 bg-navy/10 rounded-lg flex items-center justify-center flex-shrink-0"><span class="text-[10px] font-display font-bold text-navy">PDF</span></div><div><p class="text-sm font-display font-semibold text-navy">PHY101</p><p class="text-[11px] text-gray-400">General Physics I</p></div></button>
+      <button class="w-full px-4 py-3 flex items-center gap-3 hover:bg-wheat-50 transition-colors text-left focus-ring" onclick="toast('Selected MTH101')"><div class="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center flex-shrink-0"><span class="text-[10px] font-display font-bold text-green-600">PDF</span></div><div><p class="text-sm font-display font-semibold text-navy">MTH101</p><p class="text-[11px] text-gray-400">Elementary Mathematics</p></div></button>
+    </div>`},
+
+  {name:'Table',cat:'data-display',states:['Loading'],html:()=>`
+    <div class="bg-white border border-wheat-200 rounded-xl overflow-hidden w-full max-w-lg">
+      <table class="w-full text-sm">
+        <thead><tr class="border-b border-wheat-200"><th class="text-left px-4 py-3 font-display font-semibold text-gray-500 text-xs">Course</th><th class="text-left px-4 py-3 font-display font-semibold text-gray-500 text-xs">Level</th><th class="text-left px-4 py-3 font-display font-semibold text-gray-500 text-xs">Size</th></tr></thead>
+        <tbody class="divide-y divide-wheat-100">
+          <tr class="hover:bg-wheat-50 transition-colors"><td class="px-4 py-3 font-display font-semibold text-navy">CHM101</td><td class="px-4 py-3 text-gray-500">100</td><td class="px-4 py-3 text-gray-500">3MB</td></tr>
+          <tr class="hover:bg-wheat-50 transition-colors"><td class="px-4 py-3 font-display font-semibold text-navy">PHY201</td><td class="px-4 py-3 text-gray-500">200</td><td class="px-4 py-3 text-gray-500">5MB</td></tr>
+          <tr class="hover:bg-wheat-50 transition-colors"><td class="px-4 py-3 font-display font-semibold text-navy">MTH301</td><td class="px-4 py-3 text-gray-500">300</td><td class="px-4 py-3 text-gray-500">2MB</td></tr>
+        </tbody>
+      </table>
+    </div>`},
+
+  {name:'Timeline',cat:'data-display',states:['Active'],html:()=>`
+    <div class="space-y-4 pl-4 border-l-2 border-wheat-200">
+      <div class="relative"><div class="absolute -left-[21px] w-3 h-3 bg-navy rounded-full border-2 border-white"></div><p class="text-sm font-display font-semibold text-navy">Uploaded CHM101</p><p class="text-[11px] text-gray-400">1 day ago</p></div>
+      <div class="relative"><div class="absolute -left-[21px] w-3 h-3 bg-coral rounded-full border-2 border-white"></div><p class="text-sm font-display font-semibold text-navy">New PHY101 added</p><p class="text-[11px] text-gray-400">3 days ago</p></div>
+      <div class="relative"><div class="absolute -left-[21px] w-3 h-3 bg-green-400 rounded-full border-2 border-white"></div><p class="text-sm font-display font-semibold text-navy">Account created</p><p class="text-[11px] text-gray-400">1 week ago</p></div>
+    </div>`},
+
+  // OVERLAY
+  {name:'Modal',cat:'overlay',states:['Visible'],html:()=>`
+    <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 active:scale-[.97] transition-all duration-150 focus-ring" onclick="document.getElementById('demoModal').classList.remove('hidden');document.getElementById('demoModal').classList.add('flex')">Open Modal</button>`},
+
+  {name:'Drawer',cat:'overlay',states:['Open'],html:()=>`
+    <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 active:scale-[.97] transition-all duration-150 focus-ring" onclick="document.getElementById('demoDrawer').classList.remove('hidden')">Open Drawer</button>`},
+
+  {name:'Bottom Sheet',cat:'overlay',states:['Expanded'],html:()=>`
+    <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 active:scale-[.97] transition-all duration-150 focus-ring" onclick="document.getElementById('demoSheet').classList.remove('hidden');document.getElementById('demoSheet').classList.add('flex')">Open Sheet</button>`},
+
+  {name:'Popover',cat:'overlay',states:['Open'],html:()=>`
+    <div class="relative inline-block">
+      <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 transition-all duration-150 focus-ring" onclick="this.nextElementSibling.classList.toggle('hidden')">Toggle Popover</button>
+      <div class="hidden absolute left-1/2 -translate-x-1/2 mt-3 bg-white border border-wheat-200 rounded-xl shadow-lg p-4 w-56 z-10 drop-in">
+        <div class="w-2 h-2 bg-white border-t border-l border-wheat-200 rotate-45 absolute -top-1 left-1/2 -translate-x-1/2"></div>
+        <p class="font-display font-bold text-sm text-navy mb-1">Popover Title</p>
+        <p class="text-xs text-gray-500">This is a popover with some content inside.</p>
+      </div>
+    </div>`},
+
+  // FEEDBACK
+  {name:'Toast',cat:'feedback',states:['Success','Error'],html:()=>`
+    <div class="flex gap-3 flex-wrap">
+      <button class="h-10 px-5 rounded-xl bg-green-500 text-white font-display font-semibold text-sm hover:bg-green-600 transition-colors focus-ring" onclick="toast('Success! File saved.')">Success Toast</button>
+      <button class="h-10 px-5 rounded-xl bg-coral text-white font-display font-semibold text-sm hover:bg-coral/90 transition-colors focus-ring" onclick="toast('Error! Something went wrong.')">Error Toast</button>
+    </div>`},
+
+  {name:'Alert',cat:'feedback',states:['Success','Warning','Error'],html:()=>`
+    <div class="space-y-3 w-full max-w-md">
+      <div class="flex items-start gap-3 p-3 rounded-xl bg-green-50 border border-green-200"><svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><div><p class="text-sm font-display font-semibold text-green-700">Success</p><p class="text-xs text-green-600">File downloaded successfully.</p></div></div>
+      <div class="flex items-start gap-3 p-3 rounded-xl bg-amber-50 border border-amber-200"><svg class="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div><p class="text-sm font-display font-semibold text-amber-700">Warning</p><p class="text-xs text-amber-600">Your session will expire soon.</p></div></div>
+      <div class="flex items-start gap-3 p-3 rounded-xl bg-red-50 border border-red-200"><svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><div><p class="text-sm font-display font-semibold text-red-700">Error</p><p class="text-xs text-red-600">Upload failed. Please try again.</p></div></div>
+    </div>`},
+
+  {name:'Progress Bar',cat:'feedback',states:['Loading'],html:()=>`
+    <div class="w-full max-w-sm space-y-3">
+      <div><div class="flex justify-between mb-1"><span class="text-xs font-display font-semibold text-gray-500">Uploading...</span><span class="text-xs font-display font-semibold text-navy">65%</span></div><div class="h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-navy to-indigo-400 rounded-full transition-all duration-500" style="width:65%"></div></div></div>
+      <div class="h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-green-400 to-emerald-500 rounded-full" style="width:100%"></div></div>
+    </div>`},
+
+  {name:'Spinner',cat:'feedback',states:['Active'],html:()=>`
+    <div class="flex items-center gap-3">
+      <svg class="w-6 h-6 border-2 border-gray-200 border-t-navy rounded-full" style="animation:spin .7s linear infinite" viewBox="0 0 24 24"></svg>
+      <svg class="w-8 h-8 border-[3px] border-gray-200 border-t-coral rounded-full" style="animation:spin .7s linear infinite" viewBox="0 0 24 24"></svg>
+      <span class="text-sm text-gray-500 font-display">Loading...</span>
+    </div>`},
+
+  {name:'Skeleton Loader',cat:'feedback',states:['Loading'],html:()=>`
+    <div class="space-y-3 w-full max-w-sm">
+      <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full skeleton-bar flex-shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 skeleton-bar rounded w-2/3"></div><div class="h-2 skeleton-bar rounded w-1/3"></div></div></div>
+      <div class="h-3 skeleton-bar rounded w-full"></div>
+      <div class="h-3 skeleton-bar rounded w-4/5"></div>
+      <div class="h-20 skeleton-bar rounded-xl w-full"></div>
+    </div>`},
+
+  {name:'Banner',cat:'feedback',states:['Visible','Dismissed'],html:()=>`
+    <div class="flex items-center justify-between p-3 rounded-xl bg-navy/5 border border-navy/10 w-full max-w-md" id="demoBanner">
+      <div class="flex items-center gap-2"><svg class="w-4 h-4 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span class="text-sm text-navy font-display font-medium">New courses available for Harmattan semester.</span></div>
+      <button class="text-gray-400 hover:text-gray-600 transition-colors focus-ring" onclick="document.getElementById('demoBanner').style.display='none'"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>`},
+
+  {name:'Empty State',cat:'feedback',states:['Visible'],html:()=>`
+    <div class="text-center py-10 w-full max-w-sm">
+      <div class="w-16 h-16 bg-wheat-100 rounded-full flex items-center justify-center mx-auto mb-4"><svg class="w-8 h-8 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <p class="font-display font-bold text-navy mb-1">No files yet</p>
+      <p class="text-sm text-gray-400 mb-4">Upload your first course material to get started.</p>
+      <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 transition-colors focus-ring" onclick="toast('Upload dialog opened')">Upload File</button>
+    </div>`},
+
+  {name:'Error State',cat:'feedback',states:['Error'],html:()=>`
+    <div class="text-center py-10 w-full max-w-sm">
+      <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4"><svg class="w-8 h-8 text-coral" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+      <p class="font-display font-bold text-navy mb-1">Something went wrong</p>
+      <p class="text-sm text-gray-400 mb-4">We couldn't load your files. Please try again.</p>
+      <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 transition-colors focus-ring" onclick="toast('Retrying...')">Retry</button>
+    </div>`},
+
+  {name:'Success State',cat:'feedback',states:['Success'],html:()=>`
+    <div class="text-center py-10 w-full max-w-sm">
+      <div class="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4"><svg class="w-8 h-8 text-green-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <p class="font-display font-bold text-navy mb-1">Upload complete!</p>
+      <p class="text-sm text-gray-400 mb-4">CHM101.pdf has been uploaded successfully.</p>
+      <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 transition-colors focus-ring" onclick="toast('Viewing file')">View File</button>
+    </div>`},
+
+  {name:'Offline State',cat:'feedback',states:['Offline'],html:()=>`
+    <div class="text-center py-10 w-full max-w-sm">
+      <div class="w-16 h-16 bg-wheat-100 rounded-full flex items-center justify-center mx-auto mb-4"><svg class="w-8 h-8 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.56 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
+      <p class="font-display font-bold text-navy mb-1">You're offline</p>
+      <p class="text-sm text-gray-400 mb-4">Check your internet connection and try again.</p>
+      <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 transition-colors focus-ring" onclick="toast('Reconnecting...')">Reconnect</button>
+    </div>`},
+
+  // LAYOUT
+  {name:'Resizable Panel',cat:'layout',states:['Expanded'],html:()=>`
+    <div class="flex border border-wheat-200 rounded-xl overflow-hidden w-full max-w-lg h-32">
+      <div class="flex-1 bg-wheat-50 p-3 text-xs text-gray-500 font-display">Panel A</div>
+      <div class="w-1 bg-gray-200 cursor-col-resize hover:bg-navy/30 transition-colors"></div>
+      <div class="flex-1 bg-white p-3 text-xs text-gray-500 font-display">Panel B</div>
+    </div>`},
+
+  {name:'Sticky Header',cat:'layout',states:['Sticky'],html:()=>`
+    <div class="border border-wheat-200 rounded-xl overflow-hidden w-full max-w-md h-40 overflow-y-auto">
+      <div class="sticky top-0 bg-white border-b border-wheat-200 px-4 py-2 font-display font-bold text-sm text-navy z-10">Sticky Header</div>
+      <div class="p-4 space-y-3"><p class="text-sm text-gray-500">Scroll down to see the header stick.</p><div class="h-10 bg-wheat-50 rounded-lg"></div><div class="h-10 bg-wheat-50 rounded-lg"></div><div class="h-10 bg-wheat-50 rounded-lg"></div><div class="h-10 bg-wheat-50 rounded-lg"></div><div class="h-10 bg-wheat-50 rounded-lg"></div></div>
+    </div>`},
+
+  // MEDIA
+  {name:'Image Viewer',cat:'media',states:['Default'],html:()=>`
+    <div class="w-full max-w-xs bg-wheat-100 rounded-xl overflow-hidden border border-wheat-200">
+      <div class="h-40 bg-gradient-to-br from-navy/10 to-coral/10 flex items-center justify-center"><svg class="w-12 h-12 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+      <div class="p-3 flex items-center justify-between"><span class="text-xs text-gray-400 font-display">photo.jpg</span><button class="text-xs text-navy font-display font-semibold hover:underline focus-ring" onclick="toast('Zoomed')">Zoom</button></div>
+    </div>`},
+
+  {name:'Audio Player',cat:'media',states:['Default'],html:()=>`
+    <div class="flex items-center gap-3 bg-white border border-wheat-200 rounded-xl p-3 w-full max-w-sm">
+      <button class="w-9 h-9 rounded-full bg-navy text-white flex items-center justify-center hover:bg-navy/90 transition-colors focus-ring" onclick="toast('Playing')"><svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+      <div class="flex-1"><div class="h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-navy rounded-full" style="width:35%"></div></div></div>
+      <span class="text-[11px] text-gray-400 font-display w-8 text-right">1:24</span>
+    </div>`},
+
+  // VISUALIZATION
+  {name:'Chart (Bar)',cat:'visualization',states:['Interactive'],html:()=>`
+    <div class="flex items-end gap-2 h-32 w-full max-w-sm">
+      <div class="flex-1 bg-navy/80 rounded-t-md transition-all hover:bg-navy cursor-pointer" style="height:60%" onclick="toast('CHM: 60%')"></div>
+      <div class="flex-1 bg-coral/80 rounded-t-md transition-all hover:bg-coral cursor-pointer" style="height:85%" onclick="toast('PHY: 85%')"></div>
+      <div class="flex-1 bg-green-400/80 rounded-t-md transition-all hover:bg-green-500 cursor-pointer" style="height:45%" onclick="toast('MTH: 45%')"></div>
+      <div class="flex-1 bg-amber-400/80 rounded-t-md transition-all hover:bg-amber-500 cursor-pointer" style="height:70%" onclick="toast('BIO: 70%')"></div>
+      <div class="flex-1 bg-purple-400/80 rounded-t-md transition-all hover:bg-purple-500 cursor-pointer" style="height:55%" onclick="toast('ENG: 55%')"></div>
+    </div>`},
+
+  {name:'Chart (Line)',cat:'visualization',states:['Interactive'],html:()=>`
+    <div class="w-full max-w-sm h-32 relative">
+      <svg viewBox="0 0 300 100" class="w-full h-full" preserveAspectRatio="none">
+        <polyline points="0,80 50,60 100,70 150,40 200,50 250,20 300,30" fill="none" stroke="#1e2d5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="0,80 50,60 100,70 150,40 200,50 250,20 300,30" fill="url(#lineGrad)" stroke="none" opacity="0.1"/>
+        <defs><linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e2d5a"/><stop offset="100%" stop-color="#1e2d5a" stop-opacity="0"/></linearGradient></defs>
+        <circle cx="0" cy="80" r="3" fill="#1e2d5a"/><circle cx="50" cy="60" r="3" fill="#1e2d5a"/><circle cx="100" cy="70" r="3" fill="#1e2d5a"/><circle cx="150" cy="40" r="3" fill="#1e2d5a"/><circle cx="200" cy="50" r="3" fill="#1e2d5a"/><circle cx="250" cy="20" r="3" fill="#1e2d5a"/><circle cx="300" cy="30" r="3" fill="#1e2d5a"/>
+      </svg>
+    </div>`},
+
+  {name:'Chart (Pie)',cat:'visualization',states:['Interactive'],html:()=>`
+    <div class="flex items-center gap-6">
+      <div class="w-24 h-24 rounded-full relative" style="background:conic-gradient(#1e2d5a 0% 35%,#d94432 35% 60%,#34d399 60% 80%,#94a3b8 80% 100%)">
+        <div class="absolute inset-3 bg-white rounded-full flex items-center justify-center"><span class="text-xs font-display font-bold text-navy">100%</span></div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2 text-xs"><div class="w-2.5 h-2.5 rounded-sm bg-navy"></div><span class="text-gray-500">Chemistry 35%</span></div>
+        <div class="flex items-center gap-2 text-xs"><div class="w-2.5 h-2.5 rounded-sm bg-coral"></div><span class="text-gray-500">Physics 25%</span></div>
+        <div class="flex items-center gap-2 text-xs"><div class="w-2.5 h-2.5 rounded-sm bg-green-400"></div><span class="text-gray-500">Math 20%</span></div>
+        <div class="flex items-center gap-2 text-xs"><div class="w-2.5 h-2.5 rounded-sm bg-gray-400"></div><span class="text-gray-500">Other 20%</span></div>
+      </div>
+    </div>`},
+
+  // PRODUCTIVITY
+  {name:'Kanban Board',cat:'productivity',states:['Editing'],html:()=>`
+    <div class="flex gap-3 w-full max-w-lg overflow-x-auto pb-2">
+      <div class="flex-1 min-w-[140px] bg-wheat-50 rounded-xl p-3 space-y-2"><p class="text-xs font-display font-bold text-gray-500 mb-2">TODO</p><div class="bg-white rounded-lg p-3 border border-wheat-200 shadow-sm text-xs font-display text-navy">Upload CHM101</div><div class="bg-white rounded-lg p-3 border border-wheat-200 shadow-sm text-xs font-display text-navy">Review PHY201</div></div>
+      <div class="flex-1 min-w-[140px] bg-wheat-50 rounded-xl p-3 space-y-2"><p class="text-xs font-display font-bold text-gray-500 mb-2">IN PROGRESS</p><div class="bg-white rounded-lg p-3 border border-wheat-200 shadow-sm text-xs font-display text-navy">Edit MTH101 notes</div></div>
+      <div class="flex-1 min-w-[140px] bg-wheat-50 rounded-xl p-3 space-y-2"><p class="text-xs font-display font-bold text-gray-500 mb-2">DONE</p><div class="bg-white rounded-lg p-3 border border-wheat-200 shadow-sm text-xs font-display text-navy line-through text-gray-400">Create account</div></div>
+    </div>`},
+
+  {name:'Command Palette',cat:'productivity',states:['Open'],html:()=>`
+    <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 transition-colors focus-ring" onclick="document.getElementById('demoCmd').classList.remove('hidden');document.getElementById('demoCmd').classList.add('flex')">⌘K Command Palette</button>`},
+
+  // CONTENT
+  {name:'Rich Text Editor',cat:'content',states:['Focused'],html:()=>`
+    <div class="border border-wheat-200 rounded-xl overflow-hidden w-full max-w-sm">
+      <div class="flex items-center gap-1 px-3 py-2 border-b border-wheat-200 bg-wheat-50">
+        <button class="w-7 h-7 rounded hover:bg-white transition-colors flex items-center justify-center text-xs font-bold text-gray-500 focus-ring">B</button>
+        <button class="w-7 h-7 rounded hover:bg-white transition-colors flex items-center justify-center text-xs italic text-gray-500 focus-ring">I</button>
+        <button class="w-7 h-7 rounded hover:bg-white transition-colors flex items-center justify-center text-xs underline text-gray-500 focus-ring">U</button>
+        <div class="w-px h-4 bg-gray-200 mx-1"></div>
+        <button class="w-7 h-7 rounded hover:bg-white transition-colors flex items-center justify-center text-gray-500 focus-ring"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+      </div>
+      <div contenteditable="true" class="p-3 text-sm text-gray-600 min-h-[80px] focus:outline-none" placeholder="Start typing..."></div>
+    </div>`},
+
+  {name:'Markdown Editor',cat:'content',states:['Editing'],html:()=>`
+    <div class="border border-wheat-200 rounded-xl overflow-hidden w-full max-w-sm">
+      <div class="flex border-b border-wheat-200">
+        <button class="px-4 py-2 text-xs font-display font-semibold text-navy border-b-2 border-navy focus-ring">Edit</button>
+        <button class="px-4 py-2 text-xs font-display font-semibold text-gray-400 hover:text-gray-600 focus-ring">Preview</button>
+      </div>
+      <textarea class="w-full p-3 text-sm font-mono text-gray-600 min-h-[80px] focus:outline-none resize-none bg-transparent" placeholder="# Title&#10;Write markdown...">**Bold** and *italic* text</textarea>
+    </div>`},
+
+  {name:'Code Editor',cat:'developer',states:['Focused'],html:()=>`
+    <div class="border border-wheat-200 rounded-xl overflow-hidden w-full max-w-sm bg-[#1e1e2e]">
+      <div class="flex items-center gap-1.5 px-3 py-2 border-b border-white/5"><div class="w-2.5 h-2.5 rounded-full bg-red-400"></div><div class="w-2.5 h-2.5 rounded-full bg-yellow-400"></div><div class="w-2.5 h-2.5 rounded-full bg-green-400"></div><span class="text-[10px] text-white/30 font-mono ml-2">app.tsx</span></div>
+      <pre class="p-3 text-xs font-mono text-white/80 leading-relaxed overflow-x-auto"><code><span class="text-purple-400">const</span> <span class="text-blue-300">App</span> = () => {
+  <span class="text-purple-400">return</span> (
+    <span class="text-green-300">&lt;div&gt;</span>Hello<span class="text-green-300">&lt;/div&gt;</span>
+  );
+};</code></pre>
+    </div>`},
+
+  // SEARCH
+  {name:'Filter Panel',cat:'search',states:['Open'],html:()=>`
+    <div class="bg-white border border-wheat-200 rounded-xl p-4 w-full max-w-sm space-y-3">
+      <p class="text-xs font-display font-bold text-navy">Filters</p>
+      <div><label class="text-[11px] text-gray-400 font-display font-semibold">Level</label><select class="mt-1 h-8 w-full px-2 rounded-lg border border-gray-200 text-xs focus:outline-none focus:ring-1 focus:ring-navy/20 bg-white"><option>All</option><option>100 Level</option><option>200 Level</option></select></div>
+      <div><label class="text-[11px] text-gray-400 font-display font-semibold">Semester</label><select class="mt-1 h-8 w-full px-2 rounded-lg border border-gray-200 text-xs focus:outline-none focus:ring-1 focus:ring-navy/20 bg-white"><option>All</option><option>Harmattan</option><option>Rain</option></select></div>
+      <button class="h-8 px-4 rounded-lg bg-navy text-white text-xs font-display font-semibold hover:bg-navy/90 transition-colors focus-ring w-full" onclick="toast('Filters applied')">Apply</button>
+    </div>`},
+
+  {name:'Sort Menu',cat:'search',states:['Active'],html:()=>`
+    <div class="inline-block relative">
+      <button class="h-9 px-3 rounded-lg border border-gray-200 text-xs font-display font-semibold text-gray-500 flex items-center gap-2 hover:bg-wheat-50 transition-colors focus-ring" onclick="this.nextElementSibling.classList.toggle('hidden')">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="16" y2="6"/><line x1="4" y1="12" x2="12" y2="12"/><line x1="4" y1="18" x2="8" y2="18"/></svg>Sort by
+      </button>
+      <div class="hidden absolute mt-1 left-0 bg-white border border-wheat-200 rounded-xl shadow-lg py-1 w-40 z-10 drop-in">
+        <button class="w-full text-left px-3 py-2 text-xs hover:bg-wheat-50 transition-colors font-display" onclick="toast('Sorted by date');this.parentElement.classList.add('hidden')">Date (newest)</button>
+        <button class="w-full text-left px-3 py-2 text-xs hover:bg-wheat-50 transition-colors font-display" onclick="toast('Sorted by name');this.parentElement.classList.add('hidden')">Name (A-Z)</button>
+        <button class="w-full text-left px-3 py-2 text-xs hover:bg-wheat-50 transition-colors font-display" onclick="toast('Sorted by size');this.parentElement.classList.add('hidden')">Size (largest)</button>
+      </div>
+    </div>`},
+
+  // SECURITY
+  {name:'OTP Input',cat:'security',states:['Default'],html:()=>`
+    <div class="flex gap-2" id="otpGroup">
+      <input maxlength="1" class="w-10 h-12 text-center text-lg font-display font-bold border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all" oninput="if(this.value.length===1)this.nextElementSibling?.focus()" onkeydown="if(!this.value&&event.key==='Backspace')this.previousElementSibling?.focus()">
+      <input maxlength="1" class="w-10 h-12 text-center text-lg font-display font-bold border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all" oninput="if(this.value.length===1)this.nextElementSibling?.focus()" onkeydown="if(!this.value&&event.key==='Backspace')this.previousElementSibling?.focus()">
+      <input maxlength="1" class="w-10 h-12 text-center text-lg font-display font-bold border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all" oninput="if(this.value.length===1)this.nextElementSibling?.focus()" onkeydown="if(!this.value&&event.key==='Backspace')this.previousElementSibling?.focus()">
+      <input maxlength="1" class="w-10 h-12 text-center text-lg font-display font-bold border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all" oninput="if(this.value.length===1)toast('OTP: '+Array.from(document.querySelectorAll('#otpGroup input')).map(i=>i.value).join(''))" onkeydown="if(!this.value&&event.key==='Backspace')this.previousElementSibling?.focus()">
+    </div>`},
+
+  {name:'Session Timeout',cat:'security',states:['Warning'],html:()=>`
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-5 w-full max-w-sm text-center">
+      <svg class="w-10 h-10 text-amber-500 mx-auto mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <p class="font-display font-bold text-navy mb-1">Session Expiring</p>
+      <p class="text-xs text-gray-500 mb-4">Your session will expire in 2 minutes.</p>
+      <div class="flex gap-2 justify-center">
+        <button class="h-9 px-4 rounded-xl border border-gray-200 text-xs font-display font-semibold text-gray-500 hover:bg-wheat-50 transition-colors focus-ring" onclick="toast('Logged out')">Logout</button>
+        <button class="h-9 px-4 rounded-xl bg-navy text-white text-xs font-display font-semibold hover:bg-navy/90 transition-colors focus-ring" onclick="toast('Session extended')">Extend</button>
+      </div>
+    </div>`},
+
+  {name:'Access Denied',cat:'security',states:['Blocked'],html:()=>`
+    <div class="text-center py-10 w-full max-w-sm">
+      <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4"><svg class="w-8 h-8 text-coral" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <p class="font-display font-bold text-navy mb-1">Access Denied</p>
+      <p class="text-sm text-gray-400 mb-4">You don't have permission to view this resource.</p>
+      <button class="h-10 px-5 rounded-xl bg-navy text-white font-display font-semibold text-sm hover:bg-navy/90 transition-colors focus-ring" onclick="toast('Redirecting to login')">Go to Login</button>
+    </div>`},
+
+  // SETTINGS
+  {name:'Theme Switcher',cat:'settings',states:['Light','Dark'],html:()=>`
+    <div class="flex items-center gap-3">
+      <button class="h-9 px-4 rounded-xl bg-white border border-wheat-200 text-xs font-display font-semibold text-navy flex items-center gap-2 hover:bg-wheat-50 transition-colors focus-ring" onclick="toast('Light theme')"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>Light</button>
+      <button class="h-9 px-4 rounded-xl bg-navy text-white text-xs font-display font-semibold flex items-center gap-2 hover:bg-navy/90 transition-colors focus-ring" onclick="toast('Dark theme')"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Dark</button>
+    </div>`},
+
+  {name:'Language Selector',cat:'settings',states:['Selected'],html:()=>`
+    <select class="h-10 px-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-all bg-white font-sans" onchange="toast('Language: '+this.value)">
+      <option value="en">English</option><option value="fr">Francais</option><option value="ha">Hausa</option><option value="yo">Yoruba</option><option value="ig">Igbo</option>
+    </select>`},
+
+  // COMMUNICATION
+  {name:'Chat Window',cat:'communication',states:['Typing'],html:()=>`
+    <div class="border border-wheat-200 rounded-xl overflow-hidden w-full max-w-sm bg-white">
+      <div class="px-4 py-3 border-b border-wheat-200 flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center text-xs font-display font-bold">JD</div><div><p class="text-sm font-display font-semibold text-navy">John Doe</p><p class="text-[10px] text-green-500">Online</p></div></div>
+      <div class="p-4 space-y-3 h-40 overflow-y-auto">
+        <div class="flex justify-start"><div class="bg-wheat-100 rounded-xl rounded-tl-sm px-3 py-2 max-w-[75%]"><p class="text-xs text-gray-600">Hey, do you have CHM101 notes?</p></div></div>
+        <div class="flex justify-end"><div class="bg-navy text-white rounded-xl rounded-tr-sm px-3 py-2 max-w-[75%]"><p class="text-xs">Yes! Sending now.</p></div></div>
+        <div class="flex justify-start"><div class="bg-wheat-100 rounded-xl rounded-tl-sm px-3 py-2"><div class="flex items-center gap-1"><div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-pulse"></div><div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-pulse" style="animation-delay:.15s"></div><div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-pulse" style="animation-delay:.3s"></div></div></div></div>
+      </div>
+      <div class="px-3 py-2 border-t border-wheat-200 flex gap-2"><input type="text" placeholder="Type a message..." class="flex-1 h-9 px-3 rounded-lg border border-gray-200 text-xs focus:outline-none focus:ring-1 focus:ring-navy/20"><button class="h-9 px-3 rounded-lg bg-navy text-white text-xs font-display font-semibold hover:bg-navy/90 transition-colors focus-ring" onclick="toast('Message sent')">Send</button></div>
+    </div>`},
+
+  // SCHEDULING
+  {name:'Calendar',cat:'scheduling',states:['Active'],html:()=>`
+    <div class="bg-white border border-wheat-200 rounded-xl p-4 w-full max-w-xs">
+      <div class="flex items-center justify-between mb-3"><button class="text-gray-400 hover:text-navy transition-colors focus-ring"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button><span class="font-display font-bold text-sm text-navy">June 2025</span><button class="text-gray-400 hover:text-navy transition-colors focus-ring"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+      <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-display font-semibold text-gray-400 mb-1"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+      <div class="grid grid-cols-7 gap-1 text-center text-xs">
+        <span class="text-gray-300 py-1.5">26</span><span class="text-gray-300 py-1.5">27</span><span class="text-gray-300 py-1.5">28</span><span class="text-gray-300 py-1.5">29</span><span class="text-gray-300 py-1.5">30</span><span class="text-gray-300 py-1.5">31</span><span class="py-1.5 text-gray-600">1</span>
+        <span class="py-1.5 text-gray-600">2</span><span class="py-1.5 text-gray-600">3</span><span class="py-1.5 text-gray-600">4</span><span class="py-1.5 text-gray-600">5</span><span class="py-1.5 text-gray-600">6</span><span class="py-1.5 text-gray-600">7</span><span class="py-1.5 text-gray-600">8</span>
+        <span class="py-1.5 text-gray-600">9</span><button class="py-1.5 rounded-lg hover:bg-wheat-100 transition-colors text-gray-600 focus-ring">10</button><button class="py-1.5 rounded-lg hover:bg-wheat-100 transition-colors text-gray-600 focus-ring">11</button><button class="py-1.5 rounded-lg bg-navy text-white rounded-lg font-bold">12</button><button class="py-1.5 rounded-lg hover:bg-wheat-100 transition-colors text-gray-600 focus-ring">13</button><button class="py-1.5 rounded-lg hover:bg-wheat-100 transition-colors text-gray-600 focus-ring">14</button><button class="py-1.5 rounded-lg hover:bg-wheat-100 transition-colors text-gray-600 focus-ring">15</button>
+        <button class="py-1.5 rounded-lg hover:bg-wheat-100 transition-colors text-gray-600 focus-ring">16</button><button class="py-1.5 rounded-lg hover:bg-wheat-100 transition-colors text-gray-600 focus-ring">17</button><button class="py-1.5 rounded-lg hover:bg-wheat-100 transition-colors text-gray-600 focus-ring">18</button><button class="py-1.5 rounded-lg hover:bg-wheat-100 transition-colors text-gray-600 focus-ring">19</button><button class="py-1.5 rounded-lg hover:bg-wheat-100 transition-colors text-gray-600 focus-ring">20</button><button class="py-1.5 rounded-lg hover:bg-wheat-100 transition-colors text-gray-600 focus-ring">21</button><button class="py-1.5 rounded-lg hover:bg-wheat-100 transition-colors text-gray-600 focus-ring">22</button>
+      </div>
+    </div>`},
+
+  // PERFORMANCE
+  {name:'Virtualized List',cat:'performance',states:['Scrolling'],html:()=>`
+    <div class="border border-wheat-200 rounded-xl overflow-hidden w-full max-w-sm h-40 overflow-y-auto" onscroll="if(this.scrollTop+this.clientHeight>=this.scrollHeight-10)toast('Loading more items...')">
+      <div class="divide-y divide-wheat-100">${Array.from({length:20},(_,i)=>`<div class="px-4 py-2.5 flex items-center gap-3 hover:bg-wheat-50 transition-colors"><div class="w-7 h-7 rounded-full bg-navy/5 flex items-center justify-center flex-shrink-0"><span class="text-[9px] font-display font-bold text-navy">${i+1}</span></div><span class="text-xs text-gray-600 font-display">Item ${i+1} — Scroll for more</span></div>`).join('')}</div>
+    </div>`},
+];
+
+// ===== RENDER SIDEBAR =====
+const sidebarNav = document.getElementById('sidebarNav');
+const grouped = {};
+components.forEach(c => { if (!grouped[c.cat]) grouped[c.cat] = []; grouped[c.cat].push(c); });
+
+categories.forEach(cat => {
+  if (!grouped[cat.id]) return;
+  const section = document.createElement('div');
+  section.className = 'mb-3';
+  section.innerHTML = `<p class="px-3 py-1.5 text-[10px] font-display font-bold text-gray-400 uppercase tracking-widest">${cat.icon} ${cat.name}</p>`;
+  grouped[cat.id].forEach(c => {
+    const link = document.createElement('a');
+    link.href = `#comp-${c.name.replace(/\s+/g,'-')}`;
+    link.className = 'sidebar-link block px-3 py-1.5 text-[12px] text-gray-500 font-display font-medium rounded-lg transition-colors focus-ring';
+    link.textContent = c.name;
+    section.appendChild(link);
+  });
+  sidebarNav.appendChild(section);
+});
+
+// ===== RENDER COMPONENTS =====
+const area = document.getElementById('componentArea');
+let lastCat = '';
+
+components.forEach(c => {
+  if (c.cat !== lastCat) {
+    lastCat = c.cat;
+    const cat = categories.find(x => x.id === c.cat);
+    const header = document.createElement('div');
+    header.className = 'mt-12 mb-6 first:mt-0 a-section';
+    header.innerHTML = `<h2 class="font-display font-800 text-xl text-navy flex items-center gap-2">${cat.icon} ${cat.name}</h2><div class="h-px bg-wheat-200 mt-3"></div>`;
+    area.appendChild(header);
+  }
+
+  const section = document.createElement('div');
+  section.id = `comp-${c.name.replace(/\s+/g,'-')}`;
+  section.className = 'mb-8 a-section scroll-mt-6';
+
+  const statesHtml = c.states.map(s => `<span class="inline-block px-2 py-0.5 rounded-md bg-wheat-100 text-[10px] font-display font-semibold text-gray-500">${s}</span>`).join('');
+
+  section.innerHTML = `
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-display font-bold text-sm text-navy">${c.name}</h3>
+      <div class="flex items-center gap-1.5 flex-wrap justify-end">${statesHtml}</div>
+    </div>
+    <div class="bg-white border border-wheat-200 rounded-xl p-5 flex items-center gap-4 flex-wrap">
+      ${c.html()}
+    </div>`;
+
+  area.appendChild(section);
+});
+
+// ===== MODAL DEMO =====
+const modalHtml = `<div id="demoModal" class="fixed inset-0 bg-black/30 backdrop-blur-sm items-center justify-center z-[100] p-4 hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="bg-white rounded-2xl p-7 max-w-sm w-full text-center shadow-xl fade-scale">
+    <div class="w-14 h-14 bg-navy/5 rounded-full flex items-center justify-center mx-auto mb-4"><svg class="w-6 h-6 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+    <h3 class="font-display font-bold text-lg text-navy mb-1.5">Modal Dialog</h3>
+    <p class="text-slate2 text-[13px] leading-relaxed mb-5">This is a modal dialog component with backdrop blur.</p>
+    <button class="bg-navy text-white font-display font-semibold text-[13px] px-7 py-2.5 rounded-xl hover:bg-navy/90 transition-colors focus-ring" onclick="document.getElementById('demoModal').classList.add('hidden');toast('Confirmed')">Confirm</button>
+  </div>
+</div>`;
+document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+// ===== DRAWER DEMO =====
+const drawerHtml = `<div id="demoDrawer" class="fixed inset-0 bg-black/30 z-[100] hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="absolute left-0 top-0 h-full w-72 bg-white shadow-xl p-5 fade-scale">
+    <div class="flex items-center justify-between mb-6"><h3 class="font-display font-bold text-navy">Drawer</h3><button class="text-gray-400 hover:text-gray-600 focus-ring" onclick="document.getElementById('demoDrawer').classList.add('hidden')"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <nav class="space-y-1"><a href="#" class="block px-3 py-2 rounded-lg bg-navy/5 text-navy text-sm font-display font-semibold focus-ring" onclick="event.preventDefault()">Home</a><a href="#" class="block px-3 py-2 rounded-lg text-gray-500 text-sm font-display hover:bg-wheat-50 transition-colors focus-ring" onclick="event.preventDefault()">Courses</a><a href="#" class="block px-3 py-2 rounded-lg text-gray-500 text-sm font-display hover:bg-wheat-50 transition-colors focus-ring" onclick="event.preventDefault()">Settings</a></nav>
+  </div>
+</div>`;
+document.body.insertAdjacentHTML('beforeend', drawerHtml);
+
+// ===== BOTTOM SHEET DEMO =====
+const sheetHtml = `<div id="demoSheet" class="fixed inset-0 bg-black/30 z-[100] items-end justify-center hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="bg-white rounded-t-2xl w-full max-w-md p-5 fade-scale">
+    <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-4"></div>
+    <h3 class="font-display font-bold text-navy text-center mb-4">Bottom Sheet</h3>
+    <div class="space-y-2"><button class="w-full px-4 py-3 text-left text-sm font-display font-medium text-gray-600 hover:bg-wheat-50 rounded-xl transition-colors focus-ring" onclick="document.getElementById('demoSheet').classList.add('hidden');toast('Share')">Share</button><button class="w-full px-4 py-3 text-left text-sm font-display font-medium text-gray-600 hover:bg-wheat-50 rounded-xl transition-colors focus-ring" onclick="document.getElementById('demoSheet').classList.add('hidden');toast('Download')">Download</button><button class="w-full px-4 py-3 text-left text-sm font-display font-medium text-coral hover:bg-red-50 rounded-xl transition-colors focus-ring" onclick="document.getElementById('demoSheet').classList.add('hidden');toast('Deleted')">Delete</button></div>
+  </div>
+</div>`;
+document.body.insertAdjacentHTML('beforeend', sheetHtml);
+
+// ===== COMMAND PALETTE DEMO =====
+const cmdHtml = `<div id="demoCmd" class="fixed inset-0 bg-black/30 backdrop-blur-sm items-start justify-center z-[100] pt-[15vh] p-4 hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="bg-white rounded-2xl w-full max-w-md shadow-xl overflow-hidden fade-scale">
+    <div class="flex items-center gap-3 px-4 border-b border-wheat-200"><svg class="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search commands..." class="h-12 flex-1 text-sm focus:outline-none" autofocus></div>
+    <div class="py-2 max-h-60 overflow-y-auto">
+      <p class="px-4 py-1 text-[10px] font-display font-bold text-gray-400 uppercase tracking-wider">Suggestions</p>
+      <button class="w-full px-4 py-2.5 text-left text-sm hover:bg-wheat-50 transition-colors flex items-center gap-3 focus-ring" onclick="document.getElementById('demoCmd').classList.add('hidden');toast('Opened CHM101')"><span class="text-gray-400"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span>Open CHM101 <span class="ml-auto text-[10px] text-gray-300 font-mono">⌘O</span></button>
+      <button class="w-full px-4 py-2.5 text-left text-sm hover:bg-wheat-50 transition-colors flex items-center gap-3 focus-ring" onclick="document.getElementById('demoCmd').classList.add('hidden');toast('New file')"><span class="text-gray-400"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>New File <span class="ml-auto text-[10px] text-gray-300 font-mono">⌘N</span></button>
+      <button class="w-full px-4 py-2.5 text-left text-sm hover:bg-wheat-50 transition-colors flex items-center gap-3 focus-ring" onclick="document.getElementById('demoCmd').classList.add('hidden');toast('Settings')"><span class="text-gray-400"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Settings <span class="ml-auto text-[10px] text-gray-300 font-mono">⌘,</span></button>
+    </div>
+  </div>
+</div>`;
+document.body.insertAdjacentHTML('beforeend', cmdHtml);
+
+// ===== TOAST =====
+let toastTimer;
+function toast(msg) {
+  clearTimeout(toastTimer);
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'fixed bottom-8 left-1/2 -translate-x-1/2 bg-navy text-white text-[13px] font-display font-medium px-5 py-2.5 rounded-xl shadow-lg z-[200] whitespace-nowrap toast-show';
+  toastTimer = setTimeout(() => { t.className += ' toast-hide'; }, 2200);
+}
+window.toast = toast;
+
+// ===== SIDEBAR TOGGLE =====
+document.getElementById('sidebarToggle').addEventListener('click', () => {
+  const sb = document.getElementById('sidebar');
+  sb.classList.toggle('hidden');
+  sb.classList.toggle('block');
+  sb.classList.toggle('fixed');
+  sb.classList.toggle('z-50');
+});
+
+// ===== SCROLL SPY =====
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+      const link = document.querySelector(`.sidebar-link[href="#${e.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+document.querySelectorAll('[id^="comp-"]').forEach(el => observer.observe(el));
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chatbot - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const conversations=[
+  {id:1,title:'Leave Balance Query',time:'2 min ago',active:true},
+  {id:2,title:'Payroll Question',time:'1 hour ago',active:false},
+  {id:3,title:'Policy Information',time:'Yesterday',active:false},
+  {id:4,title:'Onboarding Help',time:'Jan 12',active:false},
+  {id:5,title:'Tax Declaration',time:'Jan 10',active:false},
+];
+const messages=[
+  {from:'user',text:'What is my current leave balance?',time:'10:30 AM'},
+  {from:'bot',text:'Here\'s your current leave balance for 2025:',time:'10:30 AM'},
+  {from:'bot',text:'📋 <strong>Leave Summary</strong><br>• <strong>Earned Leave:</strong> 12 days (5 available)<br>• <strong>Casual Leave:</strong> 6 days (4 available)<br>• <strong>Sick Leave:</strong> 10 days (8 available)<br>• <strong>Total Available:</strong> 17 days',time:'10:30 AM'},
+  {from:'user',text:'Can I apply for 3 days leave next week?',time:'10:31 AM'},
+  {from:'bot',text:'Sure! I can help you apply for leave. You have sufficient balance. Would you like me to navigate you to the leave application form? Click below to proceed:',time:'10:31 AM'},
+  {from:'bot',text:'🔍 <a href="#" onclick="event.preventDefault();HRM.navigate(\'leave-applications\')" class="text-rose-600 hover:underline font-600">Go to Leave Application →</a>',time:'10:31 AM'},
+];
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('AI Assistant','Intelligent HR help & automation','')}
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden" style="height:calc(100vh - 160px)">
+    <!-- Conversation List -->
+    <div class="lg:col-span-1 border-r border-slate-200 dark:border-slate-800 flex flex-col">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+        <button class="w-full py-2 px-3 bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-add-line"></i>New Chat</button>
+      </div>
+      <div class="flex-1 overflow-y-auto">
+        ${conversations.map(c=>`
+          <div class="px-4 py-3 cursor-pointer ${c.active?'bg-rose-50 dark:bg-rose-500/10 border-r-2 border-rose-500':'hover:bg-slate-50 dark:hover:bg-slate-800'} transition-colors" onclick="this.parentElement.querySelectorAll('div').forEach(d=>{d.classList.remove('bg-rose-50','dark:bg-rose-500/10','border-r-2','border-rose-500');d.classList.add('hover:bg-slate-50','dark:hover:bg-slate-800');});this.classList.add('bg-rose-50','dark:bg-rose-500/10','border-r-2','border-rose-500');this.classList.remove('hover:bg-slate-50','dark:hover:bg-slate-800');">
+            <div class="flex items-center gap-2">
+              <i class="ri-chat-3-line text-slate-400"></i>
+              <div class="flex-1 min-w-0"><p class="text-sm font-600 text-slate-900 dark:text-white truncate">${c.title}</p><p class="text-[10px] text-slate-500">${c.time}</p></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <!-- Bot Config -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800">
+        <button onclick="document.getElementById('bot-config').classList.toggle('hidden')" class="w-full py-2 text-xs text-slate-500 flex items-center gap-1 justify-center"><i class="ri-settings-3-line"></i>Configuration</button>
+        <div id="bot-config" class="hidden mt-2 space-y-2">
+          <div class="flex items-center justify-between text-xs"><span class="text-slate-600 dark:text-slate-400">Auto-suggestions</span><button onclick="this.classList.toggle('bg-rose-500');this.classList.toggle('bg-slate-300')" class="w-8 h-4 bg-rose-500 rounded-full relative"><div class="w-3 h-3 bg-white rounded-full absolute right-0.5 top-0.5"></div></button></div>
+          <div class="flex items-center justify-between text-xs"><span class="text-slate-600 dark:text-slate-400">Context-aware</span><button onclick="this.classList.toggle('bg-rose-500');this.classList.toggle('bg-slate-300')" class="w-8 h-4 bg-rose-500 rounded-full relative"><div class="w-3 h-3 bg-white rounded-full absolute right-0.5 top-0.5"></div></button></div>
+          <div class="flex items-center justify-between text-xs"><span class="text-slate-600 dark:text-slate-400">Tone</span><select class="px-2 py-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-xs"><option>Friendly</option><option>Professional</option><option>Concise</option></select></div>
+        </div>
+      </div>
+    </div>
+    <!-- Chat Area -->
+    <div class="lg:col-span-3 flex flex-col">
+      <!-- Chat Header -->
+      <div class="px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-gradient-to-br from-rose-500 to-rose-600 rounded-xl flex items-center justify-center"><i class="ri-robot-line text-white"></i></div>
+          <div><h3 class="text-sm font-700 text-slate-900 dark:text-white">HRM AI Assistant</h3><p class="text-xs text-emerald-500 flex items-center gap-1"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>Online</p></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="HRM.toast('Conversation cleared','info')" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" title="Clear"><i class="ri-delete-bin-line text-slate-400"></i></button>
+          <button onclick="HRM.toast('Chat exported','info')" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" title="Export"><i class="ri-download-line text-slate-400"></i></button>
+        </div>
+      </div>
+      <!-- Messages -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-4" id="chat-messages">
+        ${messages.map(m=>`
+          <div class="flex ${m.from==='user'?'justify-end':'justify-start'}">
+            <div class="max-w-[75%] ${m.from==='user'?'bg-rose-600 text-white rounded-2xl rounded-tr-md':'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white rounded-2xl rounded-tl-md'} px-4 py-3">
+              <p class="text-sm leading-relaxed">${m.text}</p>
+              <p class="text-[10px] ${m.from==='user'?'text-rose-200':'text-slate-500'} mt-1">${m.time}</p>
+            </div>
+          </div>
+        `).join('')}
+        <!-- Typing indicator -->
+        <div class="flex justify-start hidden" id="typing-indicator">
+          <div class="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-md px-4 py-3">
+            <div class="flex gap-1">
+              <span class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay:0s"></span>
+              <span class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay:0.15s"></span>
+              <span class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay:0.3s"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Capabilities -->
+      <div class="px-5 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+        <p class="text-[10px] text-slate-500 mb-1.5 font-600">SUGGESTED ACTIONS</p>
+        <div class="flex gap-2 overflow-x-auto pb-1">
+          ${['Leave Balance','Apply Leave','View Payslip','Tax Info','HR Policies'].map(s=>`
+            <button onclick="sendMessage('${s}')" class="px-3 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-600 text-slate-600 dark:text-slate-400 hover:border-rose-300 hover:text-rose-600 transition-colors whitespace-nowrap">${s}</button>
+          `).join('')}
+        </div>
+      </div>
+      <!-- Input -->
+      <div class="px-5 py-4 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <button class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"><i class="ri-attachment-line text-slate-400 text-lg"></i></button>
+          <input type="text" id="chat-input" placeholder="Ask me anything about HR..." class="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/50" onkeypress="if(event.key==='Enter')sendMessage(this.value)">
+          <button onclick="sendMessage(document.getElementById('chat-input').value)" class="p-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl"><i class="ri-send-plane-line text-lg"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+`;
+// Scroll to bottom
+const cm=document.getElementById('chat-messages');if(cm)cm.scrollTop=cm.scrollHeight;
+});
+function sendMessage(text){
+  if(!text||!text.trim())return;
+  const cm=document.getElementById('chat-messages');
+  const input=document.getElementById('chat-input');
+  const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  // Add user message
+  cm.insertAdjacentHTML('beforeend',`<div class="flex justify-end fade-in"><div class="max-w-[75%] bg-rose-600 text-white rounded-2xl rounded-tr-md px-4 py-3"><p class="text-sm">${text}</p><p class="text-[10px] text-rose-200 mt-1">${now}</p></div></div>`);
+  input.value='';
+  cm.scrollTop=cm.scrollHeight;
+  // Show typing
+  const ti=document.getElementById('typing-indicator');ti.classList.remove('hidden');cm.scrollTop=cm.scrollHeight;
+  // Bot response
+  setTimeout(()=>{
+    ti.classList.add('hidden');
+    const responses={
+      'Leave Balance':`📋 <strong>Your Leave Balance:</strong><br>• Earned Leave: 12 days (5 available)<br>• Casual Leave: 6 days (4 available)<br>• Sick Leave: 10 days (8 available)<br><br>Want to apply for leave? <a href="#" onclick="event.preventDefault();HRM.navigate('leave-applications')" class="text-rose-600 hover:underline font-600">Apply Now →</a>`,
+      'Apply Leave':`I'll help you apply for leave! Let me redirect you to the leave application form.<br><br>🔍 <a href="#" onclick="event.preventDefault();HRM.navigate('leave-applications')" class="text-rose-600 hover:underline font-600">Go to Leave Application →</a>`,
+      'View Payslip':`I'll take you to your payslips page where you can view and download recent payslips.<br><br>🔍 <a href="#" onclick="event.preventDefault();HRM.navigate('payslips')" class="text-rose-600 hover:underline font-600">View Payslips →</a>`,
+      'Tax Info':`Here's a quick overview of your tax declarations:<br><br>• <strong>80C:</strong> $120K declared (limit: $150K)<br>• <strong>80D:</strong> $22K declared (limit: $25K)<br>• <strong>HRA:</strong> $10K declared<br><br>For full details, visit: <a href="#" onclick="event.preventDefault();HRM.navigate('tax-declarations')" class="text-rose-600 hover:underline font-600">Tax Declarations →</a>`,
+      'HR Policies':`I can help you find HR policies. What topic are you looking for?<br><br>• <a href="#" onclick="event.preventDefault();HRM.navigate('policies')" class="text-rose-600 hover:underline">Leave Policy</a><br>• <a href="#" onclick="event.preventDefault();HRM.navigate('policies')" class="text-rose-600 hover:underline">Attendance Policy</a><br>• <a href="#" onclick="event.preventDefault();HRM.navigate('policies')" class="text-rose-600 hover:underline">Code of Conduct</a><br><br>Or visit the full <a href="#" onclick="event.preventDefault();HRM.navigate('knowledge-base')" class="text-rose-600 hover:underline font-600">Knowledge Base →</a>`,
+    };
+    const resp=responses[text]||`I understand you're asking about "${text}". Let me help you with that. You can find related information in the following pages:<br><br>• <a href="#" onclick="event.preventDefault();HRM.navigate('help-center')" class="text-rose-600 hover:underline font-600">Help Center →</a><br>• <a href="#" onclick="event.preventDefault();HRM.navigate('knowledge-base')" class="text-rose-600 hover:underline font-600">Knowledge Base →</a><br><br>Or I can connect you with HR support. Would you like me to do that?`;
+    cm.insertAdjacentHTML('beforeend',`<div class="flex justify-start fade-in"><div class="max-w-[75%] bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white rounded-2xl rounded-tl-md px-4 py-3"><p class="text-sm leading-relaxed">${resp}</p><p class="text-[10px] text-slate-500 mt-1">${now}</p></div></div>`);
+    cm.scrollTop=cm.scrollHeight;
+  },1500);
+}
+</script>
+</div></body></html>

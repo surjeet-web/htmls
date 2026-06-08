@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acme Business Management Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0f0f;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        :root {
+            --bg-dark: #0f0f0f;
+            --surface-dark: #1a1a1a;
+            --surface-lighter: #252525;
+            --accent-orange: #ff6b35;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border-color: #333333;
+            --border-light: #404040;
+        }
+
+        .light-mode {
+            --bg-dark: #f8fafc;
+            --surface-dark: #ffffff;
+            --surface-lighter: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --border-light: #cbd5e1;
+        }
+
+        .dashboard-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 240px;
+            background: var(--surface-dark);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 70px;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-orange);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .company-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 12px;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0 12px;
+            margin-bottom: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: var(--surface-lighter);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--accent-orange);
+            color: white;
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-item.active .nav-icon {
+            color: white;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .top-bar {
+            height: 64px;
+            background: var(--surface-dark);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface-lighter);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 16px;
+            width: 300px;
+        }
+
+        .search-bar input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            outline: none;
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .search-bar input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface-lighter);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            color: var(--text-primary);
+            border-color: var(--border-light);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background: var(--bg-dark);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .date-range {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--surface-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            border-color: var(--border-light);
+            transform: translateY(-2px);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .kpi-trend {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .trend-up {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-green);
+        }
+
+        .trend-down {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--accent-red);
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .kpi-comparison {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Main Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        /* Team Performance Table */
+        .table-card {
+            background: var(--surface-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 16px 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--surface-lighter);
+        }
+
+        .data-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        .data-table tr:hover {
+            background: var(--surface-lighter);
+        }
+
+        .employee-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+            color: white;
+        }
+
+        .performance-value {
+            font-weight: 600;
+        }
+
+        .performance-good {
+            color: var(--accent-green);
+        }
+
+        .performance-warning {
+            color: var(--accent-yellow);
+        }
+
+        .performance-bad {
+            color: var(--accent-red);
+        }
+
+        /* Action Panel */
+        .action-panel {
+            background: var(--surface-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .action-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .action-item:last-child {
+            border-bottom: none;
+        }
+
+        .action-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .action-content {
+            flex: 1;
+        }
+
+        .action-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .action-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .action-button {
+            background: var(--surface-lighter);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-button:hover {
+            background: var(--accent-orange);
+            color: white;
+            border-color: var(--accent-orange);
+        }
+
+        /* Chart Area */
+        .chart-card {
+            background: var(--surface-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        /* SVG Chart Styles */
+        .chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-grid line {
+            stroke: var(--border-color);
+            stroke-width: 1;
+            stroke-dasharray: 4,4;
+        }
+
+        .chart-line {
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .chart-area {
+            opacity: 0.1;
+        }
+
+        .chart-point {
+            fill: white;
+            stroke-width: 2;
+        }
+
+        .chart-bar {
+            transition: opacity 0.2s ease;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+        }
+
+        /* Tooltips */
+        .tooltip {
+            position: absolute;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 13px;
+            pointer-events: none;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* Scrollbar Styles */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-light);
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .kpi-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -240px;
+                z-index: 1000;
+                height: 100vh;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Mock Data
+        const mockEmployees = [
+            { id: 1, name: 'Sophie Tan', avatar: 'ST', color: '#ff6b35', lates: 4, shifts: 12, latePercentage: 12 },
+            { id: 2, name: 'Ryan Lee', avatar: 'RL', color: '#10b981', lates: 1, shifts: 15, latePercentage: 21 },
+            { id: 3, name: 'Mina Choi', avatar: 'MC', color: '#8b5cf6', lates: 4, shifts: 11, latePercentage: 11 },
+            { id: 4, name: 'David Lim', avatar: 'DL', color: '#3b82f6', lates: 1, shifts: 8, latePercentage: 8 },
+            { id: 5, name: 'James Park', avatar: 'JP', color: '#f59e0b', lates: 1, shifts: 9, latePercentage: 9 },
+            { id: 6, name: 'Sarah Chen', avatar: 'SC', color: '#ec4899', lates: 2, shifts: 10, latePercentage: 15 },
+            { id: 7, name: 'Marcus Rivera', avatar: 'MR', color: '#14b8a6', lates: 0, shifts: 14, latePercentage: 0 },
+            { id: 8, name: 'Priya Patel', avatar: 'PP', color: '#6366f1', lates: 3, shifts: 13, latePercentage: 18 },
+        ];
+
+        const mockActions = [
+            { id: 1, type: 'timeoff', title: '2 time off requests', subtitle: 'Pending approval', icon: '📅', color: '#ff6b35' },
+            { id: 2, type: 'invite', title: '1 employee to invite', subtitle: 'Onboarding pending', icon: '👤', color: '#10b981' },
+            { id: 3, type: 'location', title: 'Add more location', subtitle: 'Expand coverage', icon: '📍', color: '#8b5cf6' },
+            { id: 4, type: 'pos', title: 'Connect your PoS', subtitle: 'Sales integration', icon: '💳', color: '#3b82f6' },
+            { id: 5, type: 'payroll', title: 'Connect your payroll', subtitle: 'Automate payments', icon: '💰', color: '#f59e0b' },
+        ];
+
+        // Chart Data
+        const chartData = {
+            dates: ['Sep 20', 'Sep 21', 'Sep 22', 'Sep 23', 'Sep 24', 'Sep 25', 'Sep 26', 'Sep 27', 'Sep 28', 'Sep 29', 'Sep 30', 'Oct 1', 'Oct 2', 'Oct 3', 'Oct 4'],
+            actualSales: [180, 195, 210, 185, 220, 240, 215, 230, 250, 265, 245, 270, 285, 260, 275],
+            actualLabor: [120, 125, 130, 115, 135, 140, 125, 130, 145, 150, 140, 155, 160, 150, 155],
+            projectedSales: [200, 210, 220, 200, 230, 250, 225, 240, 260, 275, 255, 280, 295, 270, 285],
+        };
+
+        // Components
+        const Avatar = ({ initials, color, size = 32 }) => (
+            <div className="avatar" style={{
+                width: size,
+                height: size,
+                background: color,
+                fontSize: size * 0.38
+            }}>
+                {initials}
+            </div>
+        );
+
+        const KPICard = ({ label, value, trend, trendValue, comparison }) => (
+            <div className="kpi-card fade-in">
+                <div className="kpi-header">
+                    <span className="kpi-label">{label}</span>
+                    <span className={`kpi-trend ${trend === 'up' ? 'trend-up' : 'trend-down'}`}>
+                        {trend === 'up' ? '↑' : '↓'} {trendValue}%
+                    </span>
+                </div>
+                <div className="kpi-value">{value}</div>
+                <div className="kpi-comparison">{comparison}</div>
+            </div>
+        );
+
+        const TeamTable = ({ employees }) => (
+            <div className="table-card fade-in">
+                <div className="card-header">
+                    <h3 className="card-title">Team Performance Breakdown</h3>
+                </div>
+                <table className="data-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Lates</th>
+                            <th>Shifts</th>
+                            <th>Late (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {employees.map(emp => (
+                            <tr key={emp.id}>
+                                <td>
+                                    <div className="employee-cell">
+                                        <Avatar initials={emp.avatar} color={emp.color} />
+                                        <span>{emp.name}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span className={`performance-value ${
+                                        emp.lates <= 1 ? 'performance-good' :
+                                        emp.lates <= 3 ? 'performance-warning' : 'performance-bad'
+                                    }`}>
+                                        {emp.lates} last week
+                                    </span>
+                                </td>
+                                <td>{emp.shifts} shifts</td>
+                                <td>
+                                    <span className={`performance-value ${
+                                        emp.latePercentage <= 5 ? 'performance-good' :
+                                        emp.latePercentage <= 15 ? 'performance-warning' : 'performance-bad'
+                                    }`}>
+                                        {emp.latePercentage}% last week
+                                    </span>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        );
+
+        const ActionPanel = ({ actions }) => (
+            <div className="action-panel fade-in">
+                <div className="card-header" style={{ padding: 0, marginBottom: 16 }}>
+                    <h3 className="card-title">Action and updates</h3>
+                </div>
+                {actions.map(action => (
+                    <div key={action.id} className="action-item">
+                        <div className="action-icon" style={{ background: `${action.color}20`, color: action.color }}>
+                            {action.icon}
+                        </div>
+                        <div className="action-content">
+                            <div className="action-title">{action.title}</div>
+                            <div className="action-subtitle">{action.subtitle}</div>
+                        </div>
+                        <button className="action-button">View</button>
+                    </div>
+                ))}
+            </div>
+        );
+
+        const SalesLaborChart = ({ data }) => {
+            const chartRef = useRef(null);
+            const [tooltip, setTooltip] = useState({ show: false, x: 0, y: 0, content: '' });
+
+            const width = 800;
+            const height = 300;
+            const padding = 40;
+
+            const maxValue = Math.max(...data.actualSales, ...data.actualLabor, ...data.projectedSales);
+            const minValue = Math.min(...data.actualSales, ...data.actualLabor, ...data.projectedSales) * 0.8;
+
+            const xScale = (index) => padding + (index / (data.dates.length - 1)) * (width - padding * 2);
+            const yScale = (value) => height - padding - ((value - minValue) / (maxValue - minValue)) * (height - padding * 2);
+
+            const createPath = (values) => {
+                return values.map((value, i) => {
+                    const x = xScale(i);
+                    const y = yScale(value);
+                    return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
+                }).join(' ');
+            };
+
+            const createArea = (values) => {
+                const line = createPath(values);
+                const firstX = xScale(0);
+                const lastX = xScale(values.length - 1);
+                return `${line} L ${lastX} ${height - padding} L ${firstX} ${height - padding} Z`;
+            };
+
+            const handleMouseMove = (e, index) => {
+                if (!chartRef.current) return;
+                const rect = chartRef.current.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                setTooltip({
+                    show: true,
+                    x: x + 10,
+                    y: y - 10,
+                    content: (
+                        <div>
+                            <div style={{ fontWeight: 600, marginBottom: 4 }}>{data.dates[index]}</div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                                <div style={{ width: 12, height: 12, background: '#10b981', borderRadius: 3 }}></div>
+                                <span>Actual Sales: ${data.actualSales[index]}</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                                <div style={{ width: 12, height: 12, background: '#8b5cf6', borderRadius: 3 }}></div>
+                                <span>Actual Labor: ${data.actualLabor[index]}</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <div style={{ width: 12, height: 12, background: '#ff6b35', borderRadius: 3 }}></div>
+                                <span>Projected Sales: ${data.projectedSales[index]}</span>
+                            </div>
+                        </div>
+                    )
+                });
+            };
+
+            const handleMouseLeave = () => {
+                setTooltip({ show: false, x: 0, y: 0, content: '' });
+            };
+
+            return (
+                <div className="chart-card fade-in">
+                    <div className="chart-header">
+                        <h3 className="card-title">Sales vs Labor</h3>
+                        <div className="chart-legend">
+                            <div className="legend-item">
+                                <div className="legend-dot" style={{ background: '#10b981' }}></div>
+                                <span>Actual sales</span>
+                            </div>
+                            <div className="legend-item">
+                                <div className="legend-dot" style={{ background: '#8b5cf6' }}></div>
+                                <span>Actual labor</span>
+                            </div>
+                            <div className="legend-item">
+                                <div className="legend-dot" style={{ background: '#ff6b35' }}></div>
+                                <span>Projected sales</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="chart-container" ref={chartRef}>
+                        <svg className="chart-svg" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet">
+                            {/* Grid lines */}
+                            <g className="chart-grid">
+                                {[0, 1, 2, 3, 4].map(i => (
+                                    <line
+                                        key={i}
+                                        x1={padding}
+                                        y1={padding + (i * (height - padding * 2) / 4)}
+                                        x2={width - padding}
+                                        y2={padding + (i * (height - padding * 2) / 4)}
+                                    />
+                                ))}
+                            </g>
+
+                            {/* Projected Sales Area */}
+                            <path
+                                d={createArea(data.projectedSales)}
+                                fill="#ff6b35"
+                                className="chart-area"
+                            />
+
+                            {/* Projected Sales Line */}
+                            <path
+                                d={createPath(data.projectedSales)}
+                                className="chart-line"
+                                stroke="#ff6b35"
+                                strokeDasharray="5,5"
+                            />
+
+                            {/* Actual Labor Area */}
+                            <path
+                                d={createArea(data.actualLabor)}
+                                fill="#8b5cf6"
+                                className="chart-area"
+                            />
+
+                            {/* Actual Labor Line */}
+                            <path
+                                d={createPath(data.actualLabor)}
+                                className="chart-line"
+                                stroke="#8b5cf6"
+                            />
+
+                            {/* Actual Sales Area */}
+                            <path
+                                d={createArea(data.actualSales)}
+                                fill="#10b981"
+                                className="chart-area"
+                            />
+
+                            {/* Actual Sales Line */}
+                            <path
+                                d={createPath(data.actualSales)}
+                                className="chart-line"
+                                stroke="#10b981"
+                            />
+
+                            {/* Data points */}
+                            {data.actualSales.map((value, i) => (
+                                <circle
+                                    key={`sales-${i}`}
+                                    cx={xScale(i)}
+                                    cy={yScale(value)}
+                                    r="4"
+                                    className="chart-point"
+                                    stroke="#10b981"
+                                    onMouseMove={(e) => handleMouseMove(e, i)}
+                                    onMouseLeave={handleMouseLeave}
+                                />
+                            ))}
+
+                            {data.actualLabor.map((value, i) => (
+                                <circle
+                                    key={`labor-${i}`}
+                                    cx={xScale(i)}
+                                    cy={yScale(value)}
+                                    r="4"
+                                    className="chart-point"
+                                    stroke="#8b5cf6"
+                                    onMouseMove={(e) => handleMouseMove(e, i)}
+                                    onMouseLeave={handleMouseLeave}
+                                />
+                            ))}
+
+                            {/* X-axis labels */}
+                            {data.dates.map((date, i) => (
+                                <text
+                                    key={`label-${i}`}
+                                    x={xScale(i)}
+                                    y={height - 10}
+                                    textAnchor="middle"
+                                    fill="#a0a0a0"
+                                    fontSize="12"
+                                >
+                                    {date}
+                                </text>
+                            ))}
+
+                            {/* Y-axis labels */}
+                            {[0, 1, 2, 3, 4].map(i => {
+                                const value = minValue + (i * (maxValue - minValue) / 4);
+                                return (
+                                    <text
+                                        key={`y-label-${i}`}
+                                        x={padding - 10}
+                                        y={padding + (i * (height - padding * 2) / 4) + 4}
+                                        textAnchor="end"
+                                        fill="#a0a0a0"
+                                        fontSize="12"
+                                    >
+                                        ${Math.round(value)}
+                                    </text>
+                                );
+                            })}
+                        </svg>
+
+                        {tooltip.show && (
+                            <div
+                                className="tooltip"
+                                style={{ left: tooltip.x, top: tooltip.y }}
+                            >
+                                {tooltip.content}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const Sidebar = ({ activeScreen, onNavigate, isCollapsed, onToggleCollapse }) => {
+            const navItems = [
+                { id: 'dashboard', label: 'Dashboard', icon: '📊', section: 'main' },
+                { id: 'timelines', label: 'Timelines', icon: '📅', section: 'main' },
+                { id: 'reports', label: 'Reports', icon: '📈', section: 'main', badge: 3 },
+                { id: 'workflows', label: 'Workflows', icon: '⚡', section: 'main' },
+                { id: 'projects', label: 'Projects', icon: '📁', section: 'main' },
+                { id: 'documents', label: 'Documents', icon: '📄', section: 'main' },
+                { id: 'locations', label: 'Locations', icon: '📍', section: 'main' },
+                { id: 'action-items', label: 'Action Items', icon: '✅', section: 'main', badge: 2 },
+                { id: 'settings', label: 'Settings', icon: '⚙️', section: 'bottom' },
+                { id: 'invite', label: 'Invite Members', icon: '👥', section: 'bottom' },
+                { id: 'help', label: 'Help & Support', icon: '❓', section: 'bottom' },
+            ];
+
+            return (
+                <div className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
+                    <div className="sidebar-header">
+                        <div className="logo">A</div>
+                        {!isCollapsed && <span className="company-name">Acme Inc</span>}
+                    </div>
+
+                    <div className="sidebar-nav">
+                        <div className="nav-section">
+                            <div className="nav-section-title">Main</div>
+                            {navItems.filter(item => item.section === 'main').map(item => (
+                                <div
+                                    key={item.id}
+                                    className={`nav-item ${activeScreen === item.id ? 'active' : ''}`}
+                                    onClick={() => onNavigate(item.id)}
+                                >
+                                    <span className="nav-icon">{item.icon}</span>
+                                    {!isCollapsed && <span>{item.label}</span>}
+                                    {!isCollapsed && item.badge && (
+                                        <span style={{
+                                            marginLeft: 'auto',
+                                            background: 'var(--accent-orange)',
+                                            color: 'white',
+                                            borderRadius: '12px',
+                                            padding: '2px 8px',
+                                            fontSize: '11px',
+                                            fontWeight: '600'
+                                        }}>
+                                            {item.badge}
+                                        </span>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="nav-section">
+                            <div className="nav-section-title">Account</div>
+                            {navItems.filter(item => item.section === 'bottom').map(item => (
+                                <div
+                                    key={item.id}
+                                    className={`nav-item ${activeScreen === item.id ? 'active' : ''}`}
+                                    onClick={() => onNavigate(item.id)}
+                                >
+                                    <span className="nav-icon">{item.icon}</span>
+                                    {!isCollapsed && <span>{item.label}</span>}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const Dashboard = () => {
+            const [activeScreen, setActiveScreen] = useState('dashboard');
+            const [isDarkMode, setIsDarkMode] = useState(true);
+            const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+            const [dateRange] = useState('Sep 28 - Oct 4');
+
+            const toggleTheme = () => {
+                setIsDarkMode(!isDarkMode);
+                document.body.classList.toggle('light-mode');
+            };
+
+            const kpiData = [
+                { label: 'Avg. lates', value: '9%', trend: 'down', trendValue: 3.6, comparison: 'vs last week' },
+                { label: 'Avg. no shows', value: '4%', trend: 'up', trendValue: 2.6, comparison: 'vs last week' },
+                { label: 'Avg. dropped shifts', value: '6%', trend: 'down', trendValue: 7.9, comparison: 'vs last week' },
+                { label: 'Avg. shift score', value: '4.5', trend: 'up', trendValue: 1.2, comparison: 'vs last week' },
+                { label: 'Avg. Tenure', value: '121 days', trend: 'up', trendValue: 1.1, comparison: 'vs last week' },
+            ];
+
+            return (
+                <div className="dashboard-container">
+                    <Sidebar
+                        activeScreen={activeScreen}
+                        onNavigate={setActiveScreen}
+                        isCollapsed={sidebarCollapsed}
+                        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+                    />
+
+                    <div className="main-content">
+                        <div className="top-bar">
+                            <div className="search-bar">
+                                <span>🔍</span>
+                                <input type="text" placeholder="Search..." />
+                            </div>
+
+                            <div className="top-bar-actions">
+                                <div className="date-range">
+                                    <span>📅</span>
+                                    <span>{dateRange}</span>
+                                </div>
+
+                                <div className="theme-toggle" onClick={toggleTheme}>
+                                    <span>{isDarkMode ? '🌙' : '☀️'}</span>
+                                    <span>{isDarkMode ? 'Dark' : 'Light'}</span>
+                                </div>
+
+                                <Avatar initials="MK" color="#ff6b35" />
+                            </div>
+                        </div>
+
+                        <div className="content-area">
+                            <div className="page-header">
+                                <h1 className="page-title">Business Management Dashboard</h1>
+                            </div>
+
+                            <div className="kpi-grid">
+                                {kpiData.map((kpi, index) => (
+                                    <KPICard key={index} {...kpi} />
+                                ))}
+                            </div>
+
+                            <div className="dashboard-grid">
+                                <TeamTable employees={mockEmployees} />
+                                <ActionPanel actions={mockActions} />
+                            </div>
+
+                            <SalesLaborChart data={chartData} />
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            return <Dashboard />;
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>

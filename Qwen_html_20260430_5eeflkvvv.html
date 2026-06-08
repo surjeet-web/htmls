@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbital Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* Reset */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0e1a;
+  --bg-warm: #0c1020;
+  --accent: #00ffc8;
+  --accent-bright: #00ffe0;
+  --accent-dim: rgba(0,255,200,0.25);
+  --accent-glow: rgba(0,255,200,0.15);
+  --secondary: #6366f1;
+  --secondary-bright: #818cf8;
+  --secondary-dim: rgba(99,102,241,0.2);
+  --tertiary: #f472b6;
+  --tertiary-dim: rgba(244,114,182,0.15);
+  --glass: rgba(255,255,255,0.04);
+  --glass-hover: rgba(255,255,255,0.08);
+  --glass-border: rgba(255,255,255,0.1);
+  --glass-border-hover: rgba(0,255,200,0.5);
+  --text: #f0f0f5;
+  --text-dim: #b0b0cc;
+  --text-muted: #6a6a8e;
+  --ring1: rgba(0,255,200,0.35);
+  --ring2: rgba(0,255,200,0.2);
+  --ring3: rgba(0,255,200,0.1);
+  --danger: #ff4757;
+  --warning: #ffa502;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Canvas background */
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+}
+
+/* Noise overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: overlay;
+}
+
+/* Vignette */
+.vignette {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.7) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Ambient lights */
+.ambient {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  z-index: 1;
+}
+.ambient--1 {
+  width: 900px; height: 900px;
+  background: radial-gradient(circle, rgba(0,255,200,0.12), transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  animation: ambientPulse1 8s ease-in-out infinite;
+}
+.ambient--2 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(99,102,241,0.1), transparent 70%);
+  top: 10%; right: 0%;
+  animation: ambientPulse2 12s ease-in-out infinite;
+}
+.ambient--3 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(244,114,182,0.08), transparent 70%);
+  bottom: 0%; left: 5%;
+  animation: ambientPulse3 10s ease-in-out infinite;
+}
+
+@keyframes ambientPulse1 { 0%,100%{opacity:0.8;transform:translate(-50%,-50%) scale(1)} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.15)} }
+@keyframes ambientPulse2 { 0%,100%{opacity:0.6} 50%{opacity:1} }
+@keyframes ambientPulse3 { 0%,100%{opacity:0.5} 50%{opacity:0.9} }
+
+/* HUD corners */
+.hud-corner {
+  position: fixed;
+  width: 60px; height: 60px;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0.4;
+}
+.hud-corner--tl { top: 24px; left: 24px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+.hud-corner--tr { top: 24px; right: 24px; border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+.hud-corner--bl { bottom: 24px; left: 24px; border-bottom: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+.hud-corner--br { bottom: 24px; right: 24px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+
+/* HUD label */
+.hud-label {
+  position: fixed;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.6;
+  z-index: 10;
+  pointer-events: none;
+}
+.hud-label--tl { top: 32px; left: 92px; }
+.hud-label--tr { top: 32px; right: 92px; text-align: right; }
+.hud-label--bl { bottom: 32px; left: 92px; }
+.hud-label--br { bottom: 32px; right: 92px; text-align: right; }
+
+/* Scanline */
+.scanline {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0,255,200,0.2), transparent);
+  z-index: 10;
+  pointer-events: none;
+  animation: scanMove 6s linear infinite;
+}
+@keyframes scanMove { 0%{top:-2px} 100%{top:100%} }
+
+/* ═══════════════════════════════ */
+/* ═══ ORBITAL CONTAINER ══════════ */
+/* ═══════════════════════════════ */
+
+.orbital-wrapper {
+  position: relative;
+  z-index: 5;
+  transition: transform 0.3s ease-out;
+}
+
+.orbital {
+  position: relative;
+  width: 700px;
+  height: 700px;
+  opacity: 0;
+  animation: fadeIn 1.2s cubic-bezier(0.16,1,0.3,1) 0.3s forwards;
+}
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* Grid overlay */
+.grid-overlay {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+}
+.grid-overlay::before {
+  content: ''; position: absolute;
+  top: 50%; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+.grid-overlay::after {
+  content: ''; position: absolute;
+  left: 50%; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, transparent, var(--accent), transparent);
+}
+
+/* Orbit rings */
+.orbit-ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.orbit-ring--1 {
+  width: 340px; height: 340px;
+  border: 1px solid var(--ring1);
+  box-shadow: 0 0 20px rgba(0,255,200,0.05), inset 0 0 20px rgba(0,255,200,0.03);
+  animation: ringPulse 6s ease-in-out infinite;
+}
+.orbit-ring--2 {
+  width: 480px; height: 480px;
+  border: 1px solid var(--ring2);
+  box-shadow: 0 0 15px rgba(0,255,200,0.03);
+  animation: ringPulse 6s ease-in-out 2s infinite;
+}
+.orbit-ring--3 {
+  width: 600px; height: 600px;
+  border: 1px solid var(--ring3);
+  animation: ringPulse 6s ease-in-out 4s infinite;
+}
+.orbit-ring--glow {
+  width: 340px; height: 340px;
+  border: 1px solid rgba(0,255,200,0.15);
+  box-shadow: 0 0 40px rgba(0,255,200,0.08), inset 0 0 40px rgba(0,255,200,0.04);
+  animation: ringPulse 6s ease-in-out infinite;
+}
+.orbit-ring--dashed {
+  width: 200px; height: 200px;
+  border: 1px dashed rgba(0,255,200,0.12);
+  animation: slowSpin 80s linear infinite;
+}
+
+@keyframes ringPulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+@keyframes slowSpin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+/* ═══ CENTER NODE ═══ */
+.center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(0,255,200,0.15), rgba(0,255,200,0.03));
+  border: 1.5px solid rgba(0,255,200,0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  z-index: 20;
+  backdrop-filter: blur(30px);
+  cursor: default;
+  transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
+  overflow: visible;
+  box-shadow: 0 0 60px rgba(0,255,200,0.08), inset 0 0 30px rgba(0,255,200,0.03);
+}
+
+/* Radar sweep */
+.center__radar {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(0,255,200,0.3) 30deg, transparent 60deg);
+  animation: radarSpin 4s linear infinite;
+  pointer-events: none;
+  mask: radial-gradient(circle, transparent 62%, black 63%, black 99%, transparent 100%);
+  -webkit-mask: radial-gradient(circle, transparent 62%, black 63%, black 99%, transparent 100%);
+}
+@keyframes radarSpin { to { transform: rotate(360deg); } }
+
+/* Outer glow rings */
+.center::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,255,200,0.12), transparent 70%);
+  animation: centerGlow 5s ease-in-out infinite;
+  pointer-events: none;
+}
+.center::after {
+  content: '';
+  position: absolute;
+  inset: -80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,255,200,0.06), transparent 70%);
+  animation: centerGlow 5s ease-in-out 2.5s infinite;
+  pointer-events: none;
+}
+@keyframes centerGlow { 0%,100%{opacity:0.7;transform:scale(1)} 50%{opacity:1;transform:scale(1.08)} }
+
+.center:hover {
+  border-color: rgba(0,255,200,0.5);
+  box-shadow: 0 0 120px rgba(0,255,200,0.2), inset 0 0 60px rgba(0,255,200,0.08);
+}
+
+.center__icon { width: 36px; height: 36px; position: relative; z-index: 2; }
+.center__icon svg { width: 100%; height: 100%; stroke: var(--accent); stroke-width: 1.5; fill: none; filter: drop-shadow(0 0 4px rgba(0,255,200,0.4)); }
+.center__label {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--accent);
+  text-shadow: 0 0 12px rgba(0,255,200,0.4);
+  position: relative; z-index: 2;
+}
+.center__sub {
+  font-size: 8px; color: var(--text-muted);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  position: relative; z-index: 2;
+}
+.center__status {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 8px; color: var(--accent);
+  letter-spacing: 0.05em;
+  position: relative; z-index: 2;
+}
+.center__status-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent), 0 0 20px rgba(0,255,200,0.3);
+  animation: statusBlink 2s ease-in-out infinite;
+}
+@keyframes statusBlink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ═══ WIRE LAYER ═══ */
+.wire-layer {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.wire-layer svg { width: 100%; height: 100%; overflow: visible; }
+
+.wire-path {
+  fill: none;
+  stroke-width: 1.2;
+  transition: stroke-opacity 0.3s ease, stroke-width 0.3s ease;
+}
+.wire-path--radial { stroke: rgba(0,255,200,0.15); stroke-dasharray: 4 6; }
+.wire-path--adjacent { stroke: rgba(0,255,200,0.18); stroke-dasharray: 6 8; }
+.wire-path--cross { stroke: rgba(99,102,241,0.12); stroke-dasharray: 3 10; stroke-width: 1; }
+.wire-path--ring { stroke: rgba(0,255,200,0.12); stroke-dasharray: 8 10; }
+
+.wire-path.highlighted {
+  stroke-opacity: 1;
+  stroke: var(--accent);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 6px rgba(0,255,200,0.6));
+}
+
+/* Data packet */
+.data-packet {
+  fill: var(--accent-bright);
+  filter: drop-shadow(0 0 6px rgba(0,255,200,0.8));
+  opacity: 0.9;
+}
+
+/* Junction dot */
+.wire-junction {
+  fill: rgba(0,255,200,0.4);
+  stroke: rgba(0,255,200,0.5);
+  stroke-width: 0.5;
+}
+
+/* ═══ ORBIT NODES ═══ */
+.orbit-node {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 76px; height: 76px;
+  margin: -38px 0 0 -38px;
+  z-index: 10;
+  cursor: pointer;
+  opacity: 0;
+  animation: nodeAppear 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.orbit-node:nth-child(1) { animation-delay: 0.4s; }
+.orbit-node:nth-child(2) { animation-delay: 0.55s; }
+.orbit-node:nth-child(3) { animation-delay: 0.7s; }
+.orbit-node:nth-child(4) { animation-delay: 0.85s; }
+.orbit-node:nth-child(5) { animation-delay: 1.0s; }
+.orbit-node:nth-child(6) { animation-delay: 1.15s; }
+
+@keyframes nodeAppear {
+  from { opacity: 0; transform: scale(0.2); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.orbit-node__inner {
+  width: 100%; height: 100%;
+  border-radius: 20px;
+  background: rgba(10,14,30,0.85);
+  border: 1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.orbit-node__inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: radial-gradient(circle at 30% 20%, rgba(0,255,200,0.12), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.orbit-node:hover .orbit-node__inner {
+  border-color: rgba(0,255,200,0.5);
+  transform: scale(1.15);
+  box-shadow: 0 8px 60px rgba(0,255,200,0.25), 0 0 0 1px rgba(0,255,200,0.2), inset 0 0 40px rgba(0,255,200,0.06);
+  background: rgba(10,14,30,0.9);
+}
+.orbit-node:hover .orbit-node__inner::before { opacity: 1; }
+
+.orbit-node.active .orbit-node__inner {
+  border-color: rgba(0,255,200,0.6);
+  box-shadow: 0 0 80px rgba(0,255,200,0.3), inset 0 0 50px rgba(0,255,200,0.08);
+}
+
+/* Gradient border on hover */
+.orbit-node__inner::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 20px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(0,255,200,0.4), rgba(99,102,241,0.3), rgba(244,114,182,0.2));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.orbit-node:hover .orbit-node__inner::after { opacity: 1; }
+
+/* Status indicator */
+.orbit-node__status {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent), 0 0 16px rgba(0,255,200,0.3);
+}
+.orbit-node__status--warning { background: var(--warning); box-shadow: 0 0 8px var(--warning), 0 0 16px rgba(255,165,2,0.3); }
+
+.orbit-node__icon { width: 26px; height: 26px; position: relative; z-index: 1; }
+.orbit-node__icon svg {
+  width: 100%; height: 100%;
+  stroke: var(--text-dim); stroke-width: 1.5; fill: none;
+  transition: all 0.4s ease;
+}
+.orbit-node:hover .orbit-node__icon svg {
+  stroke: var(--accent);
+  filter: drop-shadow(0 0 4px rgba(0,255,200,0.5));
+}
+
+.orbit-node__name {
+  font-family: 'Syne', sans-serif;
+  font-size: 8px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-muted);
+  position: relative; z-index: 1;
+  transition: color 0.3s ease;
+  white-space: nowrap;
+}
+.orbit-node:hover .orbit-node__name { color: var(--text); }
+
+/* Mini stat */
+.orbit-node__stat {
+  font-size: 7px;
+  color: var(--accent);
+  opacity: 0.5;
+  letter-spacing: 0.05em;
+  position: relative; z-index: 1;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: all 0.3s ease;
+}
+.orbit-node:hover .orbit-node__stat { opacity: 0.8; transform: translateY(0); }
+
+/* Tooltip */
+.orbit-node__tooltip {
+  position: absolute;
+  top: -42px; left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: rgba(10,14,30,0.95);
+  border: 1px solid rgba(0,255,200,0.2);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 10px; font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+  backdrop-filter: blur(16px);
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 15px rgba(0,255,200,0.05);
+}
+.orbit-node__tooltip::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 8px; height: 8px;
+  background: rgba(10,14,30,0.95);
+  border-right: 1px solid rgba(0,255,200,0.2);
+  border-bottom: 1px solid rgba(0,255,200,0.2);
+}
+.orbit-node:hover .orbit-node__tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ═══ ORBITING PARTICLES ═══ */
+.particle {
+  position: absolute;
+  top: 50%; left: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+}
+.particle--sm { width: 3px; height: 3px; background: var(--accent); box-shadow: 0 0 8px var(--accent), 0 0 16px rgba(0,255,200,0.3); }
+.particle--md { width: 4px; height: 4px; background: var(--accent-bright); box-shadow: 0 0 10px var(--accent-bright), 0 0 20px rgba(0,255,224,0.3); }
+.particle--lg { width: 5px; height: 5px; background: #fff; box-shadow: 0 0 12px var(--accent-bright), 0 0 24px rgba(0,255,200,0.5); }
+
+.particle__trail {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: var(--accent);
+  filter: blur(4px);
+  opacity: 0.6;
+}
+
+.particle--1 { animation: pOrbit1 14s linear infinite; }
+.particle--2 { animation: pOrbit2 20s linear infinite reverse; }
+.particle--3 { animation: pOrbit3 28s linear infinite; }
+.particle--4 { animation: pOrbit4 16s linear infinite reverse; }
+.particle--5 { animation: pOrbit5 22s linear infinite; }
+.particle--6 { animation: pOrbit6 32s linear infinite reverse; }
+
+@keyframes pOrbit1 { from{transform:rotate(0deg) translateX(170px) rotate(0deg)} to{transform:rotate(360deg) translateX(170px) rotate(-360deg)} }
+@keyframes pOrbit2 { from{transform:rotate(45deg) translateX(240px) rotate(-45deg)} to{transform:rotate(405deg) translateX(240px) rotate(-405deg)} }
+@keyframes pOrbit3 { from{transform:rotate(100deg) translateX(300px) rotate(-100deg)} to{transform:rotate(460deg) translateX(300px) rotate(-460deg)} }
+@keyframes pOrbit4 { from{transform:rotate(180deg) translateX(200px) rotate(-180deg)} to{transform:rotate(540deg) translateX(200px) rotate(-540deg)} }
+@keyframes pOrbit5 { from{transform:rotate(250deg) translateX(260px) rotate(-250deg)} to{transform:rotate(610deg) translateX(260px) rotate(-610deg)} }
+@keyframes pOrbit6 { from{transform:rotate(320deg) translateX(150px) rotate(-320deg)} to{transform:rotate(680deg) translateX(150px) rotate(-680deg)} }
+
+/* ═══ STATS BAR ═══ */
+.stats-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  animation: fadeIn 1s ease 1.5s forwards;
+  background: linear-gradient(180deg, transparent, rgba(0,255,200,0.02));
+}
+.stats-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.stats-item__value {
+  color: var(--accent);
+  font-weight: 500;
+  min-width: 30px;
+  text-align: right;
+  text-shadow: 0 0 8px rgba(0,255,200,0.3);
+}
+.stats-item__dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.7;
+  box-shadow: 0 0 6px var(--accent);
+}
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 768px) {
+  .orbital { width: 400px; height: 400px; }
+  .orbit-ring--1 { width: 200px; height: 200px; }
+  .orbit-ring--2 { width: 290px; height: 290px; }
+  .orbit-ring--3 { width: 370px; height: 370px; }
+  .orbit-ring--glow { width: 200px; height: 200px; }
+  .orbit-ring--dashed { width: 130px; height: 130px; }
+  .center { width: 100px; height: 100px; }
+  .center__label { font-size: 9px; }
+  .center__sub { display: none; }
+  .center__status { display: none; }
+  .orbit-node { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  .orbit-node__name { font-size: 7px; }
+  .orbit-node__stat { display: none; }
+  .hud-corner { display: none; }
+  .hud-label { display: none; }
+  .stats-bar { gap: 20px; }
+  .stats-item { font-size: 8px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div class="vignette"></div>
+<div class="ambient ambient--1"></div>
+<div class="ambient ambient--2"></div>
+<div class="ambient ambient--3"></div>
+<div class="scanline"></div>
+
+<!-- HUD corners -->
+<div class="hud-corner hud-corner--tl"></div>
+<div class="hud-corner hud-corner--tr"></div>
+<div class="hud-corner hud-corner--bl"></div>
+<div class="hud-corner hud-corner--br"></div>
+
+<!-- HUD labels -->
+<div class="hud-label hud-label--tl">SYS:ONLINE</div>
+<div class="hud-label hud-label--tr">NET:MESH-7</div>
+<div class="hud-label hud-label--bl">LAT:12ms</div>
+<div class="hud-label hud-label--br" id="hudTime">00:00:00</div>
+
+<div class="orbital-wrapper" id="orbitalWrapper">
+  <div class="orbital" id="orbital">
+
+    <div class="grid-overlay"></div>
+
+    <div class="orbit-ring orbit-ring--1"></div>
+    <div class="orbit-ring orbit-ring--2"></div>
+    <div class="orbit-ring orbit-ring--3"></div>
+    <div class="orbit-ring orbit-ring--glow"></div>
+    <div class="orbit-ring orbit-ring--dashed"></div>
+
+    <!-- Particles -->
+    <div class="particle particle--sm particle--1"><div class="particle__trail"></div></div>
+    <div class="particle particle--md particle--2"><div class="particle__trail"></div></div>
+    <div class="particle particle--sm particle--3"><div class="particle__trail"></div></div>
+    <div class="particle particle--lg particle--4"><div class="particle__trail"></div></div>
+    <div class="particle particle--sm particle--5"><div class="particle__trail"></div></div>
+    <div class="particle particle--md particle--6"><div class="particle__trail"></div></div>
+
+    <!-- Wire SVG layer -->
+    <div class="wire-layer">
+      <svg id="wireSvg" viewBox="0 0 700 700" fill="none">
+        <defs>
+          <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g id="wireGroupCross"></g>
+        <g id="wireGroupRadial"></g>
+        <g id="wireGroupAdjacent"></g>
+        <g id="wireGroupRing"></g>
+        <g id="wireGroupJunctions"></g>
+        <g id="wireGroupPackets"></g>
+      </svg>
+    </div>
+
+    <!-- Center node -->
+    <div class="center" id="centerNode">
+      <div class="center__radar"></div>
+      <div class="center__icon">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"/>
+          <circle cx="12" cy="12" r="8" stroke-dasharray="3 4"/>
+          <circle cx="12" cy="12" r="11" stroke-dasharray="2 6" opacity="0.4"/>
+        </svg>
+      </div>
+      <span class="center__label">Network</span>
+      <div class="center__status">
+        <span class="center__status-dot"></span>
+        <span>All Systems Active</span>
+      </div>
+    </div>
+
+    <!-- Orbiting nodes -->
+    <div class="orbit-node" id="node0" data-index="0">
+      <div class="orbit-node__tooltip">Database · 2.4TB Indexed</div>
+      <div class="orbit-node__inner">
+        <div class="orbit-node__status"></div>
+        <div class="orbit-node__icon">
+          <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+        </div>
+        <span class="orbit-node__name">Data</span>
+        <span class="orbit-node__stat">2.4TB</span>
+      </div>
+    </div>
+
+    <div class="orbit-node" id="node1" data-index="1">
+      <div class="orbit-node__tooltip">Validators · 1,247 Active</div>
+      <div class="orbit-node__inner">
+        <div class="orbit-node__status"></div>
+        <div class="orbit-node__icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <span class="orbit-node__name">Validate</span>
+        <span class="orbit-node__stat">1.2K</span>
+      </div>
+    </div>
+
+    <div class="orbit-node" id="node2" data-index="2">
+      <div class="orbit-node__tooltip">Developers · 890 Contributors</div>
+      <div class="orbit-node__inner">
+        <div class="orbit-node__status"></div>
+        <div class="orbit-node__icon">
+          <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+        </div>
+        <span class="orbit-node__name">Develop</span>
+        <span class="orbit-node__stat">890</span>
+      </div>
+    </div>
+
+    <div class="orbit-node" id="node3" data-index="3">
+      <div class="orbit-node__tooltip">Applications · 342 Deployed</div>
+      <div class="orbit-node__inner">
+        <div class="orbit-node__status orbit-node__status--warning"></div>
+        <div class="orbit-node__icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <span class="orbit-node__name">Apps</span>
+        <span class="orbit-node__stat">342</span>
+      </div>
+    </div>
+
+    <div class="orbit-node" id="node4" data-index="4">
+      <div class="orbit-node__tooltip">Tokens · 100M Supply</div>
+      <div class="orbit-node__inner">
+        <div class="orbit-node__status"></div>
+        <div class="orbit-node__icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.5 8h5a2.5 2.5 0 0 1 0 5H9m0 0h5.5a2.5 2.5 0 0 1 0 5H9.5"/><line x1="12" y1="5.5" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="18.5"/></svg>
+        </div>
+        <span class="orbit-node__name">Tokens</span>
+        <span class="orbit-node__stat">100M</span>
+      </div>
+    </div>
+
+    <div class="orbit-node" id="node5" data-index="5">
+      <div class="orbit-node__tooltip">Users · 52K Holders</div>
+      <div class="orbit-node__inner">
+        <div class="orbit-node__status"></div>
+        <div class="orbit-node__icon">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <span class="orbit-node__name">Users</span>
+        <span class="orbit-node__stat">52K</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Stats bar -->
+<div class="stats-bar">
+  <div class="stats-item">
+    <span class="stats-item__dot"></span>
+    <span>Nodes</span>
+    <span class="stats-item__value" id="statNodes">6</span>
+  </div>
+  <div class="stats-item">
+    <span class="stats-item__dot"></span>
+    <span>Connections</span>
+    <span class="stats-item__value" id="statConns">15</span>
+  </div>
+  <div class="stats-item">
+    <span class="stats-item__dot"></span>
+    <span>Throughput</span>
+    <span class="stats-item__value" id="statThroughput">1.2k/s</span>
+  </div>
+  <div class="stats-item">
+    <span class="stats-item__dot"></span>
+    <span>Uptime</span>
+    <span class="stats-item__value" id="statUptime">99.97%</span>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const CX = 350, CY = 350;
+  const NODE_COUNT = 6;
+  const ORBITAL_SIZE = 700;
+
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  const orbital = document.getElementById('orbital');
+  const wrapper = document.getElementById('orbitalWrapper');
+  const hudTime = document.getElementById('hudTime');
+
+  const nodes = [];
+  for (let i = 0; i < NODE_COUNT; i++) {
+    nodes.push(document.getElementById('node' + i));
+  }
+
+  const gRing = document.getElementById('wireGroupRing');
+  const gRadial = document.getElementById('wireGroupRadial');
+  const gAdjacent = document.getElementById('wireGroupAdjacent');
+  const gCross = document.getElementById('wireGroupCross');
+  const gJunctions = document.getElementById('wireGroupJunctions');
+  const gPackets = document.getElementById('wireGroupPackets');
+
+  let time = 0;
+  let mouseX = 0.5, mouseY = 0.5;
+  let activeNode = -1;
+  let radius;
+  let baseAngles = [];
+  let nodePositions = [];
+
+  // ═══ CANVAS: STARFIELD ═══
+  const stars = [];
+  const STAR_COUNT = 300;
+
+  function initCanvas() {
+    canvas.width = window.innerWidth * window.devicePixelRatio;
+    canvas.height = window.innerHeight * window.devicePixelRatio;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+    stars.length = 0;
+    for (let i = 0; i < STAR_COUNT; i++) {
+      stars.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        size: Math.random() * 1.8 + 0.4,
+        brightness: Math.random(),
+        twinkleSpeed: Math.random() * 2 + 0.5,
+        twinkleOffset: Math.random() * Math.PI * 2,
+        parallaxFactor: Math.random() * 0.3 + 0.05,
+        hue: Math.random() > 0.7 ? (160 + Math.random() * 30) : (210 + Math.random() * 20)
+      });
+    }
+  }
+
+  function drawCanvas(t) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    // Nebula blobs - more saturated
+    const nebulae = [
+      { x: w * 0.3, y: h * 0.4, r: 350, color: 'rgba(0,255,200,0.035)' },
+      { x: w * 0.7, y: h * 0.25, r: 300, color: 'rgba(99,102,241,0.03)' },
+      { x: w * 0.5, y: h * 0.75, r: 320, color: 'rgba(244,114,182,0.02)' },
+      { x: w * 0.8, y: h * 0.8, r: 250, color: 'rgba(0,255,200,0.02)' },
+    ];
+    for (const n of nebulae) {
+      const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+      grad.addColorStop(0, n.color);
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    const mx = (mouseX - 0.5) * 20;
+    const my = (mouseY - 0.5) * 20;
+
+    for (const star of stars) {
+      const twinkle = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * star.twinkleSpeed + star.twinkleOffset));
+      const alpha = star.brightness * twinkle;
+      const sx = star.x + mx * star.parallaxFactor;
+      const sy = star.y + my * star.parallaxFactor;
+
+      ctx.beginPath();
+      ctx.arc(sx, sy, star.size, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${star.hue}, 60%, 80%, ${alpha * 0.8})`;
+      ctx.fill();
+
+      if (star.brightness > 0.6) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, star.size * 3, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${star.hue}, 70%, 70%, ${alpha * 0.12})`;
+        ctx.fill();
+      }
+    }
+  }
+
+  // ═══ SVG HELPERS ═══
+  function createSVG(tag, attrs) {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  function quadBezier(p0, p1, p2, t) {
+    const mt = 1 - t;
+    return {
+      x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+      y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y
+    };
+  }
+
+  function cubicBezier(p0, p1, p2, p3, t) {
+    const mt = 1 - t;
+    return {
+      x: mt*mt*mt*p0.x + 3*mt*mt*t*p1.x + 3*mt*t*t*p2.x + t*t*t*p3.x,
+      y: mt*mt*mt*p0.y + 3*mt*mt*t*p1.y + 3*mt*t*t*p2.y + t*t*t*p3.y
+    };
+  }
+
+  function arcControlPoint(p1, p2, curvature) {
+    const mx = (p1.x + p2.x) / 2;
+    const my = (p1.y + p2.y) / 2;
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    if (len === 0) return { x: mx, y: my };
+    const nx = -dy / len;
+    const ny = dx / len;
+    const toCenterX = CX - mx;
+    const toCenterY = CY - my;
+    const dot = nx * toCenterX + ny * toCenterY;
+    const sign = dot > 0 ? -1 : 1;
+    return { x: mx + nx * curvature * sign, y: my + ny * curvature * sign };
+  }
+
+  // ═══ WIRE SETUP ═══
+  const wirePaths = { radial: [], adjacent: [], cross: [], ring: null };
+  const packetEls = [];
+  const junctionEls = [];
+  const PACKET_COUNT = 15;
+
+  function setupWires() {
+    wirePaths.ring = createSVG('path', { class: 'wire-path wire-path--ring' });
+    gRing.appendChild(wirePaths.ring);
+
+    for (let i = 0; i < NODE_COUNT; i++) {
+      const path = createSVG('path', { class: 'wire-path wire-path--radial' });
+      gRadial.appendChild(path);
+      wirePaths.radial.push(path);
+    }
+
+    for (let i = 0; i < NODE_COUNT; i++) {
+      const path = createSVG('path', { class: 'wire-path wire-path--adjacent' });
+      gAdjacent.appendChild(path);
+      wirePaths.adjacent.push(path);
+    }
+
+    for (let i = 0; i < Math.floor(NODE_COUNT / 2); i++) {
+      const path = createSVG('path', { class: 'wire-path wire-path--cross' });
+      gCross.appendChild(path);
+      wirePaths.cross.push(path);
+    }
+
+    for (let i = 0; i < NODE_COUNT * 2; i++) {
+      const circle = createSVG('circle', { class: 'wire-junction', r: '2.5', opacity: '0' });
+      gJunctions.appendChild(circle);
+      junctionEls.push(circle);
+    }
+
+    for (let i = 0; i < PACKET_COUNT; i++) {
+      const circle = createSVG('circle', {
+        class: 'data-packet',
+        r: String(2 + Math.random() * 2)
+      });
+      gPackets.appendChild(circle);
+      packetEls.push({
+        el: circle,
+        type: i < 7 ? 'radial' : (i < 12 ? 'adjacent' : 'cross'),
+        index: i % NODE_COUNT,
+        offset: Math.random(),
+        speed: 0.12 + Math.random() * 0.25
+      });
+    }
+  }
+
+  // ═══ MOUSE TRACKING ═══
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX / window.innerWidth;
+    mouseY = e.clientY / window.innerHeight;
+  });
+
+  // ═══ NODE INTERACTION ═══
+  nodes.forEach((node, i) => {
+    node.addEventListener('click', () => {
+      if (activeNode === i) {
+        activeNode = -1;
+        nodes.forEach(n => n.classList.remove('active'));
+      } else {
+        activeNode = i;
+        nodes.forEach((n, j) => n.classList.toggle('active', j === i));
+      }
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.orbit-node') && activeNode !== -1) {
+      activeNode = -1;
+      nodes.forEach(n => n.classList.remove('active'));
+    }
+  });
+
+  // ═══ MAIN ANIMATION LOOP ═══
+  let lastFrame = performance.now();
+
+  function animate(now) {
+    const dt = (now - lastFrame) / 1000;
+    lastFrame = now;
+    time += dt;
+
+    drawCanvas(time);
+
+    const px = (mouseX - 0.5) * 15;
+    const py = (mouseY - 0.5) * 15;
+    wrapper.style.transform = `translate(${px}px, ${py}px)`;
+
+    const rotSpeed = 0.08;
+    const w = orbital.offsetWidth;
+    radius = w * 0.34;
+
+    nodePositions = [];
+    for (let i = 0; i < NODE_COUNT; i++) {
+      const a = baseAngles[i] + time * rotSpeed;
+      const x = CX + Math.cos(a) * radius;
+      const y = CY + Math.sin(a) * radius;
+      nodePositions.push({ x, y, a });
+      nodes[i].style.left = x + 'px';
+      nodes[i].style.top = y + 'px';
+    }
+
+    // Ring wire
+    const r = radius;
+    wirePaths.ring.setAttribute('d',
+      `M ${CX+r} ${CY} A ${r} ${r} 0 1 1 ${CX-r} ${CY} A ${r} ${r} 0 1 1 ${CX+r} ${CY}`
+    );
+
+    const highlightRadial = activeNode >= 0;
+    const highlightAdj = activeNode >= 0;
+    const highlightCross = activeNode >= 0;
+
+    // Radial wires
+    for (let i = 0; i < NODE_COUNT; i++) {
+      const p = nodePositions[i];
+      const cp = arcControlPoint({ x: CX, y: CY }, p, 15);
+      wirePaths.radial[i].setAttribute('d', `M ${CX} ${CY} Q ${cp.x} ${cp.y} ${p.x} ${p.y}`);
+      if (highlightRadial && activeNode === i) {
+        wirePaths.radial[i].classList.add('highlighted');
+      } else {
+        wirePaths.radial[i].classList.remove('highlighted');
+      }
+      const jp = quadBezier({ x: CX, y: CY }, cp, p, 0.5);
+      junctionEls[i].setAttribute('cx', jp.x);
+      junctionEls[i].setAttribute('cy', jp.y);
+      junctionEls[i].setAttribute('opacity', 0.2 + 0.25 * Math.sin(time * 2 + i * 1.1));
+    }
+
+    // Adjacent wires
+    for (let i = 0; i < NODE_COUNT; i++) {
+      const next = (i + 1) % NODE_COUNT;
+      const p1 = nodePositions[i];
+      const p2 = nodePositions[next];
+      const cp = arcControlPoint(p1, p2, 40);
+      wirePaths.adjacent[i].setAttribute('d', `M ${p1.x} ${p1.y} Q ${cp.x} ${cp.y} ${p2.x} ${p2.y}`);
+      if (highlightAdj && (activeNode === i || activeNode === next)) {
+        wirePaths.adjacent[i].classList.add('highlighted');
+      } else {
+        wirePaths.adjacent[i].classList.remove('highlighted');
+      }
+      const jp = quadBezier(p1, cp, p2, 0.5);
+      junctionEls[NODE_COUNT + i].setAttribute('cx', jp.x);
+      junctionEls[NODE_COUNT + i].setAttribute('cy', jp.y);
+      junctionEls[NODE_COUNT + i].setAttribute('opacity', 0.15 + 0.2 * Math.sin(time * 1.5 + i * 1.3));
+    }
+
+    // Cross wires
+    for (let i = 0; i < Math.floor(NODE_COUNT / 2); i++) {
+      const opp = i + Math.floor(NODE_COUNT / 2);
+      const p1 = nodePositions[i];
+      const p2 = nodePositions[opp];
+      const cp1 = arcControlPoint(p1, p2, 60);
+      const cp2 = arcControlPoint(p1, p2, -60);
+      wirePaths.cross[i].setAttribute('d', `M ${p1.x} ${p1.y} C ${cp1.x} ${cp1.y} ${cp2.x} ${cp2.y} ${p2.x} ${p2.y}`);
+      if (highlightCross && (activeNode === i || activeNode === opp)) {
+        wirePaths.cross[i].classList.add('highlighted');
+      } else {
+        wirePaths.cross[i].classList.remove('highlighted');
+      }
+    }
+
+    // Data packets
+    for (const pkt of packetEls) {
+      const t = ((time * pkt.speed + pkt.offset) % 1);
+      let px, py;
+
+      if (pkt.type === 'radial') {
+        const i = pkt.index % NODE_COUNT;
+        const p = nodePositions[i];
+        const cp = arcControlPoint({ x: CX, y: CY }, p, 15);
+        const pt = quadBezier({ x: CX, y: CY }, cp, p, t);
+        px = pt.x; py = pt.y;
+      } else if (pkt.type === 'adjacent') {
+        const i = pkt.index % NODE_COUNT;
+        const next = (i + 1) % NODE_COUNT;
+        const p1 = nodePositions[i];
+        const p2 = nodePositions[next];
+        const cp = arcControlPoint(p1, p2, 40);
+        const pt = quadBezier(p1, cp, p2, t);
+        px = pt.x; py = pt.y;
+      } else {
+        const i = pkt.index % Math.floor(NODE_COUNT / 2);
+        const opp = i + Math.floor(NODE_COUNT / 2);
+        const p1 = nodePositions[i];
+        const p2 = nodePositions[opp];
+        const cp1 = arcControlPoint(p1, p2, 60);
+        const cp2 = arcControlPoint(p1, p2, -60);
+        const pt = cubicBezier(p1, cp1, cp2, p2, t);
+        px = pt.x; py = pt.y;
+      }
+
+      pkt.el.setAttribute('cx', px);
+      pkt.el.setAttribute('cy', py);
+
+      const fadeIn = Math.min(t / 0.06, 1);
+      const fadeOut = Math.min((1 - t) / 0.06, 1);
+      pkt.el.setAttribute('opacity', 0.9 * fadeIn * fadeOut);
+    }
+
+    const now2 = new Date();
+    hudTime.textContent = now2.toTimeString().split(' ')[0];
+
+    requestAnimationFrame(animate);
+  }
+
+  // ═══ INIT ═══
+  function init() {
+    initCanvas();
+    setupWires();
+    for (let i = 0; i < NODE_COUNT; i++) {
+      baseAngles.push((Math.PI * 2 / NODE_COUNT) * i - Math.PI / 2);
+    }
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('resize', () => { initCanvas(); });
+  init();
+})();
+</script>
+</body>
+</html>

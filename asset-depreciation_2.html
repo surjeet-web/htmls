@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asset Depreciation - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const a=document.getElementById('app');
+const assets=[
+['MacBook Pro 16"',154,'IT Hardware','Straight Line',3200,20,640,1920,1280],
+['Dell Monitor 27"',142,'IT Hardware','Straight Line',800,20,160,480,320],
+['Standing Desk',89,'Furniture','Straight Line',1200,10,120,360,840],
+['Ergonomic Chair',95,'Furniture','Reducing Balance',900,15,135,405,495],
+['HP LaserJet Pro',28,'IT Hardware','Straight Line',1500,15,225,675,825],
+['Conference Phone',15,'IT Hardware','Straight Line',600,20,120,360,240],
+['Projector 4K',12,'AV Equipment','Reducing Balance',2500,15,375,1125,1375],
+['Server Rack',8,'IT Hardware','Straight Line',8000,10,800,2400,5600],
+['Safety Equipment',45,'Safety','Straight Line',200,20,40,120,80],
+['Whiteboard System',72,'Furniture','Straight Line',500,10,50,150,350]
+];
+a.innerHTML=`
+${HRM.pageHeader('Asset Depreciation','Depreciation schedule & book value tracking',`
+<button onclick="HRM.toast('Depreciation report exported','success')" class="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"><i class="ri-download-line"></i>Export</button>
+<button onclick="HRM.navigate('assets')" class="px-4 py-2 bg-rose-600 text-white rounded-xl text-sm font-600 hover:bg-rose-700 flex items-center gap-2"><i class="ri-computer-line"></i>View Assets</button>
+`)}
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+${HRM.statCard('ri-computer-line','Total Assets','342','Across 8 categories','blue')}
+${HRM.statCard('ri-money-dollar-circle-line','Total Value','$1.2M','Original purchase cost','green')}
+${HRM.statCard('ri-arrow-down-circle-line','Depreciated','$680K','56.7% total depreciation','amber')}
+${HRM.statCard('ri-pie-chart-line','Net Book Value','$520K','Current asset value','purple')}
+</div>
+
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white">Depreciation Schedule</h3>
+<div class="flex items-center gap-2">
+<select class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-700 dark:text-slate-300">
+<option>All Categories</option><option>IT Hardware</option><option>Furniture</option><option>AV Equipment</option><option>Safety</option>
+</select>
+<select class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-700 dark:text-slate-300">
+<option>All Status</option><option>Active</option><option>Fully Depreciated</option>
+</select>
+</div>
+</div>
+${HRM.tableHTML(['Asset','Qty','Category','Method','Purchase Value','Rate','Annual Dep.','Accumulated','NBV'],
+assets.map(([n,q,cat,m,pv,r,ad,ac,nbv])=>`<td class="px-4 py-3 font-500 text-slate-900 dark:text-white whitespace-nowrap">${n}</td>
+<td class="px-4 py-3 text-slate-600 dark:text-slate-400">${q}</td>
+<td class="px-4 py-3"><span class="text-xs font-500 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">${cat}</span></td>
+<td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">${m}</td>
+<td class="px-4 py-3 text-slate-900 dark:text-white font-600">$${pv.toLocaleString()}</td>
+<td class="px-4 py-3 text-slate-600 dark:text-slate-400">${r}%</td>
+<td class="px-4 py-3 text-amber-600 dark:text-amber-400 font-500">$${ad.toLocaleString()}</td>
+<td class="px-4 py-3 text-red-500 font-500">$${ac.toLocaleString()}</td>
+<td class="px-4 py-3 text-emerald-600 dark:text-emerald-400 font-600">$${nbv.toLocaleString()}</td>`))}
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Depreciation by Category</h3>
+<div class="space-y-3">
+${[['IT Hardware',180,'$720K','$340K','$380K','blue'],['Furniture',85,'$156K','$98K','$58K','green'],['AV Equipment',24,'$120K','$72K','$48K','purple'],['Safety',53,'$80K','$45K','$35K','amber']].map(([n,c,tv,dep,nbv,c2])=>`
+<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+<div class="flex items-center justify-between mb-1"><span class="text-sm font-600 text-slate-900 dark:text-white">${n}</span><span class="text-xs text-slate-500">${c} assets</span></div>
+<div class="flex justify-between text-xs text-slate-500 dark:text-slate-400"><span>Dep: ${dep}</span><span>NBV: ${nbv}</span></div>
+</div>`).join('')}
+</div>
+</div>
+<div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Monthly Depreciation Trend</h3>
+<div class="flex items-end gap-2 h-40">
+${[['Jan',52],['Feb',53],['Mar',54],['Apr',56],['May',55],['Jun',57],['Jul',58],['Aug',59],['Sep',60],['Oct',58],['Nov',57],['Dec',56]].map(([m,v])=>`
+<div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-gradient-to-t from-amber-500 to-amber-400 rounded-t-lg" style="height:${v*1.8}px"></div>
+<span class="text-[10px] text-slate-500 dark:text-slate-400">${m}</span></div>`).join('')}
+</div>
+<p class="text-xs text-slate-500 dark:text-slate-400 mt-3 text-center">Monthly depreciation in thousands ($K)</p>
+</div>
+</div>
+
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+<h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Fully Depreciated Assets</h3>
+${HRM.tableHTML(['Asset','Category','Purchase Date','Original Value','Disposal Status'],
+[['Printer HP 1020','IT Hardware','Jan 2018','$450',HRM.badge('Retired','gray')],['Old Laptop Dell','IT Hardware','Mar 2017','$1,200',HRM.badge('Disposed','inactive')],['Whiteboard Set','Furniture','Jun 2016','$200',HRM.badge('In Use','active')],['Phone System','AV Equipment','Feb 2019','$800',HRM.badge('Retired','gray')]].map(r=>`<td class="px-4 py-3 text-slate-900 dark:text-white font-500">${r[0]}</td><td class="px-4 py-3 text-slate-600 dark:text-slate-400 text-sm">${r[1]}</td><td class="px-4 py-3 text-slate-600 dark:text-slate-400">${r[2]}</td><td class="px-4 py-3 text-slate-900 dark:text-white">${r[3]}</td><td class="px-4 py-3">${r[4]}</td>`))}
+</div>
+`;
+});
+</script>
+</div></body></html>

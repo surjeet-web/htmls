@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calibration - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Performance Calibration','Ensure fair and consistent ratings across teams',
+  '<button onclick="HRM.toast(\'Calibration session finalized\')" class="px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all"><i class="ri-check-double-line mr-1"></i>Finalize Session</button>')}
+
+<!-- Active Session Card -->
+<div class="bg-gradient-to-r from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-700 rounded-2xl p-6 mb-6 text-white fade-in">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2 mb-2">
+        <span class="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-400 text-xs font-600 rounded-full">Active</span>
+        <span class="text-sm text-slate-400">Q4 2024 Annual Review</span>
+      </div>
+      <h3 class="text-xl font-700">Annual Performance Calibration 2024</h3>
+      <p class="text-sm text-slate-400 mt-1">Engineering Department • 48 employees • 5 managers</p>
+    </div>
+    <div class="text-right">
+      <p class="text-3xl font-800">67%</p>
+      <p class="text-sm text-slate-400">Calibrated</p>
+      <div class="w-48 h-2 bg-slate-700 rounded-full mt-2"><div class="h-2 bg-gradient-to-r from-rose-500 to-emerald-500 rounded-full" style="width:67%"></div></div>
+    </div>
+  </div>
+  <div class="grid grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-700">
+    <div><p class="text-2xl font-800">32</p><p class="text-xs text-slate-400">Calibrated</p></div>
+    <div><p class="text-2xl font-800">8</p><p class="text-xs text-slate-400">In Progress</p></div>
+    <div><p class="text-2xl font-800">5</p><p class="text-xs text-slate-400">Flagged</p></div>
+    <div><p class="text-2xl font-800">3</p><p class="text-xs text-slate-400">Days Left</p></div>
+  </div>
+</div>
+
+<!-- Bell Curve Distribution -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in">
+  <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Rating Distribution</h3>
+  <div class="relative h-48 flex items-end gap-3 px-4">
+    ${[
+      {label:'1 - Unsatis.',count:2,pct:4,color:'red',h:10},
+      {label:'2 - Needs Imp.',count:5,pct:10,color:'orange',h:20},
+      {label:'3 - Meets Exp.',count:22,pct:46,color:'amber',h:90},
+      {label:'4 - Exceeds',count:15,pct:31,color:'blue',h:62},
+      {label:'5 - Outstand.',count:4,pct:8,color:'emerald',h:18}
+    ].map(b=>`
+      <div class="flex-1 flex flex-col items-center gap-2">
+        <span class="text-xs font-700 text-slate-900 dark:text-white">${b.count}</span>
+        <div class="w-full bg-${b.color}-500 rounded-t-lg transition-all" style="height:${b.h}%"></div>
+        <span class="text-[10px] text-slate-500 dark:text-slate-400 text-center font-500">${b.label}</span>
+      </div>
+    `).join('')}
+  </div>
+  <div class="mt-4 p-3 bg-amber-50 dark:bg-amber-500/10 rounded-xl flex items-center gap-2">
+    <i class="ri-information-line text-amber-500"></i>
+    <p class="text-xs text-amber-700 dark:text-amber-400 font-500">Distribution shows slight negative skew. Recommended: Move 3 ratings from "Meets" to "Exceeds".</p>
+  </div>
+</div>
+
+<!-- Calibration Table -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden mb-6 fade-in">
+  <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+    <h3 class="font-700 text-slate-900 dark:text-white">Employee Calibration</h3>
+    <select class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white">
+      <option>All Teams</option><option>Frontend</option><option>Backend</option><option>DevOps</option>
+    </select>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Employee</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Role</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">Self</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">Manager</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">Peers</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">Calibrated</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">Status</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Actions</th>
+      </tr></thead>
+      <tbody>
+        ${[
+          {name:'Sarah Chen',role:'Sr. Developer',self:5,mgr:4,peers:4,cal:4,status:'calibrated'},
+          {name:'James Wilson',role:'Tech Lead',self:4,mgr:5,peers:4,cal:5,status:'calibrated'},
+          {name:'Priya Sharma',role:'Developer',self:4,mgr:4,peers:3,cal:4,status:'calibrated'},
+          {name:'Marcus Brown',role:'Developer',self:3,mgr:3,peers:3,cal:3,status:'calibrated'},
+          {name:'Lisa Park',role:'Designer',self:5,mgr:4,peers:5,cal:4,status:'flagged'},
+          {name:'Ahmed Hassan',role:'Sr. Developer',self:4,mgr:3,peers:4,cal:3,status:'flagged'},
+          {name:'Emily Davis',role:'Developer',self:3,mgr:4,peers:3,cal:4,status:'calibrated'},
+          {name:'Ryan Martinez',role:'DevOps Eng.',self:4,mgr:4,peers:4,cal:4,status:'calibrated'},
+          {name:'Sophie Turner',role:'Analyst',self:3,mgr:3,peers:3,cal:3,status:'in-progress'},
+          {name:'David Kim',role:'Developer',self:4,mgr:4,peers:3,cal:0,status:'in-progress'},
+          {name:'Nina Patel',role:'Sr. Developer',self:5,mgr:5,peers:4,cal:5,status:'calibrated'},
+          {name:'Tom Anderson',role:'Developer',self:2,mgr:2,peers:2,cal:2,status:'flagged'}
+        ].map(e=>{
+          const rc=(v)=>{const c=v>=5?'text-emerald-600':v>=4?'text-blue-600':v>=3?'text-amber-600':v>=2?'text-orange-600':'text-red-600';return \`<span class="font-700 \${c}">\${v||'—'}</span>\`;};
+          const sb=e.status==='calibrated'?'active':e.status==='flagged'?'inactive':'pending';
+          return \`<tr class="border-b border-slate-100 dark:border-slate-800 table-row-hover">
+            <td class="px-4 py-3"><div class="flex items-center gap-2">\${HRM.avatar(e.name)}<span class="font-600 text-slate-900 dark:text-white">\${e.name}</span></div></td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-400">\${e.role}</td>
+            <td class="px-4 py-3 text-center">\${rc(e.self)}</td>
+            <td class="px-4 py-3 text-center">\${rc(e.mgr)}</td>
+            <td class="px-4 py-3 text-center">\${rc(e.peers)}</td>
+            <td class="px-4 py-3 text-center"><select class="px-2 py-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-700 text-slate-900 dark:text-white text-center">
+              <option \${e.cal===1?'selected':''}>1</option><option \${e.cal===2?'selected':''}>2</option><option \${e.cal===3?'selected':''}>3</option><option \${e.cal===4?'selected':''}>4</option><option \${e.cal===5?'selected':''}>5</option>
+            </select></td>
+            <td class="px-4 py-3 text-center">\${HRM.badge(e.status==='calibrated'?'Calibrated':e.status==='flagged'?'Flagged':'Pending',sb)}</td>
+            <td class="px-4 py-3"><button onclick="HRM.toast('Rating adjusted')" class="text-xs font-600 text-rose-500 hover:text-rose-600">Adjust</button></td>
+          </tr>\`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Flagged Employees -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in">
+  <h3 class="text-lg font-700 text-slate-900 dark:text-white mb-4 flex items-center gap-2"><i class="ri-flag-line text-red-500"></i>Flagged Employees <span class="text-sm font-500 text-slate-500 dark:text-slate-400">(3)</span></h3>
+  <div class="grid md:grid-cols-3 gap-4">
+    ${[
+      {name:'Lisa Park',role:'Designer',reason:'Self-rating significantly higher than manager rating (+1)'},
+      {name:'Ahmed Hassan',role:'Sr. Developer',reason:'Peer average lower than manager rating'},
+      {name:'Tom Anderson',role:'Developer',reason:'All ratings at minimum threshold - verify accuracy'}
+    ].map(f=>`
+      <div class="p-4 bg-red-50 dark:bg-red-500/5 rounded-xl border border-red-200 dark:border-red-500/20">
+        <div class="flex items-center gap-2 mb-2">${HRM.avatar(f.name,'w-8 h-8')}<div><p class="text-sm font-600 text-slate-900 dark:text-white">${f.name}</p><p class="text-xs text-slate-500 dark:text-slate-400">${f.role}</p></div></div>
+        <p class="text-xs text-red-600 dark:text-red-400 mt-2"><i class="ri-error-warning-line mr-1"></i>${f.reason}</p>
+        <div class="flex gap-2 mt-3">
+          <button onclick="HRM.toast('Review started')" class="text-xs font-600 text-white bg-red-500 px-3 py-1.5 rounded-lg hover:bg-red-600">Review</button>
+          <button onclick="HRM.toast('Flag dismissed')" class="text-xs font-600 text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">Dismiss</button>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <a href="competency-framework.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-bar-chart-grouped-line text-lg text-purple-500"></i>Competencies</a>
+  <a href="performance-settings.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-settings-4-line text-lg text-slate-500"></i>Perf. Settings</a>
+  <a href="talent-pool.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-star-line text-lg text-yellow-500"></i>Talent Pool</a>
+  <a href="pip-tracker.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-error-warning-line text-lg text-red-500"></i>PIP Tracker</a>
+</div>
+`;
+</script>
+</div></body></html>

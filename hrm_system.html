@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRM System - Oman ID Verification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* HRM Design System - Shared Styles */
+        :root {
+            --primary: #E11D48;
+            --primary-light: #FFF1F2;
+            --primary-dark: #9F1239;
+            --accent-blue: #2563EB;
+            --accent-green: #059669;
+            --accent-amber: #D97706;
+            --accent-purple: #7C3AED;
+            --accent-teal: #0D9488;
+            --accent-orange: #EA580C;
+        }
+
+        * {
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .fade-in { animation: fadeIn 0.3s ease forwards; }
+        .modal-enter { animation: modalIn 0.2s ease forwards; }
+        .toast-enter { animation: slideInRight 0.3s ease forwards; }
+        .toast-exit { animation: slideOutRight 0.3s ease forwards; }
+
+        .skeleton {
+            background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #FFF1F2 0%, #FDF2F8 50%, #F5F3FF 100%);
+        }
+
+        .input-focus:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+
+        .step-indicator.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .step-indicator.completed {
+            background: var(--accent-green);
+            color: white;
+            border-color: var(--accent-green);
+        }
+
+        .step-line {
+            transition: all 0.3s ease;
+        }
+
+        .step-line.completed {
+            background: var(--accent-green);
+        }
+
+        .onboarding-card {
+            transition: all 0.3s ease;
+        }
+
+        .onboarding-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .checkbox-custom {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #CBD5E1;
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .checkbox-custom:checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .checkbox-custom:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 12px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .radio-custom {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #CBD5E1;
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .radio-custom:checked {
+            border-color: var(--primary);
+        }
+
+        .radio-custom:checked::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .progress-bar-fill {
+            transition: width 0.5s ease;
+        }
+
+        .floating-label {
+            transition: all 0.2s ease;
+        }
+
+        .input-wrapper:focus-within .floating-label,
+        .input-wrapper input:not(:placeholder-shown) + .floating-label {
+            transform: translateY(-24px) scale(0.85);
+            color: var(--primary);
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: white;
+            border-left: 4px solid var(--primary);
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+        }
+
+        .toast.success {
+            border-left-color: var(--accent-green);
+        }
+
+        .toast.error {
+            border-left-color: #EF4444;
+        }
+
+        /* Verification animation */
+        .verification-pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Google button hover */
+        .google-btn {
+            transition: all 0.2s ease;
+            border: 1px solid #E5E7EB;
+        }
+
+        .google-btn:hover {
+            background: #F9FAFB;
+            border-color: #D1D5DB;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="gradient-bg">
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- PAGE 1: Oman ID Verification -->
+    <div id="page1" class="page active">
+        <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="glass-effect rounded-2xl shadow-2xl p-8 md:p-12 w-full max-w-md fade-in">
+                <!-- Logo Area -->
+                <div class="text-center mb-8">
+                    <div class="w-20 h-20 bg-gradient-to-br from-rose-500 to-rose-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-building text-white text-3xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900 mb-2">HRM Portal</h1>
+                    <p class="text-gray-500 text-sm">Verify your Oman ID to continue</p>
+                </div>
+
+                <!-- Oman ID Input -->
+                <div class="space-y-6">
+                    <div class="input-wrapper relative">
+                        <input 
+                            type="text" 
+                            id="omanIdInput" 
+                            class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl input-focus text-lg font-medium text-gray-900 placeholder-transparent"
+                            placeholder="Oman ID"
+                            maxlength="12"
+                        >
+                        <label class="floating-label absolute left-4 top-4 text-gray-400 pointer-events-none bg-white px-1">
+                            Oman ID Number
+                        </label>
+                        <div class="absolute right-4 top-4 text-gray-400">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-gray-500 -mt-4 ml-1">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Enter your 12-digit Oman Civil ID number
+                    </p>
+
+                    <!-- Verify Button -->
+                    <button 
+                        onclick="verifyOmanId()" 
+                        id="verifyBtn"
+                        class="w-full btn-primary py-4 rounded-xl font-semibold text-lg flex items-center justify-center gap-2"
+                    >
+                        <span id="verifyText">Verify ID</span>
+                        <i id="verifyIcon" class="fas fa-arrow-right"></i>
+                        <i id="verifySpinner" class="fas fa-circle-notch spinner hidden"></i>
+                    </button>
+                </div>
+
+                <!-- Security Note -->
+                <div class="mt-8 flex items-center justify-center gap-2 text-xs text-gray-400">
+                    <i class="fas fa-shield-alt text-rose-500"></i>
+                    <span>Secured by Royal Oman Police Integration</span>
+                </div>
+
+                <!-- Help Link -->
+                <div class="mt-6 text-center">
+                    <a href="#" class="text-sm text-rose-600 hover:text-rose-700 font-medium">
+                        Don't have an Oman ID?
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: Login -->
+    <div id="page2" class="page">
+        <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="glass-effect rounded-2xl shadow-2xl p-8 md:p-12 w-full max-w-md fade-in">
+                <!-- Back Button -->
+                <button onclick="goToPage(1)" class="mb-6 text-gray-400 hover:text-gray-600 flex items-center gap-2 text-sm font-medium transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Verification
+                </button>
+
+                <!-- Header -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Welcome Back</h2>
+                    <p class="text-gray-500">Sign in to access your HRM dashboard</p>
+                </div>
+
+                <!-- Success Badge -->
+                <div class="bg-green-50 border border-green-200 rounded-lg p-3 mb-6 flex items-center gap-3">
+                    <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-check text-green-600 text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-green-800">Oman ID Verified</p>
+                        <p class="text-xs text-green-600" id="verifiedIdDisplay">ID: 123456789012</p>
+                    </div>
+                </div>
+
+                <!-- Login Form -->
+                <form onsubmit="handleLogin(event)" class="space-y-5">
+                    <!-- Email -->
+                    <div class="input-wrapper relative">
+                        <input 
+                            type="email" 
+                            id="emailInput" 
+                            class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl input-focus text-gray-900 placeholder-transparent"
+                            placeholder="Email"
+                            required
+                        >
+                        <label class="floating-label absolute left-4 top-4 text-gray-400 pointer-events-none bg-white px-1">
+                            Email Address
+                        </label>
+                        <div class="absolute right-4 top-4 text-gray-400">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="input-wrapper relative">
+                        <input 
+                            type="password" 
+                            id="passwordInput" 
+                            class="w-full px-4 py-4 border-2 border-gray-200 rounded-xl input-focus text-gray-900 placeholder-transparent"
+                            placeholder="Password"
+                            required
+                        >
+                        <label class="floating-label absolute left-4 top-4 text-gray-400 pointer-events-none bg-white px-1">
+                            Password
+                        </label>
+                        <button 
+                            type="button" 
+                            onclick="togglePassword()" 
+                            class="absolute right-4 top-4 text-gray-400 hover:text-gray-600"
+                        >
+                            <i id="eyeIcon" class="fas fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <!-- Remember & Forgot -->
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="checkbox-custom">
+                            <span class="text-sm text-gray-600">Remember me</span>
+                        </label>
+                        <a href="#" class="text-sm text-rose-600 hover:text-rose-700 font-medium">
+                            Forgot password?
+                        </a>
+                    </div>
+
+                    <!-- Login Button -->
+                    <button 
+                        type="submit" 
+                        id="loginBtn"
+                        class="w-full btn-primary py-4 rounded-xl font-semibold text-lg flex items-center justify-center gap-2"
+                    >
+                        <span id="loginText">Sign In</span>
+                        <i id="loginIcon" class="fas fa-sign-in-alt"></i>
+                        <i id="loginSpinner" class="fas fa-circle-notch spinner hidden"></i>
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-200"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-4 bg-white text-gray-500">Or continue with</span>
+                    </div>
+                </div>
+
+                <!-- Google Sign In -->
+                <button 
+                    onclick="handleGoogleSignIn()"
+                    class="w-full google-btn py-3.5 rounded-xl font-medium flex items-center justify-center gap-3 bg-white"
+                >
+                    <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" class="w-5 h-5">
+                    <span class="text-gray-700">Sign in with Google</span>
+                </button>
+
+                <!-- Sign Up Link -->
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-600">
+                        Don't have an account? 
+                        <a href="#" class="text-rose-600 hover:text-rose-700 font-medium">Contact HR</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 3: Onboarding Flow -->
+    <div id="page3" class="page">
+        <div class="min-h-screen p-4 md:p-8">
+            <!-- Header -->
+            <div class="max-w-4xl mx-auto mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-rose-500 to-rose-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-building text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-900">Complete Your Profile</h1>
+                            <p class="text-sm text-gray-500">Welcome to the team! Let's get you set up.</p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="text-gray-400 hover:text-gray-600 text-sm font-medium">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                    </button>
+                </div>
+
+                <!-- Progress Steps -->
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center flex-1">
+                        <!-- Step 1 -->
+                        <div class="flex flex-col items-center">
+                            <div id="step1Indicator" class="step-indicator active w-10 h-10 rounded-full border-2 border-rose-500 bg-rose-500 text-white flex items-center justify-center font-semibold text-sm">
+                                1
+                            </div>
+                            <span class="text-xs mt-2 font-medium text-rose-600">Personal</span>
+                        </div>
+                        <div id="line1" class="step-line flex-1 h-1 bg-gray-200 mx-2 rounded"></div>
+
+                        <!-- Step 2 -->
+                        <div class="flex flex-col items-center">
+                            <div id="step2Indicator" class="step-indicator w-10 h-10 rounded-full border-2 border-gray-300 text-gray-400 flex items-center justify-center font-semibold text-sm">
+                                2
+                            </div>
+                            <span id="step2Text" class="text-xs mt-2 font-medium text-gray-400">Work</span>
+                        </div>
+                        <div id="line2" class="step-line flex-1 h-1 bg-gray-200 mx-2 rounded"></div>
+
+                        <!-- Step 3 -->
+                        <div class="flex flex-col items-center">
+                            <div id="step3Indicator" class="step-indicator w-10 h-10 rounded-full border-2 border-gray-300 text-gray-400 flex items-center justify-center font-semibold text-sm">
+                                3
+                            </div>
+                            <span id="step3Text" class="text-xs mt-2 font-medium text-gray-400">Documents</span>
+                        </div>
+                        <div id="line3" class="step-line flex-1 h-1 bg-gray-200 mx-2 rounded"></div>
+
+                        <!-- Step 4 -->
+                        <div class="flex flex-col items-center">
+                            <div id="step4Indicator" class="step-indicator w-10 h-10 rounded-full border-2 border-gray-300 text-gray-400 flex items-center justify-center font-semibold text-sm">
+                                4
+                            </div>
+                            <span id="step4Text" class="text-xs mt-2 font-medium text-gray-400">Review</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-200 rounded-full h-2 mb-8">
+                    <div id="progressBar" class="progress-bar-fill bg-rose-500 h-2 rounded-full" style="width: 25%"></div>
+                </div>
+            </div>
+
+            <!-- Step 1: Personal Information -->
+            <div id="step1" class="max-w-4xl mx-auto">
+                <div class="glass-effect rounded-2xl shadow-xl p-6 md:p-8 fade-in">
+                    <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                        <i class="fas fa-user-circle text-rose-500"></i>
+                        Personal Information
+                    </h2>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <!-- Profile Photo Upload -->
+                        <div class="md:col-span-2 flex items-center gap-6 mb-4">
+                            <div class="relative">
+                                <div id="photoPreview" class="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border-4 border-white shadow-lg">
+                                    <i class="fas fa-user text-4xl text-gray-400"></i>
+                                </div>
+                                <label class="absolute bottom-0 right-0 w-8 h-8 bg-rose-500 rounded-full flex items-center justify-center cursor-pointer shadow-md hover:bg-rose-600 transition-colors">
+                                    <i class="fas fa-camera text-white text-xs"></i>
+                                    <input type="file" class="hidden" accept="image/*" onchange="previewPhoto(this)">
+                                </label>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900">Profile Photo</h3>
+                                <p class="text-sm text-gray-500 mb-2">Upload a professional photo for your profile</p>
+                                <label class="cursor-pointer text-rose-600 hover:text-rose-700 text-sm font-medium">
+                                    Upload Photo
+                                    <input type="file" class="hidden" accept="image/*" onchange="previewPhoto(this)">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Full Name -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Full Name (as per ID)</label>
+                            <input type="text" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl input-focus" placeholder="Enter your full name">
+                        </div>
+
+                        <!-- Date of Birth -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label>
+                            <input type="date" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl input-focus">
+                        </div>
+
+                        <!-- Nationality -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nationality</label>
+                            <select class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl input-focus bg-white">
+                                <option value="">Select nationality</option>
+                                <option value="omani">Omani</option>
+                                <option value="expat">Expatriate</option>
+                            </select>
+                        </div>
+
+                        <!-- Phone -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                            <div class="flex">
+                                <span class="px-4 py-3 bg-gray-100 border-2 border-r-0 border-gray-200 rounded-l-xl text-gray-600 font-medium">+968</span>
+                                <input type="tel" class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-r-xl input-focus" placeholder="9X XXX XXXX">
+                            </div>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Residential Address</label>
+                            <textarea class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl input-focus resize-none" rows="3" placeholder="Enter your complete address in Oman"></textarea>
+                        </div>
+
+                        <!-- Emergency Contact -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Emergency Contact Name</label>
+                            <input type="text" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl input-focus" placeholder="Contact person name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Emergency Contact Phone</label>
+                            <div class="flex">
+                                <span class="px-4 py-3 bg-gray-100 border-2 border-r-0 border-gray-200 rounded-l-xl text-gray-600 font-medium">+968</span>
+                                <input type="tel" class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-r-xl input-focus" placeholder="9X XXX XXXX">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="flex justify-end mt-8 pt-6 border-t border-gray-100">
+                        <button onclick="nextStep(2)" class="btn-primary px-8 py-3 rounded-xl font-semibold flex items-center gap-2">
+                            Continue
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Work Information -->
+            <div id="step2" class="max-w-4xl mx-auto hidden">
+                <div class="glass-effect rounded-2xl shadow-xl p-6 md:p-8 fade-in">
+                    <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                        <i class="fas fa-briefcase text-rose-500"></i>
+                        Work Information
+                    </h2>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <!-- Department -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Department</label>
+                            <select class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl input-focus bg-white">
+                                <option value="">Select department</option>
+                                <option value="hr">Human Resources</option>
+                                <option value="it">Information Technology</option>
+                                <option value="finance">Finance</option>
+                                <option value="operations">Operations</option>
+                                <option value="marketing">Marketing</option>
+                            </select>
+                        </div>
+
+                        <!-- Designation -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Designation</label>
+                            <input type="text" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl input-focus" placeholder="e.g., Senior Developer">
+                        </div>
+
+                        <!-- Employment Type -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Employment Type</label>
+                            <div class="flex gap-4">
+                                <label class="flex-1 cursor-pointer">
+                                    <input type="radio" name="empType" value="fulltime" class="radio-custom" checked>
+                                    <span class="ml-2 text-sm">Full-time</span>
+                                </label>
+                                <label class="flex-1 cursor-pointer">
+                                    <input type="radio" name="empType" value="parttime" class="radio-custom">
+                                    <span class="ml-2 text-sm">Part-time</span>
+                                </label>
+                                <label class="flex-1 cursor-pointer">
+                                    <input type="radio" name="empType" value="contract" class="radio-custom">
+                                    <span class="ml-2 text-sm">Contract</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Joining Date -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Joining Date</label>
+                            <input type="date" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl input-focus">
+                        </div>
+
+                        <!-- Work Location -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Work Location</label>
+                            <select class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl input-focus bg-white">
+                                <option value="">Select office location</option>
+                                <option value="muscat">Muscat HQ</option>
+                                <option value="salalah">Salalah Branch</option>
+                                <option value="sohar">Sohar Branch</option>
+                                <option value="remote">Remote</option>
+                            </select>
+                        </div>
+
+                        <!-- Manager -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Reporting Manager</label>
+                            <select class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl input-focus bg-white">
+                                <option value="">Select manager</option>
+                                <option value="mgr1">Ahmed Al-Balushi</option>
+                                <option value="mgr2">Fatima Al-Rashdi</option>
+                                <option value="mgr3">Khalid Al-Harthy</option>
+                            </select>
+                        </div>
+
+                        <!-- Shift Preference -->
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-3">Shift Preference</label>
+                            <div class="grid grid-cols-3 gap-4">
+                                <label class="onboarding-card border-2 border-gray-200 rounded-xl p-4 cursor-pointer hover:border-rose-300 has-[:checked]:border-rose-500 has-[:checked]:bg-rose-50">
+                                    <input type="radio" name="shift" value="morning" class="hidden" checked>
+                                    <div class="flex flex-col items-center text-center">
+                                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-2">
+                                            <i class="fas fa-sun text-blue-500"></i>
+                                        </div>
+                                        <span class="font-medium text-sm">Morning</span>
+                                        <span class="text-xs text-gray-500">7AM - 3PM</span>
+                                    </div>
+                                </label>
+                                <label class="onboarding-card border-2 border-gray-200 rounded-xl p-4 cursor-pointer hover:border-rose-300 has-[:checked]:border-rose-500 has-[:checked]:bg-rose-50">
+                                    <input type="radio" name="shift" value="evening" class="hidden">
+                                    <div class="flex flex-col items-center text-center">
+                                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-2">
+                                            <i class="fas fa-moon text-purple-500"></i>
+                                        </div>
+                                        <span class="font-medium text-sm">Evening</span>
+                                        <span class="text-xs text-gray-500">3PM - 11PM</span>
+                                    </div>
+                                </label>
+                                <label class="onboarding-card border-2 border-gray-200 rounded-xl p-4 cursor-pointer hover:border-rose-300 has-[:checked]:border-rose-500 has-[:checked]:bg-rose-50">
+                                    <input type="radio" name="shift" value="night" class="hidden">
+                                    <div class="flex flex-col items-center text-center">
+                                        <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mb-2">
+                                            <i class="fas fa-cloud-moon text-indigo-500"></i>
+                                        </div>
+                                        <span class="font-medium text-sm">Night</span>
+                                        <span class="text-xs text-gray-500">11PM - 7AM</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="flex justify-between mt-8 pt-6 border-t border-gray-100">
+                        <button onclick="prevStep(1)" class="px-6 py-3 border-2 border-gray-200 rounded-xl font-semibold text-gray-600 hover:bg-gray-50 transition-colors flex items-center gap-2">
+                            <i class="fas fa-arrow-left"></i>
+                            Back
+                        </button>
+                        <button onclick="nextStep(3)" class="btn-primary px-8 py-3 rounded-xl font-semibold flex items-center gap-2">
+                            Continue
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Documents -->
+            <div id="step3" class="max-w-4xl mx-auto hidden">
+                <div class="glass-effect rounded-2xl shadow-xl p-6 md:p-8 fade-in">
+                    <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                        <i class="fas fa-file-upload text-rose-500"></i>
+                        Required Documents
+                    </h2>
+
+                    <div class="space-y-4">
+                        <!-- Oman ID Card -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 hover:border-rose-400 transition-colors">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-rose-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-id-card text-rose-500 text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-gray-900">Oman ID Card</h3>
+                                    <p class="text-sm text-gray-500 mb-3">Upload front and back of your Oman Civil ID</p>
+                                    <div class="flex gap-3">
+                                        <label class="cursor-pointer">
+                                            <input type="file" class="hidden" accept="image/*,application/pdf">
+                                            <span class="inline-flex items-center gap-2 px-4 py-2 bg-rose-50 text-rose-600 rounded-lg text-sm font-medium hover:bg-rose-100 transition-colors">
+                                                <i class="fas fa-upload"></i>
+                                                Front Side
+                                            </span>
+                                        </label>
+                                        <label class="cursor-pointer">
+                                            <input type="file" class="hidden" accept="image/*,application/pdf">
+                                            <span class="inline-flex items-center gap-2 px-4 py-2 bg-rose-50 text-rose-600 rounded-lg text-sm font-medium hover:bg-rose-100 transition-colors">
+                                                <i class="fas fa-upload"></i>
+                                                Back Side
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="text-green-500">
+                                    <i class="fas fa-check-circle text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Passport -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 hover:border-rose-400 transition-colors">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-passport text-blue-500 text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-gray-900">Passport Copy</h3>
+                                    <p class="text-sm text-gray-500 mb-3">Valid passport with at least 6 months validity</p>
+                                    <label class="cursor-pointer">
+                                        <input type="file" class="hidden" accept="image/*,application/pdf">
+                                        <span class="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-lg text-sm font-medium hover:bg-blue-100 transition-colors">
+                                            <i class="fas fa-upload"></i>
+                                            Upload Passport
+                                        </span>
+                                    </label>
+                                </div>
+                                <div class="text-gray-300">
+                                    <i class="fas fa-circle text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Visa/Residence -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 hover:border-rose-400 transition-colors">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-file-contract text-green-500 text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-gray-900">Residence Visa</h3>
+                                    <p class="text-sm text-gray-500 mb-3">Valid Oman residence visa (for expatriates)</p>
+                                    <label class="cursor-pointer">
+                                        <input type="file" class="hidden" accept="image/*,application/pdf">
+                                        <span class="inline-flex items-center gap-2 px-4 py-2 bg-green-50 text-green-600 rounded-lg text-sm font-medium hover:bg-green-100 transition-colors">
+                                            <i class="fas fa-upload"></i>
+                                            Upload Visa
+                                        </span>
+                                    </label>
+                                </div>
+                                <div class="text-gray-300">
+                                    <i class="fas fa-circle text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Educational Certificates -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 hover:border-rose-400 transition-colors">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-graduation-cap text-purple-500 text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-gray-900">Educational Certificates</h3>
+                                    <p class="text-sm text-gray-500 mb-3">Highest degree certificate and transcripts</p>
+                                    <label class="cursor-pointer">
+                                        <input type="file" class="hidden" accept="image/*,application/pdf" multiple>
+                                        <span class="inline-flex items-center gap-2 px-4 py-2 bg-purple-50 text-purple-600 rounded-lg text-sm font-medium hover:bg-purple-100 transition-colors">
+                                            <i class="fas fa-upload"></i>
+                                            Upload Certificates
+                                        </span>
+                                    </label>
+                                </div>
+                                <div class="text-gray-300">
+                                    <i class="fas fa-circle text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Medical Certificate -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 hover:border-rose-400 transition-colors">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-notes-medical text-amber-500 text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-gray-900">Medical Fitness Certificate</h3>
+                                    <p class="text-sm text-gray-500 mb-3">Recent medical fitness certificate from approved center</p>
+                                    <label class="cursor-pointer">
+                                        <input type="file" class="hidden" accept="image/*,application/pdf">
+                                        <span class="inline-flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-600 rounded-lg text-sm font-medium hover:bg-amber-100 transition-colors">
+                                            <i class="fas fa-upload"></i>
+                                            Upload Certificate
+                                        </span>
+                                    </label>
+                                </div>
+                                <div class="text-gray-300">
+                                    <i class="fas fa-circle text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="flex justify-between mt-8 pt-6 border-t border-gray-100">
+                        <button onclick="prevStep(2)" class="px-6 py-3 border-2 border-gray-200 rounded-xl font-semibold text-gray-600 hover:bg-gray-50 transition-colors flex items-center gap-2">
+                            <i class="fas fa-arrow-left"></i>
+                            Back
+                        </button>
+                        <button onclick="nextStep(4)" class="btn-primary px-8 py-3 rounded-xl font-semibold flex items-center gap-2">
+                            Review Details
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Review & Submit -->
+            <div id="step4" class="max-w-4xl mx-auto hidden">
+                <div class="glass-effect rounded-2xl shadow-xl p-6 md:p-8 fade-in">
+                    <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                        <i class="fas fa-clipboard-check text-rose-500"></i>
+                        Review Your Information
+                    </h2>
+
+                    <div class="space-y-6">
+                        <!-- Personal Info Summary -->
+                        <div class="bg-gray-50 rounded-xl p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-semibold text-gray-900 flex items-center gap-2">
+                                    <i class="fas fa-user text-rose-500"></i>
+                                    Personal Information
+                                </h3>
+                                <button onclick="goToStep(1)" class="text-sm text-rose-600 hover:text-rose-700 font-medium">
+                                    <i class="fas fa-edit mr-1"></i>Edit
+                                </button>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <span class="text-gray-500">Full Name:</span>
+                                    <p class="font-medium text-gray-900">Mohammed Ali Al-Rashdi</p>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Oman ID:</span>
+                                    <p class="font-medium text-gray-900">123456789012</p>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Phone:</span>
+                                    <p class="font-medium text-gray-900">+968 9123 4567</p>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Nationality:</span>
+                                    <p class="font-medium text-gray-900">Omani</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Work Info Summary -->
+                        <div class="bg-gray-50 rounded-xl p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-semibold text-gray-900 flex items-center gap-2">
+                                    <i class="fas fa-briefcase text-rose-500"></i>
+                                    Work Information
+                                </h3>
+                                <button onclick="goToStep(2)" class="text-sm text-rose-600 hover:text-rose-700 font-medium">
+                                    <i class="fas fa-edit mr-1"></i>Edit
+                                </button>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <span class="text-gray-500">Department:</span>
+                                    <p class="font-medium text-gray-900">Information Technology</p>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Designation:</span>
+                                    <p class="font-medium text-gray-900">Senior Developer</p>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Employment Type:</span>
+                                    <p class="font-medium text-gray-900">Full-time</p>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Shift:</span>
+                                    <p class="font-medium text-gray-900">Morning (7AM - 3PM)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Documents Summary -->
+                        <div class="bg-gray-50 rounded-xl p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-semibold text-gray-900 flex items-center gap-2">
+                                    <i class="fas fa-file text-rose-500"></i>
+                                    Uploaded Documents
+                                </h3>
+                                <button onclick="goToStep(3)" class="text-sm text-rose-600 hover:text-rose-700 font-medium">
+                                    <i class="fas fa-edit mr-1"></i>Edit
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                    <i class="fas fa-check"></i>
+                                    Oman ID
+                                </span>
+                                <span class="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                    <i class="fas fa-check"></i>
+                                    Passport
+                                </span>
+                                <span class="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                    <i class="fas fa-check"></i>
+                                    Visa
+                                </span>
+                                <span class="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                    <i class="fas fa-check"></i>
+                                    Certificates
+                                </span>
+                                <span class="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                    <i class="fas fa-check"></i>
+                                    Medical
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Terms Checkbox -->
+                        <div class="flex items-start gap-3 p-4 border border-gray-200 rounded-xl">
+                            <input type="checkbox" id="termsCheck" class="checkbox-custom mt-0.5">
+                            <label for="termsCheck" class="text-sm text-gray-600 cursor-pointer">
+                                I confirm that all the information provided is accurate and true to the best of my knowledge. I understand that providing false information may result in termination of employment.
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="flex justify-between mt-8 pt-6 border-t border-gray-100">
+                        <button onclick="prevStep(3)" class="px-6 py-3 border-2 border-gray-200 rounded-xl font-semibold text-gray-600 hover:bg-gray-50 transition-colors flex items-center gap-2">
+                            <i class="fas fa-arrow-left"></i>
+                            Back
+                        </button>
+                        <button onclick="submitOnboarding()" id="submitBtn" class="btn-primary px-8 py-3 rounded-xl font-semibold flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            <span id="submitText">Complete Registration</span>
+                            <i id="submitIcon" class="fas fa-check-circle"></i>
+                            <i id="submitSpinner" class="fas fa-circle-notch spinner hidden"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 text-center modal-enter">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-green-500 text-3xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">Registration Complete!</h2>
+            <p class="text-gray-600 mb-6">Your profile has been successfully submitted. HR will review your documents and activate your account within 24 hours.</p>
+            <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                <p class="text-sm text-gray-600">Reference Number:</p>
+                <p class="text-lg font-bold text-rose-600">HRM-2024-001234</p>
+            </div>
+            <button onclick="closeSuccessModal()" class="w-full btn-primary py-3 rounded-xl font-semibold">
+                Go to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Toast Notification System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type} toast-enter`;
+
+            const icon = type === 'success' ? 'fa-check-circle text-green-500' : 
+                        type === 'error' ? 'fa-exclamation-circle text-red-500' : 
+                        'fa-info-circle text-rose-500';
+
+            toast.innerHTML = `
+                <i class="fas ${icon} text-xl"></i>
+                <span class="font-medium text-gray-800">${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Page Navigation
+        function goToPage(pageNum) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(`page${pageNum}`).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Oman ID Verification
+        function verifyOmanId() {
+            const input = document.getElementById('omanIdInput');
+            const btn = document.getElementById('verifyBtn');
+            const text = document.getElementById('verifyText');
+            const icon = document.getElementById('verifyIcon');
+            const spinner = document.getElementById('verifySpinner');
+
+            const omanId = input.value.trim();
+
+            if (!omanId || omanId.length !== 12) {
+                showToast('Please enter a valid 12-digit Oman ID', 'error');
+                input.focus();
+                return;
+            }
+
+            // Show loading state
+            text.textContent = 'Verifying...';
+            icon.classList.add('hidden');
+            spinner.classList.remove('hidden');
+            btn.disabled = true;
+
+            // Simulate API call
+            setTimeout(() => {
+                text.textContent = 'Verify ID';
+                icon.classList.remove('hidden');
+                spinner.classList.add('hidden');
+                btn.disabled = false;
+
+                showToast('Oman ID verified successfully!', 'success');
+                document.getElementById('verifiedIdDisplay').textContent = `ID: ${omanId}`;
+
+                setTimeout(() => {
+                    goToPage(2);
+                }, 500);
+            }, 1500);
+        }
+
+        // Login Handler
+        function handleLogin(e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('loginBtn');
+            const text = document.getElementById('loginText');
+            const icon = document.getElementById('loginIcon');
+            const spinner = document.getElementById('loginSpinner');
+
+            const email = document.getElementById('emailInput').value;
+            const password = document.getElementById('passwordInput').value;
+
+            if (!email || !password) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+
+            // Show loading
+            text.textContent = 'Signing in...';
+            icon.classList.add('hidden');
+            spinner.classList.remove('hidden');
+            btn.disabled = true;
+
+            setTimeout(() => {
+                text.textContent = 'Sign In';
+                icon.classList.remove('hidden');
+                spinner.classList.add('hidden');
+                btn.disabled = false;
+
+                showToast('Login successful! Welcome aboard.', 'success');
+
+                setTimeout(() => {
+                    goToPage(3);
+                }, 500);
+            }, 1500);
+        }
+
+        // Google Sign In
+        function handleGoogleSignIn() {
+            showToast('Connecting to Google...', 'info');
+
+            setTimeout(() => {
+                showToast('Google authentication successful!', 'success');
+                setTimeout(() => {
+                    goToPage(3);
+                }, 500);
+            }, 1500);
+        }
+
+        // Password Toggle
+        function togglePassword() {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('eyeIcon');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Onboarding Step Navigation
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        function updateStepIndicators() {
+            // Update progress bar
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+
+            // Update step indicators
+            for (let i = 1; i <= totalSteps; i++) {
+                const indicator = document.getElementById(`step${i}Indicator`);
+                const text = document.getElementById(`step${i}Text`);
+                const line = document.getElementById(`line${i}`);
+
+                if (i < currentStep) {
+                    indicator.classList.add('completed');
+                    indicator.classList.remove('active');
+                    indicator.innerHTML = '<i class="fas fa-check"></i>';
+                    if (text) text.classList.add('text-green-600');
+                    if (line) line.classList.add('completed');
+                } else if (i === currentStep) {
+                    indicator.classList.add('active');
+                    indicator.classList.remove('completed');
+                    indicator.textContent = i;
+                    if (text) {
+                        text.classList.remove('text-gray-400');
+                        text.classList.add('text-rose-600');
+                    }
+                } else {
+                    indicator.classList.remove('active', 'completed');
+                    indicator.textContent = i;
+                    if (text) {
+                        text.classList.remove('text-rose-600', 'text-green-600');
+                        text.classList.add('text-gray-400');
+                    }
+                    if (line) line.classList.remove('completed');
+                }
+            }
+        }
+
+        function showStep(stepNum) {
+            for (let i = 1; i <= totalSteps; i++) {
+                document.getElementById(`step${i}`).classList.add('hidden');
+            }
+            document.getElementById(`step${stepNum}`).classList.remove('hidden');
+            currentStep = stepNum;
+            updateStepIndicators();
+            window.scrollTo(0, 0);
+        }
+
+        function nextStep(stepNum) {
+            showStep(stepNum);
+        }
+
+        function prevStep(stepNum) {
+            showStep(stepNum);
+        }
+
+        function goToStep(stepNum) {
+            showStep(stepNum);
+        }
+
+        // Photo Preview
+        function previewPhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('photoPreview');
+                    preview.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">`;
+                };
+                reader.readAsDataURL(input.files[0]);
+                showToast('Photo uploaded successfully!', 'success');
+            }
+        }
+
+        // Terms Checkbox Handler
+        document.getElementById('termsCheck')?.addEventListener('change', function() {
+            document.getElementById('submitBtn').disabled = !this.checked;
+        });
+
+        // Submit Onboarding
+        function submitOnboarding() {
+            const btn = document.getElementById('submitBtn');
+            const text = document.getElementById('submitText');
+            const icon = document.getElementById('submitIcon');
+            const spinner = document.getElementById('submitSpinner');
+
+            text.textContent = 'Submitting...';
+            icon.classList.add('hidden');
+            spinner.classList.remove('hidden');
+            btn.disabled = true;
+
+            setTimeout(() => {
+                document.getElementById('successModal').classList.remove('hidden');
+                text.textContent = 'Complete Registration';
+                icon.classList.remove('hidden');
+                spinner.classList.add('hidden');
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.add('hidden');
+            showToast('Welcome to HRM Portal!', 'success');
+            // Here you would typically redirect to the dashboard
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                goToPage(1);
+                showToast('Logged out successfully', 'info');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add enter key support for Oman ID
+            document.getElementById('omanIdInput')?.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') verifyOmanId();
+            });
+        });
+    </script>
+</body>
+</html>

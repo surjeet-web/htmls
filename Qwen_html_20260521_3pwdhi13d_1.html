@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Decoded Dissolve</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{font-family:'JetBrains Mono',monospace;background:#050505;color:#fff}
+img{width:100%;height:100%;object-fit:cover;display:block}
+
+section{height:100vh;position:relative;overflow:hidden}
+
+.intro,.outro{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100vh;background:#050505;gap:24px;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255,90,50,.04) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(80,140,255,.04) 0%, transparent 40%);
+}
+
+.title{
+  font-size:clamp(2.5rem,7vw,6rem);
+  font-weight:700;
+  letter-spacing:-.02em;
+  background:linear-gradient(135deg,#fff 0%,#ff6a3d 50%,#ffa26b 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.subtitle{
+  font-size:.85rem;color:#666;letter-spacing:.4em;text-transform:uppercase;
+  font-family:'Space Mono',monospace;
+}
+
+.blink{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* Images — NO clip-path. Smooth opacity + transform transitions */
+.spotlight-image{
+  position:absolute;inset:0;
+  will-change:opacity,transform,filter;
+  transform-origin:center center;
+}
+
+/* Dissolve container with subtle ambient glow */
+.dissolve-grid{
+  position:absolute;inset:0;
+  z-index:100;
+  pointer-events:none;
+  mix-blend-mode:normal;
+}
+
+/* Ambient glow layer that follows the band */
+.band-glow{
+  position:absolute;
+  left:0;width:100%;
+  height:40vh;
+  background:radial-gradient(ellipse at center, rgba(255,100,50,.18) 0%, transparent 60%);
+  pointer-events:none;
+  z-index:99;
+  filter:blur(40px);
+  opacity:0;
+  transition:opacity .3s ease;
+}
+
+/* Individual cell — now a richer element with proper animation support */
+.dissolve-cell{
+  position:absolute;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;
+  font-weight:500;
+  line-height:1;
+  overflow:visible;
+  opacity:0;
+  transform:scale(.3) rotate(0deg);
+  transform-origin:center center;
+  will-change:opacity,transform,color,text-shadow;
+  pointer-events:none;
+}
+
+.cell-content{
+  display:inline-block;
+  transition:transform .2s ease;
+}
+
+/* Scan line overlay for extra texture */
+.scanlines{
+  position:fixed;inset:0;z-index:9999;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(0,0,0,.08) 3px,rgba(0,0,0,.08) 4px);
+  mix-blend-mode:multiply;opacity:.5;
+}
+
+.vignette{
+  position:fixed;inset:0;z-index:9998;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.5) 100%);
+}
+
+/* Status readout */
+.readout{
+  position:fixed;top:20px;right:20px;z-index:10001;
+  font-family:'Space Mono',monospace;font-size:.7rem;
+  color:#ff6a3d;letter-spacing:.2em;text-transform:uppercase;
+  text-align:right;line-height:1.6;pointer-events:none;
+  text-shadow:0 0 10px rgba(255,106,61,.5);
+}
+.readout span{color:#888}
+</style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<div class="readout">
+  <div>SYS <span>//</span> DECODE_ACTIVE</div>
+  <div>FRAME <span id="frameCount">0000</span></div>
+  <div>BAND <span id="bandPos">0.00</span></div>
+  <div>DENSITY <span id="densityVal">0%</span></div>
+</div>
+
+<section class="intro">
+  <div class="title">DECODED<span class="blink">_</span></div>
+  <div class="subtitle">↓ scroll to disintegrate ↓</div>
+</section>
+
+<section class="spotlight">
+  <div class="spotlight-image"><img src="https://picsum.photos/1920/1080?random=300" alt=""></div>
+  <div class="spotlight-image"><img src="https://picsum.photos/1920/1080?random=301" alt=""></div>
+  <div class="spotlight-image"><img src="https://picsum.photos/1920/1080?random=302" alt=""></div>
+  <div class="spotlight-image"><img src="https://picsum.photos/1920/1080?random=303" alt=""></div>
+  <div class="spotlight-image"><img src="https://picsum.photos/1920/1080?random=304" alt=""></div>
+  <div class="band-glow"></div>
+  <div class="dissolve-grid"></div>
+</section>
+
+<section class="outro">
+  <div class="title">RENDERED<span class="blink">_</span></div>
+  <div class="subtitle">signal reconstructed</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// --- LENIS ---
+let lenis;
+if(typeof Lenis!=='undefined'){
+  lenis=new Lenis({lerp:.08,smoothWheel:true});
+  lenis.on('scroll',ScrollTrigger.update);
+  gsap.ticker.add(t=>lenis.raf(t*1000));
+  gsap.ticker.lagSmoothing(0);
+}
+
+// --- RICH ELEMENT POOL ---
+// A curated mix of characters, symbols, brackets, and micro-SVGs
+const ELEMENTS = {
+  chars: 'ΣΔΨΩΛΞΠΦαβγδεζηθ0123456789ABCDEF×÷±√∞≈≠∫∂',
+  brackets: ['‹','›','«','»','⟨','⟩','⌈','⌉','⌊','⌋','【','】','〖','〗'],
+  glyphs: ['◆','◇','◈','●','○','◉','◎','▪','▫','▣','▤','▥','▦','▧','▨','▩'],
+  tech: ['░','▒','▓','█','▀','▄','▌','▐','╬','╠','╣','╦','╩','═','║'],
+  microSVG: [
+    `<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="2" fill="currentColor"/></svg>`,
+    `<svg viewBox="0 0 10 10"><rect x="2" y="2" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1"/></svg>`,
+    `<svg viewBox="0 0 10 10"><polygon points="5,1 9,9 1,9" fill="none" stroke="currentColor" stroke-width="1"/></svg>`,
+    `<svg viewBox="0 0 10 10"><line x1="0" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1"/></svg>`,
+    `<svg viewBox="0 0 10 10"><line x1="5" y1="0" x2="5" y2="10" stroke="currentColor" stroke-width="1"/></svg>`,
+    `<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1"/></svg>`,
+    `<svg viewBox="0 0 10 10"><path d="M2 5 L5 2 L8 5 L5 8 Z" fill="none" stroke="currentColor" stroke-width="1"/></svg>`
+  ]
+};
+
+function pickElement(seed){
+  const pool = Math.random();
+  if(pool < 0.35) return {type:'char', value: ELEMENTS.chars[Math.floor(seed * ELEMENTS.chars.length)]};
+  if(pool < 0.55) return {type:'char', value: ELEMENTS.brackets[Math.floor(seed * ELEMENTS.brackets.length)]};
+  if(pool < 0.75) return {type:'char', value: ELEMENTS.glyphs[Math.floor(seed * ELEMENTS.glyphs.length)]};
+  if(pool < 0.88) return {type:'char', value: ELEMENTS.tech[Math.floor(seed * ELEMENTS.tech.length)]};
+  return {type:'svg', value: ELEMENTS.microSVG[Math.floor(seed * ELEMENTS.microSVG.length)]};
+}
+
+// --- CONFIG ---
+const CONFIG = {
+  cellSize: 22,
+  spreadAbove: 0.28,
+  spreadBelow: 0.28,
+  scatter: 0.14,
+  waveAmp: 0.025,
+  waveFreq: 3,
+  accentColor: '#ff6a3d',
+  secondaryColor: '#ffa26b',
+  highlightColor: '#fff4e8'
+};
+
+const cols = Math.ceil(innerWidth / CONFIG.cellSize);
+const rows = Math.ceil(innerHeight / CONFIG.cellSize);
+
+const images = document.querySelectorAll('.spotlight-image');
+const grid = document.querySelector('.dissolve-grid');
+const bandGlow = document.querySelector('.band-glow');
+const totalImages = images.length;
+const totalTransitions = totalImages - 1;
+
+// Readout elements
+const frameEl = document.getElementById('frameCount');
+const bandEl = document.getElementById('bandPos');
+const densityEl = document.getElementById('densityVal');
+
+// Z-index stacking (first image on top)
+images.forEach((img, i) => { img.style.zIndex = totalImages - i; });
+
+// --- HASH ---
+function hash(r, c, s){
+  const h = Math.sin(r * 12.9898 + c * 78.233 + s * 43.123) * 43758.5453;
+  return h - Math.floor(h);
+}
+
+// --- GRID GENERATION ---
+const cellsData = [];
+const cellsDOM = [];
+
+for(let r = 0; r < rows; r++){
+  for(let c = 0; c < cols; c++){
+    const cell = document.createElement('div');
+    cell.classList.add('dissolve-cell');
+    cell.style.width = CONFIG.cellSize + 'px';
+    cell.style.height = CONFIG.cellSize + 'px';
+    cell.style.left = (c * CONFIG.cellSize) + 'px';
+    cell.style.top = (r * CONFIG.cellSize) + 'px';
+    cell.style.fontSize = (CONFIG.cellSize * 0.65) + 'px';
+
+    const content = document.createElement('span');
+    content.classList.add('cell-content');
+
+    const initElement = pickElement(hash(r, c, 9));
+    if(initElement.type === 'svg'){
+      content.innerHTML = initElement.value;
+      content.style.width = '100%';
+      content.style.height = '100%';
+    } else {
+      content.textContent = initElement.value;
+    }
+    cell.appendChild(content);
+
+    // Pre-pick element variants for cycling
+    const variants = [];
+    for(let v = 0; v < 5; v++){
+      variants.push(pickElement(hash(r, c, 20 + v)));
+    }
+
+    // Color variation: most are accent, some are highlight, some secondary
+    const colorRoll = hash(r, c, 15);
+    let baseColor;
+    if(colorRoll < 0.15) baseColor = CONFIG.highlightColor;
+    else if(colorRoll < 0.4) baseColor = CONFIG.secondaryColor;
+    else baseColor = CONFIG.accentColor;
+
+    grid.appendChild(cell);
+    cellsDOM.push(cell);
+
+    cellsData.push({
+      row: r,
+      col: c,
+      normY: r / (rows - 1),
+      normX: c / (cols - 1),
+      threshold: hash(r, c, 1),
+      scatterOffset: (hash(r, c, 2) * 2) - 1,
+      phase: hash(r, c, 3) * Math.PI * 2,
+      flickerRate: 0.4 + hash(r, c, 4) * 0.8,
+      sizeVar: 0.7 + hash(r, c, 5) * 0.7,
+      rotVar: (hash(r, c, 6) - 0.5) * 90,
+      baseColor: baseColor,
+      isHighlight: colorRoll < 0.15,
+      variants: variants,
+      currentVariant: 0,
+      contentEl: content,
+      cellEl: cell,
+      wasVisible: false,
+      currentOpacity: 0
+    });
+  }
+}
+
+// --- IMAGE TRANSITIONS (opacity + scale + blur) ---
+function updateImages(progress){
+  images.forEach((img, i) => {
+    if(i === totalImages - 1){
+      img.style.opacity = 1;
+      img.style.transform = 'scale(1)';
+      img.style.filter = 'blur(0px) brightness(1) saturate(1)';
+      return;
+    }
+
+    const transitionStart = i / totalTransitions;
+    const transitionEnd = (i + 1) / totalTransitions;
+
+    let t = 0;
+    if(progress >= transitionEnd) t = 1;
+    else if(progress > transitionStart) t = (progress - transitionStart) / (transitionEnd - transitionStart);
+
+    // Smooth easing
+    const easeOut = 1 - Math.pow(1 - t, 3);
+    const easeIn = t * t;
+
+    // Departing image: fade + slight zoom out + blur
+    const opacity = 1 - easeIn;
+    const scale = 1 + easeIn * 0.04;
+    const blur = easeIn * 6;
+    const brightness = 1 - easeIn * 0.3;
+    const saturate = 1 - easeIn * 0.5;
+
+    img.style.opacity = opacity;
+    img.style.transform = `scale(${scale})`;
+    img.style.filter = `blur(${blur}px) brightness(${brightness}) saturate(${saturate})`;
+  });
+}
+
+// --- DISSOLVE ANIMATION ---
+let frameCount = 0;
+let lastTime = performance.now();
+let visibleCount = 0;
+
+function updateDissolve(bandCenterY, progress){
+  frameCount++;
+  const now = performance.now();
+  const dt = (now - lastTime) / 1000;
+  lastTime = now;
+  const time = now * 0.001;
+
+  const {spreadAbove, spreadBelow, scatter, waveAmp, waveFreq} = CONFIG;
+  visibleCount = 0;
+
+  cellsData.forEach((d, i) => {
+    // Wave motion: band wobbles horizontally
+    const wave = Math.sin(d.normX * waveFreq * Math.PI + time * 0.8) * waveAmp;
+    const effectiveBandY = bandCenterY + wave;
+
+    const rawDist = d.normY - effectiveBandY;
+    const absDist = Math.abs(rawDist);
+    const maxSpread = Math.max(spreadAbove, spreadBelow);
+
+    // Scatter increases at edges
+    const scatterFactor = Math.pow(Math.min(1, absDist / maxSpread), 1.5);
+    const finalScatter = d.scatterOffset * scatter * scatterFactor;
+    const dist = rawDist + finalScatter;
+
+    // Outside band: smoothly fade out
+    if(dist < -spreadAbove || dist > spreadBelow){
+      if(d.currentOpacity > 0){
+        d.currentOpacity = Math.max(0, d.currentOpacity - dt * 6);
+        d.cellEl.style.opacity = d.currentOpacity;
+        if(d.currentOpacity <= 0.01){
+          d.cellEl.style.opacity = 0;
+          d.currentOpacity = 0;
+          d.wasVisible = false;
+        }
+      }
+      return;
+    }
+
+    // Normalize distance: 1 at center, 0 at edges
+    const normDist = dist < 0
+      ? 1 - Math.abs(dist) / spreadAbove
+      : 1 - dist / spreadBelow;
+
+    // Density with sharp quadratic peak
+    const density = Math.pow(normDist, 1.8);
+
+    if(density > d.threshold){
+      visibleCount++;
+
+      // Smooth fade-in
+      const targetOpacity = Math.min(1, density * 1.4);
+      d.currentOpacity += (targetOpacity - d.currentOpacity) * Math.min(1, dt * 12);
+      d.cellEl.style.opacity = d.currentOpacity;
+
+      // Dynamic scale: cells pulse and grow based on density
+      const pulse = 1 + Math.sin(time * 4 + d.phase) * 0.08;
+      const baseScale = d.sizeVar * (0.5 + density * 0.8) * pulse;
+      
+      // Rotation: subtle continuous rotation
+      const rotation = d.rotVar * density * 0.5 + Math.sin(time * 2 + d.phase) * 5;
+
+      d.cellEl.style.transform = `scale(${baseScale}) rotate(${rotation}deg)`;
+
+      // Color: gradient based on density — highlights at center
+      let color;
+      if(density > 0.75 || d.isHighlight){
+        color = CONFIG.highlightColor;
+      } else if(density > 0.45){
+        color = CONFIG.secondaryColor;
+      } else {
+        color = d.baseColor;
+      }
+      d.cellEl.style.color = color;
+
+      // Glow: stronger at center
+      const glowSize = density * 14;
+      const glowOpacity = density * 0.9;
+      d.cellEl.style.textShadow = `0 0 ${glowSize}px ${color}, 0 0 ${glowSize * 0.5}px rgba(255,106,61,${glowOpacity})`;
+
+      // Character cycling: rapid change when first appearing, settles down
+      if(!d.wasVisible){
+        d.wasVisible = true;
+        d.currentVariant = 0;
+      }
+
+      // Cycle characters at varying speeds
+      if(frameCount % Math.max(2, Math.floor(8 - density * 6)) === 0){
+        d.currentVariant = (d.currentVariant + 1) % d.variants.length;
+        const variant = d.variants[d.currentVariant];
+        if(variant.type === 'svg'){
+          d.contentEl.innerHTML = variant.value;
+          d.contentEl.style.width = '100%';
+          d.contentEl.style.height = '100%';
+        } else {
+          d.contentEl.textContent = variant.value;
+          d.contentEl.style.width = 'auto';
+          d.contentEl.style.height = 'auto';
+        }
+      }
+
+      // Inner content counter-rotation for parallax feel
+      d.contentEl.style.transform = `rotate(${-rotation * 0.3}deg)`;
+
+    } else {
+      // Fade out smoothly
+      if(d.currentOpacity > 0){
+        d.currentOpacity = Math.max(0, d.currentOpacity - dt * 8);
+        d.cellEl.style.opacity = d.currentOpacity;
+        if(d.currentOpacity <= 0.01){
+          d.cellEl.style.opacity = 0;
+          d.currentOpacity = 0;
+          d.wasVisible = false;
+        }
+      }
+    }
+  });
+
+  // Update readout
+  if(frameCount % 3 === 0){
+    frameEl.textContent = String(frameCount).padStart(4, '0');
+    bandEl.textContent = bandCenterY.toFixed(2);
+    const densityPct = Math.floor((visibleCount / cellsData.length) * 100);
+    densityEl.textContent = densityPct + '%';
+  }
+}
+
+// --- BAND GLOW (follows dissolve band) ---
+function updateBandGlow(bandCenterY, active){
+  if(!active){
+    bandGlow.style.opacity = 0;
+    return;
+  }
+  const pct = bandCenterY * 100;
+  bandGlow.style.top = `calc(${pct}% - 20vh)`;
+  bandGlow.style.opacity = 1;
+}
+
+// --- HIDE ALL ---
+function hideAllCells(){
+  cellsData.forEach(d => {
+    if(d.currentOpacity > 0){
+      d.currentOpacity = Math.max(0, d.currentOpacity - 0.08);
+      d.cellEl.style.opacity = d.currentOpacity;
+      if(d.currentOpacity <= 0.01){
+        d.cellEl.style.opacity = 0;
+        d.currentOpacity = 0;
+        d.wasVisible = false;
+      }
+    }
+  });
+}
+
+// --- CONTINUOUS ANIMATION LOOP (for smooth fades even when scrubbing stops) ---
+let currentBandY = 0;
+let isTransitionActive = false;
+let globalProgress = 0;
+
+gsap.ticker.add(() => {
+  if(isTransitionActive){
+    updateDissolve(currentBandY, globalProgress);
+    updateBandGlow(currentBandY, true);
+  } else {
+    hideAllCells();
+    updateBandGlow(currentBandY, false);
+  }
+  updateImages(globalProgress);
+});
+
+// --- SCROLL TRIGGER ---
+ScrollTrigger.create({
+  trigger: '.spotlight',
+  start: 'top top',
+  end: `+=${innerHeight * totalTransitions}`,
+  pin: true,
+  pinSpacing: true,
+  scrub: 0.5,
+  onUpdate: self => {
+    const progress = self.progress;
+    globalProgress = progress;
+    const transIndex = Math.min(Math.floor(progress * totalTransitions), totalTransitions - 1);
+    const localProgress = (progress * totalTransitions) - transIndex;
+
+    const totalTravel = 1 + CONFIG.spreadAbove + CONFIG.spreadBelow;
+    currentBandY = -CONFIG.spreadAbove + (localProgress * totalTravel);
+
+    isTransitionActive = (localProgress > 0.001 && localProgress < 0.999);
+  }
+});
+
+// Initial state
+updateImages(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internal Mobility - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const postings=[
+  {t:'Senior Product Manager',d:'Product',loc:'SF HQ',appl:5,dead:'Jan 30'},
+  {t:'Lead Data Engineer',d:'Engineering',loc:'Remote',appl:8,dead:'Feb 5'},
+  {t:'Marketing Director',d:'Marketing',loc:'NY Office',appl:3,dead:'Jan 25'},
+  {t:'UX Research Lead',d:'Design',loc:'SF HQ',appl:6,dead:'Feb 1'},
+  {t:'Sales Manager',d:'Sales',loc:'Chicago',appl:4,dead:'Jan 28'},
+];
+const applications=[
+  ['Mike Chen','Sr. Developer → Lead Engineer','Engineering','Jan 12','Under Review',HRM.badge('Under Review','info')],
+  ['Lisa Park','Marketing Mgr → Director','Marketing','Jan 11','Shortlisted',HRM.badge('Shortlisted','purple')],
+  ['Tom Harris','Analyst → Data Engineer','Engineering','Jan 10','Under Review',HRM.badge('Under Review','info')],
+  ['Amy Brown','Designer → UX Lead','Design','Jan 9','Interview',HRM.badge('Interview','pending')],
+  ['Chris Lee','Sales Rep → Manager','Sales','Jan 8','Offered',HRM.badge('Offered','active')],
+  ['Diana Ross','QA → DevOps Engineer','Engineering','Jan 7','Rejected',HRM.badge('Rejected','inactive')],
+  ['Eve Johnson','HR Coord → HR BP','HR','Jan 6','Withdrawn',HRM.badge('Withdrawn','gray')],
+  ['Frank Miller','Fin Analyst → Controller','Finance','Jan 5','Under Review',HRM.badge('Under Review','info')],
+];
+document.getElementById('app').innerHTML=`
+  ${HRM.pageHeader('Internal Mobility','Internal job postings & employee transfers',`
+    <button onclick="HRM.openModal('post-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-add-line"></i>Post Internal Job</button>
+  `)}
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    ${HRM.statCard('ri-briefcase-line','Open Positions','5','2 new','rose')}
+    ${HRM.statCard('ri-file-list-line','Applications','26','+8 this week','blue')}
+    ${HRM.statCard('ri-exchange-line','Transfers (Q4)','12','+3 vs Q3','green')}
+    ${HRM.statCard('ri-trophy-line','Success Rate','68%','Up 5%','amber')}
+  </div>
+  <!-- Internal Postings -->
+  <div class="mb-6">
+    <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Internal Job Postings</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      ${postings.map(p=>`
+        <div class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+          <div class="flex items-start justify-between mb-2"><span class="text-xs font-600 text-rose-500 bg-rose-50 dark:bg-rose-500/10 px-2 py-0.5 rounded-full">Internal Only</span><span class="text-xs text-slate-500"><i class="ri-map-pin-line"></i> ${p.loc}</span></div>
+          <h3 class="font-700 text-slate-900 dark:text-white mb-1">${p.t}</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">${p.d}</p>
+          <div class="flex items-center justify-between text-xs text-slate-500"><span><i class="ri-group-line mr-1"></i>${p.appl} applicants</span><span><i class="ri-calendar-line mr-1"></i>${p.dead}</span></div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+  <!-- Applications Table -->
+  <div class="mb-6">
+    <h2 class="text-lg font-700 text-slate-900 dark:text-white mb-4">Employee Applications</h2>
+    ${HRM.tableHTML(['Employee','Transfer','Department','Applied','Stage','Status'],applications.map(a=>a.map((c,i)=>`<td class="px-4 py-3 ${i===0?'font-600 text-slate-900 dark:text-white':''} text-sm whitespace-nowrap">${i===0?HRM.avatar(c,'w-6 h-6 text-[10px]')+' '+c:c}</td>`).join('')))}
+  </div>
+  <!-- Transfer History & Skills -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-4">Recent Transfers</h3>
+      <div class="space-y-3">
+        ${[{e:'John Davis',f:'Support → Engineering',d:'Jan 5'},{e:'Sarah Wilson',f:'QA → Product',d:'Dec 28'},{e:'Ryan Park',f:'Sales → Marketing',d:'Dec 20'},{e:'Nina Chen',f:'HR → Operations',d:'Dec 15'}].map(t=>`
+          <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+            ${HRM.avatar(t.e,'w-9 h-9 text-xs')}
+            <div class="flex-1"><p class="text-sm font-600 text-slate-900 dark:text-white">${t.e}</p><p class="text-xs text-slate-500">${t.f}</p></div>
+            <span class="text-xs text-slate-400">${t.d}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-4">Skills Matching Recommendations</h3>
+      <div class="space-y-3">
+        ${[{e:'Mike Chen',skills:['Python','AWS','React'],match:92},{e:'Lisa Park',skills:['Analytics','Strategy','CRM'],match:88},{e:'Amy Brown',skills:['Figma','Research','Prototyping'],match:85}].map(r=>`
+          <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
+            <div class="flex items-center justify-between mb-2"><span class="text-sm font-600 text-slate-900 dark:text-white">${HRM.avatar(r.e,'w-6 h-6 text-[10px]')} <span class="ml-2">${r.e}</span></span><span class="text-sm font-800 text-emerald-600">${r.match}%</span></div>
+            <div class="flex gap-1 flex-wrap">${r.skills.map(s=>`<span class="text-xs px-2 py-0.5 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-full">${s}</span>`).join('')}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  </div>
+  ${HRM.modalTemplate('post-modal','Post Internal Job',`
+    <div class="space-y-4">
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Job Title</label><input type="text" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" placeholder="Position title"></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Department</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"><option>Engineering</option><option>Marketing</option><option>Sales</option><option>Design</option><option>HR</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Required Skills</label><input type="text" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" placeholder="Comma separated skills"></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Min. Tenure (months)</label><input type="number" value="12" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"></div>
+      <div><label class="text-xs font-600 text-slate-500 block mb-1">Application Deadline</label><input type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"></div>
+      <button onclick="HRM.closeModal('post-modal');HRM.toast('Job posted!')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Post Job</button>
+    </div>
+  `)}
+`;
+});
+</script>
+</div></body></html>

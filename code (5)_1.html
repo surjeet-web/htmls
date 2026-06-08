@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --primary: #6b5ce7;
+            --primary-light: #8b7cef;
+            --text-primary: #1a1a2e;
+            --text-secondary: #6b7280;
+            --text-muted: #9ca3af;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 70px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .logo svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        .nav-item {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-muted);
+        }
+
+        .nav-item:hover {
+            background: var(--bg);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .nav-spacer {
+            flex: 1;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 24px 32px;
+            overflow-y: auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            gap: 10px;
+            width: 280px;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            font-size: 14px;
+            width: 100%;
+            background: transparent;
+        }
+
+        .search-box svg {
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+        }
+
+        .header-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .header-icon:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .header-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 6px 16px 6px 6px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-icon.blue { background: rgba(59, 130, 246, 0.1); color: var(--info); }
+        .stat-icon.green { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .stat-icon.emerald { background: rgba(16, 185, 129, 0.1); color: #059669; }
+        .stat-icon.orange { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+
+        .stat-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .stat-badge {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .stat-badge.up {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .stat-badge.down {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .stat-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat-footer-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .progress-ring {
+            width: 36px;
+            height: 36px;
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 4;
+        }
+
+        .progress-ring .bg {
+            stroke: var(--border);
+        }
+
+        .progress-ring .progress {
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+        }
+
+        /* Content Layout */
+        .content-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 24px;
+        }
+
+        /* Vendor Section */
+        .vendor-section {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .section-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .vendor-count {
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-outline {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--bg);
+            color: var(--text-secondary);
+            border: none;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: var(--border);
+        }
+
+        /* Search & Filters */
+        .table-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .table-search {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 10px 16px;
+            gap: 10px;
+        }
+
+        .table-search input {
+            border: none;
+            outline: none;
+            font-size: 14px;
+            width: 100%;
+            background: transparent;
+        }
+
+        .table-search svg {
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+        }
+
+        .filter-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .filter-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Table */
+        .vendor-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .vendor-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .vendor-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .vendor-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .vendor-table tr:hover {
+            background: var(--bg);
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+        }
+
+        .vendor-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .vendor-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+            color: white;
+        }
+
+        .vendor-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .vendor-domain {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .rating-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rating-progress {
+            width: 100px;
+            height: 6px;
+            background: var(--bg);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .rating-progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .rating-value {
+            font-weight: 600;
+            color: var(--text-primary);
+            min-width: 24px;
+        }
+
+        .rating-change {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .rating-change.up { color: var(--success); }
+        .rating-change.down { color: var(--danger); }
+
+        .date-cell {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status-badge.active {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-badge.inactive {
+            background: rgba(107, 114, 128, 0.1);
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .license-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .license-tag {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .license-tag.customer { background: rgba(59, 130, 246, 0.1); color: var(--info); }
+        .license-tag.business { background: rgba(139, 92, 246, 0.1); color: var(--primary); }
+        .license-tag.admin { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+        .license-tag.financial { background: rgba(236, 72, 153, 0.1); color: #ec4899; }
+        .license-tag.database { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .license-tag.salesforce { background: rgba(59, 130, 246, 0.1); color: var(--info); }
+
+        .more-tags {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            background: var(--bg);
+            color: var(--text-secondary);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--bg);
+            color: var(--text-secondary);
+            border: none;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .action-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .pagination-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pagination-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Right Sidebar - Bundles */
+        .bundles-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .bundle-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .bundle-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .bundle-availability {
+            font-size: 13px;
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        .bundle-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 20px;
+        }
+
+        .bundle-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .bundle-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .bundle-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .bundle-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bundle-item-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .bundle-item-info {
+            flex: 1;
+        }
+
+        .bundle-item-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .bundle-item-domain {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .bundle-more {
+            font-size: 13px;
+            color: var(--primary);
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .bundle-price-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .bundle-price-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .bundle-card.dark {
+            background: linear-gradient(135deg, #1a1a2e, #2d2d44);
+            border: none;
+        }
+
+        .bundle-card.dark .bundle-name,
+        .bundle-card.dark .bundle-item-name {
+            color: white;
+        }
+
+        .bundle-card.dark .bundle-desc,
+        .bundle-card.dark .bundle-item-domain {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .bundle-card.dark .bundle-price-btn {
+            background: transparent;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-card, .vendor-section, .bundle-card {
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.05s; }
+        .stat-card:nth-child(2) { animation-delay: 0.1s; }
+        .stat-card:nth-child(3) { animation-delay: 0.15s; }
+        .stat-card:nth-child(4) { animation-delay: 0.2s; }
+
+        .bundle-card:nth-child(2) { animation-delay: 0.25s; }
+        .bundle-card:nth-child(3) { animation-delay: 0.3s; }
+        .bundle-card:nth-child(4) { animation-delay: 0.35s; }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .content-layout {
+                grid-template-columns: 1fr 300px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .content-layout {
+                grid-template-columns: 1fr;
+            }
+            .bundles-section {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .bundle-card {
+                flex: 1;
+                min-width: 280px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .main-content {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                display: none;
+            }
+            .header-right {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <div class="nav-item active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </div>
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </div>
+            <div class="nav-spacer"></div>
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1>Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" placeholder="Search...">
+                    </div>
+                    <div class="header-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </div>
+                    <div class="header-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar">DN</div>
+                        <div class="user-info">
+                            <span class="user-name">Denoun Nasredine</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon blue">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        </div>
+                        <span class="stat-badge up">↑ 3%</span>
+                    </div>
+                    <div class="stat-value">329</div>
+                    <div class="stat-label">New Order</div>
+                    <div class="stat-footer">
+                        <span class="stat-footer-label">Engagement</span>
+                        <svg class="progress-ring" viewBox="0 0 36 36">
+                            <circle class="bg" cx="18" cy="18" r="15.9"/>
+                            <circle class="progress" cx="18" cy="18" r="15.9" stroke="#3b82f6" stroke-dasharray="55 100"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon green">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <span class="stat-badge up">↑ 5.5%</span>
+                    </div>
+                    <div class="stat-value">89</div>
+                    <div class="stat-label">Pending Order</div>
+                    <div class="stat-footer">
+                        <span class="stat-footer-label">Engagement</span>
+                        <svg class="progress-ring" viewBox="0 0 36 36">
+                            <circle class="bg" cx="18" cy="18" r="15.9"/>
+                            <circle class="progress" cx="18" cy="18" r="15.9" stroke="#10b981" stroke-dasharray="45 100"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon emerald">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </div>
+                        <span class="stat-badge up">↑ 2%</span>
+                    </div>
+                    <div class="stat-value">254</div>
+                    <div class="stat-label">Confirmed Order</div>
+                    <div class="stat-footer">
+                        <span class="stat-footer-label">Engagement</span>
+                        <svg class="progress-ring" viewBox="0 0 36 36">
+                            <circle class="bg" cx="18" cy="18" r="15.9"/>
+                            <circle class="progress" cx="18" cy="18" r="15.9" stroke="#059669" stroke-dasharray="75 100"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon orange">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                        </div>
+                        <span class="stat-badge down">↓ 2%</span>
+                    </div>
+                    <div class="stat-value">329</div>
+                    <div class="stat-label">Canceled Order</div>
+                    <div class="stat-footer">
+                        <span class="stat-footer-label">Engagement</span>
+                        <svg class="progress-ring" viewBox="0 0 36 36">
+                            <circle class="bg" cx="18" cy="18" r="15.9"/>
+                            <circle class="progress" cx="18" cy="18" r="15.9" stroke="#f59e0b" stroke-dasharray="30 100"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Layout -->
+            <div class="content-layout">
+                <!-- Vendor Section -->
+                <section class="vendor-section">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">Vendor movements <span class="vendor-count">240 vendors</span></h2>
+                            <p class="section-subtitle">Keep track of vendor and their security ratings.</p>
+                        </div>
+                        <div class="section-actions">
+                            <button class="btn btn-outline">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                Import
+                            </button>
+                            <button class="btn btn-primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                Add vendor
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab active">View all</button>
+                        <button class="tab">Monitored</button>
+                        <button class="tab">Text</button>
+                    </div>
+
+                    <div class="table-controls">
+                        <div class="table-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" placeholder="Search">
+                        </div>
+                        <button class="filter-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                            Filters
+                        </button>
+                    </div>
+
+                    <table class="vendor-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;"></th>
+                                <th>Vendor</th>
+                                <th>Rating</th>
+                                <th>Last assessed</th>
+                                <th>License use</th>
+                                <th style="width: 100px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><div class="checkbox checked"></div></td>
+                                <td>
+                                    <div class="vendor-info">
+                                        <div class="vendor-logo" style="background: linear-gradient(135deg, #667eea, #764ba2);">Q</div>
+                                        <div>
+                                            <div class="vendor-name">Quotient</div>
+                                            <div class="vendor-domain">quotient.co</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="rating-bar">
+                                        <div class="rating-progress"><div class="rating-progress-fill" style="width: 60%;"></div></div>
+                                        <span class="rating-value">60</span>
+                                        <span class="rating-change up">↑ 5%</span>
+                                    </div>
+                                </td>
+                                <td class="date-cell">22 Jan 2022</td>
+                                <td>
+                                    <div class="license-tags">
+                                        <span class="license-tag customer">Customer data</span>
+                                        <span class="license-tag admin">Admin</span>
+                                        <span class="more-tags">+4</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><div class="checkbox checked"></div></td>
+                                <td>
+                                    <div class="vendor-info">
+                                        <div class="vendor-logo" style="background: linear-gradient(135deg, #10b981, #059669);">S</div>
+                                        <div>
+                                            <div class="vendor-name">Sisyphus</div>
+                                            <div class="vendor-domain">sisyphus.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="rating-bar">
+                                        <div class="rating-progress"><div class="rating-progress-fill" style="width: 78%;"></div></div>
+                                        <span class="rating-value">78</span>
+                                        <span class="rating-change down">↓ 4%</span>
+                                    </div>
+                                </td>
+                                <td class="date-cell">20 Jan 2022</td>
+                                <td>
+                                    <div class="license-tags">
+                                        <span class="license-tag business">Business data</span>
+                                        <span class="license-tag admin">Admin</span>
+                                        <span class="more-tags">+2</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><div class="checkbox checked"></div></td>
+                                <td>
+                                    <div class="vendor-info">
+                                        <div class="vendor-logo" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">C</div>
+                                        <div>
+                                            <div class="vendor-name">Catalog</div>
+                                            <div class="vendor-domain">catalogapp.io</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="rating-bar">
+                                        <div class="rating-progress"><div class="rating-progress-fill" style="width: 38%;"></div></div>
+                                        <span class="rating-value">38</span>
+                                        <span class="rating-change up">↑ 6%</span>
+                                    </div>
+                                </td>
+                                <td class="date-cell">24 Jan 2022</td>
+                                <td>
+                                    <div class="license-tags">
+                                        <span class="license-tag customer">Customer data</span>
+                                        <span class="license-tag financial">Financials</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><div class="checkbox"></div></td>
+                                <td>
+                                    <div class="vendor-info">
+                                        <div class="vendor-logo" style="background: linear-gradient(135deg, #f59e0b, #d97706);">H</div>
+                                        <div>
+                                            <div class="vendor-name">Hourglass</div>
+                                            <div class="vendor-domain">hourglass.app</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="rating-bar">
+                                        <div class="rating-progress"><div class="rating-progress-fill" style="width: 42%;"></div></div>
+                                        <span class="rating-value">42</span>
+                                        <span class="rating-change up">↑ 8%</span>
+                                    </div>
+                                </td>
+                                <td class="date-cell">26 Jan 2022</td>
+                                <td>
+                                    <div class="license-tags">
+                                        <span class="license-tag database">Database access</span>
+                                        <span class="license-tag admin">Admin</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><div class="checkbox checked"></div></td>
+                                <td>
+                                    <div class="vendor-info">
+                                        <div class="vendor-logo" style="background: linear-gradient(135deg, #ec4899, #be185d);">C</div>
+                                        <div>
+                                            <div class="vendor-name">Command+R</div>
+                                            <div class="vendor-domain">cmdr.ai</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="rating-bar">
+                                        <div class="rating-progress"><div class="rating-progress-fill" style="width: 72%;"></div></div>
+                                        <span class="rating-value">72</span>
+                                        <span class="rating-change down">↓ 1%</span>
+                                    </div>
+                                </td>
+                                <td class="date-cell">18 Jan 2022</td>
+                                <td>
+                                    <div class="license-tags">
+                                        <span class="license-tag salesforce">Salesforce</span>
+                                        <span class="license-tag admin">Admin</span>
+                                        <span class="more-tags">+2</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><div class="checkbox checked"></div></td>
+                                <td>
+                                    <div class="vendor-info">
+                                        <div class="vendor-logo" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);">C</div>
+                                        <div>
+                                            <div class="vendor-name">Circooles</div>
+                                            <div class="vendor-domain">getcircooles.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="rating-bar">
+                                        <div class="rating-progress"><div class="rating-progress-fill" style="width: 66%;"></div></div>
+                                        <span class="rating-value">66</span>
+                                        <span class="rating-change down">↓ 6%</span>
+                                    </div>
+                                </td>
+                                <td class="date-cell">28 Jan 2022</td>
+                                <td>
+                                    <div class="license-tags">
+                                        <span class="license-tag business">Business data</span>
+                                        <span class="license-tag admin">Admin</span>
+                                        <span class="more-tags">+4</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><div class="checkbox"></div></td>
+                                <td>
+                                    <div class="vendor-info">
+                                        <div class="vendor-logo" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">L</div>
+                                        <div>
+                                            <div class="vendor-name">Layers</div>
+                                            <div class="vendor-domain">getlayers.io</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="rating-bar">
+                                        <div class="rating-progress"><div class="rating-progress-fill" style="width: 91%;"></div></div>
+                                        <span class="rating-value">91</span>
+                                        <span class="rating-change up">↑ 2%</span>
+                                    </div>
+                                </td>
+                                <td class="date-cell">16 Jan 2022</td>
+                                <td>
+                                    <div class="license-tags">
+                                        <span class="license-tag customer">Customer data</span>
+                                        <span class="license-tag financial">Financials</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                                        <button class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="pagination">
+                        <span class="pagination-info">Page 1 of 10</span>
+                        <div class="pagination-btns">
+                            <button class="pagination-btn" disabled>Previous</button>
+                            <button class="pagination-btn">Next</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bundles Section -->
+                <aside class="bundles-section">
+                    <div class="bundle-header">
+                        <h2 class="bundle-title">Bundles</h2>
+                        <span class="bundle-availability">• Available - 11</span>
+                    </div>
+
+                    <div class="bundle-card">
+                        <h3 class="bundle-name">Payment Migration Bundle</h3>
+                        <p class="bundle-desc">This bundle is designed to help you migrate your payment process</p>
+                        <div class="bundle-items">
+                            <div class="bundle-item">
+                                <div class="bundle-item-icon" style="background: #ea4c89; color: white;">D</div>
+                                <div class="bundle-item-info">
+                                    <div class="bundle-item-name">Dribbble Portfolio Site</div>
+                                    <div class="bundle-item-domain">Dribbble.com</div>
+                                </div>
+                            </div>
+                            <div class="bundle-item">
+                                <div class="bundle-item-icon" style="background: #1abcfe; color: white;">F</div>
+                                <div class="bundle-item-info">
+                                    <div class="bundle-item-name">Figma Design Tools</div>
+                                    <div class="bundle-item-domain">Figma.com</div>
+                                </div>
+                            </div>
+                            <div class="bundle-item">
+                                <div class="bundle-item-icon" style="background: #ea4c89; color: white;">D</div>
+                                <div class="bundle-item-info">
+                                    <div class="bundle-item-name">Dribbble Portfolio Site</div>
+                                    <div class="bundle-item-domain">Dribbble.com</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="bundle-price-btn">$35 - Add to Cart</button>
+                    </div>
+
+                    <div class="bundle-card dark">
+                        <h3 class="bundle-name">Data Migration Bundle</h3>
+                        <p class="bundle-desc">This bundle is designed to help you migrate your data</p>
+                        <div class="bundle-items">
+                            <div class="bundle-item">
+                                <div class="bundle-item-icon" style="background: #4a154b; color: white;">S</div>
+                                <div class="bundle-item-info">
+                                    <div class="bundle-item-name">Dribbble Portfolio Site</div>
+                                    <div class="bundle-item-domain">Slack.com</div>
+                                </div>
+                            </div>
+                            <div class="bundle-item">
+                                <div class="bundle-item-icon" style="background: #ffffff; color: #4285f4; border: 1px solid #e5e7eb;">G</div>
+                                <div class="bundle-item-info">
+                                    <div class="bundle-item-name">Google Chat</div>
+                                    <div class="bundle-item-domain">Google.com</div>
+                                </div>
+                            </div>
+                            <div class="bundle-item">
+                                <div class="bundle-item-icon" style="background: #f59e0b; color: white;">B</div>
+                                <div class="bundle-item-info">
+                                    <div class="bundle-item-name">Blooger Communicationn</div>
+                                    <div class="bundle-item-domain">Blooger.com</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bundle-more">+5 more..</div>
+                        <button class="bundle-price-btn">$124- Add to Cart</button>
+                    </div>
+
+                    <div class="bundle-card">
+                        <h3 class="bundle-name">Workflow Migration Bundle</h3>
+                        <p class="bundle-desc">This bundle is designed to help you migrate your work with team</p>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        // Checkbox toggling
+        document.querySelectorAll('.checkbox').forEach(checkbox => {
+            checkbox.addEventListener('click', () => {
+                checkbox.classList.toggle('checked');
+            });
+        });
+
+        // Nav item switching
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

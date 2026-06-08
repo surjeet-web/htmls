@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNHINGED — Interactive SVG Menu</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #030306;
+            --cream: #e8e4dc;
+            --acid: #00ff88;
+            --hot: #ff2d55;
+            --cyan: #00d4ff;
+            --purple: #8b5cf6;
+            --orange: #ff6b2b;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--cream);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            cursor: none;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ============================================
+           SVG FILTERS — global distortion
+           ============================================ */
+        .svg-filters {
+            position: fixed;
+            width: 0;
+            height: 0;
+        }
+
+        /* ============================================
+           MAIN CANVAS
+           ============================================ */
+        .canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+        }
+
+        /* ============================================
+           CUSTOM CURSOR — morphing SVG
+           ============================================ */
+        .cursor-svg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            pointer-events: none;
+            z-index: 100000;
+            transform: translate(-50%, -50%);
+            overflow: visible;
+        }
+
+        .cursor-svg .cursor-shape {
+            fill: none;
+            stroke: var(--acid);
+            stroke-width: 1.5;
+            transition: d 0.15s ease;
+        }
+
+        .cursor-svg .cursor-dot {
+            fill: var(--acid);
+        }
+
+        .cursor-svg .cursor-cross {
+            stroke: var(--acid);
+            stroke-width: 1;
+            opacity: 0.4;
+        }
+
+        /* ============================================
+           HERO
+           ============================================ */
+        .hero {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(6rem, 20vw, 16rem);
+            color: var(--cream);
+            opacity: 0.04;
+            pointer-events: none;
+            letter-spacing: -0.02em;
+        }
+
+        /* ============================================
+           TOGGLE
+           ============================================ */
+        .toggle-wrap {
+            position: fixed;
+            top: 2rem;
+            right: 2.5rem;
+            z-index: 10001;
+            cursor: none;
+        }
+
+        .toggle-svg {
+            width: 50px;
+            height: 50px;
+            overflow: visible;
+        }
+
+        .toggle-svg .t-border {
+            fill: none;
+            stroke: var(--cream);
+            stroke-width: 1;
+            transition: stroke 0.3s ease;
+        }
+
+        .toggle-svg .t-line {
+            stroke: var(--cream);
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            transition: stroke 0.3s ease, transform 0.3s ease;
+            transform-origin: center;
+        }
+
+        .toggle-wrap:hover .t-border { stroke: var(--acid); }
+        .toggle-wrap:hover .t-line { stroke: var(--acid); }
+
+        /* ============================================
+           MENU OVERLAY
+           ============================================ */
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: var(--bg);
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .menu-overlay.is-open {
+            pointer-events: auto;
+            opacity: 1;
+        }
+
+        /* ============================================
+           INTERACTIVE SVG LAYER — inside menu
+           ============================================ */
+        .menu-svg-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* ============================================
+           MAGNETIC LETTERS CONTAINER
+           ============================================ */
+        .menu-content {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 4rem;
+        }
+
+        .menu-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+            align-items: flex-start;
+        }
+
+        .menu-link-item {
+            position: relative;
+            overflow: visible;
+        }
+
+        .menu-link {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 10vw, 9rem);
+            color: var(--cream);
+            display: inline-flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 0.2rem 0;
+            cursor: none;
+            text-decoration: none;
+            position: relative;
+            letter-spacing: 0.03em;
+        }
+
+        .menu-link-num {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 300;
+            color: var(--acid);
+            opacity: 0.3;
+            min-width: 2rem;
+            transition: opacity 0.3s ease;
+        }
+
+        .menu-link:hover .menu-link-num {
+            opacity: 1;
+        }
+
+        /* Individual letters */
+        .char {
+            display: inline-block;
+            position: relative;
+            transition: color 0.2s ease;
+            will-change: transform;
+        }
+
+        .char.is-hovered {
+            color: var(--acid);
+        }
+
+        /* ============================================
+           CLOSE BUTTON
+           ============================================ */
+        .close-wrap {
+            position: fixed;
+            top: 2rem;
+            right: 8rem;
+            z-index: 10002;
+            cursor: none;
+            opacity: 0;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .close-wrap.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .close-label {
+            font-size: 0.55rem;
+            font-weight: 500;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--cream);
+            transition: color 0.3s ease;
+        }
+
+        .close-wrap:hover .close-label { color: var(--hot); }
+
+        .close-svg {
+            width: 40px;
+            height: 40px;
+            overflow: visible;
+        }
+
+        .close-svg .c-border {
+            fill: none;
+            stroke: var(--cream);
+            stroke-width: 1;
+            transition: stroke 0.3s ease;
+        }
+
+        .close-svg .c-line {
+            stroke: var(--cream);
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            transition: stroke 0.3s ease;
+        }
+
+        .close-wrap:hover .c-border,
+        .close-wrap:hover .c-line { stroke: var(--hot); }
+
+        /* ============================================
+           SIDE INDICATOR — SVG based
+           ============================================ */
+        .side-indicator {
+            position: fixed;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10001;
+            pointer-events: none;
+        }
+
+        .side-indicator svg {
+            overflow: visible;
+        }
+
+        .side-dot {
+            fill: var(--cream);
+            opacity: 0.15;
+            transition: opacity 0.3s ease, r 0.3s ease, fill 0.3s ease;
+        }
+
+        .side-dot.active {
+            opacity: 1;
+            fill: var(--acid);
+        }
+
+        .side-line {
+            stroke: var(--cream);
+            stroke-width: 0.5;
+            opacity: 0.1;
+        }
+
+        .side-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 8px;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            fill: var(--cream);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .side-label.active {
+            opacity: 0.8;
+        }
+
+        /* ============================================
+           HOVER RIPPLE SVG
+           ============================================ */
+        .ripple-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 99999;
+            overflow: visible;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 768px) {
+            .menu-content { padding: 6rem 1.5rem 4rem; }
+            .menu-link { font-size: clamp(2.5rem, 13vw, 4rem); }
+            .side-indicator { display: none; }
+            .close-wrap { right: 2rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==========================================
+         SVG FILTERS
+         ========================================== -->
+    <svg class="svg-filters">
+        <defs>
+            <!-- Turbulence displacement -->
+            <filter id="displacementFilter">
+                <feTurbulence type="turbulence" baseFrequency="0.015" numOctaves="2" result="turbulence" seed="3">
+                    <animate attributeName="baseFrequency" values="0.015;0.025;0.015" dur="8s" repeatCount="indefinite"/>
+                </feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="0" xChannelSelector="R" yChannelSelector="G" id="displacementMap"/>
+            </filter>
+
+            <!-- Goo filter for blobs -->
+            <filter id="goo">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur"/>
+                <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -10" result="goo"/>
+                <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
+            </filter>
+
+            <!-- Glows -->
+            <radialGradient id="glowAcid">
+                <stop offset="0%" stop-color="#00ff88" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="glowHot">
+                <stop offset="0%" stop-color="#ff2d55" stop-opacity="0.15"/>
+                <stop offset="100%" stop-color="#ff2d55" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="glowCyan">
+                <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="glowPurple">
+                <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+            </radialGradient>
+        </defs>
+    </svg>
+
+    <!-- ==========================================
+         MAIN SVG CANVAS — background
+         ========================================== -->
+    <svg class="canvas" id="mainCanvas">
+        <!-- Constellation dots -->
+        <g id="constellation"></g>
+        <!-- Connection lines -->
+        <g id="connections"></g>
+        <!-- Mouse blobs -->
+        <circle id="blob1" r="180" fill="url(#glowAcid)"/>
+        <circle id="blob2" r="250" fill="url(#glowHot)"/>
+        <circle id="blob3" r="150" fill="url(#glowCyan)"/>
+        <circle id="blob4" r="200" fill="url(#glowPurple)"/>
+        <!-- Morphing path -->
+        <path id="bgPath" fill="none" stroke="#00ff88" stroke-width="0.5" opacity="0.1"/>
+    </svg>
+
+    <!-- ==========================================
+         CUSTOM CURSOR — SVG shape morphs
+         ========================================== -->
+    <svg class="cursor-svg" id="cursorSvg" viewBox="0 0 80 80">
+        <!-- Morphing outer shape -->
+        <path class="cursor-shape" id="cursorShape" d="M40,10 C55,10 70,25 70,40 C70,55 55,70 40,70 C25,70 10,55 10,40 C10,25 25,10 40,10 Z"/>
+        <!-- Center dot -->
+        <circle class="cursor-dot" cx="40" cy="40" r="3"/>
+        <!-- Crosshair lines -->
+        <line class="cursor-cross" x1="40" y1="20" x2="40" y2="32"/>
+        <line class="cursor-cross" x1="40" y1="48" x2="40" y2="60"/>
+        <line class="cursor-cross" x1="20" y1="40" x2="32" y2="40"/>
+        <line class="cursor-cross" x1="48" y1="40" x2="60" y2="40"/>
+    </svg>
+
+    <!-- ==========================================
+         RIPPLE CONTAINER
+         ========================================== -->
+    <svg class="ripple-container" id="rippleContainer"></svg>
+
+    <!-- ==========================================
+         SIDE INDICATOR
+         ========================================== -->
+    <div class="side-indicator" id="sideIndicator">
+        <svg width="40" height="200" viewBox="0 0 40 200">
+            <!-- Vertical line -->
+            <line class="side-line" x1="8" y1="10" x2="8" y2="190"/>
+            <!-- Dots -->
+            <circle class="side-dot" cx="8" cy="20" r="3" data-index="0"/>
+            <circle class="side-dot" cx="8" cy="52" r="3" data-index="1"/>
+            <circle class="side-dot" cx="8" cy="84" r="3" data-index="2"/>
+            <circle class="side-dot" cx="8" cy="116" r="3" data-index="3"/>
+            <circle class="side-dot" cx="8" cy="148" r="3" data-index="4"/>
+            <circle class="side-dot" cx="8" cy="180" r="3" data-index="5"/>
+            <!-- Labels -->
+            <text class="side-label" x="18" y="23" data-index="0">HOME</text>
+            <text class="side-label" x="18" y="55" data-index="1">WORK</text>
+            <text class="side-label" x="18" y="87" data-index="2">STUDIO</text>
+            <text class="side-label" x="18" y="119" data-index="3">PROCESS</text>
+            <text class="side-label" x="18" y="151" data-index="4">JOURNAL</text>
+            <text class="side-label" x="18" y="183" data-index="5">CONTACT</text>
+        </svg>
+    </div>
+
+    <!-- ==========================================
+         HERO
+         ========================================== -->
+    <section class="hero">
+        <h1 class="hero-title">CHAOS</h1>
+    </section>
+
+    <!-- ==========================================
+         TOGGLE
+         ========================================== -->
+    <div class="toggle-wrap" id="toggleWrap">
+        <svg class="toggle-svg" viewBox="0 0 50 50">
+            <rect class="t-border" x="1" y="1" width="48" height="48"/>
+            <line class="t-line t-line-1" x1="15" y1="18" x2="35" y2="18"/>
+            <line class="t-line t-line-2" x1="15" y1="25" x2="35" y2="25"/>
+            <line class="t-line t-line-3" x1="15" y1="32" x2="35" y2="32"/>
+        </svg>
+    </div>
+
+    <!-- ==========================================
+         CLOSE
+         ========================================== -->
+    <div class="close-wrap" id="closeWrap">
+        <span class="close-label">ESC</span>
+        <svg class="close-svg" viewBox="0 0 40 40">
+            <rect class="c-border" x="1" y="1" width="38" height="38"/>
+            <line class="c-line" x1="14" y1="14" x2="26" y2="26"/>
+            <line class="c-line" x1="26" y1="14" x2="14" y2="26"/>
+        </svg>
+    </div>
+
+    <!-- ==========================================
+         MENU OVERLAY
+         ========================================== -->
+    <div class="menu-overlay" id="menuOverlay">
+        <!-- Interactive SVG layer -->
+        <svg class="menu-svg-layer" id="menuSvgLayer">
+            <!-- Goo blobs -->
+            <g filter="url(#goo)">
+                <circle id="gooBlob1" r="80" fill="#00ff88" opacity="0.08" cx="0" cy="0"/>
+                <circle id="gooBlob2" r="100" fill="#ff2d55" opacity="0.06" cx="0" cy="0"/>
+                <circle id="gooBlob3" r="60" fill="#00d4ff" opacity="0.07" cx="0" cy="0"/>
+            </g>
+            <!-- Reactive rings -->
+            <g id="rings"></g>
+            <!-- Particle layer -->
+            <g id="particles"></g>
+            <!-- Mouse trail -->
+            <g id="mouseTrail"></g>
+            <!-- Radial lines from center -->
+            <g id="radialLines"></g>
+        </svg>
+
+        <!-- Content -->
+        <div class="menu-content" id="menuContent">
+            <ul class="menu-links" id="menuLinks">
+                <li class="menu-link-item" data-index="0">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-num">01</span>
+                        <span class="link-text" data-text="HOME">HOME</span>
+                    </a>
+                </li>
+                <li class="menu-link-item" data-index="1">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-num">02</span>
+                        <span class="link-text" data-text="WORK">WORK</span>
+                    </a>
+                </li>
+                <li class="menu-link-item" data-index="2">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-num">03</span>
+                        <span class="link-text" data-text="STUDIO">STUDIO</span>
+                    </a>
+                </li>
+                <li class="menu-link-item" data-index="3">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-num">04</span>
+                        <span class="link-text" data-text="PROCESS">PROCESS</span>
+                    </a>
+                </li>
+                <li class="menu-link-item" data-index="4">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-num">05</span>
+                        <span class="link-text" data-text="JOURNAL">JOURNAL</span>
+                    </a>
+                </li>
+                <li class="menu-link-item" data-index="5">
+                    <a class="menu-link" href="#">
+                        <span class="menu-link-num">06</span>
+                        <span class="link-text" data-text="CONTACT">CONTACT</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT
+         ========================================== -->
+    <script>
+        // ==========================================
+        // DOM
+        // ==========================================
+        const cursorSvg      = document.getElementById('cursorSvg');
+        const cursorShape    = document.getElementById('cursorShape');
+        const mainCanvas     = document.getElementById('mainCanvas');
+        const constellation  = document.getElementById('constellation');
+        const connections    = document.getElementById('connections');
+        const bgPath         = document.getElementById('bgPath');
+        const toggleWrap     = document.getElementById('toggleWrap');
+        const closeWrap      = document.getElementById('closeWrap');
+        const menuOverlay    = document.getElementById('menuOverlay');
+        const menuSvgLayer   = document.getElementById('menuSvgLayer');
+        const menuContent    = document.getElementById('menuContent');
+        const menuLinks      = document.querySelectorAll('.menu-link');
+        const linkTexts      = document.querySelectorAll('.link-text');
+        const linkItems      = document.querySelectorAll('.menu-link-item');
+        const sideDots       = document.querySelectorAll('.side-dot');
+        const sideLabels     = document.querySelectorAll('.side-label');
+        const rippleContainer= document.getElementById('rippleContainer');
+        const displacementMap= document.getElementById('displacementMap');
+        const gooBlob1       = document.getElementById('gooBlob1');
+        const gooBlob2       = document.getElementById('gooBlob2');
+        const gooBlob3       = document.getElementById('gooBlob3');
+        const ringsGroup     = document.getElementById('rings');
+        const particlesGroup = document.getElementById('particles');
+        const trailGroup     = document.getElementById('mouseTrail');
+        const radialGroup    = document.getElementById('radialLines');
+        const blobs          = [
+            document.getElementById('blob1'),
+            document.getElementById('blob2'),
+            document.getElementById('blob3'),
+            document.getElementById('blob4')
+        ];
+
+        // ==========================================
+        // STATE
+        // ==========================================
+        let isOpen = false;
+        let isAnimating = false;
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let smoothX = mouseX;
+        let smoothY = mouseY;
+        let velocityX = 0;
+        let velocityY = 0;
+        let prevMouseX = mouseX;
+        let prevMouseY = mouseY;
+        let charElements = [];
+        let constellationPoints = [];
+        let trailPoints = [];
+        let rings = [];
+        let morphPhase = 0;
+
+        // ==========================================
+        // SPLIT TEXT INTO INDIVIDUAL CHAR SPANS
+        // ==========================================
+        linkTexts.forEach(textEl => {
+            const text = textEl.dataset.text;
+            textEl.innerHTML = '';
+            const chars = [];
+
+            text.split('').forEach((letter, i) => {
+                const span = document.createElement('span');
+                span.className = 'char';
+                span.textContent = letter;
+                span.dataset.index = i;
+                span.dataset.total = text.length;
+                textEl.appendChild(span);
+                chars.push({
+                    el: span,
+                    baseX: 0,
+                    baseY: 0,
+                    currentX: 0,
+                    currentY: 0,
+                    currentRotate: 0,
+                    targetX: 0,
+                    targetY: 0,
+                    targetRotate: 0,
+                    velocityX: 0,
+                    velocityY: 0
+                });
+            });
+
+            charElements.push(chars);
+        });
+
+        // ==========================================
+        // CREATE CONSTELLATION POINTS
+        // ==========================================
+        function createConstellation() {
+            constellation.innerHTML = '';
+            constellationPoints = [];
+
+            const count = Math.floor((window.innerWidth * window.innerHeight) / 25000);
+
+            for (let i = 0; i < count; i++) {
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', x);
+                circle.setAttribute('cy', y);
+                circle.setAttribute('r', 1.5);
+                circle.setAttribute('fill', '#e8e4dc');
+                circle.setAttribute('opacity', '0.08');
+                constellation.appendChild(circle);
+
+                constellationPoints.push({
+                    el: circle,
+                    baseX: x,
+                    baseY: y,
+                    x: x,
+                    y: y
+                });
+            }
+        }
+        createConstellation();
+
+        // ==========================================
+        // CREATE SVG RINGS — inside menu
+        // ==========================================
+        function createRings() {
+            ringsGroup.innerHTML = '';
+            rings = [];
+
+            const ringCount = 5;
+            for (let i = 0; i < ringCount; i++) {
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                const r = 60 + i * 50;
+                circle.setAttribute('r', r);
+                circle.setAttribute('fill', 'none');
+                circle.setAttribute('stroke', i % 2 === 0 ? '#00ff88' : '#ff2d55');
+                circle.setAttribute('stroke-width', '0.5');
+                circle.setAttribute('opacity', (0.12 - i * 0.02).toString());
+                circle.setAttribute('stroke-dasharray', `${4 + i * 2} ${8 + i * 3}`);
+                ringsGroup.appendChild(circle);
+
+                rings.push({
+                    el: circle,
+                    baseR: r,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 0.5
+                });
+            }
+        }
+        createRings();
+
+        // ==========================================
+        // CREATE RADIAL LINES
+        // ==========================================
+        function createRadialLines() {
+            radialGroup.innerHTML = '';
+            const lineCount = 24;
+
+            for (let i = 0; i < lineCount; i++) {
+                const angle = (i / lineCount) * Math.PI * 2;
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                const cx = window.innerWidth / 2;
+                const cy = window.innerHeight / 2;
+                const innerR = 200;
+                const outerR = Math.max(window.innerWidth, window.innerHeight);
+
+                line.setAttribute('x1', cx + Math.cos(angle) * innerR);
+                line.setAttribute('y1', cy + Math.sin(angle) * innerR);
+                line.setAttribute('x2', cx + Math.cos(angle) * outerR);
+                line.setAttribute('y2', cy + Math.sin(angle) * outerR);
+                line.setAttribute('stroke', '#e8e4dc');
+                line.setAttribute('stroke-width', '0.3');
+                line.setAttribute('opacity', '0.02');
+                radialGroup.appendChild(line);
+            }
+        }
+        createRadialLines();
+
+        // ==========================================
+        // MOUSE TRACKING
+        // ==========================================
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        // ==========================================
+        // CURSOR SHAPE MORPH — reacts to velocity
+        // ==========================================
+        const cursorShapes = {
+            idle:    'M40,10 C55,10 70,25 70,40 C70,55 55,70 40,70 C25,70 10,55 10,40 C10,25 25,10 40,10 Z',
+            fast:    'M40,5 C60,5 75,20 75,40 C75,60 60,75 40,75 C20,75 5,60 5,40 C5,20 20,5 40,5 Z',
+            hover:   'M40,15 C52,12 65,22 68,40 C65,58 52,68 40,65 C28,68 15,58 12,40 C15,22 28,12 40,15 Z',
+            click:   'M40,18 C48,18 58,28 58,40 C58,52 48,62 40,62 C32,62 22,52 22,40 C22,28 32,18 40,18 Z'
+        };
+
+        function updateCursorShape() {
+            const speed = Math.sqrt(velocityX * velocityX + velocityY * velocityY);
+            let shape = cursorShapes.idle;
+
+            if (speed > 30) shape = cursorShapes.fast;
+            else if (speed > 10) shape = cursorShapes.hover;
+
+            cursorShape.setAttribute('d', shape);
+
+            // Crosshair rotation based on velocity
+            const angle = Math.atan2(velocityY, velocityX) * (180 / Math.PI);
+            const crossLines = cursorSvg.querySelectorAll('.cursor-cross');
+            crossLines.forEach(line => {
+                line.style.transform = `rotate(${speed > 5 ? angle : 0}deg)`;
+                line.style.transformOrigin = '40px 40px';
+                line.style.opacity = speed > 5 ? '0.6' : '0.4';
+            });
+
+            // Scale based on speed
+            const scale = 1 + Math.min(speed / 100, 0.5);
+            cursorSvg.style.width = `${80 * scale}px`;
+            cursorSvg.style.height = `${80 * scale}px`;
+        }
+
+        // ==========================================
+        // CONSTELLATION — mouse reactive
+        // ==========================================
+        function updateConstellation() {
+            const connectDist = 150;
+            connections.innerHTML = '';
+
+            constellationPoints.forEach((point, i) => {
+                const dx = mouseX - point.baseX;
+                const dy = mouseY - point.baseY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const maxDist = 200;
+
+                // Move toward mouse if close
+                if (dist < maxDist) {
+                    const force = (1 - dist / maxDist) * 25;
+                    const angle = Math.atan2(dy, dx);
+                    point.x = point.baseX + Math.cos(angle) * force;
+                    point.y = point.baseY + Math.sin(angle) * force;
+
+                    const opacity = 0.08 + (1 - dist / maxDist) * 0.4;
+                    const r = 1.5 + (1 - dist / maxDist) * 2;
+                    point.el.setAttribute('opacity', opacity);
+                    point.el.setAttribute('r', r);
+                    point.el.setAttribute('fill', '#00ff88');
+                } else {
+                    point.x += (point.baseX - point.x) * 0.08;
+                    point.y += (point.baseY - point.y) * 0.08;
+                    point.el.setAttribute('opacity', '0.08');
+                    point.el.setAttribute('r', '1.5');
+                    point.el.setAttribute('fill', '#e8e4dc');
+                }
+
+                point.el.setAttribute('cx', point.x);
+                point.el.setAttribute('cy', point.y);
+
+                // Connect nearby points
+                for (let j = i + 1; j < constellationPoints.length; j++) {
+                    const other = constellationPoints[j];
+                    const d = Math.sqrt(
+                        Math.pow(point.x - other.x, 2) +
+                        Math.pow(point.y - other.y, 2)
+                    );
+
+                    if (d < connectDist) {
+                        const opacity = (1 - d / connectDist) * 0.08;
+                        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                        line.setAttribute('x1', point.x);
+                        line.setAttribute('y1', point.y);
+                        line.setAttribute('x2', other.x);
+                        line.setAttribute('y2', other.y);
+                        line.setAttribute('stroke', '#00ff88');
+                        line.setAttribute('stroke-width', '0.5');
+                        line.setAttribute('opacity', opacity);
+                        connections.appendChild(line);
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // BACKGROUND PATH — mouse reactive wave
+        // ==========================================
+        function updateBgPath() {
+            morphPhase += 0.008;
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const cx = mouseX / w;
+            const cy = mouseY / h;
+
+            const pts = [];
+            const segs = 12;
+
+            for (let i = 0; i <= segs; i++) {
+                const t = i / segs;
+                const x = t * w;
+                const wave = Math.sin(t * Math.PI * 4 + morphPhase) * 80 * cy +
+                            Math.cos(t * Math.PI * 3 + morphPhase * 0.7) * 50 * cx;
+                pts.push({ x, y: h / 2 + wave });
+            }
+
+            let d = `M ${pts[0].x},${pts[0].y}`;
+            for (let i = 1; i < pts.length; i++) {
+                const p = pts[i - 1];
+                const c = pts[i];
+                d += ` C ${p.x + (c.x - p.x) * 0.5},${p.y} ${p.x + (c.x - p.x) * 0.5},${c.y} ${c.x},${c.y}`;
+            }
+            bgPath.setAttribute('d', d);
+        }
+
+        // ==========================================
+        // MAGNETIC LETTERS — repel + attract physics
+        // ==========================================
+        function updateChars() {
+            charElements.forEach((chars, linkIndex) => {
+                const linkEl = linkItems[linkIndex];
+                const rect = linkEl.getBoundingClientRect();
+
+                chars.forEach(char => {
+                    const charRect = char.el.getBoundingClientRect();
+                    const charCenterX = charRect.left + charRect.width / 2;
+                    const charCenterY = charRect.top + charRect.height / 2;
+
+                    const dx = mouseX - charCenterX;
+                    const dy = mouseY - charCenterY;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    const maxDist = 120;
+
+                    if (dist < maxDist && isOpen) {
+                        const force = (1 - dist / maxDist);
+                        const angle = Math.atan2(dy, dx);
+
+                        // Repel when very close, attract when medium distance
+                        const repelDist = 40;
+                        if (dist < repelDist) {
+                            const repelForce = (1 - dist / repelDist) * 30;
+                            char.targetX = -Math.cos(angle) * repelForce;
+                            char.targetY = -Math.sin(angle) * repelForce;
+                            char.targetRotate = (Math.random() - 0.5) * force * 20;
+                        } else {
+                            const attractForce = force * 8;
+                            char.targetX = Math.cos(angle) * attractForce;
+                            char.targetY = Math.sin(angle) * attractForce;
+                            char.targetRotate = force * Math.sin(morphPhase + char.el.dataset.index) * 5;
+                        }
+
+                        char.el.classList.add('is-hovered');
+                    } else {
+                        char.targetX = 0;
+                        char.targetY = 0;
+                        char.targetRotate = 0;
+                        char.el.classList.remove('is-hovered');
+                    }
+
+                    // Spring physics
+                    const spring = 0.12;
+                    const damping = 0.75;
+
+                    char.velocityX += (char.targetX - char.currentX) * spring;
+                    char.velocityY += (char.targetY - char.currentY) * spring;
+                    char.velocityX *= damping;
+                    char.velocityY *= damping;
+
+                    char.currentX += char.velocityX;
+                    char.currentY += char.velocityY;
+                    char.currentRotate += (char.targetRotate - char.currentRotate) * 0.1;
+
+                    char.el.style.transform = `translate(${char.currentX}px, ${char.currentY}px) rotate(${char.currentRotate}deg)`;
+                });
+            });
+        }
+
+        // ==========================================
+        // GOO BLOBS — follow mouse with goo filter
+        // ==========================================
+        const gooOffsets = [
+            { x: 0, y: 0 },
+            { x: 120, y: -100 },
+            { x: -80, y: 80 }
+        ];
+
+        function updateGooBlobs() {
+            if (!isOpen) return;
+
+            const blobs = [gooBlob1, gooBlob2, gooBlob3];
+            blobs.forEach((blob, i) => {
+                const targetX = mouseX + gooOffsets[i].x;
+                const targetY = mouseY + gooOffsets[i].y;
+                const currentX = parseFloat(blob.getAttribute('cx')) || 0;
+                const currentY = parseFloat(blob.getAttribute('cy')) || 0;
+                const speed = 0.04 + i * 0.01;
+
+                blob.setAttribute('cx', currentX + (targetX - currentX) * speed);
+                blob.setAttribute('cy', currentY + (targetY - currentY) * speed);
+            });
+        }
+
+        // ==========================================
+        // RINGS — rotate + pulse based on mouse
+        // ==========================================
+        function updateRings() {
+            if (!isOpen) return;
+
+            rings.forEach((ring, i) => {
+                ring.rotation += ring.rotationSpeed;
+
+                const pulse = 1 + Math.sin(Date.now() * 0.002 + i) * 0.08;
+                const mouseInfluence = Math.sqrt(velocityX * velocityX + velocityY * velocityY) * 0.01;
+
+                ring.el.setAttribute('r', ring.baseR * pulse + mouseInfluence * 10);
+                ring.el.setAttribute('transform', `rotate(${ring.rotation} ${window.innerWidth / 2} ${window.innerHeight / 2})`);
+                ring.el.setAttribute('stroke-dashoffset', Date.now() * 0.02 * (i % 2 === 0 ? 1 : -1));
+            });
+        }
+
+        // ==========================================
+        // MOUSE TRAIL — SVG circles
+        // ==========================================
+        function updateTrail() {
+            // Add new point
+            trailPoints.push({
+                x: mouseX,
+                y: mouseY,
+                life: 1,
+                size: 3 + Math.random() * 4,
+                color: ['#00ff88', '#ff2d55', '#00d4ff', '#8b5cf6'][Math.floor(Math.random() * 4)]
+            });
+
+            // Limit trail length
+            if (trailPoints.length > 30) {
+                trailPoints.shift();
+            }
+
+            // Update SVG
+            trailGroup.innerHTML = '';
+            trailPoints.forEach((point, i) => {
+                point.life -= 0.03;
+                if (point.life <= 0) return;
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', point.x);
+                circle.setAttribute('cy', point.y);
+                circle.setAttribute('r', point.size * point.life);
+                circle.setAttribute('fill', point.color);
+                circle.setAttribute('opacity', point.life * 0.3);
+                trailGroup.appendChild(circle);
+            });
+
+            // Clean dead points
+            trailPoints = trailPoints.filter(p => p.life > 0);
+        }
+
+        // ==========================================
+        // SVG RIPPLE — expands from click/hover
+        // ==========================================
+        function createSvgRipple(x, y, color = '#00ff88') {
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', x);
+            circle.setAttribute('cy', y);
+            circle.setAttribute('r', '5');
+            circle.setAttribute('fill', 'none');
+            circle.setAttribute('stroke', color);
+            circle.setAttribute('stroke-width', '2');
+            rippleContainer.appendChild(circle);
+
+            gsap.to(circle, {
+                attr: { r: 100, 'stroke-width': 0.2 },
+                opacity: 0,
+                duration: 1.2,
+                ease: 'power2.out',
+                onComplete: () => circle.remove()
+            });
+        }
+
+        // ==========================================
+        // SVG BURST — shapes explode from point
+        // ==========================================
+        function createSvgBurst(x, y) {
+            const shapeCount = 8;
+            const colors = ['#00ff88', '#ff2d55', '#00d4ff', '#8b5cf6', '#ff6b2b'];
+
+            for (let i = 0; i < shapeCount; i++) {
+                const angle = (i / shapeCount) * Math.PI * 2;
+                const distance = 40 + Math.random() * 60;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const size = 3 + Math.random() * 5;
+
+                const shapes = ['circle', 'rect', 'line'];
+                const shapeType = shapes[Math.floor(Math.random() * shapes.length)];
+
+                let el;
+                if (shapeType === 'circle') {
+                    el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    el.setAttribute('r', size);
+                    el.setAttribute('fill', 'none');
+                    el.setAttribute('stroke', color);
+                    el.setAttribute('stroke-width', '1');
+                    el.setAttribute('cx', x);
+                    el.setAttribute('cy', y);
+                } else if (shapeType === 'rect') {
+                    el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    el.setAttribute('width', size * 2);
+                    el.setAttribute('height', size * 2);
+                    el.setAttribute('fill', 'none');
+                    el.setAttribute('stroke', color);
+                    el.setAttribute('stroke-width', '1');
+                    el.setAttribute('x', x - size);
+                    el.setAttribute('y', y - size);
+                } else {
+                    el = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    el.setAttribute('x1', x);
+                    el.setAttribute('y1', y);
+                    el.setAttribute('x2', x + size * 3);
+                    el.setAttribute('y2', y);
+                    el.setAttribute('stroke', color);
+                    el.setAttribute('stroke-width', '1');
+                }
+
+                rippleContainer.appendChild(el);
+
+                const targetX = Math.cos(angle) * distance;
+                const targetY = Math.sin(angle) * distance;
+
+                if (shapeType === 'circle') {
+                    gsap.to(el, {
+                        attr: { cx: x + targetX, cy: y + targetY, r: 0 },
+                        opacity: 0,
+                        duration: 0.8 + Math.random() * 0.4,
+                        ease: 'power2.out',
+                        onComplete: () => el.remove()
+                    });
+                } else if (shapeType === 'rect') {
+                    gsap.to(el, {
+                        x: x + targetX - size,
+                        y: y + targetY - size,
+                        rotation: Math.random() * 360,
+                        opacity: 0,
+                        duration: 0.8 + Math.random() * 0.4,
+                        ease: 'power2.out',
+                        onComplete: () => el.remove()
+                    });
+                } else {
+                    gsap.to(el, {
+                        attr: { x2: x + targetX, y2: y + targetY },
+                        opacity: 0,
+                        duration: 0.8 + Math.random() * 0.4,
+                        ease: 'power2.out',
+                        onComplete: () => el.remove()
+                    });
+                }
+            }
+        }
+
+        // ==========================================
+        // PARTICLE EMITTER — continuous in menu
+        // ==========================================
+        let particleInterval;
+
+        function startParticles() {
+            particleInterval = setInterval(() => {
+                if (!isOpen) return;
+
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                const dx = mouseX - x;
+                const dy = mouseY - y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < 300) {
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', x);
+                    circle.setAttribute('cy', y);
+                    circle.setAttribute('r', '1');
+                    circle.setAttribute('fill', '#00ff88');
+                    circle.setAttribute('opacity', '0.3');
+                    particlesGroup.appendChild(circle);
+
+                    gsap.to(circle, {
+                        attr: { r: 3, cy: y - 30 },
+                        opacity: 0,
+                        duration: 1.5,
+                        ease: 'power1.out',
+                        onComplete: () => circle.remove()
+                    });
+                }
+            }, 100);
+        }
+
+        // ==========================================
+        // SIDE INDICATOR — update on hover
+        // ==========================================
+        function updateSideIndicator(index) {
+            sideDots.forEach((dot, i) => {
+                if (i === index) {
+                    dot.classList.add('active');
+                    dot.setAttribute('r', '5');
+                } else {
+                    dot.classList.remove('active');
+                    dot.setAttribute('r', '3');
+                }
+            });
+
+            sideLabels.forEach((label, i) => {
+                label.classList.toggle('active', i === index);
+            });
+        }
+
+        // ==========================================
+        // DISPLACEMENT — mouse reactive distortion
+        // ==========================================
+        let displacementAmount = 0;
+
+        function updateDisplacement() {
+            const speed = Math.sqrt(velocityX * velocityX + velocityY * velocityY);
+            const targetDisp = Math.min(speed * 0.3, 15);
+            displacementAmount += (targetDisp - displacementAmount) * 0.1;
+            displacementMap.setAttribute('scale', displacementAmount);
+        }
+
+        // ==========================================
+        // BACKGROUND BLOBS
+        // ==========================================
+        const blobOffsets = [
+            { x: 0, y: 0 },
+            { x: 150, y: -120 },
+            { x: -100, y: 100 },
+            { x: 80, y: 80 }
+        ];
+
+        function updateBackgroundBlobs() {
+            blobs.forEach((blob, i) => {
+                const targetX = mouseX + blobOffsets[i].x;
+                const targetY = mouseY + blobOffsets[i].y;
+                const currentX = parseFloat(blob.getAttribute('cx')) || 0;
+                const currentY = parseFloat(blob.getAttribute('cy')) || 0;
+                const speed = 0.03 + i * 0.008;
+
+                blob.setAttribute('cx', currentX + (targetX - currentX) * speed);
+                blob.setAttribute('cy', currentY + (targetY - currentY) * speed);
+            });
+        }
+
+        // ==========================================
+        // MAIN ANIMATION LOOP
+        // ==========================================
+        function animate() {
+            // Calculate velocity
+            velocityX = mouseX - prevMouseX;
+            velocityY = mouseY - prevMouseY;
+            prevMouseX = mouseX;
+            prevMouseY = mouseY;
+
+            // Smooth cursor position
+            smoothX += (mouseX - smoothX) * 0.12;
+            smoothY += (mouseY - smoothY) * 0.12;
+
+            // Update cursor
+            cursorSvg.style.transform = `translate(${mouseX - 40}px, ${mouseY - 40}px)`;
+            updateCursorShape();
+
+            // Update background elements
+            updateBackgroundBlobs();
+            updateConstellation();
+            updateBgPath();
+            updateDisplacement();
+
+            // Update menu elements if open
+            if (isOpen) {
+                updateChars();
+                updateGooBlobs();
+                updateRings();
+                updateTrail();
+            }
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // ==========================================
+        // LINK HOVER — ripples + side indicator
+        // ==========================================
+        menuLinks.forEach((link, index) => {
+            link.addEventListener('mouseenter', () => {
+                updateSideIndicator(index);
+
+                const rect = link.getBoundingClientRect();
+                createSvgRipple(rect.left, rect.top + rect.height / 2, '#00ff88');
+            });
+        });
+
+        linkItems.forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                linkItems.forEach(other => {
+                    if (other !== item) {
+                        gsap.to(other, { opacity: 0.08, duration: 0.3 });
+                    }
+                });
+            });
+
+            item.addEventListener('mouseleave', () => {
+                linkItems.forEach(other => {
+                    gsap.to(other, { opacity: 1, duration: 0.4 });
+                });
+            });
+        });
+
+        // ==========================================
+        // CLICK — burst effect
+        // ==========================================
+        document.addEventListener('click', (e) => {
+            createSvgBurst(e.clientX, e.clientY);
+            createSvgRipple(e.clientX, e.clientY, '#ff2d55');
+        });
+
+        // ==========================================
+        // OPEN MENU
+        // ==========================================
+        function openMenu() {
+            menuOverlay.classList.add('is-open');
+            closeWrap.classList.add('is-visible');
+            toggleWrap.style.opacity = '0';
+            toggleWrap.style.pointerEvents = 'none';
+            startParticles();
+
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    isAnimating = false;
+                    linkItems.forEach(el => el.style.cssText = '');
+                }
+            });
+
+            tl.fromTo(menuOverlay, { opacity: 0 }, { opacity: 1, duration: 0.6 });
+
+            tl.fromTo(menuLinks,
+                { y: 100, opacity: 0, skewX: -8 },
+                {
+                    y: 0, opacity: 1, skewX: 0,
+                    duration: 1,
+                    ease: 'power3.out',
+                    stagger: 0.08
+                },
+                0.1
+            );
+
+            // Burst from center on open
+            tl.call(() => {
+                const cx = window.innerWidth / 2;
+                const cy = window.innerHeight / 2;
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => createSvgBurst(cx + (Math.random() - 0.5) * 200, cy + (Math.random() - 0.5) * 200), i * 100);
+                }
+            }, null, 0.2);
+        }
+
+        // ==========================================
+        // CLOSE MENU
+        // ==========================================
+        function closeMenu() {
+            closeWrap.classList.remove('is-visible');
+            clearInterval(particleInterval);
+
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    menuOverlay.classList.remove('is-open');
+                    toggleWrap.style.opacity = '1';
+                    toggleWrap.style.pointerEvents = 'auto';
+                    isAnimating = false;
+                    linkItems.forEach(el => el.style.cssText = '');
+                    gsap.set(menuLinks, { y: 100, opacity: 0, skewX: -8 });
+                    trailPoints = [];
+                    trailGroup.innerHTML = '';
+                }
+            });
+
+            tl.to(menuLinks, {
+                y: -60, opacity: 0, skewX: 5,
+                duration: 0.4,
+                ease: 'power2.in',
+                stagger: 0.02
+            }, 0);
+
+            tl.to(menuOverlay, { opacity: 0, duration: 0.4 }, 0.15);
+        }
+
+        // ==========================================
+        // HANDLERS
+        // ==========================================
+        toggleWrap.addEventListener('click', () => {
+            if (isAnimating) return;
+            isAnimating = true;
+            isOpen = true;
+            openMenu();
+        });
+
+        closeWrap.addEventListener('click', () => {
+            if (isAnimating || !isOpen) return;
+            isAnimating = true;
+            isOpen = false;
+            closeMenu();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOpen && !isAnimating) {
+                isAnimating = true;
+                isOpen = false;
+                closeMenu();
+            }
+        });
+
+        menuLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (isAnimating || !isOpen) return;
+                isAnimating = true;
+                isOpen = false;
+                closeMenu();
+            });
+        });
+
+        // ==========================================
+        // RESIZE
+        // ==========================================
+        window.addEventListener('resize', () => {
+            createConstellation();
+            createRings();
+            createRadialLines();
+        });
+    </script>
+
+</body>
+</html>

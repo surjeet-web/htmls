@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Light Work</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: rgba(18, 18, 20, 0.8);
+            --bg-card-hover: rgba(28, 28, 32, 0.9);
+            --text-primary: #f5f5f5;
+            --text-secondary: #8a8a8a;
+            --text-muted: #4a4a4a;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(255, 255, 255, 0.12);
+            --accent: #ffffff;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-dark);
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(10, 10, 10, 0.9), transparent);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-logo {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(145deg, #3a3a3d 0%, #252528 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-logo-icon svg {
+            width: 16px;
+            height: 16px;
+            stroke: #9a9a9a;
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--text-primary);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 1px;
+        }
+
+        /* Page Header */
+        .page-header {
+            padding: 10rem 3rem 4rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 400px;
+            background: radial-gradient(ellipse, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .page-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 100px;
+            padding: 0.5rem 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .page-badge-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .page-badge-text {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .page-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-description {
+            font-size: 1.15rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* Bento Grid Container */
+        .bento-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 3rem 6rem;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: auto;
+            gap: 1.25rem;
+        }
+
+        /* Base Bento Card */
+        .bento-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .bento-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+        }
+
+        .bento-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Card Sizes */
+        .bento-large {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+
+        .bento-wide {
+            grid-column: span 2;
+        }
+
+        .bento-tall {
+            grid-row: span 2;
+        }
+
+        /* Mission Card */
+        .mission-card {
+            background: linear-gradient(145deg, rgba(25, 25, 28, 0.9) 0%, rgba(15, 15, 18, 0.95) 100%);
+        }
+
+        .mission-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, #2a2a2d 0%, #1a1a1d 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 
+                0 8px 24px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .mission-icon svg {
+            width: 28px;
+            height: 28px;
+            stroke: #7a7a7a;
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        .mission-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .mission-title {
+            font-size: 1.75rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+
+        .mission-text {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* Stats Card */
+        .stats-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #808080 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .stat-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px;
+            margin-top: 1.5rem;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.8) 100%);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Values Card */
+        .values-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            height: 100%;
+        }
+
+        .value-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .value-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border-hover);
+        }
+
+        .value-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .value-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: #6a6a6a;
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        .value-title {
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .value-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Team Card */
+        .team-card {
+            padding: 2.5rem;
+        }
+
+        .team-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+        }
+
+        .team-title {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .team-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .team-count {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 100px;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .team-avatars {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .team-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #3a3a3d 0%, #252528 100%);
+            border: 2px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .team-avatar:hover {
+            border-color: var(--border-hover);
+            transform: scale(1.1);
+        }
+
+        .team-avatar.more {
+            background: rgba(255, 255, 255, 0.03);
+            font-size: 0.85rem;
+        }
+
+        /* Light Effect Card */
+        .light-card {
+            background: linear-gradient(180deg, rgba(20, 20, 23, 0.9) 0%, rgba(10, 10, 13, 0.95) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 200px;
+        }
+
+        .light-icon-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .light-icon-glow {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .light-card:hover .light-icon-glow {
+            opacity: 1;
+        }
+
+        .light-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(145deg, #353538 0%, #222225 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                0 8px 24px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: all 0.4s ease;
+        }
+
+        .light-card:hover .light-icon {
+            box-shadow: 
+                0 8px 30px rgba(0, 0, 0, 0.4),
+                0 0 40px rgba(255, 255, 255, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .light-icon svg {
+            width: 28px;
+            height: 28px;
+            stroke: #6a6a6a;
+            fill: none;
+            stroke-width: 1.5;
+            transition: stroke 0.4s ease;
+        }
+
+        .light-card:hover .light-icon svg {
+            stroke: #a0a0a0;
+        }
+
+        .light-title {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .light-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Timeline Card */
+        .timeline-card {
+            padding: 2rem;
+        }
+
+        .timeline-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -1.5rem;
+            top: 4px;
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            transform: translateX(-3px);
+        }
+
+        .timeline-year {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-event {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Contact Card */
+        .contact-card {
+            background: linear-gradient(145deg, rgba(25, 25, 28, 0.9) 0%, rgba(18, 18, 22, 0.95) 100%);
+        }
+
+        .contact-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .contact-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .contact-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .contact-link:hover {
+            color: var(--text-primary);
+        }
+
+        .contact-link svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        /* Quote Card */
+        .quote-card {
+            background: linear-gradient(145deg, rgba(22, 22, 26, 0.9) 0%, rgba(12, 12, 16, 0.95) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .quote-mark {
+            font-size: 4rem;
+            line-height: 1;
+            color: rgba(255, 255, 255, 0.1);
+            font-family: Georgia, serif;
+            margin-bottom: 0.5rem;
+        }
+
+        .quote-text {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+
+        .quote-author {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* CTA Card */
+        .cta-card {
+            background: linear-gradient(145deg, rgba(35, 35, 40, 0.9) 0%, rgba(20, 20, 25, 0.95) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .cta-card:hover {
+            background: linear-gradient(145deg, rgba(45, 45, 50, 0.9) 0%, rgba(30, 30, 35, 0.95) 100%);
+        }
+
+        .cta-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .cta-card:hover .cta-icon {
+            background: rgba(255, 255, 255, 0.08);
+            transform: scale(1.05);
+        }
+
+        .cta-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--text-secondary);
+            fill: none;
+            stroke-width: 1.5;
+            transition: stroke 0.3s ease;
+        }
+
+        .cta-card:hover .cta-icon svg {
+            stroke: var(--text-primary);
+        }
+
+        .cta-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .cta-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .cta-button {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 100px;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cta-button:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Footer */
+        .footer {
+            padding: 3rem;
+            text-align: center;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .footer-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .bento-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .bento-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .bento-large {
+                grid-column: span 2;
+                grid-row: span 1;
+            }
+            
+            .bento-wide {
+                grid-column: span 2;
+            }
+            
+            .nav {
+                padding: 1rem 1.5rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .page-header {
+                padding: 8rem 1.5rem 3rem;
+            }
+            
+            .bento-container {
+                padding: 1rem 1.5rem 4rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .bento-large,
+            .bento-wide {
+                grid-column: span 1;
+            }
+            
+            .values-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-number {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-top-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Initial state for animations */
+        .bento-card {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="#" class="nav-logo">
+            <div class="nav-logo-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.5 0 3-.3 4.3-.9"/>
+                    <path d="M17 8c3 1 5 4 5 8"/>
+                    <path d="M12 6c0 0 3 2 3 6s-3 6-3 6"/>
+                </svg>
+            </div>
+            Light Work
+        </a>
+        <ul class="nav-links">
+            <li><a href="#" class="nav-link">Home</a></li>
+            <li><a href="#" class="nav-link active">About</a></li>
+            <li><a href="#" class="nav-link">Features</a></li>
+            <li><a href="#" class="nav-link">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="page-badge">
+            <div class="page-badge-dot"></div>
+            <span class="page-badge-text">About Us</span>
+        </div>
+        <h1 class="page-title">Simplicity in Motion</h1>
+        <p class="page-description">
+            We believe that the best tools are the ones that disappear into the background, 
+            letting you focus on what truly matters. Welcome to Light Work.
+        </p>
+    </header>
+
+    <!-- Bento Grid -->
+    <main class="bento-container">
+        <div class="bento-grid">
+            <!-- Mission Card - Large -->
+            <div class="bento-card bento-large mission-card">
+                <div class="mission-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <span class="mission-label">Our Mission</span>
+                <h2 class="mission-title">Making Complexity Simple</h2>
+                <p class="mission-text">
+                    We're on a mission to transform how people interact with technology. 
+                    By stripping away unnecessary complexity and focusing on intuitive design, 
+                    we create tools that feel natural, responsive, and delightful to use.
+                </p>
+            </div>
+
+            <!-- Stats Card 1 -->
+            <div class="bento-card stats-card">
+                <div class="stat-number" data-target="50">0K+</div>
+                <div class="stat-label">Active Users</div>
+                <div class="stat-bar">
+                    <div class="stat-bar-fill" data-width="85"></div>
+                </div>
+            </div>
+
+            <!-- Stats Card 2 -->
+            <div class="bento-card stats-card">
+                <div class="stat-number" data-target="99">0%</div>
+                <div class="stat-label">Satisfaction Rate</div>
+                <div class="stat-bar">
+                    <div class="stat-bar-fill" data-width="99"></div>
+                </div>
+            </div>
+
+            <!-- Light Effect Card -->
+            <div class="bento-card light-card">
+                <div class="light-icon-container">
+                    <div class="light-icon-glow"></div>
+                    <div class="light-icon">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="5"/>
+                            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="light-title">Illuminating Ideas</h3>
+                <p class="light-text">Clarity through design</p>
+            </div>
+
+            <!-- Quote Card -->
+            <div class="bento-card quote-card bento-wide">
+                <div class="quote-mark">"</div>
+                <p class="quote-text">
+                    The best interface is no interface. We design experiences that empower 
+                    users to accomplish their goals without thinking about the tool itself.
+                </p>
+                <span class="quote-author">— Design Philosophy</span>
+            </div>
+
+            <!-- Values Card - Wide -->
+            <div class="bento-card bento-wide">
+                <div class="values-grid">
+                    <div class="value-item">
+                        <div class="value-icon">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M8 12l3 3 5-6"/>
+                            </svg>
+                        </div>
+                        <h4 class="value-title">Simplicity</h4>
+                        <p class="value-text">Less is more in every decision</p>
+                    </div>
+                    <div class="value-item">
+                        <div class="value-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83"/>
+                                <circle cx="12" cy="12" r="4"/>
+                            </svg>
+                        </div>
+                        <h4 class="value-title">Clarity</h4>
+                        <p class="value-text">Transparent and honest design</p>
+                    </div>
+                    <div class="value-item">
+                        <div class="value-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                        </div>
+                        <h4 class="value-title">Speed</h4>
+                        <p class="value-text">Instant response, zero friction</p>
+                    </div>
+                    <div class="value-item">
+                        <div class="value-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                        </div>
+                        <h4 class="value-title">Craft</h4>
+                        <p class="value-text">Attention to every detail</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Card -->
+            <div class="bento-card team-card bento-wide">
+                <div class="team-header">
+                    <div>
+                        <h3 class="team-title">Our Team</h3>
+                        <p class="team-subtitle">The minds behind the magic</p>
+                    </div>
+                    <span class="team-count">12 Members</span>
+                </div>
+                <div class="team-avatars">
+                    <div class="team-avatar">A</div>
+                    <div class="team-avatar">M</div>
+                    <div class="team-avatar">S</div>
+                    <div class="team-avatar">J</div>
+                    <div class="team-avatar">K</div>
+                    <div class="team-avatar">R</div>
+                    <div class="team-avatar">L</div>
+                    <div class="team-avatar more">+5</div>
+                </div>
+            </div>
+
+            <!-- Timeline Card -->
+            <div class="bento-card timeline-card">
+                <h3 class="timeline-title">Our Journey</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-year">2021</div>
+                        <div class="timeline-event">Founded with a vision</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-year">2022</div>
+                        <div class="timeline-event">First product launch</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-year">2023</div>
+                        <div class="timeline-event">50K users milestone</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-year">2024</div>
+                        <div class="timeline-event">Global expansion</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Card -->
+            <div class="bento-card contact-card">
+                <h3 class="contact-title">Get in Touch</h3>
+                <div class="contact-links">
+                    <a href="#" class="contact-link">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <path d="M22 6l-10 7L2 6"/>
+                        </svg>
+                        hello@lightwork.io
+                    </a>
+                    <a href="#" class="contact-link">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>
+                        </svg>
+                        @lightwork
+                    </a>
+                    <a href="#" class="contact-link">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+                        </svg>
+                        github/lightwork
+                    </a>
+                </div>
+            </div>
+
+            <!-- CTA Card -->
+            <div class="bento-card cta-card">
+                <div class="cta-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                </div>
+                <h3 class="cta-title">Join Our Team</h3>
+                <p class="cta-text">We're always looking for talent</p>
+                <button class="cta-button">View Openings</button>
+            </div>
+
+            <!-- Light Effect Card 2 -->
+            <div class="bento-card light-card">
+                <div class="light-icon-container">
+                    <div class="light-icon-glow"></div>
+                    <div class="light-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                            <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="light-title">Built Different</h3>
+                <p class="light-text">Architecture that scales</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="footer-text">© 2024 Light Work. Crafted with simplicity in mind.</p>
+    </footer>
+
+    <script>
+        // Register GSAP plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Loading screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                animateEntrance();
+            }, 800);
+        });
+
+        // Entrance animations
+        function animateEntrance() {
+            // Animate bento cards
+            gsap.to('.bento-card', {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                stagger: {
+                    amount: 0.6,
+                    grid: 'auto',
+                    from: 'start'
+                },
+                ease: 'power3.out'
+            });
+
+            // Animate stats
+            document.querySelectorAll('.stat-number').forEach(stat => {
+                const target = parseInt(stat.dataset.target);
+                gsap.to(stat, {
+                    innerHTML: target,
+                    duration: 2,
+                    delay: 0.8,
+                    snap: { innerHTML: 1 },
+                    ease: 'power2.out',
+                    onUpdate: function() {
+                        const suffix = stat.textContent.includes('%') ? '%' : 'K+';
+                        stat.textContent = Math.round(this.targets()[0].innerHTML) + suffix;
+                    }
+                });
+            });
+
+            // Animate stat bars
+            document.querySelectorAll('.stat-bar-fill').forEach(bar => {
+                const width = bar.dataset.width;
+                setTimeout(() => {
+                    bar.style.width = width + '%';
+                }, 1000);
+            });
+        }
+
+        // Scroll animations
+        gsap.utils.toArray('.bento-card').forEach((card, i) => {
+            gsap.to(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: 'top 90%',
+                    toggleActions: 'play none none reverse'
+                },
+                opacity: 1,
+                y: 0,
+                duration: 0.6,
+                delay: (i % 4) * 0.1,
+                ease: 'power3.out'
+            });
+        });
+
+        // Hover effects for cards
+        document.querySelectorAll('.bento-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                gsap.to(card, {
+                    scale: 1.02,
+                    duration: 0.3,
+                    ease: 'power2.out'
+                });
+            });
+
+            card.addEventListener('mouseleave', () => {
+                gsap.to(card, {
+                    scale: 1,
+                    duration: 0.3,
+                    ease: 'power2.out'
+                });
+            });
+        });
+
+        // Team avatar hover
+        document.querySelectorAll('.team-avatar').forEach(avatar => {
+            avatar.addEventListener('mouseenter', () => {
+                gsap.to(avatar, {
+                    scale: 1.15,
+                    duration: 0.2,
+                    ease: 'power2.out'
+                });
+            });
+
+            avatar.addEventListener('mouseleave', () => {
+                gsap.to(avatar, {
+                    scale: 1,
+                    duration: 0.2,
+                    ease: 'power2.out'
+                });
+            });
+        });
+
+        // Parallax effect on scroll
+        gsap.to('.page-header::before', {
+            scrollTrigger: {
+                trigger: '.page-header',
+                start: 'top top',
+                end: 'bottom top',
+                scrub: true
+            },
+            y: 100,
+            ease: 'none'
+        });
+
+        // CTA button interaction
+        const ctaButton = document.querySelector('.cta-button');
+        ctaButton.addEventListener('click', () => {
+            gsap.to(ctaButton, {
+                scale: 0.95,
+                duration: 0.1,
+                yoyo: true,
+                repeat: 1,
+                ease: 'power2.inOut'
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payroll Run — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] }, colors: { primary: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519' } } } },
+    };
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--color-danger:#ef4444;--sidebar-bg:#fff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#fff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#fff;--header-border:#e2e8f0}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,0.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b}
+    *{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}.nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s}
+    .card-hover:hover{border-color:var(--color-primary);box-shadow:0 4px 24px rgba(225,29,72,.08);transform:translateY(-1px)}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}.sidebar-overlay.active{display:block}
+    .avatar-ring{border:2px solid transparent;background-image:linear-gradient(var(--header-bg),var(--header-bg)),linear-gradient(135deg,var(--color-primary),#f59e0b);background-origin:border-box;background-clip:content-box,border-box}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}.animate-in{animation:fadeInUp .5s ease forwards;opacity:0}.delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}.delay-5{animation-delay:.25s}.delay-6{animation-delay:.3s}.delay-7{animation-delay:.35s}.delay-8{animation-delay:.4s}.delay-9{animation-delay:.45s}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+    /* Donut chart */
+    .donut{width:140px;height:140px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center}
+    .donut-hole{width:90px;height:90px;border-radius:50%;background:var(--card-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute}
+    /* Stepper */
+    .step-line{height:3px;flex:1;border-radius:2px;background:var(--card-border);position:relative;overflow:hidden}
+    .step-line-fill{height:100%;border-radius:2px;background:var(--color-primary);transition:width .6s ease}
+    .step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.625rem;font-weight:700;flex-shrink:0;transition:all .3s}
+    .step-dot.completed{background:var(--color-primary);color:#fff}
+    .step-dot.active{background:var(--color-primary);color:#fff;box-shadow:0 0 0 4px rgba(225,29,72,.2)}
+    .step-dot.pending{background:var(--body-bg);color:var(--text-muted);border:2px solid var(--card-border)}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-building-2-fill text-white text-lg"></i></div>
+      <div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span><span class="block text-[.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div><a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">People</div><a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Directory</span></a><a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Profile</span></a>
+      <div class="nav-section-title">Organization</div><a href="departments.html" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a><a href="designations.html" class="nav-item"><i class="ri-briefcase-4-line"></i><span>Designations</span></a><a href="locations.html" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time & Attendance</div><a href="shifts.html" class="nav-item"><i class="ri-time-line"></i><span>Shifts</span></a><a href="shift-roster.html" class="nav-item"><i class="ri-calendar-schedule-line"></i><span>Shift Roster</span></a><a href="attendance.html" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a><a href="regularization.html" class="nav-item"><i class="ri-edit-line"></i><span>Regularization</span></a><a href="leave-applications.html" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Payroll</div>
+      <a href="salary-components.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary Components</span></a>
+      <a href="salary-structures.html" class="nav-item"><i class="ri-file-list-3-line"></i><span>Salary Structures</span></a>
+      <a href="payroll-run.html" class="nav-item active"><i class="ri-play-circle-line"></i><span>Payroll Run</span></a>
+      <a href="payslips.html" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Recruitment</div><a href="job-postings.html" class="nav-item"><i class="ri-search-eye-line"></i><span>Job Postings</span></a><a href="candidate-pipeline.html" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a><a href="interview-schedule.html" class="nav-item"><i class="ri-video-chat-line"></i><span>Interviews</span></a><a href="offer-management.html" class="nav-item"><i class="ri-mail-send-line"></i><span>Offers</span></a>
+      <div class="nav-section-title">Performance</div><a href="performance-cycles.html" class="nav-item"><i class="ri-trophy-line"></i><span>Cycles</span></a><a href="goals.html" class="nav-item"><i class="ri-target-line"></i><span>Goals & OKRs</span></a><a href="feedback.html" class="nav-item"><i class="ri-chat-voice-line"></i><span>360° Feedback</span></a><a href="nine-box.html" class="nav-item"><i class="ri-grid-line"></i><span>Nine Box Grid</span></a>
+      <div class="nav-section-title">Management</div><a href="training.html" class="nav-item"><i class="ri-book-open-line"></i><span>Training</span></a><a href="expenses.html" class="nav-item"><i class="ri-receipt-line"></i><span>Expenses</span></a><a href="tickets.html" class="nav-item"><i class="ri-customer-service-2-line"></i><span>Tickets</span></a><a href="projects.html" class="nav-item"><i class="ri-kanban-view-2"></i><span>Projects</span></a><a href="timesheets.html" class="nav-item"><i class="ri-timer-line"></i><span>Timesheets</span></a><a href="assets.html" class="nav-item"><i class="ri-computer-line"></i><span>Assets</span></a><a href="policies.html" class="nav-item"><i class="ri-shield-check-line"></i><span>Policies</span></a><a href="benefits.html" class="nav-item"><i class="ri-gift-line"></i><span>Benefits</span></a>
+      <div class="nav-section-title">Engagement</div><a href="surveys.html" class="nav-item"><i class="ri-survey-line"></i><span>Surveys</span></a><a href="onboarding.html" class="nav-item"><i class="ri-user-follow-line"></i><span>Onboarding</span></a><a href="offboarding.html" class="nav-item"><i class="ri-user-unfollow-line"></i><span>Offboarding</span></a><a href="announcements.html" class="nav-item"><i class="ri-megaphone-line"></i><span>Announcements</span></a><a href="documents.html" class="nav-item"><i class="ri-folder-line"></i><span>Documents</span></a><a href="notifications.html" class="nav-item"><i class="ri-notification-3-line"></i><span>Notifications</span></a>
+      <div class="nav-section-title">Admin</div><a href="reports.html" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a><a href="workforce-planning.html" class="nav-item"><i class="ri-team-fill"></i><span>Workforce Planning</span></a><a href="succession.html" class="nav-item"><i class="ri-exchange-line"></i><span>Succession</span></a><a href="career-pathways.html" class="nav-item"><i class="ri-road-map-line"></i><span>Career Pathways</span></a><a href="attrition-risk.html" class="nav-item"><i class="ri-alarm-warning-line"></i><span>Attrition Risk</span></a><a href="org-chart.html" class="nav-item"><i class="ri-node-tree"></i><span>Org Chart</span></a><a href="settings.html" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i><input type="text" placeholder="Search payroll runs..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)"/></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i></button>
+      <div class="relative"><button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-notification-3-line text-lg" style="color:var(--text-secondary)"></i><span class="notif-badge"></span></button></div>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="flex items-center gap-2 py-1 pl-1 pr-2 rounded-lg cursor-pointer"><div class="avatar-ring w-8 h-8 rounded-full overflow-hidden flex-shrink-0"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin&backgroundColor=e11d48" alt="Avatar" class="w-full h-full rounded-full"/></div><div class="hidden sm:block text-left"><p class="text-xs font-semibold leading-tight" style="color:var(--text-primary)">Admin User</p><p class="text-[.625rem] leading-tight" style="color:var(--text-muted)">HR Manager</p></div></div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 animate-in delay-1">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold" style="color:var(--text-primary)">Payroll Run</h1>
+        <p class="text-sm mt-0.5" style="color:var(--text-muted)">Process and manage monthly payroll cycles</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select class="px-3 py-2.5 rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--card-bg);color:var(--text-primary);border:1px solid var(--card-border)">
+          <option>March 2025</option><option>February 2025</option><option>January 2025</option><option>December 2024</option>
+        </select>
+        <button onclick="showToast('Payroll initiated for March 2025')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl transition-colors">
+          <i class="ri-play-fill text-lg"></i> Initiate Payroll
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      <div class="animate-in delay-2 card p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">
+            <i class="ri-loader-4-line text-xl text-white animate-spin"></i>
+          </div>
+          <div><p class="text-xs font-medium" style="color:var(--text-muted)">This Month</p><p class="text-lg font-extrabold text-primary-600">Processing</p></div>
+        </div>
+      </div>
+      <div class="animate-in delay-3 card p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#f0fdf4"><i class="ri-checkbox-circle-line text-xl text-emerald-600 dark:text-emerald-400"></i></div>
+          <div><p class="text-xs font-medium" style="color:var(--text-muted)">Last Run</p><p class="text-lg font-extrabold" style="color:var(--text-primary)">Mar 2025</p><p class="text-xs font-semibold text-emerald-600">$4.2M disbursed</p></div>
+        </div>
+      </div>
+      <div class="animate-in delay-4 card p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff"><i class="ri-team-line text-xl text-blue-600 dark:text-blue-400"></i></div>
+          <div><p class="text-xs font-medium" style="color:var(--text-muted)">Total Employees</p><p class="text-lg font-extrabold" style="color:var(--text-primary)">847</p></div>
+        </div>
+      </div>
+      <div class="animate-in delay-5 card p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fffbeb"><i class="ri-error-warning-line text-xl text-amber-600 dark:text-amber-400"></i></div>
+          <div><p class="text-xs font-medium" style="color:var(--text-muted)">Pending Approvals</p><p class="text-lg font-extrabold text-amber-600">3</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+
+      <!-- Left Column: Active Run -->
+      <div class="xl:col-span-2 space-y-5">
+
+        <!-- Progress Stepper -->
+        <div class="animate-in delay-5 card p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-sm font-bold" style="color:var(--text-primary)">Payroll Progress — March 2025</h2>
+              <p class="text-xs mt-0.5" style="color:var(--text-muted)">Currently in Calculate stage</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">
+              <span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span> Processing
+            </span>
+          </div>
+          <!-- Steps -->
+          <div class="flex items-center gap-1 mb-6">
+            <div class="step-dot completed"><i class="ri-check-line text-sm"></i></div>
+            <div class="step-line"><div class="step-line-fill" style="width:100%"></div></div>
+            <div class="step-dot completed"><i class="ri-check-line text-sm"></i></div>
+            <div class="step-line"><div class="step-line-fill" style="width:100%"></div></div>
+            <div class="step-dot active">3</div>
+            <div class="step-line"><div class="step-line-fill" style="width:0%"></div></div>
+            <div class="step-dot pending">4</div>
+            <div class="step-line"><div class="step-line-fill" style="width:0%"></div></div>
+            <div class="step-dot pending">5</div>
+            <div class="step-line"><div class="step-line-fill" style="width:0%"></div></div>
+            <div class="step-dot pending">6</div>
+            <div class="step-line"><div class="step-line-fill" style="width:0%"></div></div>
+            <div class="step-dot pending">7</div>
+          </div>
+          <div class="flex justify-between text-[.625rem] font-medium" style="color:var(--text-muted)">
+            <span class="w-7 text-center">Init</span><span class="w-7 text-center">Valid</span><span class="w-7 text-center text-primary-600 font-bold">Calc</span><span class="w-7 text-center">Review</span><span class="w-7 text-center">Approve</span><span class="w-7 text-center">Process</span><span class="w-7 text-center">Done</span>
+          </div>
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap gap-3 mt-6 pt-5 border-t" style="border-color:var(--card-border)">
+            <button onclick="showToast('Validation completed successfully')" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl transition-colors border" style="color:var(--color-primary);border-color:var(--color-primary)">
+              <i class="ri-checkbox-circle-line"></i> Run Validation
+            </button>
+            <button onclick="showToast('Payroll approved & processing started')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold rounded-xl transition-colors">
+              <i class="ri-rocket-2-line"></i> Approve & Process
+            </button>
+            <button class="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl transition-colors" style="color:var(--text-secondary);border:1px solid var(--card-border)">
+              <i class="ri-download-line"></i> Export Report
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-3 gap-4 animate-in delay-6">
+          <div class="card p-4 text-center">
+            <p class="text-xs font-medium mb-1" style="color:var(--text-muted)">Gross Pay</p>
+            <p class="text-xl font-extrabold" style="color:var(--text-primary)">$5,823,400</p>
+          </div>
+          <div class="card p-4 text-center">
+            <p class="text-xs font-medium mb-1" style="color:var(--text-muted)">Total Deductions</p>
+            <p class="text-xl font-extrabold text-red-500">-$1,623,400</p>
+          </div>
+          <div class="card p-4 text-center">
+            <p class="text-xs font-medium mb-1" style="color:var(--text-muted)">Net Pay</p>
+            <p class="text-xl font-extrabold text-emerald-600">$4,200,000</p>
+          </div>
+        </div>
+
+        <!-- Employee Payroll Table -->
+        <div class="animate-in delay-7 card overflow-hidden">
+          <div class="flex items-center justify-between p-5 border-b" style="border-color:var(--card-border)">
+            <h2 class="text-sm font-bold" style="color:var(--text-primary)">Employee Payroll — March 2025</h2>
+            <span class="text-xs font-medium" style="color:var(--text-muted)">10 of 847 employees</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr style="background:var(--body-bg)">
+                  <th class="text-left px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Employee</th>
+                  <th class="text-left px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Department</th>
+                  <th class="text-right px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Gross</th>
+                  <th class="text-right px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Deductions</th>
+                  <th class="text-right px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Net Pay</th>
+                  <th class="text-center px-5 py-3 text-[.6875rem] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color:var(--card-border)">
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                  <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-[.625rem] font-bold text-primary-600">SJ</div><span class="text-sm font-medium" style="color:var(--text-primary)">Sarah Johnson</span></div></td>
+                  <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Engineering</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$9,700</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">-$2,170</td>
+                  <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$7,530</td>
+                  <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Processed</span></td>
+                </tr>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                  <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-[.625rem] font-bold text-blue-600">MC</div><span class="text-sm font-medium" style="color:var(--text-primary)">Michael Chen</span></div></td>
+                  <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Engineering</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$12,400</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">-$3,100</td>
+                  <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$9,300</td>
+                  <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Processed</span></td>
+                </tr>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                  <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center text-[.625rem] font-bold text-violet-600">EW</div><span class="text-sm font-medium" style="color:var(--text-primary)">Emily Watson</span></div></td>
+                  <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Marketing</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$8,200</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">-$1,850</td>
+                  <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$6,350</td>
+                  <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Processed</span></td>
+                </tr>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                  <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-[.625rem] font-bold text-amber-600">JD</div><span class="text-sm font-medium" style="color:var(--text-primary)">James Davis</span></div></td>
+                  <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Sales</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$7,500</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">-$1,680</td>
+                  <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$5,820</td>
+                  <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Processed</span></td>
+                </tr>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                  <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center text-[.625rem] font-bold text-cyan-600">LP</div><span class="text-sm font-medium" style="color:var(--text-primary)">Lisa Park</span></div></td>
+                  <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Operations</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$6,800</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">-$1,520</td>
+                  <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$5,280</td>
+                  <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">Pending</span></td>
+                </tr>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                  <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-[.625rem] font-bold text-emerald-600">RB</div><span class="text-sm font-medium" style="color:var(--text-primary)">Robert Brown</span></div></td>
+                  <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Finance</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$11,200</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">-$2,800</td>
+                  <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$8,400</td>
+                  <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Processed</span></td>
+                </tr>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                  <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-pink-100 dark:bg-pink-900/30 flex items-center justify-center text-[.625rem] font-bold text-pink-600">AT</div><span class="text-sm font-medium" style="color:var(--text-primary)">Amanda Taylor</span></div></td>
+                  <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">HR</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$8,900</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">-$1,990</td>
+                  <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$6,910</td>
+                  <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Processed</span></td>
+                </tr>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                  <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-[.625rem] font-bold text-orange-600">KM</div><span class="text-sm font-medium" style="color:var(--text-primary)">Kevin Martinez</span></div></td>
+                  <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Engineering</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$10,100</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">-$2,400</td>
+                  <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$7,700</td>
+                  <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400">Error</span></td>
+                </tr>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                  <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center text-[.625rem] font-bold text-teal-600">NW</div><span class="text-sm font-medium" style="color:var(--text-primary)">Nancy Wilson</span></div></td>
+                  <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Marketing</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$7,200</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">-$1,600</td>
+                  <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$5,600</td>
+                  <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">Pending</span></td>
+                </tr>
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                  <td class="px-5 py-3.5"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-[.625rem] font-bold text-indigo-600">DL</div><span class="text-sm font-medium" style="color:var(--text-primary)">David Lee</span></div></td>
+                  <td class="px-5 py-3.5 text-xs" style="color:var(--text-secondary)">Engineering</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right" style="color:var(--text-primary)">$14,500</td>
+                  <td class="px-5 py-3.5 text-sm font-semibold text-right text-red-500">-$3,600</td>
+                  <td class="px-5 py-3.5 text-sm font-bold text-right text-emerald-600">$10,900</td>
+                  <td class="px-5 py-3.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Processed</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Donut + History -->
+      <div class="space-y-5">
+
+        <!-- Salary Breakdown Donut -->
+        <div class="animate-in delay-6 card p-5">
+          <h2 class="text-sm font-bold mb-4" style="color:var(--text-primary)">Salary Breakdown</h2>
+          <div class="flex justify-center mb-5">
+            <div class="donut" style="background:conic-gradient(#e11d48 0% 22%,#3b82f6 22% 42%,#10b981 42% 60%,#f59e0b 60% 75%,#8b5cf6 75% 87%,#64748b 87% 100%)">
+              <div class="donut-hole">
+                <span class="text-lg font-extrabold" style="color:var(--text-primary)">$4.2M</span>
+                <span class="text-[.625rem]" style="color:var(--text-muted)">Net Pay</span>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm" style="background:#e11d48"></span><span style="color:var(--text-secondary)">Basic Salary</span></span><span class="font-bold" style="color:var(--text-primary)">$1.3M</span></div>
+            <div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm" style="background:#3b82f6"></span><span style="color:var(--text-secondary)">HRA</span></span><span class="font-bold" style="color:var(--text-primary)">$835K</span></div>
+            <div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm" style="background:#10b981"></span><span style="color:var(--text-secondary)">Allowances</span></span><span class="font-bold" style="color:var(--text-primary)">$758K</span></div>
+            <div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm" style="background:#f59e0b"></span><span style="color:var(--text-secondary)">Bonus</span></span><span class="font-bold" style="color:var(--text-primary)">$632K</span></div>
+            <div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm" style="background:#8b5cf6"></span><span style="color:var(--text-secondary)">Statutory</span></span><span class="font-bold" style="color:var(--text-primary)">$508K</span></div>
+            <div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm" style="background:#64748b"></span><span style="color:var(--text-secondary)">Deductions</span></span><span class="font-bold" style="color:var(--text-primary)">$790K</span></div>
+          </div>
+        </div>
+
+        <!-- Recent Payroll Runs -->
+        <div class="animate-in delay-7 card p-5">
+          <h2 class="text-sm font-bold mb-4" style="color:var(--text-primary)">Recent Runs</h2>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between p-3 rounded-lg transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/30" style="background:var(--body-bg)">
+              <div><p class="text-sm font-semibold" style="color:var(--text-primary)">Mar 2025</p><p class="text-[.6875rem]" style="color:var(--text-muted)">847 employees</p></div>
+              <span class="px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">Processing</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/30" style="background:var(--body-bg)">
+              <div><p class="text-sm font-semibold" style="color:var(--text-primary)">Feb 2025</p><p class="text-[.6875rem]" style="color:var(--text-muted)">842 employees</p></div>
+              <span class="px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Completed</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/30" style="background:var(--body-bg)">
+              <div><p class="text-sm font-semibold" style="color:var(--text-primary)">Jan 2025</p><p class="text-[.6875rem]" style="color:var(--text-muted)">839 employees</p></div>
+              <span class="px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Completed</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/30" style="background:var(--body-bg)">
+              <div><p class="text-sm font-semibold" style="color:var(--text-primary)">Dec 2024</p><p class="text-[.6875rem]" style="color:var(--text-muted)">835 employees</p></div>
+              <span class="px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Completed</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/30" style="background:var(--body-bg)">
+              <div><p class="text-sm font-semibold" style="color:var(--text-primary)">Nov 2024</p><p class="text-[.6875rem]" style="color:var(--text-muted)">830 employees</p></div>
+              <span class="px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">Completed</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/30" style="background:var(--body-bg)">
+              <div><p class="text-sm font-semibold" style="color:var(--text-primary)">Oct 2024</p><p class="text-[.6875rem]" style="color:var(--text-muted)">825 employees</p></div>
+              <span class="px-2 py-0.5 rounded-full text-[.6875rem] font-semibold bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400">Failed</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Back Link -->
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border)">
+      <a href="dashboard.html" class="inline-flex items-center gap-2 text-sm hover:text-primary transition-colors" style="color:var(--text-muted)"><i class="ri-arrow-left-line"></i> Back to Dashboard</a>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-xl" style="background:var(--card-bg);border:1px solid var(--card-border)">
+      <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center"><i class="ri-checkbox-circle-fill text-emerald-600"></i></div>
+      <span class="text-sm font-semibold" style="color:var(--text-primary)" id="toastMsg">Action completed</span>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active')}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'))}
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function showToast(msg){
+      const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;
+      t.style.transform='translateY(0)';t.style.opacity='1';t.style.pointerEvents='auto';
+      setTimeout(()=>{t.style.transform='translateY(20px)';t.style.opacity='0';t.style.pointerEvents='none'},3000);
+    }
+  </script>
+</body>
+</html>

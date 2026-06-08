@@ -1,0 +1,157 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback Templates - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<div id="modals"></div>
+
+<script>
+const stats=[
+  HRM.statCard('ri-file-copy-line','Templates','8','+2 this quarter','rose'),
+  HRM.statCard('ri-check-double-line','Active','5','1 pending review','green'),
+  HRM.statCard('ri-bar-chart-line','Used','234 times','+18% vs last quarter','blue')
+];
+
+const templates=[
+  {name:'Annual 360 Review',type:'360',sections:5,questions:30,modified:'Dec 15, 2024',status:'active'},
+  {name:'Manager Effectiveness',type:'360',sections:4,questions:24,modified:'Nov 28, 2024',status:'active'},
+  {name:'Peer Collaboration',type:'Peer',sections:3,questions:18,modified:'Dec 1, 2024',status:'active'},
+  {name:'Self Assessment Q4',type:'Self',sections:4,questions:20,modified:'Dec 10, 2024',status:'active'},
+  {name:'Upward Feedback',type:'360',sections:3,questions:15,modified:'Oct 22, 2024',status:'active'},
+  {name:'New Hire 90-Day',type:'Manager',sections:3,questions:12,modified:'Sep 15, 2024',status:'inactive'},
+  {name:'Leadership Competency',type:'360',sections:6,questions:36,modified:'Aug 30, 2024',status:'inactive'},
+  {name:'Project Retro',type:'Peer',sections:2,questions:10,modified:'Dec 5, 2024',status:'pending'}
+];
+
+const typeBadge=t=>{const m={'360':'bg-purple-50 text-purple-700 dark:bg-purple-500/10 dark:text-purple-400','Manager':'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400','Peer':'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400','Self':'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400'};return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-600 ${m[t]||m['360']}">${t}</span>`;};
+
+const detailSections=[
+  {name:'Communication Skills',questions:['Articulates ideas clearly','Listens actively to others','Provides constructive feedback','Adapts communication style']},
+  {name:'Leadership & Initiative',questions:['Takes ownership of tasks','Inspires team members','Makes timely decisions','Drives positive change']},
+  {name:'Collaboration',questions:['Works well across teams','Shares knowledge freely','Respects diverse perspectives','Resolves conflicts effectively']},
+  {name:'Results & Accountability',questions:['Meets deadlines consistently','Delivers quality work','Takes responsibility for outcomes','Follows through on commitments']}
+];
+
+function render(){
+  document.getElementById('app').innerHTML=`
+    ${HRM.pageHeader('Feedback Templates','Manage 360° feedback and review templates',
+      `<button onclick="HRM.openModal('create-tmpl-modal')" class="px-4 py-2 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 hover:shadow-lg hover:shadow-rose-500/25 transition-all"><i class="ri-add-line mr-1.5"></i>Create Template</button>`)}
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">${stats.join('')}</div>
+
+    <div id="tmpl-tabs" class="mb-6">
+      <div class="flex gap-1 border-b border-slate-200 dark:border-slate-800">
+        <button data-tab="tab-list" class="px-4 py-2.5 text-sm font-600 border-b-2 border-rose-500 text-rose-600 dark:text-rose-400">All Templates</button>
+        <button data-tab="tab-detail" class="px-4 py-2.5 text-sm font-600 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300" onclick="showDetail()">Template Detail</button>
+      </div>
+    </div>
+
+    <div id="tab-list">
+      ${HRM.tableHTML(
+        ['Template Name','Type','Sections','Questions','Last Modified','Status','Actions'],
+        templates.map(t=>`
+          <td class="px-4 py-3"><div class="flex items-center gap-3"><div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-rose-500 rounded-lg flex items-center justify-center"><i class="ri-chat-voice-line text-white text-sm"></i></div><span class="font-600 text-slate-900 dark:text-white cursor-pointer hover:text-rose-500" onclick="showDetail()">${t.name}</span></div></td>
+          <td class="px-4 py-3">${typeBadge(t.type)}</td>
+          <td class="px-4 py-3 text-slate-600 dark:text-slate-400">${t.sections}</td>
+          <td class="px-4 py-3 text-slate-600 dark:text-slate-400">${t.questions}</td>
+          <td class="px-4 py-3 text-slate-500 dark:text-slate-400 text-xs">${t.modified}</td>
+          <td class="px-4 py-3">${HRM.badge(t.status==='active'?'Active':t.status==='inactive'?'Inactive':'Draft',t.status)}</td>
+          <td class="px-4 py-3"><div class="flex items-center gap-1">
+            <button onclick="showDetail()" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" title="Edit"><i class="ri-edit-line text-slate-500 dark:text-slate-400"></i></button>
+            <button onclick="HRM.toast('Template duplicated!','info')" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" title="Duplicate"><i class="ri-file-copy-line text-slate-500 dark:text-slate-400"></i></button>
+            <button onclick="HRM.toast('Template deleted!','warning')" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" title="Delete"><i class="ri-delete-bin-line text-red-400"></i></button>
+          </div></td>`
+      )}
+    </div>
+
+    <div id="tab-detail" class="hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6">
+        <div class="flex items-center justify-between mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-rose-500 rounded-xl flex items-center justify-center"><i class="ri-chat-voice-line text-white text-xl"></i></div>
+            <div><h3 class="font-700 text-slate-900 dark:text-white">Annual 360 Review</h3><p class="text-xs text-slate-500 dark:text-slate-400">5 sections &bull; 30 questions &bull; Last modified Dec 15, 2024</p></div>
+          </div>
+          <div class="flex gap-2">
+            ${HRM.badge('Active','active')}
+            ${typeBadge('360')}
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          ${detailSections.map((s,si)=>`
+            <div class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+              <button onclick="toggleSection('sec-${si}')" class="w-full flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <div class="flex items-center gap-3">
+                  <i class="ri-arrow-right-s-line text-slate-400 transition-transform" id="sec-${si}-arrow"></i>
+                  <span class="text-sm font-600 text-slate-900 dark:text-white">${s.name}</span>
+                  <span class="text-xs text-slate-400">${s.questions.length} questions</span>
+                </div>
+                <button onclick="event.stopPropagation();HRM.toast('Question added!','info')" class="text-xs text-rose-500 font-600 hover:text-rose-600"><i class="ri-add-line mr-1"></i>Add</button>
+              </button>
+              <div id="sec-${si}" class="hidden px-4 py-3 space-y-2">
+                ${s.questions.map((q,qi)=>`
+                  <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
+                    <div class="flex items-center gap-2"><span class="text-xs text-slate-400 w-6">${qi+1}.</span><span class="text-sm text-slate-700 dark:text-slate-300">${q}</span></div>
+                    <div class="flex gap-1">
+                      <button onclick="HRM.toast('Editing question...','info')" class="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded"><i class="ri-edit-line text-xs text-slate-400"></i></button>
+                      <button onclick="HRM.toast('Question removed','warning')" class="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded"><i class="ri-close-line text-xs text-red-400"></i></button>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>`).join('')}
+        </div>
+
+        <div class="flex justify-end gap-2 mt-5 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button onclick="showList()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-sm font-600">Back</button>
+          <button onclick="HRM.toast('Template saved!')" class="px-4 py-2 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('modals').innerHTML=HRM.modalTemplate('create-tmpl-modal','Create Feedback Template',`
+    <div class="space-y-4">
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Template Name</label><input type="text" placeholder="e.g. Quarterly Review" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Type</label><select class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50"><option>360 Feedback</option><option>Manager Review</option><option>Peer Review</option><option>Self Assessment</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Rating Scale</label><select class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50"><option>1-5 (Excellent)</option><option>1-4 (Proficiency)</option><option>1-3 (Meets/Exceeds)</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Description</label><textarea rows="2" placeholder="Brief description of this template..." class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/50 resize-none"></textarea></div>
+      <div class="flex items-center gap-2"><input type="checkbox" class="accent-rose-500" checked><label class="text-sm text-slate-600 dark:text-slate-400">Include anonymous feedback option</label></div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="HRM.closeModal('create-tmpl-modal');HRM.toast('Template created!')" class="flex-1 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600">Create</button>
+        <button onclick="HRM.closeModal('create-tmpl-modal')" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-sm font-600">Cancel</button>
+      </div>
+    </div>`);
+
+  HRM.initTabs('tmpl-tabs');
+}
+
+function showDetail(){
+  document.getElementById('tab-list').classList.add('hidden');
+  document.getElementById('tab-detail').classList.remove('hidden');
+  document.querySelectorAll('#tmpl-tabs [data-tab]').forEach(b=>{b.classList.remove('border-rose-500','text-rose-600','dark:text-rose-400');b.classList.add('border-transparent');});
+  document.querySelector('[data-tab="tab-detail"]').classList.add('border-rose-500','text-rose-600','dark:text-rose-400');
+  document.querySelector('[data-tab="tab-detail"]').classList.remove('border-transparent');
+}
+
+function showList(){
+  document.getElementById('tab-detail').classList.add('hidden');
+  document.getElementById('tab-list').classList.remove('hidden');
+  document.querySelectorAll('#tmpl-tabs [data-tab]').forEach(b=>{b.classList.remove('border-rose-500','text-rose-600','dark:text-rose-400');b.classList.add('border-transparent');});
+  document.querySelector('[data-tab="tab-list"]').classList.add('border-rose-500','text-rose-600','dark:text-rose-400');
+  document.querySelector('[data-tab="tab-list"]').classList.remove('border-transparent');
+}
+
+function toggleSection(id){
+  const el=document.getElementById(id);
+  const arrow=document.getElementById(id+'-arrow');
+  el.classList.toggle('hidden');
+  arrow.style.transform=el.classList.contains('hidden')?'':'rotate(90deg)';
+}
+
+document.addEventListener('DOMContentLoaded',()=>{setTimeout(render,50);});
+</script>
+</div></body></html>

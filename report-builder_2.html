@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report Builder - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<div id="app"></div>
+<div id="modals"></div>
+
+<script>
+const stats = [
+  HRM.statCard('ri-file-chart-line','Saved Reports','15','+3 this month','rose'),
+  HRM.statCard('ri-calendar-schedule-line','Scheduled','8','2 upcoming','blue'),
+  HRM.statCard('ri-share-forward-line','Shared','12','4 with teams','green')
+];
+
+const dataSources = [
+  {id:'employees',icon:'ri-team-line',label:'Employees',desc:'Workforce data & demographics',color:'rose'},
+  {id:'attendance',icon:'ri-calendar-check-line',label:'Attendance',desc:'Clock-in/out & hours worked',color:'blue'},
+  {id:'leave',icon:'ri-leaf-line',label:'Leave',desc:'Leave usage & balances',color:'green'},
+  {id:'payroll',icon:'ri-money-dollar-circle-line',label:'Payroll',desc:'Compensation & deductions',color:'amber'},
+  {id:'performance',icon:'ri-trophy-line',label:'Performance',desc:'Ratings, goals & reviews',color:'purple'}
+];
+
+const dimensions = [
+  {id:'dept',label:'Department',group:'Organization'},
+  {id:'loc',label:'Location',group:'Organization'},
+  {id:'desig',label:'Designation',group:'Organization'},
+  {id:'emp_status',label:'Employment Status',group:'Employee'},
+  {id:'gender',label:'Gender',group:'Employee'},
+  {id:'age_group',label:'Age Group',group:'Employee'},
+  {id:'tenure',label:'Tenure Band',group:'Employee'},
+  {id:'month',label:'Month',group:'Time'},
+  {id:'quarter',label:'Quarter',group:'Time'},
+  {id:'year',label:'Year',group:'Time'}
+];
+
+const metrics = [
+  {id:'headcount',label:'Headcount'},
+  {id:'avg_salary',label:'Avg Salary'},
+  {id:'attendance_pct',label:'Attendance %'},
+  {id:'leave_days',label:'Leave Days'},
+  {id:'turnover_rate',label:'Turnover Rate'},
+  {id:'perf_rating',label:'Avg Performance'},
+  {id:'training_hrs',label:'Training Hours'},
+  {id:'cost_center',label:'Cost Center'}
+];
+
+const chartTypes = [
+  {id:'bar',icon:'ri-bar-chart-line',label:'Bar'},
+  {id:'line',icon:'ri-line-chart-line',label:'Line'},
+  {id:'pie',icon:'ri-pie-chart-line',label:'Pie'},
+  {id:'table',icon:'ri-table-line',label:'Table'}
+];
+
+function dimGrouped(){
+  const g={};dimensions.forEach(d=>{(g[d.group]=g[d.group]||[]).push(d);});return g;
+}
+
+function render(){
+  const dg=dimGrouped();
+  const app=document.getElementById('app');
+  app.innerHTML=`
+    ${HRM.pageHeader('Report Builder','Design custom reports with drag-and-drop simplicity',
+      `<button onclick="HRM.navigate('report-templates')" class="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"><i class="ri-file-list-3-line mr-1.5"></i>Templates</button>
+      <button onclick="HRM.toast('Report saved successfully!')" class="px-4 py-2 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 hover:shadow-lg hover:shadow-rose-500/25 transition-all"><i class="ri-save-line mr-1.5"></i>Save Report</button>`)}
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">${stats.join('')}</div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+      <!-- Left: Config -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Data Source -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+          <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-3"><i class="ri-database-2-line mr-1.5 text-rose-500"></i>Data Source</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="ds-grid">
+            ${dataSources.map((s,i)=>`
+              <button onclick="selectDS('${s.id}')" id="ds-${s.id}" class="ds-btn flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 ${i===0?'border-rose-500 bg-rose-50 dark:bg-rose-500/10':'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'} transition-all text-center">
+                <i class="${s.icon} text-xl ${i===0?'text-rose-500':'text-slate-500 dark:text-slate-400'}"></i>
+                <span class="text-xs font-600 ${i===0?'text-rose-600 dark:text-rose-400':'text-slate-600 dark:text-slate-400'}">${s.label}</span>
+              </button>`).join('')}
+          </div>
+        </div>
+
+        <!-- Dimensions & Metrics -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-3"><i class="ri-group-line mr-1.5 text-blue-500"></i>Dimensions</h3>
+            ${Object.entries(dg).map(([g,items])=>`
+              <div class="mb-3"><p class="text-[10px] font-700 uppercase tracking-wider text-slate-400 mb-1.5">${g}</p>
+              <div class="flex flex-wrap gap-1.5">${items.map(d=>`
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                  <input type="checkbox" class="accent-rose-500 w-3.5 h-3.5" ${d.id==='dept'?'checked':''}><span class="text-xs font-500 text-slate-700 dark:text-slate-300">${d.label}</span>
+                </label>`).join('')}</div></div>`).join('')}
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-3"><i class="ri-bar-chart-2-line mr-1.5 text-emerald-500"></i>Metrics</h3>
+            <div class="flex flex-wrap gap-1.5">
+              ${metrics.map(m=>`
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                  <input type="checkbox" class="accent-rose-500 w-3.5 h-3.5" ${m.id==='headcount'?'checked':''}><span class="text-xs font-500 text-slate-700 dark:text-slate-300">${m.label}</span>
+                </label>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+          <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-3"><i class="ri-filter-3-line mr-1.5 text-amber-500"></i>Filters</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Department</label>
+              <select class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+                <option>All Departments</option><option>Engineering</option><option>Marketing</option><option>Finance</option><option>HR</option><option>Sales</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Date Range</label>
+              <select class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+                <option>Last 30 Days</option><option>Last 90 Days</option><option>This Quarter</option><option>This Year</option><option>Custom</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Status</label>
+              <select class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+                <option>All Statuses</option><option>Active</option><option>Inactive</option><option>On Leave</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart Type -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+          <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-3"><i class="ri-line-chart-line mr-1.5 text-purple-500"></i>Visualization</h3>
+          <div class="flex gap-2">
+            ${chartTypes.map((c,i)=>`
+              <button onclick="selectChart('${c.id}')" id="ct-${c.id}" class="ct-btn flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 ${i===0?'border-rose-500 bg-rose-50 dark:bg-rose-500/10':'border-slate-200 dark:border-slate-700 hover:border-slate-300'} transition-all">
+                <i class="${c.icon} ${i===0?'text-rose-500':'text-slate-500 dark:text-slate-400'}"></i>
+                <span class="text-xs font-600 ${i===0?'text-rose-600 dark:text-rose-400':'text-slate-600 dark:text-slate-400'}">${c.label}</span>
+              </button>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Preview -->
+      <div class="space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-700 text-slate-900 dark:text-white"><i class="ri-eye-line mr-1.5 text-rose-500"></i>Preview</h3>
+            <button onclick="HRM.toast('Report generated!','info')" class="text-xs font-600 text-rose-500 hover:text-rose-600"><i class="ri-refresh-line mr-1"></i>Refresh</button>
+          </div>
+          <div id="chart-preview" class="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 mb-4">
+            <!-- Bar Chart CSS -->
+            <div class="space-y-3">
+              ${['Engineering','Marketing','Finance','HR','Sales'].map((d,i)=>{
+                const w=[85,62,45,28,71][i];
+                return `<div><div class="flex justify-between text-xs mb-1"><span class="text-slate-600 dark:text-slate-400 font-500">${d}</span><span class="text-slate-900 dark:text-white font-700">${[42,31,22,14,35][i]}</span></div><div class="h-6 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-rose-400 to-rose-600 rounded-full transition-all duration-700" style="width:${w}%"></div></div></div>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="text-center text-xs text-slate-400 dark:text-slate-500">Headcount by Department</div>
+        </div>
+
+        <!-- Actions -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+          <h3 class="text-sm font-700 text-slate-900 dark:text-white"><i class="ri-settings-3-line mr-1.5 text-slate-400"></i>Actions</h3>
+          <button onclick="HRM.toast('Report saved as draft!')" class="w-full flex items-center gap-2 px-4 py-2.5 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-xl text-sm font-600 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors"><i class="ri-save-line"></i>Save Report</button>
+          <button onclick="HRM.openModal('schedule-modal')" class="w-full flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-xl text-sm font-600 hover:bg-blue-100 dark:hover:bg-blue-500/20 transition-colors"><i class="ri-calendar-schedule-line"></i>Schedule</button>
+          <button onclick="HRM.toast('Report exported as PDF!')" class="w-full flex items-center gap-2 px-4 py-2.5 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl text-sm font-600 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors"><i class="ri-download-line"></i>Export PDF</button>
+          <button onclick="HRM.toast('Link copied!','info')" class="w-full flex items-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-sm font-600 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"><i class="ri-share-forward-line"></i>Share</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('modals').innerHTML=HRM.modalTemplate('schedule-modal','Schedule Report',`
+    <div class="space-y-4">
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Report Name</label><input type="text" value="Headcount by Department" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Frequency</label><select class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/50"><option>Daily</option><option>Weekly</option><option selected>Monthly</option><option>Quarterly</option></select></div>
+      <div><label class="text-xs font-600 text-slate-500 dark:text-slate-400 mb-1 block">Recipients</label><input type="text" placeholder="Enter email addresses" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl text-sm text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="HRM.closeModal('schedule-modal');HRM.toast('Report scheduled!')" class="flex-1 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600">Schedule</button>
+        <button onclick="HRM.closeModal('schedule-modal')" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-sm font-600">Cancel</button>
+      </div>
+    </div>`);
+}
+
+function selectDS(id){
+  document.querySelectorAll('.ds-btn').forEach(b=>{b.className=b.className.replace(/border-rose-500 bg-rose-50 dark:bg-rose-500\/10/g,'border-slate-200 dark:border-slate-700');b.querySelectorAll('i,span').forEach(e=>{e.classList.remove('text-rose-500','text-rose-600','dark:text-rose-400');e.classList.add('text-slate-500','text-slate-600','dark:text-slate-400');});});
+  const btn=document.getElementById('ds-'+id);
+  btn.classList.remove('border-slate-200','dark:border-slate-700');btn.classList.add('border-rose-500','bg-rose-50','dark:bg-rose-500/10');
+  btn.querySelectorAll('i').forEach(e=>{e.classList.remove('text-slate-500','dark:text-slate-400');e.classList.add('text-rose-500');});
+  btn.querySelectorAll('span').forEach(e=>{e.classList.remove('text-slate-600','dark:text-slate-400');e.classList.add('text-rose-600','dark:text-rose-400');});
+}
+
+function selectChart(id){
+  document.querySelectorAll('.ct-btn').forEach(b=>{b.className=b.className.replace(/border-rose-500 bg-rose-50 dark:bg-rose-500\/10/g,'border-slate-200 dark:border-slate-700');b.querySelectorAll('i,span').forEach(e=>{e.classList.remove('text-rose-500','text-rose-600','dark:text-rose-400');e.classList.add('text-slate-500','text-slate-600','dark:text-slate-400');});});
+  const btn=document.getElementById('ct-'+id);
+  btn.classList.remove('border-slate-200','dark:border-slate-700');btn.classList.add('border-rose-500','bg-rose-50','dark:bg-rose-500/10');
+  btn.querySelectorAll('i').forEach(e=>{e.classList.remove('text-slate-500','dark:text-slate-400');e.classList.add('text-rose-500');});
+  btn.querySelectorAll('span').forEach(e=>{e.classList.remove('text-slate-600','dark:text-slate-400');e.classList.add('text-rose-600','dark:text-rose-400');});
+}
+
+document.addEventListener('DOMContentLoaded',()=>{setTimeout(render,50);});
+</script>
+</div></body></html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIP Tracker - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('PIP Tracker','Performance Improvement Plans for employees',
+  '<button onclick="HRM.openModal(\'create-pip-modal\')" class="px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all"><i class="ri-add-line mr-1"></i>Create PIP</button>')}
+
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-error-warning-line','Active PIPs',5,'-2 vs last quarter','red')}
+  ${HRM.statCard('ri-check-double-line','Resolved',12,'+4 this quarter','green')}
+  ${HRM.statCard('ri-time-line','Avg Duration','52 days','-8 days avg','blue')}
+  ${HRM.statCard('ri-refresh-line','Extended',2,'33% extension rate','amber')}
+</div>
+
+<!-- PIP Table -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden mb-6 fade-in">
+  <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <h3 class="font-700 text-slate-900 dark:text-white">Performance Improvement Plans</h3>
+      <span class="text-xs text-slate-500 dark:text-slate-400">(8 records)</span>
+    </div>
+    <div class="flex gap-2">
+      <select class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white">
+        <option>All Status</option><option>Active</option><option>Completed</option><option>Extended</option><option>Terminated</option>
+      </select>
+    </div>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Employee</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Reason</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Start</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Duration</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">Goals</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">Status</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Manager</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Actions</th>
+      </tr></thead>
+      <tbody>
+        ${[
+          {name:'Tom Anderson',reason:'Low performance ratings',start:'2024-10-01',dur:'60 days',done:2,total:5,status:'active',mgr:'James Wilson'},
+          {name:'Rachel Green',reason:'Attendance issues',start:'2024-09-15',dur:'45 days',done:4,total:4,status:'completed',mgr:'Lisa Park'},
+          {name:'Mike Johnson',reason:'Missed deadlines',start:'2024-10-10',dur:'60 days',done:1,total:4,status:'active',mgr:'Sarah Chen'},
+          {name:'Anna White',reason:'Code quality concerns',start:'2024-08-01',dur:'90 days',done:6,total:6,status:'completed',mgr:'James Wilson'},
+          {name:'Chris Lee',reason:'Behavioral issues',start:'2024-09-20',dur:'45 days',done:2,total:4,status:'extended',mgr:'Priya Sharma'},
+          {name:'Diana Ross',reason:'Skill gap identified',start:'2024-10-15',dur:'60 days',done:0,total:5,status:'active',mgr:'Nina Patel'},
+          {name:'Frank Miller',reason:'Customer complaints',start:'2024-07-01',dur:'60 days',done:5,total:5,status:'completed',mgr:'Ryan Martinez'},
+          {name:'Grace Kim',reason:'Low productivity',start:'2024-09-01',dur:'45 days',done:0,total:4,status:'terminated',mgr:'Emily Davis'}
+        ].map(p=>{
+          const st=p.status==='completed'?'active':p.status==='active'?'pending':p.status==='extended'?'purple':'inactive';
+          const pct=Math.round((p.done/p.total)*100);
+          return \`<tr class="border-b border-slate-100 dark:border-slate-800 table-row-hover">
+            <td class="px-4 py-3"><div class="flex items-center gap-2">\${HRM.avatar(p.name)}<span class="font-600 text-slate-900 dark:text-white whitespace-nowrap">\${p.name}</span></div></td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-400">\${p.reason}</td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">\${p.start}</td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">\${p.dur}</td>
+            <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-16 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full"><div class="h-1.5 rounded-full \${pct===100?'bg-emerald-500':pct>0?'bg-blue-500':'bg-slate-300'}" style="width:\${pct}%"></div></div><span class="text-xs font-600 text-slate-500">\${p.done}/\${p.total}</span></div></td>
+            <td class="px-4 py-3 text-center">\${HRM.badge(p.status.charAt(0).toUpperCase()+p.status.slice(1),st)}</td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">\${p.mgr}</td>
+            <td class="px-4 py-3"><div class="flex gap-1">
+              <button onclick="HRM.navigate('employee-profile',{name:'\${p.name}'})" class="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" title="View"><i class="ri-eye-line text-slate-400"></i></button>
+              <button onclick="HRM.toast('PIP updated')" class="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" title="Edit"><i class="ri-edit-line text-slate-400"></i></button>
+            </div></td>
+          </tr>\`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <a href="probation-review.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-user-follow-line text-lg text-blue-500"></i>Probation</a>
+  <a href="talent-pool.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-star-line text-lg text-yellow-500"></i>Talent Pool</a>
+  <a href="calibration.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-scales-3-line text-lg text-amber-500"></i>Calibration</a>
+  <a href="team-performance.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-team-fill text-lg text-rose-500"></i>Team Perf.</a>
+</div>
+
+${HRM.modalTemplate('create-pip-modal','Create PIP',`
+  <div class="space-y-4">
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Employee</label>
+      <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+        <option>Select Employee</option><option>Tom Anderson</option><option>Alex Rivera</option><option>Jordan Lee</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Reason for PIP</label>
+      <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+        <option>Low performance ratings</option><option>Attendance issues</option><option>Behavioral concerns</option><option>Skill gap</option><option>Missed deadlines</option>
+      </select>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Start Date</label>
+        <input type="date" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Duration</label>
+        <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+          <option>30 days</option><option selected>45 days</option><option>60 days</option><option>90 days</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Improvement Goals</label>
+      <div class="space-y-2" id="pip-goals">
+        <div class="flex gap-2 items-center"><input type="text" placeholder="Goal 1" class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white"><button onclick="this.parentElement.remove()" class="text-red-400 hover:text-red-500"><i class="ri-close-line"></i></button></div>
+        <div class="flex gap-2 items-center"><input type="text" placeholder="Goal 2" class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white"><button onclick="this.parentElement.remove()" class="text-red-400 hover:text-red-500"><i class="ri-close-line"></i></button></div>
+      </div>
+      <button onclick="document.getElementById('pip-goals').insertAdjacentHTML('beforeend','<div class=\\'flex gap-2 items-center\\'><input type=\\'text\\' placeholder=\\'Goal '+((document.getElementById(\\'pip-goals\\').children.length)+1)+'\\' class=\\'flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white\\'><button onclick=\\'this.parentElement.remove()\\' class=\\'text-red-400 hover:text-red-500\\'><i class=\\'ri-close-line\\'></i></button></div>')" class="mt-2 text-xs font-600 text-rose-500 hover:text-rose-600"><i class="ri-add-line mr-1"></i>Add Goal</button>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Review Frequency</label>
+      <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+        <option>Weekly</option><option selected>Bi-weekly</option><option>Monthly</option>
+      </select>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button onclick="HRM.closeModal('create-pip-modal')" class="px-4 py-2.5 text-sm font-600 text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-xl">Cancel</button>
+      <button onclick="HRM.closeModal('create-pip-modal');HRM.toast('PIP created successfully')" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl">Create PIP</button>
+    </div>
+  </div>
+`)}
+`;
+</script>
+</div></body></html>

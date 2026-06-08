@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meeting Scheduler - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 fade-in">
+    <div><h1 class="text-2xl font-800 text-slate-900 dark:text-white">Meeting Scheduler</h1><p class="text-sm text-slate-500 dark:text-slate-400">Schedule and manage meetings</p></div>
+    <button onclick="HRM.openModal('schedule-modal')" class="flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-600 text-sm"><i class="ri-add-line"></i>Schedule Meeting</button>
+  </div>
+
+  <div id="stats-row" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 fade-in"></div>
+
+  <!-- Today's Meetings Timeline -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+    <h3 class="font-700 text-slate-900 dark:text-white mb-4">Today, March 27, 2025</h3>
+    <div class="space-y-3" id="today-meetings"></div>
+  </div>
+
+  <!-- Upcoming & History -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-4">Upcoming This Week</h3>
+      <div class="space-y-3" id="upcoming-meetings"></div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800"><h3 class="font-700 text-slate-900 dark:text-white">Recent Meetings</h3></div>
+      <div class="overflow-x-auto" id="history-table"></div>
+    </div>
+  </div>
+
+  <div id="schedule-modal"></div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('stats-row').innerHTML =
+    HRM.statCard('ri-calendar-schedule-line','Today','4 meetings','6.5 hrs total','blue')+
+    HRM.statCard('ri-group-line','This Week','12 meetings','23.5 hrs total','purple')+
+    HRM.statCard('ri-check-double-line','Completed','45','This month','green')+
+    HRM.statCard('ri-time-line','Avg Duration','45 min','Per meeting','amber');
+
+  const typeColors = {standup:'blue','one-on-one':'purple',team:'emerald','all-hands':'amber',interview:'rose',review:'cyan'};
+  const meetings = [
+    {title:'Daily Standup',time:'9:00 - 9:15',type:'standup',attendees:['MC','SJ','DP','LW','RK'],link:'Zoom'},
+    {title:'1-on-1 with Manager',time:'2:00 - 2:30',type:'one-on-one',attendees:['SJ','MC'],link:'Google Meet'},
+    {title:'Sprint Review',time:'3:00 - 4:00',type:'team',attendees:['SJ','DP','LW','RK','CT','AT'],link:'Zoom'},
+    {title:'Budget Review',time:'4:30 - 5:00',type:'review',attendees:['SJ','MC','TB','JL'],link:'Microsoft Teams'},
+  ];
+  document.getElementById('today-meetings').innerHTML = meetings.map(m=>`
+    <div class="flex items-start gap-3 p-3 bg-${typeColors[m.type]}-50 dark:bg-${typeColors[m.type]}-500/10 rounded-xl">
+      <div class="text-center flex-shrink-0 min-w-[50px]"><p class="text-xs font-700 text-slate-900 dark:text-white">${m.time.split(' - ')[0]}</p><p class="text-[10px] text-slate-500">${m.time.split(' - ')[1]}</p></div>
+      <div class="flex-1"><p class="text-sm font-600 text-slate-900 dark:text-white">${m.title}</p><div class="flex items-center gap-2 mt-1"><span class="text-xs text-slate-500">${m.attendees.length} attendees</span><span class="text-xs text-${typeColors[m.type]}-600 dark:text-${typeColors[m.type]}-400">${m.type}</span></div></div>
+      <div class="flex items-center gap-1.5"><div class="flex -space-x-1.5">${m.attendees.slice(0,3).map(a=>`<div class="w-6 h-6 bg-slate-300 dark:bg-slate-600 rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center text-[8px] text-white font-700">${a}</div>`).join('')}${m.attendees.length>3?`<div class="w-6 h-6 bg-slate-200 dark:bg-slate-700 rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center text-[8px] text-slate-500 font-600">+${m.attendees.length-3}</div>`:''}</div><button class="text-xs px-2 py-1 bg-white dark:bg-slate-800 rounded-lg text-${typeColors[m.type]}-600 font-600 shadow-sm">Join</button></div>
+    </div>`).join('');
+
+  const upcoming = [
+    {title:'Architecture Review',date:'Mar 28',time:'10:00 AM',type:'review',attendees:4},
+    {title:'Performance Calibration',date:'Mar 29',time:'2:00 PM',type:'review',attendees:5},
+    {title:'Team Lunch',date:'Mar 29',time:'12:00 PM',type:'team',attendees:12},
+    {title:'Client Demo',date:'Apr 1',time:'11:00 AM',type:'team',attendees:6},
+    {title:'HR All-Hands',date:'Apr 2',time:'3:00 PM',type:'all-hands',attendees:45},
+  ];
+  document.getElementById('upcoming-meetings').innerHTML = upcoming.map(m=>`
+    <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+      <div class="w-10 h-10 bg-${typeColors[m.type]}-50 dark:bg-${typeColors[m.type]}-500/10 rounded-lg flex items-center justify-center"><i class="ri-video-chat-line text-${typeColors[m.type]}-600 dark:text-${typeColors[m.type]}-400"></i></div>
+      <div class="flex-1"><p class="text-sm font-600 text-slate-900 dark:text-white">${m.title}</p><p class="text-xs text-slate-500 dark:text-slate-400">${m.date} · ${m.time} · ${m.attendees} attendees</p></div>
+      ${HRM.badge(m.type,'info')}
+    </div>`).join('');
+
+  const histRows = [
+    ['Sprint Planning','Mar 26, 2025','10:00 AM','Team','1 hr','8','Completed'],
+    ['Design Review','Mar 25, 2025','2:00 PM','1-on-1','30 min','2','Completed'],
+    ['Product Demo','Mar 24, 2025','11:00 AM','Team','45 min','6','Completed'],
+    ['Weekly Standup','Mar 24, 2025','9:00 AM','Standup','15 min','5','Completed'],
+    ['Budget Meeting','Mar 21, 2025','3:00 PM','Review','1 hr','4','Completed'],
+    ['Interview - Sr Dev','Mar 20, 2025','4:00 PM','Interview','1 hr','3','Completed'],
+    ['Mentorship Check-in','Mar 19, 2025','1:00 PM','1-on-1','30 min','2','Completed'],
+    ['All-Hands','Mar 18, 2025','3:00 PM','All-Hands','1 hr','45','Completed'],
+  ];
+  document.getElementById('history-table').innerHTML = `<table class="w-full text-sm"><thead><tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+    <th class="px-4 py-2.5 text-left font-600 text-slate-500 dark:text-slate-400">Meeting</th><th class="px-4 py-2.5 text-left font-600 text-slate-500 dark:text-slate-400">Date</th><th class="px-4 py-2.5 text-left font-600 text-slate-500 dark:text-slate-400">Type</th><th class="px-4 py-2.5 text-left font-600 text-slate-500 dark:text-slate-400">Duration</th><th class="px-4 py-2.5 text-left font-600 text-slate-500 dark:text-slate-400">Attendees</th><th class="px-4 py-2.5 text-left font-600 text-slate-500 dark:text-slate-400">Status</th></tr></thead>
+    <tbody>${histRows.map(r=>`<tr class="border-b border-slate-100 dark:border-slate-800 table-row-hover"><td class="px-4 py-2.5 font-500 text-slate-900 dark:text-white">${r[0]}</td><td class="px-4 py-2.5 text-slate-500 dark:text-slate-400 text-xs">${r[1]}</td><td class="px-4 py-2.5">${HRM.badge(r[3],'info')}</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-400">${r[4]}</td><td class="px-4 py-2.5 text-slate-600 dark:text-slate-400">${r[5]}</td><td class="px-4 py-2.5">${HRM.badge(r[6],'active')}</td></tr>`).join('')}</tbody></table>`;
+
+  document.getElementById('schedule-modal').innerHTML = HRM.modalTemplate('schedule-modal','Schedule Meeting',`
+    <div class="space-y-4">
+      <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Meeting Title</label><input class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white" placeholder="Enter title"></div>
+      <div class="grid grid-cols-2 gap-4"><div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Date</label><input type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"></div><div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Time</label><input type="time" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"></div></div>
+      <div class="grid grid-cols-2 gap-4"><div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Duration</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"><option>15 min</option><option>30 min</option><option>45 min</option><option>1 hr</option><option>1.5 hrs</option><option>2 hrs</option></select></div><div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Type</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"><option>1-on-1</option><option>Team</option><option>All-Hands</option><option>Standup</option><option>Interview</option><option>Review</option></select></div></div>
+      <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Attendees</label><input class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white" placeholder="Search and select attendees..."></div>
+      <div class="grid grid-cols-2 gap-4"><div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Meeting Link</label><input class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white" placeholder="Auto-generate or paste link"></div><div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Recurring</label><select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white"><option>None</option><option>Daily</option><option>Weekly</option><option>Bi-weekly</option><option>Monthly</option></select></div></div>
+      <div><label class="block text-xs font-600 text-slate-500 dark:text-slate-400 mb-1">Description</label><textarea class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-sm border-0 text-slate-900 dark:text-white" rows="2" placeholder="Meeting agenda or description"></textarea></div>
+      <button onclick="HRM.closeModal('schedule-modal');HRM.toast('Meeting scheduled successfully')" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-600 text-sm">Schedule Meeting</button>
+    </div>`);
+});
+</script>
+</body></html>

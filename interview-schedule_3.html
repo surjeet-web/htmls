@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interview Schedule — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: { primary: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519' } },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--sidebar-bg:#fff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#fff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#fff;--header-border:#e2e8f0}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b}
+    *{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}.dark ::-webkit-scrollbar-thumb{background:#334155}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s ease;white-space:nowrap;cursor:pointer;position:relative}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary)}.nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1)}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s ease}
+    .card-hover:hover{border-color:var(--color-primary);box-shadow:0 4px 24px rgba(225,29,72,.08);transform:translateY(-1px)}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px)}.sidebar-overlay.active{display:block}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg)}
+    .avatar-ring{border:2px solid transparent;background-image:linear-gradient(var(--header-bg),var(--header-bg)),linear-gradient(135deg,var(--color-primary),#f59e0b);background-origin:border-box;background-clip:content-box,border-box}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}.animate-in{animation:fadeInUp .5s ease forwards;opacity:0}
+    .delay-1{animation-delay:.05s}.delay-2{animation-delay:.1s}.delay-3{animation-delay:.15s}.delay-4{animation-delay:.2s}.delay-5{animation-delay:.25s}
+    .form-input{width:100%;padding:8px 12px;border-radius:8px;font-size:.8125rem;outline:none;transition:all .15s;background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)}
+    .form-input:focus{border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(225,29,72,.1)}
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);z-index:60;display:none;align-items:center;justify-content:center}.modal-overlay.active{display:flex}
+    .modal-box{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto;width:100%;max-width:640px;margin:16px}
+    .cal-slot{border-radius:8px;padding:8px;font-size:.6875rem;cursor:pointer;transition:all .15s;border-left:3px solid transparent}
+    .cal-slot:hover{transform:scale(1.01);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+    .cal-slot.tech{border-left-color:#3b82f6;background:#eff6ff}.dark .cal-slot.tech{background:rgba(59,130,246,.08)}
+    .cal-slot.hr{border-left-color:#10b981;background:#f0fdf4}.dark .cal-slot.hr{background:rgba(16,185,129,.08)}
+    .cal-slot.cultural{border-left-color:#8b5cf6;background:#faf5ff}.dark .cal-slot.cultural{background:rgba(139,92,246,.08)}
+    .cal-slot.final{border-left-color:#e11d48;background:#fff1f2}.dark .cal-slot.final{background:rgba(225,29,72,.08)}
+    .view-btn{padding:6px 14px;border-radius:8px;font-size:.75rem;font-weight:600;transition:all .15s;cursor:pointer;border:1px solid var(--card-border);color:var(--text-secondary)}
+    .view-btn.active{background:var(--color-primary);color:white;border-color:var(--color-primary)}
+    .feedback-section{max-height:0;overflow:hidden;transition:max-height .4s ease}
+    .feedback-section.open{max-height:800px}
+    input[type=range]{-webkit-appearance:none;height:6px;border-radius:3px;background:var(--card-border);outline:none}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--color-primary);cursor:pointer}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width)}.sidebar.open{transform:translateX(0)}.top-header{left:0}.main-content{margin-left:0}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed)}.top-header{left:var(--sidebar-collapsed)}.main-content{margin-left:var(--sidebar-collapsed)}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none}.sidebar .nav-item{justify-content:center;padding:10px}.sidebar .nav-item i{margin:0}.sidebar .nav-item.active::before{left:0}.sidebar-nav{padding:0 8px 16px}.sidebar .logo-area{justify-content:center;padding:16px 8px}}
+    @media(max-width:640px){.main-content{padding:16px}.top-header{padding:0 16px;gap:8px}}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border)">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e)"><i class="ri-building-2-fill text-white text-lg"></i></div>
+      <div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary)">HRM</span><span class="block text-[.625rem] font-medium" style="color:var(--text-muted)">Management Suite</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">Employees</div>
+      <a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Directory</span></a>
+      <a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Profile</span></a>
+      <div class="nav-section-title">Time</div>
+      <a href="attendance.html" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a>
+      <a href="leave-applications.html" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Money</div>
+      <a href="salary-components.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary</span></a>
+      <a href="payslips.html" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Talent</div>
+      <a href="job-postings.html" class="nav-item"><i class="ri-search-eye-line"></i><span>Job Postings</span></a>
+      <a href="candidate-pipeline.html" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a>
+      <a href="interview-schedule.html" class="nav-item active"><i class="ri-video-chat-line"></i><span>Interviews</span></a>
+      <a href="offer-management.html" class="nav-item"><i class="ri-mail-send-line"></i><span>Offers</span></a>
+      <div class="nav-section-title">Performance</div>
+      <a href="performance-cycles.html" class="nav-item"><i class="ri-trophy-line"></i><span>Cycles</span></a>
+      <a href="goals.html" class="nav-item"><i class="ri-target-line"></i><span>Goals</span></a>
+      <div class="nav-section-title">Admin</div>
+      <a href="reports.html" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a>
+      <a href="settings.html" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary)"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted)"></i><input type="text" placeholder="Search interviews..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none transition-all focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border)" /></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary)"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24"></i></button>
+      <div class="relative"><button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-notification-3-line text-lg" style="color:var(--text-secondary)"></i><span class="notif-badge"></span></button></div>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border)"></div>
+      <div class="flex items-center gap-2"><div class="avatar-ring w-8 h-8 rounded-full overflow-hidden flex-shrink-0"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin&backgroundColor=e11d48" alt="Avatar" class="w-full h-full rounded-full" /></div><div class="hidden sm:block text-left"><p class="text-xs font-semibold leading-tight" style="color:var(--text-primary)">Admin User</p><p class="text-[.625rem] leading-tight" style="color:var(--text-muted)">HR Manager</p></div></div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="animate-in delay-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-xl font-bold" style="color:var(--text-primary)">Interview Schedule</h1>
+        <p class="text-sm mt-0.5" style="color:var(--text-muted)">Manage interviews and feedback</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex gap-1 p-1 rounded-lg" style="background:var(--body-bg);border:1px solid var(--card-border)">
+          <button class="view-btn active" onclick="switchView('calendar',this)"><i class="ri-calendar-line mr-1"></i>Calendar</button>
+          <button class="view-btn" onclick="switchView('list',this)"><i class="ri-list-unordered mr-1"></i>List</button>
+        </div>
+        <button onclick="openModal('scheduleModal')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:shadow-lg hover:shadow-primary-500/25" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">
+          <i class="ri-add-line text-lg"></i> Schedule Interview
+        </button>
+      </div>
+    </div>
+
+    <!-- Upcoming Interviews (next 24h) -->
+    <div class="animate-in delay-2 mb-6">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></div>
+        <span class="text-xs font-bold" style="color:var(--text-primary)">Upcoming in Next 24 Hours</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-4 border-l-4" style="border-left-color:#3b82f6">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Technical</span>
+            <span class="text-[.6875rem] font-medium" style="color:var(--text-muted)">Today, 2:00 PM</span>
+          </div>
+          <p class="text-sm font-bold mb-1" style="color:var(--text-primary)">Aarav Kumar</p>
+          <p class="text-xs" style="color:var(--text-secondary)">Sr. Software Engineer • Round 2</p>
+          <div class="flex items-center gap-2 mt-2"><span class="text-[.625rem]" style="color:var(--text-muted)"><i class="ri-user-line"></i> Sarah M., John D.</span><a href="#" class="ml-auto text-xs text-blue-600 hover:text-blue-700"><i class="ri-video-chat-line"></i> Join</a></div>
+        </div>
+        <div class="card p-4 border-l-4" style="border-left-color:#10b981">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">HR Round</span>
+            <span class="text-[.6875rem] font-medium" style="color:var(--text-muted)">Today, 4:30 PM</span>
+          </div>
+          <p class="text-sm font-bold mb-1" style="color:var(--text-primary)">Lisa Wang</p>
+          <p class="text-xs" style="color:var(--text-secondary)">Sr. Software Engineer • Round 3</p>
+          <div class="flex items-center gap-2 mt-2"><span class="text-[.625rem]" style="color:var(--text-muted)"><i class="ri-user-line"></i> Emily R.</span><a href="#" class="ml-auto text-xs text-blue-600 hover:text-blue-700"><i class="ri-video-chat-line"></i> Join</a></div>
+        </div>
+        <div class="card p-4 border-l-4" style="border-left-color:#8b5cf6">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">Cultural Fit</span>
+            <span class="text-[.6875rem] font-medium" style="color:var(--text-muted)">Tomorrow, 10:00 AM</span>
+          </div>
+          <p class="text-sm font-bold mb-1" style="color:var(--text-primary)">James Garcia</p>
+          <p class="text-xs" style="color:var(--text-secondary)">Sr. Software Engineer • Round 4</p>
+          <div class="flex items-center gap-2 mt-2"><span class="text-[.625rem]" style="color:var(--text-muted)"><i class="ri-user-line"></i> Mike T., Lisa K.</span><a href="#" class="ml-auto text-xs text-blue-600 hover:text-blue-700"><i class="ri-video-chat-line"></i> Join</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR VIEW -->
+    <div id="calendarView" class="animate-in delay-3">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="border:1px solid var(--card-border)"><i class="ri-arrow-left-s-line" style="color:var(--text-secondary)"></i></button>
+          <span class="text-sm font-bold" style="color:var(--text-primary)">Mar 18 – 24, 2024</span>
+          <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style="border:1px solid var(--card-border)"><i class="ri-arrow-right-s-line" style="color:var(--text-secondary)"></i></button>
+        </div>
+        <div class="flex items-center gap-3 text-[.6875rem] font-medium">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span><span style="color:var(--text-secondary)">Technical</span></span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span><span style="color:var(--text-secondary)">HR</span></span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-purple-500"></span><span style="color:var(--text-secondary)">Cultural</span></span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span><span style="color:var(--text-secondary)">Final</span></span>
+        </div>
+      </div>
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[800px]">
+            <thead>
+              <tr style="background:var(--body-bg)">
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-left w-16" style="color:var(--text-muted)">Time</th>
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-center" style="color:var(--text-primary)">Mon 18</th>
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-center" style="color:var(--text-primary)">Tue 19</th>
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-center" style="color:var(--text-primary)">Wed 20</th>
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-center" style="color:var(--text-primary)">Thu 21</th>
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-center" style="color:var(--text-primary)">Fri 22</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y" style="--tw-divide-opacity:1;border-color:var(--card-border)">
+              <!-- 9 AM -->
+              <tr class="divide-x" style="--tw-divide-opacity:1;border-color:var(--card-border)">
+                <td class="text-[.6875rem] font-medium px-4 py-3 align-top" style="color:var(--text-muted)">9:00 AM</td>
+                <td class="px-2 py-2 align-top"><div class="cal-slot hr"><p class="font-semibold" style="color:var(--text-primary)">Sarah Parker</p><p style="color:var(--text-secondary)">Product Manager</p><p class="mt-1" style="color:var(--text-muted)">HR Round • R1</p><p style="color:var(--text-muted)"><i class="ri-user-line"></i> Emily R.</p></div></td>
+                <td class="px-2 py-2 align-top"></td>
+                <td class="px-2 py-2 align-top"><div class="cal-slot tech"><p class="font-semibold" style="color:var(--text-primary)">David Brown</p><p style="color:var(--text-secondary)">Sr. Software Eng</p><p class="mt-1" style="color:var(--text-muted)">Technical • R2</p><p style="color:var(--text-muted)"><i class="ri-user-line"></i> John D., Mike T.</p></div></td>
+                <td class="px-2 py-2 align-top"></td>
+                <td class="px-2 py-2 align-top"><div class="cal-slot cultural"><p class="font-semibold" style="color:var(--text-primary)">Tom Chen</p><p style="color:var(--text-secondary)">Product Manager</p><p class="mt-1" style="color:var(--text-muted)">Cultural • R3</p><p style="color:var(--text-muted)"><i class="ri-user-line"></i> Lisa K.</p></div></td>
+              </tr>
+              <!-- 10 AM -->
+              <tr class="divide-x" style="border-color:var(--card-border)">
+                <td class="text-[.6875rem] font-medium px-4 py-3 align-top" style="color:var(--text-muted)">10:00 AM</td>
+                <td class="px-2 py-2 align-top"><div class="cal-slot tech"><p class="font-semibold" style="color:var(--text-primary)">Aarav Kumar</p><p style="color:var(--text-secondary)">Sr. Software Eng</p><p class="mt-1" style="color:var(--text-muted)">Technical • R1</p><p style="color:var(--text-muted)"><i class="ri-user-line"></i> Sarah M.</p></div></td>
+                <td class="px-2 py-2 align-top"></td>
+                <td class="px-2 py-2 align-top"></td>
+                <td class="px-2 py-2 align-top"><div class="cal-slot final"><p class="font-semibold" style="color:var(--text-primary)">James Garcia</p><p style="color:var(--text-secondary)">Sr. Software Eng</p><p class="mt-1" style="color:var(--text-muted)">Final Round • R4</p><p style="color:var(--text-muted)"><i class="ri-user-line"></i> VP Eng, HR Lead</p></div></td>
+                <td class="px-2 py-2 align-top"></td>
+              </tr>
+              <!-- 11 AM -->
+              <tr class="divide-x" style="border-color:var(--card-border)">
+                <td class="text-[.6875rem] font-medium px-4 py-3 align-top" style="color:var(--text-muted)">11:00 AM</td>
+                <td class="px-2 py-2 align-top"></td>
+                <td class="px-2 py-2 align-top"><div class="cal-slot hr"><p class="font-semibold" style="color:var(--text-primary)">Emma Patel</p><p style="color:var(--text-secondary)">UX Designer</p><p class="mt-1" style="color:var(--text-muted)">HR Round • R1</p><p style="color:var(--text-muted)"><i class="ri-user-line"></i> Amy W.</p></div></td>
+                <td class="px-2 py-2 align-top"><div class="cal-slot cultural"><p class="font-semibold" style="color:var(--text-primary)">Nina Rodriguez</p><p style="color:var(--text-secondary)">Product Manager</p><p class="mt-1" style="color:var(--text-muted)">Cultural • R2</p><p style="color:var(--text-muted)"><i class="ri-user-line"></i> Mark P.</p></div></td>
+                <td class="px-2 py-2 align-top"></td>
+                <td class="px-2 py-2 align-top"></td>
+              </tr>
+              <!-- 2 PM -->
+              <tr class="divide-x" style="border-color:var(--card-border)">
+                <td class="text-[.6875rem] font-medium px-4 py-3 align-top" style="color:var(--text-muted)">2:00 PM</td>
+                <td class="px-2 py-2 align-top"></td>
+                <td class="px-2 py-2 align-top"><div class="cal-slot tech"><p class="font-semibold" style="color:var(--text-primary)">Aarav Kumar</p><p style="color:var(--text-secondary)">Sr. Software Eng</p><p class="mt-1" style="color:var(--text-muted)">Technical • R2</p><p style="color:var(--text-muted)"><i class="ri-user-line"></i> Sarah M., John D.</p></div></td>
+                <td class="px-2 py-2 align-top"></td>
+                <td class="px-2 py-2 align-top"><div class="cal-slot tech"><p class="font-semibold" style="color:var(--text-primary)">Kevin Lee</p><p style="color:var(--text-secondary)">UX Designer</p><p class="mt-1" style="color:var(--text-muted)">Technical • R1</p><p style="color:var(--text-muted)"><i class="ri-user-line"></i> Design Lead</p></div></td>
+                <td class="px-2 py-2 align-top"><div class="cal-slot final"><p class="font-semibold" style="color:var(--text-primary)">Priya Thakur</p><p style="color:var(--text-secondary)">Product Manager</p><p class="mt-1" style="color:var(--text-muted)">Final • R4</p><p style="color:var(--text-muted)"><i class="ri-user-line"></i> CPO, VP HR</p></div></td>
+              </tr>
+              <!-- 4 PM -->
+              <tr class="divide-x" style="border-color:var(--card-border)">
+                <td class="text-[.6875rem] font-medium px-4 py-3 align-top" style="color:var(--text-muted)">4:00 PM</td>
+                <td class="px-2 py-2 align-top"></td>
+                <td class="px-2 py-2 align-top"></td>
+                <td class="px-2 py-2 align-top"><div class="cal-slot hr"><p class="font-semibold" style="color:var(--text-primary)">Lisa Wang</p><p style="color:var(--text-secondary)">Sr. Software Eng</p><p class="mt-1" style="color:var(--text-muted)">HR Round • R3</p><p style="color:var(--text-muted)"><i class="ri-user-line"></i> Emily R.</p></div></td>
+                <td class="px-2 py-2 align-top"></td>
+                <td class="px-2 py-2 align-top"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIST VIEW (hidden by default) -->
+    <div id="listView" class="hidden animate-in delay-3">
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[900px]">
+            <thead>
+              <tr style="background:var(--body-bg)">
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-left" style="color:var(--text-muted)">Date & Time</th>
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-left" style="color:var(--text-muted)">Candidate</th>
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-left" style="color:var(--text-muted)">Role</th>
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-left" style="color:var(--text-muted)">Type</th>
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-left" style="color:var(--text-muted)">Round</th>
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-left" style="color:var(--text-muted)">Interviewer(s)</th>
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-left" style="color:var(--text-muted)">Status</th>
+                <th class="text-[.6875rem] font-semibold px-4 py-3 text-center" style="color:var(--text-muted)">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y" style="border-color:var(--card-border)">
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary)">Mar 22, 10:00 AM</td>
+                <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full flex items-center justify-center text-[.5625rem] font-bold text-white" style="background:linear-gradient(135deg,#10b981,#34d399)">JG</div><span class="text-xs font-semibold" style="color:var(--text-primary)">James Garcia</span></div></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Sr. Software Eng</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400">Final</span></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">R4</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">VP Eng, HR Lead</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Scheduled</span></td>
+                <td class="px-4 py-3 text-center"><button onclick="toggleFeedback('fb1')" class="text-xs text-primary-600 hover:text-primary-700 font-semibold"><i class="ri-feedback-line"></i> Feedback</button></td>
+              </tr>
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary)">Mar 21, 2:00 PM</td>
+                <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full flex items-center justify-center text-[.5625rem] font-bold text-white" style="background:linear-gradient(135deg,#84cc16,#a3e635)">KL</div><span class="text-xs font-semibold" style="color:var(--text-primary)">Kevin Lee</span></div></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">UX Designer</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Technical</span></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">R1</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Design Lead</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Scheduled</span></td>
+                <td class="px-4 py-3 text-center"><button onclick="toggleFeedback('fb2')" class="text-xs text-primary-600 hover:text-primary-700 font-semibold"><i class="ri-feedback-line"></i> Feedback</button></td>
+              </tr>
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary)">Mar 20, 9:00 AM</td>
+                <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full flex items-center justify-center text-[.5625rem] font-bold text-white" style="background:linear-gradient(135deg,#6366f1,#818cf8)">DB</div><span class="text-xs font-semibold" style="color:var(--text-primary)">David Brown</span></div></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Sr. Software Eng</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Technical</span></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">R2</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">John D., Mike T.</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">Completed</span></td>
+                <td class="px-4 py-3 text-center"><button onclick="toggleFeedback('fb3')" class="text-xs text-primary-600 hover:text-primary-700 font-semibold"><i class="ri-eye-line"></i> View</button></td>
+              </tr>
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary)">Mar 20, 11:00 AM</td>
+                <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full flex items-center justify-center text-[.5625rem] font-bold text-white" style="background:linear-gradient(135deg,#f43f5e,#fb7185)">NR</div><span class="text-xs font-semibold" style="color:var(--text-primary)">Nina Rodriguez</span></div></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Product Manager</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">Cultural</span></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">R2</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Mark P.</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">Completed</span></td>
+                <td class="px-4 py-3 text-center"><button onclick="toggleFeedback('fb4')" class="text-xs text-primary-600 hover:text-primary-700 font-semibold"><i class="ri-eye-line"></i> View</button></td>
+              </tr>
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary)">Mar 20, 4:00 PM</td>
+                <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full flex items-center justify-center text-[.5625rem] font-bold text-white" style="background:linear-gradient(135deg,#06b6d4,#67e8f9)">TC</div><span class="text-xs font-semibold" style="color:var(--text-primary)">Lisa Wang</span></div></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Sr. Software Eng</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">HR</span></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">R3</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Emily R.</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">Completed</span></td>
+                <td class="px-4 py-3 text-center"><button onclick="toggleFeedback('fb5')" class="text-xs text-primary-600 hover:text-primary-700 font-semibold"><i class="ri-eye-line"></i> View</button></td>
+              </tr>
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary)">Mar 19, 11:00 AM</td>
+                <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full flex items-center justify-center text-[.5625rem] font-bold text-white" style="background:linear-gradient(135deg,#ef4444,#f87171)">EP</div><span class="text-xs font-semibold" style="color:var(--text-primary)">Emma Patel</span></div></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">UX Designer</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">HR</span></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">R1</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Amy W.</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">Completed</span></td>
+                <td class="px-4 py-3 text-center"><button onclick="toggleFeedback('fb6')" class="text-xs text-primary-600 hover:text-primary-700 font-semibold"><i class="ri-eye-line"></i> View</button></td>
+              </tr>
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary)">Mar 19, 2:00 PM</td>
+                <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full flex items-center justify-center text-[.5625rem] font-bold text-white" style="background:linear-gradient(135deg,#3b82f6,#60a5fa)">AK</div><span class="text-xs font-semibold" style="color:var(--text-primary)">Aarav Kumar</span></div></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Sr. Software Eng</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Technical</span></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">R2</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Sarah M., John D.</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">Completed</span></td>
+                <td class="px-4 py-3 text-center"><button onclick="toggleFeedback('fb7')" class="text-xs text-primary-600 hover:text-primary-700 font-semibold"><i class="ri-eye-line"></i> View</button></td>
+              </tr>
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary)">Mar 18, 9:00 AM</td>
+                <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full flex items-center justify-center text-[.5625rem] font-bold text-white" style="background:linear-gradient(135deg,#ec4899,#f472b6)">SP</div><span class="text-xs font-semibold" style="color:var(--text-primary)">Sarah Parker</span></div></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Product Manager</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">HR</span></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">R1</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Emily R.</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">Completed</span></td>
+                <td class="px-4 py-3 text-center"><button onclick="toggleFeedback('fb8')" class="text-xs text-primary-600 hover:text-primary-700 font-semibold"><i class="ri-eye-line"></i> View</button></td>
+              </tr>
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
+                <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary)">Mar 18, 10:00 AM</td>
+                <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full flex items-center justify-center text-[.5625rem] font-bold text-white" style="background:linear-gradient(135deg,#3b82f6,#60a5fa)">AK</div><span class="text-xs font-semibold" style="color:var(--text-primary)">Aarav Kumar</span></div></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Sr. Software Eng</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Technical</span></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">R1</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Sarah M.</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">Completed</span></td>
+                <td class="px-4 py-3 text-center"><button onclick="toggleFeedback('fb9')" class="text-xs text-primary-600 hover:text-primary-700 font-semibold"><i class="ri-eye-line"></i> View</button></td>
+              </tr>
+              <tr class="opacity-50">
+                <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary)">Mar 15, 3:00 PM</td>
+                <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full flex items-center justify-center text-[.5625rem] font-bold text-white" style="background:linear-gradient(135deg,#94a3b8,#cbd5e1)">SM</div><span class="text-xs font-semibold" style="color:var(--text-primary)">Sam Miller</span></div></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Data Analyst</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Technical</span></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">R1</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Data Lead</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400">Cancelled</span></td>
+                <td class="px-4 py-3 text-center"><span class="text-xs" style="color:var(--text-muted)">—</span></td>
+              </tr>
+              <tr class="opacity-50">
+                <td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary)">Mar 14, 11:00 AM</td>
+                <td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full flex items-center justify-center text-[.5625rem] font-bold text-white" style="background:linear-gradient(135deg,#a78bfa,#c4b5fd)">JW</div><span class="text-xs font-semibold" style="color:var(--text-primary)">Jill Wilson</span></div></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">Marketing Mgr</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">HR</span></td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">R1</td>
+                <td class="px-4 py-3 text-xs" style="color:var(--text-secondary)">HR Team</td>
+                <td class="px-4 py-3"><span class="text-[.6875rem] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">No-show</span></td>
+                <td class="px-4 py-3 text-center"><span class="text-xs" style="color:var(--text-muted)">—</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interview Feedback Form (expandable) -->
+    <div id="fb1" class="feedback-section mt-6">
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold" style="color:var(--text-primary)">Interview Feedback — James Garcia</h3>
+          <button onclick="toggleFeedback('fb1')" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800"><i class="ri-close-line" style="color:var(--text-muted)"></i></button>
+        </div>
+        <div class="space-y-4">
+          <div><label class="text-xs font-semibold block mb-2" style="color:var(--text-secondary)">Technical Skills <span class="float-right font-bold" style="color:var(--color-primary)" id="techVal">4</span>/5</label><input type="range" min="1" max="5" value="4" class="w-full" oninput="document.getElementById('techVal').textContent=this.value" /></div>
+          <div><label class="text-xs font-semibold block mb-2" style="color:var(--text-secondary)">Communication <span class="float-right font-bold" style="color:var(--color-primary)" id="commVal">5</span>/5</label><input type="range" min="1" max="5" value="5" class="w-full" oninput="document.getElementById('commVal').textContent=this.value" /></div>
+          <div><label class="text-xs font-semibold block mb-2" style="color:var(--text-secondary)">Problem Solving <span class="float-right font-bold" style="color:var(--color-primary)" id="probVal">4</span>/5</label><input type="range" min="1" max="5" value="4" class="w-full" oninput="document.getElementById('probVal').textContent=this.value" /></div>
+          <div><label class="text-xs font-semibold block mb-2" style="color:var(--text-secondary)">Culture Fit <span class="float-right font-bold" style="color:var(--color-primary)" id="cultVal">5</span>/5</label><input type="range" min="1" max="5" value="5" class="w-full" oninput="document.getElementById('cultVal').textContent=this.value" /></div>
+          <div><label class="text-xs font-semibold block mb-1" style="color:var(--text-secondary)">Notes</label><textarea rows="3" placeholder="Add your observations..." class="form-input resize-none"></textarea></div>
+          <div>
+            <label class="text-xs font-semibold block mb-2" style="color:var(--text-secondary)">Recommendation</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20" style="border-color:var(--card-border);color:var(--text-secondary)"><input type="radio" name="rec1" class="accent-emerald-500" /> Strong Hire</label>
+              <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20" style="border-color:var(--card-border);color:var(--text-secondary)"><input type="radio" name="rec1" class="accent-blue-500" checked /> Hire</label>
+              <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20" style="border-color:var(--card-border);color:var(--text-secondary)"><input type="radio" name="rec1" class="accent-amber-500" /> No Hire</label>
+              <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition-colors hover:border-red-400 hover:bg-red-50 dark:hover:bg-red-900/20" style="border-color:var(--card-border);color:var(--text-secondary)"><input type="radio" name="rec1" class="accent-red-500" /> Strong No Hire</label>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="toggleFeedback('fb1')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors hover:bg-gray-100 dark:hover:bg-gray-800" style="color:var(--text-secondary);border:1px solid var(--card-border)">Cancel</button>
+            <button onclick="toggleFeedback('fb1')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">Submit Feedback</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Extra feedback sections (reuse same pattern) -->
+    <div id="fb2" class="feedback-section mt-6"><div class="card p-5"><div class="flex items-center justify-between mb-4"><h3 class="text-sm font-bold" style="color:var(--text-primary)">Interview Feedback — Kevin Lee</h3><button onclick="toggleFeedback('fb2')" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800"><i class="ri-close-line" style="color:var(--text-muted)"></i></button></div><div class="space-y-4"><div><label class="text-xs font-semibold block mb-2" style="color:var(--text-secondary)">Technical Skills <span class="float-right font-bold" style="color:var(--color-primary)">3/5</span></label><input type="range" min="1" max="5" value="3" class="w-full" /></div><div><label class="text-xs font-semibold block mb-2" style="color:var(--text-secondary)">Communication <span class="float-right font-bold" style="color:var(--color-primary)">4/5</span></label><input type="range" min="1" max="5" value="4" class="w-full" /></div><div><label class="text-xs font-semibold block mb-1" style="color:var(--text-secondary)">Notes</label><textarea rows="2" placeholder="Add observations..." class="form-input resize-none"></textarea></div><div class="flex justify-end gap-2"><button onclick="toggleFeedback('fb2')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors hover:bg-gray-100 dark:hover:bg-gray-800" style="color:var(--text-secondary);border:1px solid var(--card-border)">Cancel</button><button onclick="toggleFeedback('fb2')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">Submit</button></div></div></div></div>
+
+    <!-- Back Link -->
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border)">
+      <a href="index.html" class="inline-flex items-center gap-2 text-sm hover:text-primary-600 transition-colors" style="color:var(--text-muted)"><i class="ri-arrow-left-line"></i> Back to Index</a>
+    </div>
+  </main>
+
+  <!-- SCHEDULE INTERVIEW MODAL -->
+  <div id="scheduleModal" class="modal-overlay" onclick="if(event.target===this)closeModal('scheduleModal')">
+    <div class="modal-box">
+      <div class="flex items-center justify-between p-5 border-b" style="border-color:var(--card-border)">
+        <div><h2 class="text-base font-bold" style="color:var(--text-primary)">Schedule Interview</h2><p class="text-xs mt-0.5" style="color:var(--text-muted)">Set up a new interview session</p></div>
+        <button onclick="closeModal('scheduleModal')" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-close-line text-lg" style="color:var(--text-muted)"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="text-xs font-semibold block mb-1" style="color:var(--text-secondary)">Candidate *</label><select class="form-input"><option value="">Select Candidate</option><option>Aarav Kumar</option><option>Sarah Parker</option><option>Lisa Wang</option><option>David Brown</option><option>James Garcia</option><option>Nina Rodriguez</option></select></div>
+          <div><label class="text-xs font-semibold block mb-1" style="color:var(--text-secondary)">Job / Role *</label><select class="form-input"><option value="">Select Role</option><option>Senior Software Engineer</option><option>Product Manager</option><option>UX Designer</option><option>Data Analyst</option></select></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div><label class="text-xs font-semibold block mb-1" style="color:var(--text-secondary)">Type *</label><select class="form-input"><option>Technical</option><option>HR</option><option>Cultural</option><option>Final</option></select></div>
+          <div><label class="text-xs font-semibold block mb-1" style="color:var(--text-secondary)">Round *</label><input type="number" value="1" min="1" class="form-input" /></div>
+          <div><label class="text-xs font-semibold block mb-1" style="color:var(--text-secondary)">Duration</label><select class="form-input"><option>30 min</option><option>45 min</option><option selected>60 min</option><option>90 min</option></select></div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="text-xs font-semibold block mb-1" style="color:var(--text-secondary)">Date *</label><input type="date" class="form-input" /></div>
+          <div><label class="text-xs font-semibold block mb-1" style="color:var(--text-secondary)">Time *</label><input type="time" class="form-input" /></div>
+        </div>
+        <div><label class="text-xs font-semibold block mb-1" style="color:var(--text-secondary)">Interviewer(s) *</label>
+          <div class="flex flex-wrap gap-2 mt-1 p-2 rounded-lg" style="background:var(--body-bg);border:1px solid var(--card-border)">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 text-xs font-medium">Sarah M. <button class="hover:text-red-500">&times;</button></span>
+            <input type="text" placeholder="Search interviewer..." class="flex-1 min-w-[120px] bg-transparent border-0 outline-none text-xs" style="color:var(--text-primary)" />
+          </div>
+        </div>
+        <div><label class="text-xs font-semibold block mb-1" style="color:var(--text-secondary)">Location / Meeting Link</label><input type="text" placeholder="https://meet.google.com/..." class="form-input" /></div>
+        <div><label class="text-xs font-semibold block mb-1" style="color:var(--text-secondary)">Notes</label><textarea rows="2" placeholder="Any notes for the interviewer..." class="form-input resize-none"></textarea></div>
+      </div>
+      <div class="flex items-center justify-end gap-3 p-5 border-t" style="border-color:var(--card-border)">
+        <button onclick="closeModal('scheduleModal')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-colors hover:bg-gray-100 dark:hover:bg-gray-800" style="color:var(--text-secondary);border:1px solid var(--card-border)">Cancel</button>
+        <button onclick="closeModal('scheduleModal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:shadow-lg" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">Schedule Interview</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active')}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'))}
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}
+    function openModal(id){document.getElementById(id).classList.add('active')}
+    function closeModal(id){document.getElementById(id).classList.remove('active')}
+    function switchView(view,btn){document.getElementById('calendarView').classList.toggle('hidden',view!=='calendar');document.getElementById('listView').classList.toggle('hidden',view!=='list');document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+    function toggleFeedback(id){document.getElementById(id).classList.toggle('open')}
+  </script>
+</body>
+</html>

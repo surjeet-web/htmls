@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRM Enterprise - 150 Screen Prototypes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } } };
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card-hover:hover { transform: translateY(-3px); box-shadow: 0 12px 30px -8px rgba(0,0,0,0.12); }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 min-h-screen">
+  <button onclick="document.documentElement.classList.toggle('dark')" class="fixed top-4 right-4 z-50 p-3 bg-white dark:bg-slate-800 rounded-xl shadow-lg"><i class="ri-sun-line text-xl text-amber-500 dark:hidden"></i><i class="ri-moon-line text-xl text-blue-400 hidden dark:block"></i></button>
+
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-10 text-center">
+      <div class="inline-flex items-center gap-3 mb-4"><div class="w-14 h-14 bg-gradient-to-br from-rose-500 to-rose-600 rounded-2xl flex items-center justify-center shadow-lg shadow-rose-500/25"><i class="ri-building-2-fill text-3xl text-white"></i></div><h1 class="text-4xl md:text-5xl font-800 text-slate-900 dark:text-white">HRM Enterprise</h1></div>
+      <p class="text-slate-500 dark:text-slate-400 text-lg">Complete Human Resource Management System — <span class="font-700 text-rose-600">150</span> Screen Prototypes</p>
+      <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+        <span class="bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400 px-4 py-1.5 rounded-full text-sm font-600">150 Screens</span>
+        <span class="bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 px-4 py-1.5 rounded-full text-sm font-600">Responsive</span>
+        <span class="bg-violet-50 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400 px-4 py-1.5 rounded-full text-sm font-600">Dark Mode</span>
+        <span class="bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 px-4 py-1.5 rounded-full text-sm font-600">Interconnected</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 py-6">
+    <div class="flex flex-col sm:flex-row gap-3 mb-6">
+      <div class="relative flex-1"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i><input type="text" id="search" placeholder="Search 150 screens..." oninput="filter()" class="w-full pl-10 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+      <select id="catFilter" onchange="filter()" class="px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-600 dark:text-slate-400"><option value="all">All Categories</option></select>
+    </div>
+    <p id="results-count" class="text-sm text-slate-400 mb-4"></p>
+    <div id="grid" class="pb-16"></div>
+  </div>
+
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8 text-center text-slate-400 text-sm">HRM Enterprise — 150 Screens — 3.3 MB — Built with Tailwind CSS + Vanilla JS</footer>
+
+  <script src="hrm-app.js"></script>
+  <script>
+    const colorMap = { main:'from-rose-500 to-rose-600', people:'from-blue-500 to-blue-600', 'emp-details':'from-indigo-500 to-indigo-600', org:'from-violet-500 to-violet-600', time:'from-amber-500 to-amber-600', leave:'from-emerald-500 to-emerald-600', payroll:'from-cyan-500 to-cyan-600', recruit:'from-orange-500 to-orange-600', perf:'from-purple-500 to-purple-600', training:'from-teal-500 to-teal-600', manage:'from-slate-500 to-slate-600', projects:'from-blue-500 to-indigo-500', surveys:'from-indigo-500 to-indigo-600', assets:'from-gray-500 to-gray-600', lifecycle:'from-pink-500 to-pink-600', engage:'from-rose-400 to-rose-500', analytics:'from-rose-500 to-rose-600', compliance:'from-amber-500 to-amber-600', system:'from-slate-600 to-slate-700' };
+
+    function render() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const cat = document.getElementById('catFilter').value;
+      const grid = document.getElementById('grid');
+      const sorted = Object.entries(HRM.sections).sort((a,b) => a[1].order - b[1].order);
+      let html = '', count = 0;
+      sorted.forEach(([secKey, sec]) => {
+        if (cat !== 'all' && secKey !== cat) return;
+        const pages = Object.entries(HRM.pages).filter(([k,p]) => p.section === secKey);
+        const filtered = pages.filter(([k,p]) => !q || p.title.toLowerCase().includes(q));
+        if (!filtered.length) return;
+        html += `<div class="mb-8"><h2 class="text-lg font-700 text-slate-900 dark:text-white mb-3 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-500"></span>${sec.label}<span class="text-sm font-400 text-slate-400">(${filtered.length})</span></h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">`;
+        filtered.forEach(([key, p]) => {
+          count++;
+          html += `<a href="${key}.html" class="card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 block group"><div class="w-10 h-10 bg-gradient-to-br ${colorMap[p.section]||'from-slate-500 to-slate-600'} rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform"><i class="${p.icon} text-lg text-white"></i></div><h3 class="font-700 text-slate-900 dark:text-white text-sm">${p.title}</h3><div class="mt-2 flex items-center gap-1 text-rose-600 text-xs font-600 opacity-0 group-hover:opacity-100 transition-opacity"><span>Open</span><i class="ri-arrow-right-s-line"></i></div></a>`;
+        });
+        html += '</div></div>';
+      });
+      if (!html) html = '<p class="text-center text-slate-400 py-20 text-lg">No screens found</p>';
+      grid.innerHTML = html;
+      document.getElementById('results-count').textContent = `Showing ${count} of 150 screens`;
+    }
+    // Populate category filter
+    const cf = document.getElementById('catFilter');
+    Object.entries(HRM.sections).sort((a,b) => a[1].order - b[1].order).forEach(([k,s]) => {
+      const opt = document.createElement('option'); opt.value = k; opt.textContent = s.label; cf.appendChild(opt);
+    });
+    render();
+  </script>
+</body>
+</html>

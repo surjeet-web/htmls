@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Certificates - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body><div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Training Certificates','Manage and generate training completion certificates',
+  '<button onclick="HRM.openModal(\'generate-cert-modal\')" class="px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl hover:shadow-lg hover:shadow-rose-500/25 transition-all"><i class="ri-award-line mr-1"></i>Generate Certificate</button>')}
+
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-award-line','Total Issued',156,'+24 this month','purple')}
+  ${HRM.statCard('ri-checkbox-circle-line','Active',128,'82% of total','green')}
+  ${HRM.statCard('ri-time-line','Expiring Soon',12,'Within 30 days','amber')}
+  ${HRM.statCard('ri-refresh-line','Renewed',8,'This quarter','blue')}
+</div>
+
+<!-- Certificate Table -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden mb-6 fade-in">
+  <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <h3 class="font-700 text-slate-900 dark:text-white">Certificates</h3>
+    <div class="flex gap-2">
+      <select class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white">
+        <option>All Status</option><option>Active</option><option>Expiring Soon</option><option>Expired</option>
+      </select>
+    </div>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Employee</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Program</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Issue Date</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Expiry</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">Status</th>
+        <th class="px-4 py-3 text-center font-600 text-slate-500 dark:text-slate-400">Score</th>
+        <th class="px-4 py-3 text-left font-600 text-slate-500 dark:text-slate-400">Actions</th>
+      </tr></thead>
+      <tbody>
+        ${[
+          {name:'Sarah Chen',prog:'AWS Solutions Architect',issue:'2024-06-15',exp:'2025-06-15',score:92,st:'active'},
+          {name:'James Wilson',prog:'Leadership Essentials',issue:'2024-03-20',exp:'2025-03-20',score:88,st:'active'},
+          {name:'Priya Sharma',prog:'React Advanced',issue:'2024-01-10',exp:'2025-01-10',score:95,st:'expiring'},
+          {name:'Emily Davis',prog:'Data Analytics',issue:'2024-08-05',exp:'2025-08-05',score:90,st:'active'},
+          {name:'Marcus Brown',prog:'Docker & Kubernetes',issue:'2024-04-12',exp:'2025-04-12',score:78,st:'active'},
+          {name:'Nina Patel',prog:'AWS Solutions Architect',issue:'2024-06-15',exp:'2025-06-15',score:96,st:'active'},
+          {name:'Ryan Martinez',prog:'DevOps Fundamentals',issue:'2023-12-01',exp:'2024-12-01',score:85,st:'expired'},
+          {name:'Lisa Park',prog:'UX Design Masterclass',issue:'2024-09-20',exp:'2025-09-20',score:91,st:'active'},
+          {name:'Ahmed Hassan',prog:'Java Performance',issue:'2024-02-15',exp:'2025-02-15',score:72,st:'expiring'},
+          {name:'Sophie Turner',prog:'SQL Masterclass',issue:'2024-07-10',exp:'2025-07-10',score:88,st:'active'},
+          {name:'David Kim',prog:'Angular Advanced',issue:'2024-05-22',exp:'2025-05-22',score:82,st:'active'},
+          {name:'Tom Anderson',prog:'Python Basics',issue:'2023-11-15',exp:'2024-11-15',score:65,st:'expired'}
+        ].map(c=>{
+          const stMap={active:'active',expiring:'pending',expired:'inactive'};
+          const stLabel={active:'Active',expiring:'Expiring',expired:'Expired'};
+          const sc=c.score>=90?'text-emerald-600 dark:text-emerald-400':c.score>=80?'text-blue-600 dark:text-blue-400':c.score>=70?'text-amber-600 dark:text-amber-400':'text-red-600 dark:text-red-400';
+          return \`<tr class="border-b border-slate-100 dark:border-slate-800 table-row-hover">
+            <td class="px-4 py-3"><div class="flex items-center gap-2">\${HRM.avatar(c.name)}<span class="font-600 text-slate-900 dark:text-white whitespace-nowrap">\${c.name}</span></div></td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-400">\${c.prog}</td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">\${c.issue}</td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">\${c.exp}</td>
+            <td class="px-4 py-3 text-center">\${HRM.badge(stLabel[c.st],stMap[c.st])}</td>
+            <td class="px-4 py-3 text-center font-700 \${sc}">\${c.score}%</td>
+            <td class="px-4 py-3"><div class="flex gap-1">
+              <button onclick="HRM.toast('Certificate downloaded')" class="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" title="Download"><i class="ri-download-line text-slate-400"></i></button>
+              <button onclick="HRM.toast('Preview opened')" class="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" title="Preview"><i class="ri-eye-line text-slate-400"></i></button>
+              \${c.st==='expired'?`<button onclick="HRM.toast('Renewal initiated')" class="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" title="Renew"><i class="ri-refresh-line text-rose-400"></i></button>`:''}
+            </div></td>
+          </tr>\`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Certificate Template Section -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6 fade-in">
+  <div class="flex items-center justify-between mb-4">
+    <h3 class="text-lg font-700 text-slate-900 dark:text-white">Certificate Templates</h3>
+    <button onclick="HRM.toast('Template editor opened')" class="px-3 py-1.5 text-xs font-600 text-rose-500 bg-rose-50 dark:bg-rose-500/10 rounded-lg">Manage Templates</button>
+  </div>
+  <div class="grid md:grid-cols-3 gap-4">
+    ${[
+      {name:'Standard Completion',desc:'Basic training completion certificate',icon:'ri-award-line',color:'rose',active:true},
+      {name:'Excellence Award',desc:'For scores above 90%',icon:'ri-vip-crown-line',color:'amber',active:false},
+      {name:'Leadership Certificate',desc:'Specialized leadership programs',icon:'ri-shield-star-line',color:'purple',active:false}
+    ].map(t=>`
+      <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl border-2 ${t.active?'border-rose-500':'border-transparent'} cursor-pointer hover:border-rose-300 dark:hover:border-rose-500/50 transition-all" onclick="HRM.toast('Template selected: ${t.name}')">
+        <div class="w-12 h-12 bg-${t.color}-100 dark:bg-${t.color}-500/10 rounded-xl flex items-center justify-center mb-3"><i class="${t.icon} text-2xl text-${t.color}-500"></i></div>
+        <h4 class="text-sm font-700 text-slate-900 dark:text-white">${t.name}</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${t.desc}</p>
+        ${t.active?'<span class="inline-block mt-2 text-[10px] font-600 text-rose-500">Current Default</span>':''}
+      </div>
+    `).join('')}
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <a href="training-calendar.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-calendar-schedule-line text-lg text-blue-500"></i>Calendar</a>
+  <a href="training-materials.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-folder-video-line text-lg text-purple-500"></i>Materials</a>
+  <a href="training-feedback.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-chat-smile-2-line text-lg text-rose-500"></i>Feedback</a>
+  <a href="learning-paths.html" class="card-hover flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-600 text-slate-700 dark:text-slate-300"><i class="ri-road-map-line text-lg text-emerald-500"></i>Learning Paths</a>
+</div>
+
+${HRM.modalTemplate('generate-cert-modal','Generate Certificate',`
+  <div class="space-y-4">
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Employee</label>
+      <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+        <option>Select Employee</option><option>Sarah Chen</option><option>James Wilson</option><option>Priya Sharma</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Training Program</label>
+      <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+        <option>AWS Solutions Architect</option><option>Leadership Essentials</option><option>React Advanced</option><option>Data Analytics</option>
+      </select>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Issue Date</label>
+        <input type="date" value="2025-01-07" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+      </div>
+      <div>
+        <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Valid Until</label>
+        <input type="date" value="2026-01-07" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Score Achieved</label>
+      <input type="number" placeholder="e.g., 92" value="" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50">
+    </div>
+    <div>
+      <label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1.5">Template</label>
+      <select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+        <option>Standard Completion</option><option>Excellence Award</option><option>Leadership Certificate</option>
+      </select>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button onclick="HRM.closeModal('generate-cert-modal')" class="px-4 py-2.5 text-sm font-600 text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-xl">Cancel</button>
+      <button onclick="HRM.closeModal('generate-cert-modal');HRM.toast('Certificate generated successfully')" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-600 rounded-xl">Generate</button>
+    </div>
+  </div>
+`)}
+`;
+</script>
+</div></body></html>

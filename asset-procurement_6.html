@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asset Procurement - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+<style>.progress-bar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden}.dark .progress-bar{background:#334155}.progress-fill{height:100%;border-radius:999px;transition:width .6s ease}.pipe-step{position:relative}.pipe-step:not(:last-child)::after{content:'';position:absolute;top:50%;right:-1.5rem;width:1.5rem;height:3px;background:#E2E8F0}.dark .pipe-step:not(:last-child)::after{background:#334155}.pipe-step.done:not(:last-child)::after{background:#10B981}</style>
+</head><body><div id="page-content">
+<script>
+const requests = [
+  {id:'PR-001',item:'MacBook Pro 16"',qty:5,requester:'Sarah Johnson',dept:'Engineering',vendor:'Apple Inc.',cost:12500,date:'2024-01-15',status:'delivered'},
+  {id:'PR-002',item:'Dell UltraSharp 27"',qty:10,requester:'James Wilson',dept:'Design',vendor:'Dell Technologies',cost:4500,date:'2024-01-14',status:'ordered'},
+  {id:'PR-003',item:'Standing Desk Pro',qty:8,requester:'Emily Davis',dept:'Marketing',vendor:'ErgonTech',cost:3200,date:'2024-01-13',status:'approved'},
+  {id:'PR-004',item:'iPhone 15 Pro',qty:15,requester:'Michael Chen',dept:'Sales',vendor:'Apple Inc.',cost:18000,date:'2024-01-12',status:'ordered'},
+  {id:'PR-005',item:'Jabra Evolve2 75',qty:20,requester:'Lisa Anderson',dept:'All',vendor:'Jabra',cost:6000,date:'2024-01-11',status:'approved'},
+  {id:'PR-006',item:'Logitech MX Master 3',qty:25,requester:'Robert Taylor',dept:'All',vendor:'Logitech',cost:3750,date:'2024-01-10',status:'requested'},
+  {id:'PR-007',item:'ThinkPad X1 Carbon',qty:3,requester:'Amanda White',dept:'Finance',vendor:'Lenovo',cost:4500,date:'2024-01-09',status:'requested'},
+  {id:'PR-008',item:'Webcam C920',qty:12,requester:'David Brown',dept:'Engineering',vendor:'Logitech',cost:2400,date:'2024-01-08',status:'delivered'},
+  {id:'PR-009',item:'Samsung 49" Curved',qty:2,requester:'James Wilson',dept:'Design',vendor:'Samsung',cost:2200,date:'2024-01-07',status:'approved'},
+  {id:'PR-010',item:'APC UPS 1500VA',qty:6,requester:'Robert Taylor',dept:'IT',vendor:'APC',cost:1800,date:'2024-01-06',status:'ordered'}
+];
+const vendors = [
+  {name:'Apple Inc.',contact:'John Smith',email:'john@apple.com',orders:2,spent:30500,rating:4.8,status:'active'},
+  {name:'Dell Technologies',contact:'Maria Garcia',email:'maria@dell.com',orders:1,spent:4500,rating:4.5,status:'active'},
+  {name:'Logitech',contact:'Tom Baker',email:'tom@logitech.com',orders:2,spent:6150,rating:4.6,status:'active'},
+  {name:'Lenovo',contact:'Wei Zhang',email:'wei@lenovo.com',orders:1,spent:4500,rating:4.3,status:'active'},
+  {name:'ErgonTech',contact:'Alex Green',email:'alex@ergontech.com',orders:1,spent:3200,rating:4.7,status:'pending'}
+];
+const statusMap = {requested:{b:'Requested',t:'info',icon:'ri-file-list-line'},approved:{b:'Approved',t:'purple',icon:'ri-check-line'},ordered:{b:'Ordered',t:'pending',icon:'ri-shopping-bag-line'},delivered:{b:'Delivered',t:'active',icon:'ri-truck-line'}};
+const statusCount = {requested:requests.filter(r=>r.status==='requested').length,approved:requests.filter(r=>r.status==='approved').length,ordered:requests.filter(r=>r.status==='ordered').length,delivered:requests.filter(r=>r.status==='delivered').length};
+let html = HRM.pageHeader('Asset Procurement','Track and manage equipment procurement pipeline',
+  `<button onclick="HRM.openModal('req-modal')" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 flex items-center gap-2"><i class="ri-add-line"></i>New Request</button>`);
+html += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">';
+html += HRM.statCard('ri-file-list-line','Total Requests',requests.length,'This month','blue');
+html += HRM.statCard('ri-money-dollar-circle-line','Total Value','$68,850','Across all requests','green');
+html += HRM.statCard('ri-truck-line','Delivered',statusCount.delivered,'2 orders complete','emerald');
+html += HRM.statCard('ri-time-line','In Pipeline',requests.length - statusCount.delivered,'Active requests','amber');
+html += '</div>';
+const pipeSteps = [
+  {key:'requested',label:'Requested',icon:'ri-file-list-line',color:'bg-blue-500',count:statusCount.requested},
+  {key:'approved',label:'Approved',icon:'ri-check-line',color:'bg-purple-500',count:statusCount.approved},
+  {key:'ordered',label:'Ordered',icon:'ri-shopping-bag-line',color:'bg-amber-500',count:statusCount.ordered},
+  {key:'delivered',label:'Delivered',icon:'ri-truck-line',color:'bg-emerald-500',count:statusCount.delivered}
+];
+html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+  <h3 class="font-700 text-slate-900 dark:text-white mb-6">Procurement Pipeline</h3>
+  <div class="flex items-center justify-between">
+    ${pipeSteps.map((s,i)=>{
+      const isDone = i===0 || statusCount[pipeSteps[i-1].key]>0;
+      return `<div class="pipe-step ${isDone?'done':''} flex-1 flex flex-col items-center text-center relative">
+        <div class="w-14 h-14 ${s.color} rounded-2xl flex items-center justify-center mb-2"><i class="${s.icon} text-2xl text-white"></i></div>
+        <p class="text-sm font-700 text-slate-900 dark:text-white">${s.label}</p>
+        <p class="text-xs text-slate-500">${s.count} items</p>
+      </div>`;
+    }).join('')}
+  </div>
+</div>`;
+html += `<div id="requests-tab" class="mb-6">
+  <div class="flex items-center justify-between mb-4">
+    <h3 class="font-700 text-slate-900 dark:text-white">Procurement Requests</h3>
+    <div class="flex items-center gap-2 text-sm">
+      <button data-tab="requests-tc" onclick="showTab('requests')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400 font-600 border-b-2 border-rose-500">Requests</button>
+      <button data-tab="vendors-tc" onclick="showTab('vendors')" class="px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800">Vendors</button>
+    </div>
+  </div>
+  <div id="requests-content">`;
+html += HRM.tableHTML(['ID','Item','Qty','Requester','Dept','Vendor','Cost','Date','Status'],
+  requests.map(r=>{
+    const s = statusMap[r.status];
+    return `<td class="px-4 py-3 font-600 text-slate-900 dark:text-white whitespace-nowrap">${r.id}</td>
+    <td class="px-4 py-3 text-slate-700 dark:text-slate-300 font-500">${r.item}</td>
+    <td class="px-4 py-3 text-slate-600 dark:text-slate-400">${r.qty}</td>
+    <td class="px-4 py-3 whitespace-nowrap">${HRM.avatar(r.requester,'w-6 h-6')}<span class="text-sm text-slate-600 dark:text-slate-400 ml-1">${r.requester}</span></td>
+    <td class="px-4 py-3 text-slate-600 dark:text-slate-400">${r.dept}</td>
+    <td class="px-4 py-3 text-slate-600 dark:text-slate-400">${r.vendor}</td>
+    <td class="px-4 py-3 font-700 text-slate-900 dark:text-white">$${r.cost.toLocaleString()}</td>
+    <td class="px-4 py-3 text-slate-500 text-xs whitespace-nowrap">${r.date}</td>
+    <td class="px-4 py-3">${HRM.badge(s.b,s.t)}</td>`;
+  }));
+html += `</div>
+  <div id="vendors-content" class="hidden">`;
+html += HRM.tableHTML(['Vendor','Contact','Email','Orders','Total Spent','Rating','Status'],
+  vendors.map(v=>{
+    return `<td class="px-4 py-3 font-600 text-slate-900 dark:text-white">${v.name}</td>
+    <td class="px-4 py-3 text-slate-600 dark:text-slate-400">${v.contact}</td>
+    <td class="px-4 py-3 text-sm text-blue-600 dark:text-blue-400">${v.email}</td>
+    <td class="px-4 py-3 text-slate-600 dark:text-slate-400">${v.orders}</td>
+    <td class="px-4 py-3 font-700 text-slate-900 dark:text-white">$${v.spent.toLocaleString()}</td>
+    <td class="px-4 py-3"><span class="flex items-center gap-1"><i class="ri-star-fill text-amber-400 text-sm"></i><span class="text-sm font-600 text-slate-900 dark:text-white">${v.rating}</span></span></td>
+    <td class="px-4 py-3">${HRM.badge(v.status==='active'?'Active':'Pending',v.status==='active'?'active':'pending')}</td>`;
+  }));
+html += '</div></div>';
+html += HRM.modalTemplate('req-modal','New Procurement Request',`
+  <div class="space-y-4">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Item Description</label><input type="text" placeholder="e.g. MacBook Pro 16&quot;" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Quantity</label><input type="number" placeholder="1" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Est. Cost ($)</label><input type="number" placeholder="0.00" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></div>
+    </div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Department</label><select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"><option>Engineering</option><option>Design</option><option>Marketing</option><option>Sales</option><option>Finance</option><option>HR</option><option>IT</option></select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Vendor</label><select class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"><option>Apple Inc.</option><option>Dell Technologies</option><option>Logitech</option><option>Lenovo</option><option>Other</option></select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Justification</label><textarea rows="3" placeholder="Why is this needed?" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50"></textarea></div>
+    <div class="flex gap-3 pt-2"><button onclick="HRM.closeModal('req-modal');HRM.toast('Request submitted successfully')" class="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600">Submit Request</button>
+    <button onclick="HRM.closeModal('req-modal')" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-600">Cancel</button></div>
+  </div>`);
+function showTab(tab){
+  const rc = document.getElementById('requests-content');
+  const vc = document.getElementById('vendors-content');
+  const btns = document.querySelectorAll('[data-tab]');
+  if(tab==='requests'){rc.classList.remove('hidden');vc.classList.add('hidden');} else {rc.classList.add('hidden');vc.classList.remove('hidden');}
+}
+document.getElementById('page-content').innerHTML = html;
+</script>
+</div></body></html>

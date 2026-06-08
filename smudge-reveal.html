@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smudge Reveal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0c0c0c;
+            --bg-light: #f0ebe0;
+            --accent: #c9a84c;
+            --text-light: #e8e4dc;
+            --text-dark: #1a1816;
+            --muted: #6e6860;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-dark);
+        }
+
+        h1, h3 {
+            text-transform: uppercase;
+            font-family: 'Syne', sans-serif;
+            line-height: 0.88;
+            letter-spacing: -0.04em;
+        }
+
+        h1 {
+            font-size: clamp(3.5rem, 13vw, 11rem);
+            font-weight: 800;
+            color: var(--text-light);
+        }
+
+        h3 {
+            font-size: clamp(2.2rem, 9vw, 7.5rem);
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .hero {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            cursor: none;
+        }
+
+        .hero-content {
+            position: absolute;
+            inset: 0;
+            padding: clamp(1.5rem, 4vw, 4rem);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ── Foreground text layer (sits above canvas, no bg) ── */
+        .hero-content-foreground {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            background: transparent;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .foreground-inner {
+            position: relative;
+            z-index: 1;
+            padding-bottom: clamp(2rem, 6vh, 5rem);
+        }
+
+        .foreground-inner .label {
+            font-family: 'DM Mono', monospace;
+            font-size: clamp(0.6rem, 1vw, 0.78rem);
+            font-weight: 300;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            margin-bottom: 1.2rem;
+        }
+
+        .foreground-inner .label span {
+            color: var(--accent);
+        }
+
+        .foreground-inner .accent-line {
+            width: 48px;
+            height: 2px;
+            background: var(--accent);
+            margin-bottom: 1.8rem;
+            opacity: 0;
+            animation: lineIn 0.8s ease 0.6s forwards;
+        }
+
+        @keyframes lineIn {
+            from { opacity: 0; width: 0; }
+            to   { opacity: 1; width: 48px; }
+        }
+
+        /* ── Background: light layer ── */
+        .hero-content-background {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: var(--bg-light);
+            z-index: 1;
+        }
+
+        .hero-content-background::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 30% 60%, rgba(201,168,76,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 30%, rgba(180,140,60,0.06) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .background-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .background-inner .tagline {
+            font-family: 'DM Mono', monospace;
+            font-size: clamp(0.65rem, 1.1vw, 0.9rem);
+            font-weight: 400;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            margin-bottom: 2rem;
+        }
+
+        .background-inner .accent-diamond {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            transform: rotate(45deg);
+            margin: 0 0.8rem;
+            vertical-align: middle;
+        }
+
+        /* ── Canvas: dark overlay with holes punched in it ── */
+        #mask-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* ── Custom cursor ── */
+        .cursor-ring {
+            position: fixed;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+            z-index: 200;
+            transform: translate(-50%, -50%);
+            transition: width 0.25s cubic-bezier(0.23, 1, 0.32, 1),
+                        height 0.25s cubic-bezier(0.23, 1, 0.32, 1),
+                        opacity 0.2s ease;
+            opacity: 0;
+        }
+
+        .cursor-ring.visible { opacity: 1; }
+
+        .cursor-ring.expanded {
+            width: 52px;
+            height: 52px;
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* ── Hint ── */
+        .hint {
+            position: absolute;
+            bottom: clamp(1.5rem, 4vw, 3rem);
+            right: clamp(1.5rem, 4vw, 3rem);
+            font-family: 'DM Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 300;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            z-index: 10;
+            opacity: 0;
+            animation: hintPulse 4s ease-in-out 1.8s forwards;
+        }
+
+        @keyframes hintPulse {
+            0%   { opacity: 0; transform: translateY(10px); }
+            15%  { opacity: 0.55; transform: translateY(0); }
+            75%  { opacity: 0.55; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-6px); }
+        }
+
+        /* ── Corner marks ── */
+        .corner-mark {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-color: rgba(255, 255, 255, 0.08);
+            border-style: solid;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .corner-mark.tl { top: clamp(1rem,3vw,2.5rem); left: clamp(1rem,3vw,2.5rem); border-width: 1px 0 0 1px; }
+        .corner-mark.tr { top: clamp(1rem,3vw,2.5rem); right: clamp(1rem,3vw,2.5rem); border-width: 1px 1px 0 0; }
+        .corner-mark.bl { bottom: clamp(1rem,3vw,2.5rem); left: clamp(1rem,3vw,2.5rem); border-width: 0 0 1px 1px; }
+    </style>
+</head>
+<body>
+<section class="hero" id="hero">
+
+    <!-- Layer 1: light background -->
+    <div class="hero-content hero-content-background">
+        <div class="background-inner">
+            <p class="tagline">
+                <span class="accent-diamond"></span>
+                Beneath the surface
+                <span class="accent-diamond"></span>
+            </p>
+            <h3>The truth<br>was always<br>here</h3>
+        </div>
+    </div>
+
+    <!-- Layer 2: canvas dark overlay (holes = reveal) -->
+    <canvas id="mask-canvas"></canvas>
+
+    <!-- Layer 3: foreground text (transparent bg, always visible) -->
+    <div class="hero-content hero-content-foreground">
+        <div class="foreground-inner">
+            <div class="accent-line"></div>
+            <p class="label">Interactive experiment <span>001</span></p>
+            <h1>Smudge<br>Reveal</h1>
+        </div>
+    </div>
+
+    <!-- Cursor, decorations, hint -->
+    <div class="cursor-ring" id="cursor-ring"></div>
+    <div class="corner-mark tl"></div>
+    <div class="corner-mark tr"></div>
+    <div class="corner-mark bl"></div>
+    <span class="hint">drag to reveal</span>
+
+</section>
+
+<script>
+(function () {
+
+    // ── Config ──────────────────────────────────────────────
+    const CFG = {
+        smoothing:        0.10,
+        movementThreshold: 2,
+        sizeFromSpeed:    0.55,
+        baseRadius:       38,
+        expandMultiplier: 2.6,
+        expandDuration:   650,   // ms
+        dissolveDelay:    280,   // ms after stamp before dissolve starts
+        dissolveDuration: 950,   // ms
+        blurAmount:       20,    // px — gooey blending between blobs
+        minStampDistance: 5,     // px — prevents over-stamping same spot
+    };
+
+    // ── DOM ──────────────────────────────────────────────────
+    const hero       = document.getElementById('hero');
+    const canvas     = document.getElementById('mask-canvas');
+    const ctx        = canvas.getContext('2d');
+    const cursorRing = document.getElementById('cursor-ring');
+
+    // ── Canvas sizing ────────────────────────────────────────
+    function resize() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // ── Pointer state ────────────────────────────────────────
+    const raw    = { x: 0, y: 0 };
+    const smooth = { x: 0, y: 0 };
+    let active   = false;
+
+    function onMove(x, y) {
+        if (!active) {
+            raw.x = smooth.x = x;
+            raw.y = smooth.y = y;
+            active = true;
+        } else {
+            raw.x = x;
+            raw.y = y;
+        }
+    }
+
+    // Mouse
+    hero.addEventListener('mousemove', e => {
+        onMove(e.clientX, e.clientY);
+        cursorRing.style.left = e.clientX + 'px';
+        cursorRing.style.top  = e.clientY + 'px';
+    });
+    hero.addEventListener('mouseenter', () => cursorRing.classList.add('visible'));
+    hero.addEventListener('mouseleave', () => cursorRing.classList.remove('visible'));
+
+    // Touch
+    hero.addEventListener('touchstart', e => {
+        e.preventDefault();
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+    }, { passive: false });
+
+    hero.addEventListener('touchmove', e => {
+        e.preventDefault();
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+    }, { passive: false });
+
+    // ── Blob ─────────────────────────────────────────────────
+    class Blob {
+        constructor(x, y, r) {
+            this.x    = x;
+            this.y    = y;
+            this.r    = r;
+            this.peak = r * CFG.expandMultiplier;
+            this.born = performance.now();
+            this.dissolveAt   = null;
+            this.dissolveFrom = null;
+            this.dead = false;
+        }
+
+        update(now) {
+            if (this.dead) return;
+
+            const age = now - this.born;
+
+            // Expand phase
+            if (!this.dissolveAt) {
+                const t = Math.min(1, age / CFG.expandDuration);
+                const e = 1 - (1 - t) * (1 - t); // ease-out quad
+                this.r = (this.peak - CFG.baseRadius) * e + CFG.baseRadius;
+
+                // Kick off dissolve after delay
+                if (age >= CFG.dissolveDelay) {
+                    this.dissolveAt   = now;
+                    this.dissolveFrom = this.r;
+                }
+            }
+
+            // Dissolve phase (may overlap expand)
+            if (this.dissolveAt) {
+                const t = Math.min(1, (now - this.dissolveAt) / CFG.dissolveDuration);
+                const e = t * t; // ease-in quad
+                this.r = this.dissolveFrom * (1 - e);
+                if (t >= 1) { this.r = 0; this.dead = true; }
+            }
+        }
+
+        draw(ctx) {
+            if (this.dead || this.r <= 0) return;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    // ── Blob pool ────────────────────────────────────────────
+    const blobs = [];
+    let lastStampX = null;
+    let lastStampY = null;
+
+    function stamp(x, y, r) {
+        // Distance gate — don't over-stamp same location
+        if (lastStampX !== null) {
+            const dx = x - lastStampX;
+            const dy = y - lastStampY;
+            if (Math.sqrt(dx*dx + dy*dy) < CFG.minStampDistance) return;
+        }
+        blobs.push(new Blob(x, y, r));
+        lastStampX = x;
+        lastStampY = y;
+    }
+
+    // ── Render loop ──────────────────────────────────────────
+    function render(now) {
+        const W = canvas.width;
+        const H = canvas.height;
+
+        // Step 1 — fill canvas with the dark colour
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.filter = 'none';
+        ctx.fillStyle = '#0c0c0c';
+        ctx.fillRect(0, 0, W, H);
+
+        if (active) {
+            // Ease smooth pointer toward raw
+            smooth.x += (raw.x - smooth.x) * CFG.smoothing;
+            smooth.y += (raw.y - smooth.y) * CFG.smoothing;
+
+            const dx    = raw.x - smooth.x;
+            const dy    = raw.y - smooth.y;
+            const speed = Math.sqrt(dx*dx + dy*dy);
+
+            if (speed > CFG.movementThreshold) {
+                stamp(smooth.x, smooth.y, CFG.baseRadius + speed * CFG.sizeFromSpeed);
+                cursorRing.classList.add('expanded');
+            } else {
+                cursorRing.classList.remove('expanded');
+            }
+        }
+
+        // Step 2 — update blobs, cull dead ones
+        for (let i = blobs.length - 1; i >= 0; i--) {
+            blobs[i].update(now);
+            if (blobs[i].dead) blobs.splice(i, 1);
+        }
+
+        // Step 3 — punch holes in the dark overlay
+        // blur makes neighbouring blobs bleed together (gooey effect)
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.filter = `blur(${CFG.blurAmount}px)`;
+        ctx.fillStyle = 'rgba(255,255,255,1)';
+
+        for (const b of blobs) b.draw(ctx);
+
+        // Reset
+        ctx.filter = 'none';
+        ctx.globalCompositeOperation = 'source-over';
+
+        requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+
+})();
+</script>
+</body>
+</html>

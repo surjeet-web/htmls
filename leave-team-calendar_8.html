@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Calendar - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<div id="tc-content"></div>
+<script>
+let currentMonth = 2; // March (0-indexed)
+let currentYear = 2025;
+
+const leaveData = {
+  '2025-03':{
+    3:{leaves:[{emp:'James Wilson',type:'CL',dept:'Engineering'},{emp:'Lisa Wang',type:'EL',dept:'Engineering'}]},
+    5:{leaves:[{emp:'Chris Johnson',type:'SL',dept:'Operations'}]},
+    10:{leaves:[{emp:'Ahmad Khan',type:'CL',dept:'Engineering'},{emp:'Sarah Chen',type:'SL',dept:'Marketing'}]},
+    12:{leaves:[{emp:'Chris Johnson',type:'SL',dept:'Operations'}]},
+    13:{leaves:[{emp:'Ahmad Khan',type:'CL',dept:'Engineering'},{emp:'Michael Brown',type:'EL',dept:'Finance'}]},
+    14:{leaves:[{emp:'Ahmad Khan',type:'CL',dept:'Engineering'},{emp:'Michael Brown',type:'EL',dept:'Finance'},{emp:'Rachel Green',type:'CL',dept:'Sales'}]},
+    17:{leaves:[{emp:'Sarah Chen',type:'SL',dept:'Marketing'}]},
+    18:{leaves:[{emp:'James Wilson',type:'CL',dept:'Engineering'}]},
+    19:{leaves:[{emp:'James Wilson',type:'CL',dept:'Engineering'}]},
+    20:{leaves:[{emp:'James Wilson',type:'CL',dept:'Engineering'}]},
+    24:{leaves:[{emp:'Sophie Liu',type:'SL',dept:'Support'}]},
+    25:{leaves:[{emp:'Sophie Liu',type:'SL',dept:'Support'}]},
+    27:{leaves:[{emp:'David Lee',type:'SL',dept:'Sales'}]},
+    28:{leaves:[{emp:'Emily Davis',type:'CL',dept:'Engineering'},{emp:'Rachel Green',type:'EL',dept:'Sales'}]},
+    29:{leaves:[{emp:'Emily Davis',type:'CL',dept:'Engineering'},{emp:'Rachel Green',type:'EL',dept:'Sales'}]},
+    30:{leaves:[{emp:'Emily Davis',type:'CL',dept:'Engineering'},{emp:'Rachel Green',type:'EL',dept:'Sales'},{emp:'Maria Garcia',type:'CL',dept:'Marketing'}]},
+    31:{leaves:[{emp:'Rachel Green',type:'EL',dept:'Sales'},{emp:'Maria Garcia',type:'CL',dept:'Marketing'}]},
+  }
+};
+const typeColors = {CL:'#3b82f6',SL:'#10b981',EL:'#8b5cf6',CO:'#f59e0b'};
+const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const holidays = {14:'Holi',21:'Good Friday'};
+
+function renderCalendar(){
+  const key = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}`;
+  const data = leaveData[key] || {};
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth+1, 0).getDate();
+  const today = new Date();
+  const isCurrentMonth = today.getFullYear()===currentYear && today.getMonth()===currentMonth;
+
+  // Collect all on-leave employees for sidebar
+  const onLeaveList = [];
+  Object.entries(data).forEach(([day, info])=>{
+    info.leaves.forEach(l=>{if(!onLeaveList.find(x=>x.emp===l.emp)) onLeaveList.push(l);});
+  });
+
+  let calCells = '';
+  for(let i=0;i<firstDay;i++) calCells += '<div class="h-20 sm:h-24"></div>';
+  for(let d=1;d<=daysInMonth;d++){
+    const dow = new Date(currentYear,currentMonth,d).getDay();
+    const isWeekend = dow===0||dow===6;
+    const isToday = isCurrentMonth && d===today.getDate();
+    const dayData = data[d];
+    const isHoliday = holidays[d];
+    const hasLeave = dayData && dayData.leaves.length > 0;
+
+    calCells += `<div class="h-20 sm:h-24 border-b border-r border-slate-100 dark:border-slate-800 p-1.5 transition-colors ${isToday?'bg-rose-50 dark:bg-rose-500/5':isWeekend?'bg-slate-50 dark:bg-slate-800/30':'bg-white dark:bg-slate-900'} hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-600 ${isToday?'w-6 h-6 bg-rose-500 text-white rounded-full flex items-center justify-center':isWeekend?'text-slate-400':'text-slate-700 dark:text-slate-200'}">${d}</span>
+        ${isHoliday?`<span class="text-[9px] font-600 text-amber-500">${isHoliday}</span>`:''}
+      </div>
+      ${hasLeave?dayData.leaves.slice(0,3).map(l=>`<div class="flex items-center gap-1 mb-0.5"><span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:${typeColors[l.type]}"></span><span class="text-[10px] text-slate-600 dark:text-slate-300 truncate">${l.emp.split(' ')[0]}</span></div>`).join('')+(dayData.leaves.length>3?`<p class="text-[9px] text-slate-400">+${dayData.leaves.length-3} more</p>`:''):''} 
+    </div>`;
+  }
+
+  document.getElementById('tc-content').innerHTML = `
+    ${HRM.pageHeader('Team Leave Calendar','Visual overview of team absences')}
+
+    <div class="grid grid-cols-1 xl:grid-cols-4 gap-5">
+      <!-- Calendar -->
+      <div class="xl:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+        <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <button onclick="changeMonth(-1)" class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"><i class="ri-arrow-left-s-line"></i></button>
+            <h3 class="text-base font-700 text-slate-900 dark:text-white">${monthNames[currentMonth]} ${currentYear}</h3>
+            <button onclick="changeMonth(1)" class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"><i class="ri-arrow-right-s-line"></i></button>
+          </div>
+          <button onclick="currentMonth=new Date().getMonth();currentYear=new Date().getFullYear();renderCalendar()" class="px-3 py-1.5 bg-rose-50 dark:bg-rose-500/10 rounded-lg text-xs font-600 text-rose-500 hover:bg-rose-100">Today</button>
+        </div>
+        <!-- Day headers -->
+        <div class="grid grid-cols-7 border-b border-slate-200 dark:border-slate-800">
+          ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="p-2 text-center text-[10px] font-700 uppercase tracking-wider text-slate-400 ${d==='Sun'||d==='Sat'?'bg-slate-50 dark:bg-slate-800/30':''}">${d}</div>`).join('')}
+        </div>
+        <!-- Calendar grid -->
+        <div class="grid grid-cols-7">${calCells}</div>
+        <!-- Legend -->
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center gap-4 flex-wrap">
+          ${Object.entries(typeColors).map(([type,color])=>`<span class="flex items-center gap-1.5 text-xs text-slate-500"><span class="w-2.5 h-2.5 rounded-full" style="background:${color}"></span>${type==='CL'?'Casual Leave':type==='SL'?'Sick Leave':type==='EL'?'Earned Leave':'Comp Off'}</span>`).join('')}
+          <span class="flex items-center gap-1.5 text-xs text-slate-500"><span class="w-2.5 h-2.5 rounded bg-rose-500"></span>Today</span>
+          <span class="flex items-center gap-1.5 text-xs text-slate-500"><span class="w-2.5 h-2.5 rounded bg-amber-100 dark:bg-amber-500/20 border border-amber-200 dark:border-amber-500/30"></span>Holiday</span>
+        </div>
+      </div>
+
+      <!-- Sidebar: On Leave -->
+      <div class="space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+          <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-4"><i class="ri-user-unfollow-line mr-2 text-rose-400"></i>On Leave This Month</h3>
+          <div class="space-y-3">
+            ${onLeaveList.map(l=>`<div class="flex items-center gap-3 p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl">
+              ${HRM.avatar(l.emp,'w-8 h-8')}
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-600 text-slate-900 dark:text-white truncate">${l.emp}</p>
+                <p class="text-[10px] text-slate-500">${l.dept}</p>
+              </div>
+              <span class="text-[10px] font-600 px-2 py-0.5 rounded-full" style="background:${typeColors[l.type]}20;color:${typeColors[l.type]}">${l.type}</span>
+            </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+          <h3 class="text-sm font-700 text-slate-900 dark:text-white mb-3"><i class="ri-calendar-event-line mr-2 text-amber-400"></i>Holidays This Month</h3>
+          <div class="space-y-2">
+            ${Object.entries(holidays).map(([day,name])=>`<div class="flex items-center justify-between p-2.5 bg-amber-50 dark:bg-amber-500/5 rounded-xl border border-amber-100 dark:border-amber-500/10">
+              <div><p class="text-xs font-600 text-slate-900 dark:text-white">${name}</p><p class="text-[10px] text-slate-500">${monthNames[currentMonth]} ${day}, ${currentYear}</p></div>
+              <i class="ri-calendar-check-line text-amber-500"></i>
+            </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-rose-500 to-rose-600 rounded-2xl p-5 text-white fade-in">
+          <div class="flex items-center gap-2 mb-3"><i class="ri-pie-chart-line text-lg"></i><span class="text-sm font-700">Leave Summary</span></div>
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs"><span class="text-rose-100">Total Leave Days</span><span class="font-700">${Object.values(data).reduce((s,d)=>s+d.leaves.length,0)}</span></div>
+            <div class="flex justify-between text-xs"><span class="text-rose-100">Unique Employees</span><span class="font-700">${onLeaveList.length}</span></div>
+            <div class="flex justify-between text-xs"><span class="text-rose-100">Busiest Day</span><span class="font-700">Mar 30 (${data[30]?.leaves.length||0})</span></div>
+            <div class="flex justify-between text-xs"><span class="text-rose-100">Working Days Left</span><span class="font-700">4</span></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function changeMonth(dir){
+  currentMonth += dir;
+  if(currentMonth > 11){currentMonth=0;currentYear++;}
+  if(currentMonth < 0){currentMonth=11;currentYear--;}
+  renderCalendar();
+}
+
+renderCalendar();
+</script>
+</div>
+</body></html>

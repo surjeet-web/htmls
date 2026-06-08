@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reimbursement - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+</head><body>
+<div id="page-content">
+<script>
+document.getElementById('page-content').innerHTML = `
+${HRM.pageHeader('Reimbursement','Manage expense claims and reimbursements',`
+  <button onclick="HRM.openModal('submit-claim-modal')" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-600 transition-colors"><i class="ri-add-line mr-1"></i>Submit Claim</button>
+`)}
+
+<!-- Stats -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  ${HRM.statCard('ri-file-list-3-line','Total Claims','47','+12 this month','rose')}
+  ${HRM.statCard('ri-money-dollar-circle-line','Total Amount','$32,450','Avg $690/claim','blue')}
+  ${HRM.statCard('ri-clock-line','Pending','8','Awaiting approval','amber')}
+  ${HRM.statCard('ri-check-double-line','Approved','34','72.3% approval rate','green')}
+</div>
+
+<!-- Tabs -->
+<div id="reimb-tabs" class="mb-6">
+  <div class="flex gap-1 border-b border-slate-200 dark:border-slate-800 mb-4">
+    <button data-tab="my-claims" class="px-4 py-2.5 text-sm font-600 border-b-2 border-rose-500 text-rose-600 dark:text-rose-400">My Claims</button>
+    <button data-tab="team-claims" class="px-4 py-2.5 text-sm font-500 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400">Team Claims</button>
+  </div>
+  <div id="my-claims" data-tab-content>
+    ${HRM.tableHTML(['Category','Description','Amount','Date','Status','Actions'],[
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Travel</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Flight to NYC - Client meeting</td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$1,250</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Jun 10, 2025</td><td class="px-4 py-3">${HRM.badge('Approved','active')}</td><td class="px-4 py-3"><button class="text-rose-500 hover:text-rose-700 text-sm font-500">View</button></td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Meals</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Team dinner - Q2 review</td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$420</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Jun 8, 2025</td><td class="px-4 py-3">${HRM.badge('Pending','pending')}</td><td class="px-4 py-3"><button class="text-rose-500 hover:text-rose-700 text-sm font-500">View</button></td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Office Supplies</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Monitors and cables for setup</td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$890</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Jun 5, 2025</td><td class="px-4 py-3">${HRM.badge('Approved','active')}</td><td class="px-4 py-3"><button class="text-rose-500 hover:text-rose-700 text-sm font-500">View</button></td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Internet</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Monthly WiFi reimbursement</td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$75</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Jun 1, 2025</td><td class="px-4 py-3">${HRM.badge('Approved','active')}</td><td class="px-4 py-3"><button class="text-rose-500 hover:text-rose-700 text-sm font-500">View</button></td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Medical</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Dental checkup expenses</td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$350</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">May 28, 2025</td><td class="px-4 py-3">${HRM.badge('Rejected','inactive')}</td><td class="px-4 py-3"><button class="text-rose-500 hover:text-rose-700 text-sm font-500">View</button></td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Travel</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Uber rides - airport transfers</td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$180</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">May 25, 2025</td><td class="px-4 py-3">${HRM.badge('Approved','active')}</td><td class="px-4 py-3"><button class="text-rose-500 hover:text-rose-700 text-sm font-500">View</button></td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Training</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">AWS certification exam fee</td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$300</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">May 20, 2025</td><td class="px-4 py-3">${HRM.badge('Pending','pending')}</td><td class="px-4 py-3"><button class="text-rose-500 hover:text-rose-700 text-sm font-500">View</button></td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Meals</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Client lunch at Olive Garden</td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$165</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">May 15, 2025</td><td class="px-4 py-3">${HRM.badge('Approved','active')}</td><td class="px-4 py-3"><button class="text-rose-500 hover:text-rose-700 text-sm font-500">View</button></td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Office Supplies</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Ergonomic keyboard</td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$220</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">May 10, 2025</td><td class="px-4 py-3">${HRM.badge('Approved','active')}</td><td class="px-4 py-3"><button class="text-rose-500 hover:text-rose-700 text-sm font-500">View</button></td>`,
+      `<td class="px-4 py-3 font-500 text-slate-900 dark:text-white">Travel</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">Hotel stay - conference</td><td class="px-4 py-3 font-600 text-slate-900 dark:text-white">$600</td><td class="px-4 py-3 text-slate-500 dark:text-slate-400">May 5, 2025</td><td class="px-4 py-3">${HRM.badge('Approved','active')}</td><td class="px-4 py-3"><button class="text-rose-500 hover:text-rose-700 text-sm font-500">View</button></td>`
+    ])}
+  </div>
+  <div id="team-claims" data-tab-content class="hidden">
+    ${HRM.tableHTML(['Employee','Category','Amount','Date','Status','Actions'],[
+      `<td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Sarah M')}<span class="font-500 text-slate-900 dark:text-white">Sarah Mitchell</span></div></td><td class="px-4 py-3 text-slate-500">Travel</td><td class="px-4 py-3 font-600">$2,100</td><td class="px-4 py-3 text-slate-500">Jun 9</td><td class="px-4 py-3">${HRM.badge('Pending','pending')}</td><td class="px-4 py-3"><button class="text-emerald-500 text-sm font-500">Approve</button></td>`,
+      `<td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Mike R')}<span class="font-500 text-slate-900 dark:text-white">Mike Ross</span></div></td><td class="px-4 py-3 text-slate-500">Meals</td><td class="px-4 py-3 font-600">$340</td><td class="px-4 py-3 text-slate-500">Jun 8</td><td class="px-4 py-3">${HRM.badge('Approved','active')}</td><td class="px-4 py-3"><button class="text-rose-500 text-sm font-500">View</button></td>`,
+      `<td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Lisa C')}<span class="font-500 text-slate-900 dark:text-white">Lisa Chen</span></div></td><td class="px-4 py-3 text-slate-500">Equipment</td><td class="px-4 py-3 font-600">$1,500</td><td class="px-4 py-3 text-slate-500">Jun 7</td><td class="px-4 py-3">${HRM.badge('Pending','pending')}</td><td class="px-4 py-3"><button class="text-emerald-500 text-sm font-500">Approve</button></td>`,
+      `<td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar('Tom W')}<span class="font-500 text-slate-900 dark:text-white">Tom Wilson</span></div></td><td class="px-4 py-3 text-slate-500">Training</td><td class="px-4 py-3 font-600">$800</td><td class="px-4 py-3 text-slate-500">Jun 5</td><td class="px-4 py-3">${HRM.badge('Approved','active')}</td><td class="px-4 py-3"><button class="text-rose-500 text-sm font-500">View</button></td>`
+    ])}
+  </div>
+</div>
+
+${HRM.modalTemplate('submit-claim-modal','Submit New Claim',`
+  <div class="space-y-4">
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Category</label>
+    <select class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"><option>Travel</option><option>Meals</option><option>Office Supplies</option><option>Medical</option><option>Training</option><option>Internet</option><option>Other</option></select></div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Description</label>
+    <textarea rows="2" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white" placeholder="Brief description..."></textarea></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Amount ($)</label>
+      <input type="number" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white" placeholder="0.00"></div>
+      <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-1">Date</label>
+      <input type="date" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white"></div>
+    </div>
+    <div><label class="block text-sm font-600 text-slate-700 dark:text-slate-300 mb-2">Upload Receipts</label>
+      <div class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-6 text-center hover:border-rose-400 transition-colors cursor-pointer">
+        <i class="ri-upload-cloud-line text-3xl text-slate-400 mb-2"></i>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Drop files or <span class="text-rose-500 font-600">browse</span></p>
+        <p class="text-xs text-slate-400 mt-1">PDF, JPG, PNG up to 5MB</p>
+      </div>
+    </div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('submit-claim-modal')" class="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm font-600 text-slate-700 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('submit-claim-modal');HRM.toast('Claim submitted successfully')" class="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 rounded-xl text-sm font-600 text-white">Submit Claim</button>
+    </div>
+  </div>
+`)}
+
+<script>HRM.initTabs('reimb-tabs');</script>
+`;
+</script>
+</div>
+</body></html>

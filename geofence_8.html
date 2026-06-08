@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geofence - HRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:{DEFAULT:'#E11D48'}}}}};</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="hrm-app.js"></script>
+<style>
+.geofence-circle{border:2px dashed;position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.geofence-dot{width:12px;height:12px;background:#10b981;border-radius:50%;position:absolute;box-shadow:0 0 8px rgba(16,185,129,.5)}
+</style>
+</head><body>
+<div id="page-content">
+<div id="geo-content"></div>
+<div id="geo-modals"></div>
+<script>
+const zones = [
+  {name:'Main Office HQ',address:'123 Business Park, Downtown',radius:'200m',employees:847,status:'Active',color:'rose',lat:'40.7128',lng:'-74.0060'},
+  {name:'Innovation Lab',address:'456 Tech Drive, Midtown',radius:'100m',employees:45,status:'Active',color:'blue',lat:'40.7580',lng:'-73.9855'},
+  {name:'Warehouse',address:'789 Industrial Blvd, Port Area',radius:'300m',employees:120,status:'Active',color:'emerald',lat:'40.6892',lng:'-74.0445'},
+  {name:'Client Site A',address:'101 Client Tower, Uptown',radius:'150m',employees:8,status:'Active',color:'purple',lat:'40.7831',lng:'-73.9712'},
+  {name:'Remote (No Geofence)',address:'Work from anywhere',radius:'N/A',employees:156,status:'Active',color:'amber',lat:'N/A',lng:'N/A'},
+];
+const violations = [
+  {emp:'Rachel Green',date:'Mar 26, 09:15',location:'Main Office HQ',dist:'450m',type:'Punch Outside Zone',status:'Flagged'},
+  {emp:'Chris Johnson',date:'Mar 25, 08:30',location:'Warehouse',dist:'520m',type:'Punch Outside Zone',status:'Reviewed'},
+  {emp:'Rachel Green',date:'Mar 24, 09:20',location:'Main Office HQ',dist:'380m',type:'Punch Outside Zone',status:'Escalated'},
+  {emp:'Tom Richards',date:'Mar 23, 17:45',location:'Client Site A',dist:'200m',type:'Early Departure Outside',status:'Flagged'},
+  {emp:'Amy Chen',date:'Mar 22, 09:10',location:'Innovation Lab',dist:'310m',type:'Punch Outside Zone',status:'Reviewed'},
+  {emp:'Tom Richards',date:'Mar 21, 08:55',location:'Client Site A',dist:'180m',type:'Punch Outside Zone',status:'Reviewed'},
+  {emp:'Rachel Green',date:'Mar 20, 09:25',location:'Main Office HQ',dist:'420m',type:'Punch Outside Zone',status:'Escalated'},
+  {emp:'Jake Foster',date:'Mar 19, 17:50',location:'Warehouse',dist:'350m',type:'Early Departure Outside',status:'Reviewed'},
+];
+const statusBadge = s => s==='Flagged'?'pending':s==='Escalated'?'inactive':'info';
+
+document.getElementById('geo-content').innerHTML = `
+  ${HRM.pageHeader('Geofence Zones','Manage location-based attendance boundaries',
+    `<button onclick="HRM.openModal('create-zone-modal')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-600 hover:shadow-lg hover:shadow-rose-500/25 transition-all">
+      <i class="ri-add-circle-line"></i> Create Zone</button>`)}
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    ${HRM.statCard('ri-map-pin-line','Active Zones',zones.length,null,'rose')}
+    ${HRM.statCard('ri-user-line','Employees Covered','1,176',null,'blue')}
+    ${HRM.statCard('ri-shield-check-line','Compliance Rate','97.2%','<i class="ri-arrow-up-s-line"></i> 0.5%','green')}
+    ${HRM.statCard('ri-error-warning-line','Violations (Week)',violations.length,'<i class="ri-arrow-down-s-line"></i> 3 vs last week','amber')}
+  </div>
+
+  <!-- Geofence Visual Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+    ${zones.slice(0,4).map(z=>`
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-hover fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 bg-${z.color}-100 dark:bg-${z.color}-500/10 rounded-lg flex items-center justify-center"><i class="ri-map-pin-line text-${z.color}-500"></i></div>
+          <div><p class="text-sm font-700 text-slate-900 dark:text-white">${z.name}</p></div>
+        </div>
+        ${HRM.badge(z.status,'active')}
+      </div>
+      <p class="text-xs text-slate-500 mb-3">${z.address}</p>
+      <div class="flex items-center justify-center mb-3">
+        <div class="geofence-circle w-32 h-32 border-${z.color}-300 dark:border-${z.color}-600 bg-${z.color}-50/50 dark:bg-${z.color}-500/5">
+          <div class="geofence-dot" style="background:#10b981"></div>
+          <span class="text-xs font-600 text-slate-500 mt-8">${z.radius}</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-xs text-slate-500">
+        <span><i class="ri-user-line mr-1"></i>${z.employees} employees</span>
+        <span><i class="ri-radar-line mr-1"></i>${z.radius} radius</span>
+      </div>
+    </div>`).join('')}
+    <!-- Remote Card -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 card-hover fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 bg-amber-100 dark:bg-amber-500/10 rounded-lg flex items-center justify-center"><i class="ri-global-line text-amber-500"></i></div>
+          <p class="text-sm font-700 text-slate-900 dark:text-white">Remote</p>
+        </div>
+        ${HRM.badge('Active','active')}
+      </div>
+      <p class="text-xs text-slate-500 mb-3">Work from anywhere — No geofence restrictions</p>
+      <div class="flex items-center justify-center mb-3">
+        <div class="w-32 h-32 rounded-full border-2 border-dashed border-amber-300 dark:border-amber-600 bg-amber-50/50 dark:bg-amber-500/5 flex items-center justify-center">
+          <i class="ri-global-line text-2xl text-amber-400"></i>
+        </div>
+      </div>
+      <div class="text-xs text-slate-500"><i class="ri-user-line mr-1"></i>156 employees</div>
+    </div>
+  </div>
+
+  <!-- Violations Table -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden fade-in">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <h3 class="text-sm font-700 text-slate-900 dark:text-white"><i class="ri-error-warning-line mr-2 text-amber-500"></i>Recent Violations</h3>
+      <select class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-600 border-0 text-slate-600 dark:text-slate-300">
+        <option>All Zones</option><option>Main Office HQ</option><option>Warehouse</option><option>Client Site A</option></select>
+    </div>
+    ${HRM.tableHTML(['Employee','Date & Time','Zone','Distance','Type','Status'],
+      violations.map(v=>`<td class="px-4 py-3"><div class="flex items-center gap-2">${HRM.avatar(v.emp,'w-7 h-7')}<span class="text-sm font-600 text-slate-900 dark:text-white">${v.emp}</span></div></td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${v.date}</td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${v.location}</td>
+        <td class="px-4 py-3 text-xs font-600 text-red-500">${v.dist}</td>
+        <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${v.type}</td>
+        <td class="px-4 py-3">${HRM.badge(v.status, statusBadge(v.status))}</td>`))}
+  </div>`;
+
+document.getElementById('geo-modals').innerHTML = HRM.modalTemplate('create-zone-modal','Create Geofence Zone',`
+  <div class="space-y-4">
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Zone Name</label>
+      <input type="text" placeholder="e.g. Branch Office" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+    <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Address</label>
+      <input type="text" placeholder="Enter full address" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Radius (meters)</label>
+        <input type="number" value="200" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+      <div><label class="block text-xs font-600 text-slate-600 dark:text-slate-300 mb-1.5">Tolerance (min)</label>
+        <input type="number" value="5" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-0 focus:outline-none focus:ring-2 focus:ring-rose-500/50 text-slate-900 dark:text-white"></div>
+    </div>
+    <div class="flex gap-3 pt-2">
+      <button onclick="HRM.closeModal('create-zone-modal')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Cancel</button>
+      <button onclick="HRM.closeModal('create-zone-modal');HRM.toast('Geofence zone created!')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-600 bg-gradient-to-r from-rose-500 to-rose-600 text-white">Create Zone</button>
+    </div>
+  </div>`);
+</script>
+</div>
+</body></html>

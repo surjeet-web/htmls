@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Self-Service - HRM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { primary: { DEFAULT:'#E11D48',50:'#FFF1F2',100:'#FFE4E6',200:'#FECDD3',300:'#FDA4AF',400:'#FB7185',500:'#F43F5E',600:'#E11D48',700:'#BE123C',800:'#9F1239',900:'#881337' } } } } };
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="hrm-app.js"></script>
+</head>
+<body>
+  <div id="page-content">
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 fade-in" id="stats-row"></div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mb-6 fade-in">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-4">Quick Actions</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <button onclick="HRM.navigate('leave-applications')" class="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+          <div class="w-11 h-11 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl flex items-center justify-center"><i class="ri-leaf-line text-xl text-emerald-600 dark:text-emerald-400"></i></div>
+          <span class="text-xs font-600 text-slate-700 dark:text-slate-300">Apply Leave</span>
+        </button>
+        <button onclick="HRM.navigate('punch-clock')" class="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+          <div class="w-11 h-11 bg-blue-50 dark:bg-blue-500/10 rounded-xl flex items-center justify-center"><i class="ri-timer-flash-line text-xl text-blue-600 dark:text-blue-400"></i></div>
+          <span class="text-xs font-600 text-slate-700 dark:text-slate-300">Punch In/Out</span>
+        </button>
+        <button onclick="HRM.navigate('expense-reports')" class="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+          <div class="w-11 h-11 bg-amber-50 dark:bg-amber-500/10 rounded-xl flex items-center justify-center"><i class="ri-receipt-line text-xl text-amber-600 dark:text-amber-400"></i></div>
+          <span class="text-xs font-600 text-slate-700 dark:text-slate-300">File Expense</span>
+        </button>
+        <button onclick="HRM.navigate('timesheets')" class="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+          <div class="w-11 h-11 bg-purple-50 dark:bg-purple-500/10 rounded-xl flex items-center justify-center"><i class="ri-timer-line text-xl text-purple-600 dark:text-purple-400"></i></div>
+          <span class="text-xs font-600 text-slate-700 dark:text-slate-300">Timesheet</span>
+        </button>
+        <button onclick="HRM.navigate('payroll-tax')" class="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+          <div class="w-11 h-11 bg-cyan-50 dark:bg-cyan-500/10 rounded-xl flex items-center justify-center"><i class="ri-government-line text-xl text-cyan-600 dark:text-cyan-400"></i></div>
+          <span class="text-xs font-600 text-slate-700 dark:text-slate-300">Tax Declaration</span>
+        </button>
+        <button onclick="HRM.navigate('documents')" class="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+          <div class="w-11 h-11 bg-rose-50 dark:bg-rose-500/10 rounded-xl flex items-center justify-center"><i class="ri-folder-line text-xl text-rose-600 dark:text-rose-400"></i></div>
+          <span class="text-xs font-600 text-slate-700 dark:text-slate-300">Documents</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Two Column -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Today's Schedule -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+        <h3 class="font-700 text-slate-900 dark:text-white mb-4">Today's Schedule</h3>
+        <div class="space-y-3">
+          <div class="flex items-start gap-3 p-3 bg-blue-50 dark:bg-blue-500/10 rounded-xl"><div class="w-2 h-2 mt-2 bg-blue-500 rounded-full flex-shrink-0"></div><div><p class="text-sm font-600 text-slate-900 dark:text-white">Daily Standup</p><p class="text-xs text-slate-500 dark:text-slate-400">9:00 AM - 9:15 AM · Engineering Team</p></div></div>
+          <div class="flex items-start gap-3 p-3 bg-purple-50 dark:bg-purple-500/10 rounded-xl"><div class="w-2 h-2 mt-2 bg-purple-500 rounded-full flex-shrink-0"></div><div><p class="text-sm font-600 text-slate-900 dark:text-white">1-on-1 with Manager</p><p class="text-xs text-slate-500 dark:text-slate-400">2:00 PM - 2:30 PM · Michael Chen</p></div></div>
+          <div class="flex items-start gap-3 p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl"><div class="w-2 h-2 mt-2 bg-emerald-500 rounded-full flex-shrink-0"></div><div><p class="text-sm font-600 text-slate-900 dark:text-white">Code Review Session</p><p class="text-xs text-slate-500 dark:text-slate-400">4:00 PM - 5:00 PM · Project Alpha</p></div></div>
+        </div>
+      </div>
+
+      <!-- Pending Actions -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 fade-in">
+        <h3 class="font-700 text-slate-900 dark:text-white mb-4">Pending Actions</h3>
+        <div class="space-y-3">
+          <a href="leave-approvals.html" class="flex items-center gap-3 p-3 bg-amber-50 dark:bg-amber-500/10 rounded-xl hover:shadow-sm transition-shadow">
+            <i class="ri-calendar-check-line text-lg text-amber-600 dark:text-amber-400"></i>
+            <div class="flex-1"><p class="text-sm font-600 text-slate-900 dark:text-white">5 Leave Approvals Pending</p><p class="text-xs text-slate-500 dark:text-slate-400">Team leave requests awaiting your approval</p></div>
+            <i class="ri-arrow-right-s-line text-slate-400"></i>
+          </a>
+          <a href="expense-approval.html" class="flex items-center gap-3 p-3 bg-amber-50 dark:bg-amber-500/10 rounded-xl hover:shadow-sm transition-shadow">
+            <i class="ri-receipt-line text-lg text-amber-600 dark:text-amber-400"></i>
+            <div class="flex-1"><p class="text-sm font-600 text-slate-900 dark:text-white">3 Expense Approvals</p><p class="text-xs text-slate-500 dark:text-slate-400">Team expense claims pending review</p></div>
+            <i class="ri-arrow-right-s-line text-slate-400"></i>
+          </a>
+          <a href="timesheets.html" class="flex items-center gap-3 p-3 bg-rose-50 dark:bg-rose-500/10 rounded-xl hover:shadow-sm transition-shadow">
+            <i class="ri-timer-line text-lg text-rose-600 dark:text-rose-400"></i>
+            <div class="flex-1"><p class="text-sm font-600 text-slate-900 dark:text-white">Submit Weekly Timesheet</p><p class="text-xs text-slate-500 dark:text-slate-400">Due by Friday 6:00 PM</p></div>
+            <i class="ri-arrow-right-s-line text-slate-400"></i>
+          </a>
+          <a href="performance-cycles.html" class="flex items-center gap-3 p-3 bg-blue-50 dark:bg-blue-500/10 rounded-xl hover:shadow-sm transition-shadow">
+            <i class="ri-trophy-line text-lg text-blue-600 dark:text-blue-400"></i>
+            <div class="flex-1"><p class="text-sm font-600 text-slate-900 dark:text-white">Complete Self-Assessment</p><p class="text-xs text-slate-500 dark:text-slate-400">Annual review cycle ends in 5 days</p></div>
+            <i class="ri-arrow-right-s-line text-slate-400"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 mt-6 fade-in">
+      <h3 class="font-700 text-slate-900 dark:text-white mb-4">My Recent Activity</h3>
+      <div class="space-y-4">
+        <div class="flex items-start gap-3"><div class="w-9 h-9 bg-emerald-50 dark:bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0"><i class="ri-check-line text-emerald-600 dark:text-emerald-400"></i></div><div><p class="text-sm text-slate-900 dark:text-white">Leave approved for Mar 28-30</p><p class="text-xs text-slate-500 dark:text-slate-400">2 hours ago</p></div></div>
+        <div class="flex items-start gap-3"><div class="w-9 h-9 bg-blue-50 dark:bg-blue-500/10 rounded-lg flex items-center justify-center flex-shrink-0"><i class="ri-timer-line text-blue-600 dark:text-blue-400"></i></div><div><p class="text-sm text-slate-900 dark:text-white">Timesheet submitted for Week 12</p><p class="text-xs text-slate-500 dark:text-slate-400">Yesterday</p></div></div>
+        <div class="flex items-start gap-3"><div class="w-9 h-9 bg-purple-50 dark:bg-purple-500/10 rounded-lg flex items-center justify-center flex-shrink-0"><i class="ri-award-line text-purple-600 dark:text-purple-400"></i></div><div><p class="text-sm text-slate-900 dark:text-white">AWS Certification completed</p><p class="text-xs text-slate-500 dark:text-slate-400">3 days ago</p></div></div>
+        <div class="flex items-start gap-3"><div class="w-9 h-9 bg-amber-50 dark:bg-amber-500/10 rounded-lg flex items-center justify-center flex-shrink-0"><i class="ri-receipt-line text-amber-600 dark:text-amber-400"></i></div><div><p class="text-sm text-slate-900 dark:text-white">Expense claim $245 approved</p><p class="text-xs text-slate-500 dark:text-slate-400">4 days ago</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const stats = document.getElementById('stats-row');
+      if (stats) {
+        stats.innerHTML =
+          HRM.statCard('ri-leaf-line', 'Leave Balance', '18 days', '3 CL, 8 EL, 7 SL', 'green') +
+          HRM.statCard('ri-calendar-check-line', 'Attendance', '96.2%', 'This month', 'blue') +
+          HRM.statCard('ri-money-dollar-circle-line', 'This Month Pay', '$7,530', 'Net after deductions', 'purple') +
+          HRM.statCard('ri-trophy-line', 'Performance', '4.2/5.0', 'Last review cycle', 'amber');
+      }
+    });
+  </script>
+</body>
+</html>

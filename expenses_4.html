@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expenses — HRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] }, colors: { primary: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337',950:'#4c0519' } } } },
+    };
+  </script>
+  <style>
+    :root{--sidebar-width:260px;--sidebar-collapsed:72px;--header-height:64px;--color-primary:#e11d48;--color-primary-light:#fff1f2;--color-primary-dark:#9f1239;--color-success:#10b981;--color-warning:#f59e0b;--color-info:#3b82f6;--color-danger:#ef4444;--sidebar-bg:#fff;--sidebar-text:#64748b;--sidebar-heading:#94a3b8;--sidebar-active-bg:#fff1f2;--sidebar-active-text:#e11d48;--sidebar-hover-bg:#f8fafc;--sidebar-border:#e2e8f0;--body-bg:#f1f5f9;--card-bg:#fff;--card-border:#e2e8f0;--text-primary:#0f172a;--text-secondary:#475569;--text-muted:#94a3b8;--header-bg:#fff;--header-border:#e2e8f0;}
+    .dark{--sidebar-bg:#0f172a;--sidebar-text:#94a3b8;--sidebar-heading:#64748b;--sidebar-active-bg:rgba(225,29,72,.15);--sidebar-active-text:#fb7185;--sidebar-hover-bg:#1e293b;--sidebar-border:#1e293b;--body-bg:#020617;--card-bg:#0f172a;--card-border:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;--header-bg:#0f172a;--header-border:#1e293b;}
+    *{box-sizing:border-box;}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--body-bg);color:var(--text-primary);margin:0;overflow-x:hidden;}
+    ::-webkit-scrollbar{width:6px;height:6px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}.dark::-webkit-scrollbar-thumb{background:#334155;}
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-width);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);z-index:40;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1);overflow:hidden;}
+    .sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 16px;}
+    .nav-section-title{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-heading);padding:16px 12px 6px;white-space:nowrap;}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--sidebar-text);text-decoration:none;font-size:.8125rem;font-weight:500;transition:all .15s;white-space:nowrap;cursor:pointer;position:relative;}
+    .nav-item:hover{background:var(--sidebar-hover-bg);color:var(--text-primary);}
+    .nav-item.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-text);font-weight:600;}
+    .nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--color-primary);}
+    .nav-item i{font-size:1.125rem;flex-shrink:0;width:20px;text-align:center;}
+    .top-header{position:fixed;top:0;right:0;left:var(--sidebar-width);height:var(--header-height);background:var(--header-bg);border-bottom:1px solid var(--header-border);z-index:30;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1);}
+    .main-content{margin-left:var(--sidebar-width);margin-top:var(--header-height);padding:24px;min-height:calc(100vh - var(--header-height));transition:margin-left .3s cubic-bezier(.4,0,.2,1);}
+    .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;transition:all .2s;}
+    .card-hover:hover{border-color:var(--color-primary);box-shadow:0 4px 24px rgba(225,29,72,.08);transform:translateY(-1px);}
+    .stat-card{position:relative;overflow:hidden;}
+    .progress-bar-track{height:8px;border-radius:4px;background:var(--body-bg);overflow:hidden;}.dark .progress-bar-track{background:#1e293b;}
+    .progress-bar-fill{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;backdrop-filter:blur(2px);}.sidebar-overlay.active{display:block;}
+    .dropdown-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:200px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.12);opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .2s;z-index:50;}.dark .dropdown-menu{box-shadow:0 12px 40px rgba(0,0,0,.4);}.dropdown-menu.open{opacity:1;visibility:visible;transform:translateY(0);}
+    .notif-badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--color-primary);border-radius:50%;border:2px solid var(--header-bg);}
+    .avatar-ring{border:2px solid transparent;background-image:linear-gradient(var(--header-bg),var(--header-bg)),linear-gradient(135deg,var(--color-primary),#f59e0b);background-origin:border-box;background-clip:content-box,border-box;}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}.animate-in{animation:fadeInUp .5s ease forwards;opacity:0;}.delay-1{animation-delay:.05s;}.delay-2{animation-delay:.1s;}.delay-3{animation-delay:.15s;}.delay-4{animation-delay:.2s;}.delay-5{animation-delay:.25s;}.delay-6{animation-delay:.3s;}.delay-7{animation-delay:.35s;}.delay-8{animation-delay:.4s;}.delay-9{animation-delay:.45s;}.delay-10{animation-delay:.5s;}
+    @media(max-width:1023px){.sidebar{transform:translateX(-100%);width:var(--sidebar-width);}.sidebar.open{transform:translateX(0);}.top-header{left:0;}.main-content{margin-left:0;}}
+    @media(min-width:1024px) and (max-width:1279px){.sidebar{width:var(--sidebar-collapsed);}.top-header{left:var(--sidebar-collapsed);}.main-content{margin-left:var(--sidebar-collapsed);}.sidebar .nav-item span,.sidebar .nav-section-title,.sidebar .logo-text{display:none;}.sidebar .nav-item{justify-content:center;padding:10px;}.sidebar .nav-item.active::before{left:0;}.sidebar-nav{padding:0 8px 16px;}.sidebar .logo-area{justify-content:center;padding:16px 8px;}}
+    @media(max-width:640px){.main-content{padding:16px;}.top-header{padding:0 16px;gap:8px;}}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;}.modal-backdrop.active{display:flex;}
+    .modal-box{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;width:90%;max-width:560px;max-height:85vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.2);}
+    .form-input{width:100%;padding:8px 12px;border-radius:8px;font-size:.8125rem;outline:none;transition:all .15s;background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border);}.form-input:focus{border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(225,29,72,.1);}
+    .form-label{display:block;font-size:.75rem;font-weight:600;margin-bottom:4px;color:var(--text-secondary);}
+    .tab-btn{padding:8px 16px;border-radius:8px;font-size:.8125rem;font-weight:600;cursor:pointer;transition:all .15s;border:1px solid transparent;background:transparent;color:var(--text-muted);}
+    .tab-btn.active{background:var(--color-primary);color:#fff;border-color:var(--color-primary);}
+    .tab-btn:not(.active):hover{background:var(--body-bg);color:var(--text-primary);}
+  </style>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="logo-area flex items-center gap-3 px-5 py-5 border-b" style="border-color:var(--sidebar-border);"><div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#e11d48,#f43f5e);"><i class="ri-building-2-fill text-white text-lg"></i></div><div class="logo-text"><span class="text-lg font-extrabold tracking-tight" style="color:var(--text-primary);">HRM</span><span class="block text-[0.625rem] font-medium" style="color:var(--text-muted);">Management Suite</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div><a href="dashboard.html" class="nav-item"><i class="ri-dashboard-3-line"></i><span>Dashboard</span></a>
+      <div class="nav-section-title">People</div><a href="employee-directory.html" class="nav-item"><i class="ri-team-line"></i><span>Employee Directory</span></a><a href="employee-profile.html" class="nav-item"><i class="ri-user-star-line"></i><span>Employee Profile</span></a>
+      <div class="nav-section-title">Organization</div><a href="departments.html" class="nav-item"><i class="ri-building-4-line"></i><span>Departments</span></a><a href="designations.html" class="nav-item"><i class="ri-briefcase-4-line"></i><span>Designations</span></a><a href="locations.html" class="nav-item"><i class="ri-map-pin-line"></i><span>Locations</span></a>
+      <div class="nav-section-title">Time &amp; Attendance</div><a href="shifts.html" class="nav-item"><i class="ri-time-line"></i><span>Shifts</span></a><a href="shift-roster.html" class="nav-item"><i class="ri-calendar-schedule-line"></i><span>Shift Roster</span></a><a href="attendance.html" class="nav-item"><i class="ri-calendar-check-line"></i><span>Attendance</span></a><a href="regularization.html" class="nav-item"><i class="ri-edit-line"></i><span>Regularization</span></a><a href="leave-applications.html" class="nav-item"><i class="ri-leaf-line"></i><span>Leave</span></a>
+      <div class="nav-section-title">Payroll</div><a href="salary-components.html" class="nav-item"><i class="ri-money-dollar-circle-line"></i><span>Salary Components</span></a><a href="salary-structures.html" class="nav-item"><i class="ri-exchange-funds-line"></i><span>Salary Structures</span></a><a href="payroll-run.html" class="nav-item"><i class="ri-play-circle-line"></i><span>Payroll Run</span></a><a href="payslips.html" class="nav-item"><i class="ri-file-text-line"></i><span>Payslips</span></a>
+      <div class="nav-section-title">Recruitment</div><a href="job-postings.html" class="nav-item"><i class="ri-search-eye-line"></i><span>Job Postings</span></a><a href="candidate-pipeline.html" class="nav-item"><i class="ri-user-add-line"></i><span>Candidates</span></a><a href="interview-schedule.html" class="nav-item"><i class="ri-video-chat-line"></i><span>Interviews</span></a><a href="offer-management.html" class="nav-item"><i class="ri-mail-send-line"></i><span>Offers</span></a>
+      <div class="nav-section-title">Performance</div><a href="performance-cycles.html" class="nav-item"><i class="ri-trophy-line"></i><span>Cycles</span></a><a href="goals.html" class="nav-item"><i class="ri-target-line"></i><span>Goals &amp; OKRs</span></a><a href="feedback.html" class="nav-item"><i class="ri-chat-voice-line"></i><span>360° Feedback</span></a><a href="nine-box.html" class="nav-item"><i class="ri-grid-line"></i><span>Nine Box Grid</span></a>
+      <div class="nav-section-title">Management</div><a href="training.html" class="nav-item"><i class="ri-book-open-line"></i><span>Training</span></a><a href="expenses.html" class="nav-item active"><i class="ri-receipt-line"></i><span>Expenses</span></a><a href="tickets.html" class="nav-item"><i class="ri-customer-service-2-line"></i><span>Tickets</span></a><a href="projects.html" class="nav-item"><i class="ri-kanban-view-2"></i><span>Projects</span></a><a href="timesheets.html" class="nav-item"><i class="ri-timer-line"></i><span>Timesheets</span></a><a href="assets.html" class="nav-item"><i class="ri-computer-line"></i><span>Assets</span></a><a href="policies.html" class="nav-item"><i class="ri-shield-check-line"></i><span>Policies</span></a><a href="benefits.html" class="nav-item"><i class="ri-gift-line"></i><span>Benefits</span></a>
+      <div class="nav-section-title">Engagement</div><a href="surveys.html" class="nav-item"><i class="ri-survey-line"></i><span>Surveys</span></a><a href="onboarding.html" class="nav-item"><i class="ri-user-follow-line"></i><span>Onboarding</span></a><a href="offboarding.html" class="nav-item"><i class="ri-user-unfollow-line"></i><span>Offboarding</span></a><a href="announcements.html" class="nav-item"><i class="ri-megaphone-line"></i><span>Announcements</span></a><a href="documents.html" class="nav-item"><i class="ri-folder-line"></i><span>Documents</span></a><a href="notifications.html" class="nav-item"><i class="ri-notification-3-line"></i><span>Notifications</span></a>
+      <div class="nav-section-title">Admin</div><a href="reports.html" class="nav-item"><i class="ri-bar-chart-box-line"></i><span>Reports</span></a><a href="workforce-planning.html" class="nav-item"><i class="ri-team-fill"></i><span>Workforce Planning</span></a><a href="succession.html" class="nav-item"><i class="ri-exchange-line"></i><span>Succession</span></a><a href="career-pathways.html" class="nav-item"><i class="ri-road-map-line"></i><span>Career Pathways</span></a><a href="attrition-risk.html" class="nav-item"><i class="ri-alarm-warning-line"></i><span>Attrition Risk</span></a><a href="org-chart.html" class="nav-item"><i class="ri-node-tree"></i><span>Org Chart</span></a><a href="settings.html" class="nav-item"><i class="ri-settings-3-line"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <header class="top-header">
+    <button onclick="toggleSidebar()" class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-menu-line text-xl" style="color:var(--text-primary);"></i></button>
+    <div class="flex-1 max-w-md"><div class="relative"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm" style="color:var(--text-muted);"></i><input type="text" placeholder="Search expenses..." class="w-full pl-9 pr-4 py-2 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary-500/30" style="background:var(--body-bg);color:var(--text-primary);border:1px solid var(--card-border);"/></div></div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleDarkMode()" class="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-sun-line text-lg dark:hidden" style="color:var(--text-secondary);"></i><i class="ri-moon-line text-lg hidden dark:block" style="color:#fbbf24;"></i></button>
+      <button class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"><i class="ri-notification-3-line text-lg" style="color:var(--text-secondary);"></i><span class="notif-badge"></span></button>
+      <div class="w-px h-6 mx-1" style="background:var(--card-border);"></div>
+      <div class="flex items-center gap-2.5 py-1 pl-1 pr-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"><div class="avatar-ring w-8 h-8 rounded-full overflow-hidden flex-shrink-0"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin&backgroundColor=e11d48" alt="Avatar" class="w-full h-full rounded-full"/></div><div class="hidden sm:block text-left"><p class="text-xs font-semibold leading-tight" style="color:var(--text-primary);">Admin User</p><p class="text-[0.625rem] leading-tight" style="color:var(--text-muted);">HR Manager</p></div></div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 animate-in delay-1">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold" style="color:var(--text-primary);">Expense Management</h1>
+        <p class="text-sm mt-1" style="color:var(--text-muted);">Track and manage employee expense claims</p>
+      </div>
+      <button onclick="openModal('submitClaimModal')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90" style="background:linear-gradient(135deg,#e11d48,#f43f5e);"><i class="ri-add-line"></i> Submit Claim</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+      <div class="animate-in delay-2 card card-hover stat-card p-4">
+        <div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#eff6ff;"><i class="ri-money-dollar-circle-line text-lg text-blue-600 dark:text-blue-400"></i></div></div>
+        <p class="text-xl font-extrabold" style="color:var(--text-primary);">$12,450</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted);">Total Claimed</p>
+      </div>
+      <div class="animate-in delay-3 card card-hover stat-card p-4">
+        <div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fffbeb;"><i class="ri-time-line text-lg text-amber-600 dark:text-amber-400"></i></div></div>
+        <p class="text-xl font-extrabold" style="color:var(--text-primary);">$3,200</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted);">Pending</p>
+      </div>
+      <div class="animate-in delay-4 card card-hover stat-card p-4">
+        <div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#f0fdf4;"><i class="ri-check-double-line text-lg text-emerald-600 dark:text-emerald-400"></i></div></div>
+        <p class="text-xl font-extrabold" style="color:var(--text-primary);">$8,750</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted);">Approved</p>
+      </div>
+      <div class="animate-in delay-5 card card-hover stat-card p-4">
+        <div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#fef2f2;"><i class="ri-close-circle-line text-lg text-red-600 dark:text-red-400"></i></div></div>
+        <p class="text-xl font-extrabold" style="color:var(--text-primary);">$500</p>
+        <p class="text-xs font-medium" style="color:var(--text-muted);">Rejected</p>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="animate-in delay-5 flex items-center gap-2 mb-6">
+      <button class="tab-btn active" onclick="switchTab(this,'myExpenses')">My Expenses</button>
+      <button class="tab-btn" onclick="switchTab(this,'teamExpenses')">Team Expenses</button>
+      <button class="tab-btn" onclick="switchTab(this,'approvals')">Approvals</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="animate-in delay-6 card p-4 mb-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2"><i class="ri-filter-3-line text-sm" style="color:var(--text-muted);"></i><span class="text-xs font-semibold" style="color:var(--text-secondary);">Filters:</span></div>
+        <select class="form-input !w-auto !py-1.5 text-xs"><option>All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option><option>Processing</option></select>
+        <div class="flex items-center gap-1"><input type="date" class="form-input !w-auto !py-1.5 text-xs"/><span class="text-xs" style="color:var(--text-muted);">to</span><input type="date" class="form-input !w-auto !py-1.5 text-xs"/></div>
+        <select class="form-input !w-auto !py-1.5 text-xs"><option>All Categories</option><option>Travel</option><option>Meals</option><option>Office Supplies</option><option>Client Entertainment</option><option>Miscellaneous</option></select>
+        <button class="ml-auto text-xs font-semibold text-primary-600 hover:text-primary-700 flex items-center gap-1"><i class="ri-refresh-line"></i> Reset</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+      <!-- Expense Table -->
+      <div class="xl:col-span-2 animate-in delay-7 card overflow-hidden">
+        <div class="p-4 border-b" style="border-color:var(--card-border);"><h2 class="text-sm font-bold" style="color:var(--text-primary);">Expense Claims</h2></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead><tr style="background:var(--body-bg);"><th class="px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Date</th><th class="px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Category</th><th class="px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Description</th><th class="px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider text-right" style="color:var(--text-muted);">Amount</th><th class="px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Status</th><th class="px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Receipt</th><th class="px-4 py-3 text-[0.6875rem] font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Actions</th></tr></thead>
+            <tbody id="expenseTable">
+              <tr class="border-t" style="border-color:var(--card-border);"><td class="px-4 py-3 text-xs" style="color:var(--text-secondary);">Mar 22, 2024</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">Travel</span></td><td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary);">Flight to NYC conference</td><td class="px-4 py-3 text-xs font-bold text-right" style="color:var(--text-primary);">$850</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">Pending</span></td><td class="px-4 py-3"><i class="ri-attachment-line text-sm" style="color:var(--text-muted);"></i></td><td class="px-4 py-3"><button class="text-xs font-semibold text-primary-600 hover:text-primary-700">View</button></td></tr>
+              <tr class="border-t" style="border-color:var(--card-border);"><td class="px-4 py-3 text-xs" style="color:var(--text-secondary);">Mar 20, 2024</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400">Meals</span></td><td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary);">Client dinner at Del Frisco's</td><td class="px-4 py-3 text-xs font-bold text-right" style="color:var(--text-primary);">$320</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400">Approved</span></td><td class="px-4 py-3"><i class="ri-attachment-line text-sm" style="color:var(--text-muted);"></i></td><td class="px-4 py-3"><button class="text-xs font-semibold text-primary-600 hover:text-primary-700">View</button></td></tr>
+              <tr class="border-t" style="border-color:var(--card-border);"><td class="px-4 py-3 text-xs" style="color:var(--text-secondary);">Mar 18, 2024</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-600 dark:bg-purple-900/20 dark:text-purple-400">Supplies</span></td><td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary);">Office supplies — Staples order</td><td class="px-4 py-3 text-xs font-bold text-right" style="color:var(--text-primary);">$145</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400">Approved</span></td><td class="px-4 py-3"><i class="ri-attachment-line text-sm" style="color:var(--text-muted);"></i></td><td class="px-4 py-3"><button class="text-xs font-semibold text-primary-600 hover:text-primary-700">View</button></td></tr>
+              <tr class="border-t" style="border-color:var(--card-border);"><td class="px-4 py-3 text-xs" style="color:var(--text-secondary);">Mar 15, 2024</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">Travel</span></td><td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary);">Uber rides — SFO airport</td><td class="px-4 py-3 text-xs font-bold text-right" style="color:var(--text-primary);">$78</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">Processing</span></td><td class="px-4 py-3"><i class="ri-attachment-line text-sm" style="color:var(--text-muted);"></i></td><td class="px-4 py-3"><button class="text-xs font-semibold text-primary-600 hover:text-primary-700">View</button></td></tr>
+              <tr class="border-t" style="border-color:var(--card-border);"><td class="px-4 py-3 text-xs" style="color:var(--text-secondary);">Mar 12, 2024</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400">Entertainment</span></td><td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary);">Team lunch — quarterly review</td><td class="px-4 py-3 text-xs font-bold text-right" style="color:var(--text-primary);">$450</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400">Approved</span></td><td class="px-4 py-3"><i class="ri-attachment-line text-sm" style="color:var(--text-muted);"></i></td><td class="px-4 py-3"><button class="text-xs font-semibold text-primary-600 hover:text-primary-700">View</button></td></tr>
+              <tr class="border-t" style="border-color:var(--card-border);"><td class="px-4 py-3 text-xs" style="color:var(--text-secondary);">Mar 10, 2024</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">Travel</span></td><td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary);">Hotel — NYC 3 nights</td><td class="px-4 py-3 text-xs font-bold text-right" style="color:var(--text-primary);">$1,200</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">Pending</span></td><td class="px-4 py-3"><i class="ri-attachment-line text-sm" style="color:var(--text-muted);"></i></td><td class="px-4 py-3"><button class="text-xs font-semibold text-primary-600 hover:text-primary-700">View</button></td></tr>
+              <tr class="border-t" style="border-color:var(--card-border);"><td class="px-4 py-3 text-xs" style="color:var(--text-secondary);">Mar 8, 2024</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400">Meals</span></td><td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary);">Coffee and catering for workshop</td><td class="px-4 py-3 text-xs font-bold text-right" style="color:var(--text-primary);">$95</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400">Approved</span></td><td class="px-4 py-3"><i class="ri-attachment-line text-sm" style="color:var(--text-muted);"></i></td><td class="px-4 py-3"><button class="text-xs font-semibold text-primary-600 hover:text-primary-700">View</button></td></tr>
+              <tr class="border-t" style="border-color:var(--card-border);"><td class="px-4 py-3 text-xs" style="color:var(--text-secondary);">Mar 5, 2024</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-600 dark:bg-purple-900/20 dark:text-purple-400">Supplies</span></td><td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary);">Standing desk mat &amp; accessories</td><td class="px-4 py-3 text-xs font-bold text-right" style="color:var(--text-primary);">$210</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400">Approved</span></td><td class="px-4 py-3"><i class="ri-attachment-line text-sm" style="color:var(--text-muted);"></i></td><td class="px-4 py-3"><button class="text-xs font-semibold text-primary-600 hover:text-primary-700">View</button></td></tr>
+              <tr class="border-t" style="border-color:var(--card-border);"><td class="px-4 py-3 text-xs" style="color:var(--text-secondary);">Mar 3, 2024</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-gray-50 text-gray-600 dark:bg-gray-900/20 dark:text-gray-400">Miscellaneous</span></td><td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary);">Parking garage monthly pass</td><td class="px-4 py-3 text-xs font-bold text-right" style="color:var(--text-primary);">$180</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400">Rejected</span></td><td class="px-4 py-3"><i class="ri-attachment-line text-sm" style="color:var(--text-muted);"></i></td><td class="px-4 py-3"><button class="text-xs font-semibold text-primary-600 hover:text-primary-700">View</button></td></tr>
+              <tr class="border-t" style="border-color:var(--card-border);"><td class="px-4 py-3 text-xs" style="color:var(--text-secondary);">Mar 1, 2024</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">Travel</span></td><td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary);">Amtrak — Boston to NYC round trip</td><td class="px-4 py-3 text-xs font-bold text-right" style="color:var(--text-primary);">$210</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400">Approved</span></td><td class="px-4 py-3"><i class="ri-attachment-line text-sm" style="color:var(--text-muted);"></i></td><td class="px-4 py-3"><button class="text-xs font-semibold text-primary-600 hover:text-primary-700">View</button></td></tr>
+              <tr class="border-t" style="border-color:var(--card-border);"><td class="px-4 py-3 text-xs" style="color:var(--text-secondary);">Feb 28, 2024</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400">Meals</span></td><td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary);">Vendor meeting lunch</td><td class="px-4 py-3 text-xs font-bold text-right" style="color:var(--text-primary);">$85</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">Pending</span></td><td class="px-4 py-3"><i class="ri-attachment-line text-sm" style="color:var(--text-muted);"></i></td><td class="px-4 py-3"><button class="text-xs font-semibold text-primary-600 hover:text-primary-700">View</button></td></tr>
+              <tr class="border-t" style="border-color:var(--card-border);"><td class="px-4 py-3 text-xs" style="color:var(--text-secondary);">Feb 25, 2024</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400">Entertainment</span></td><td class="px-4 py-3 text-xs font-medium" style="color:var(--text-primary);">Prospect dinner at Nobu</td><td class="px-4 py-3 text-xs font-bold text-right" style="color:var(--text-primary);">$620</td><td class="px-4 py-3"><span class="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400">Approved</span></td><td class="px-4 py-3"><i class="ri-attachment-line text-sm" style="color:var(--text-muted);"></i></td><td class="px-4 py-3"><button class="text-xs font-semibold text-primary-600 hover:text-primary-700">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="p-4 border-t flex items-center justify-between" style="border-color:var(--card-border);">
+          <span class="text-xs" style="color:var(--text-muted);">Showing 1-12 of 12 expenses</span>
+          <div class="flex items-center gap-1">
+            <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background:var(--body-bg);color:var(--text-muted);"><i class="ri-arrow-left-s-line"></i></button>
+            <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold text-white" style="background:var(--color-primary);">1</button>
+            <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background:var(--body-bg);color:var(--text-muted);"><i class="ri-arrow-right-s-line"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pie Chart / Category Summary -->
+      <div class="animate-in delay-8 space-y-5">
+        <div class="card p-5">
+          <h2 class="text-sm font-bold mb-4" style="color:var(--text-primary);">Category Breakdown</h2>
+          <div class="flex justify-center mb-5">
+            <div class="relative w-40 h-40">
+              <div class="w-full h-full rounded-full" style="background:conic-gradient(#3b82f6 0deg 144deg, #10b981 144deg 234deg, #8b5cf6 234deg 306deg, #f43f5e 306deg 360deg);"></div>
+              <div class="absolute inset-3 rounded-full flex flex-col items-center justify-center" style="background:var(--card-bg);">
+                <span class="text-lg font-extrabold" style="color:var(--text-primary);">$12.4K</span>
+                <span class="text-[0.625rem]" style="color:var(--text-muted);">Total</span>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm" style="background:#3b82f6;"></span><span class="text-xs font-medium" style="color:var(--text-secondary);">Travel</span></div><div class="flex items-center gap-2"><span class="text-xs font-bold" style="color:var(--text-primary);">$4,980</span><span class="text-[0.625rem] font-semibold" style="color:var(--text-muted);">40%</span></div></div>
+            <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm" style="background:#10b981;"></span><span class="text-xs font-medium" style="color:var(--text-secondary);">Meals</span></div><div class="flex items-center gap-2"><span class="text-xs font-bold" style="color:var(--text-primary);">$3,112</span><span class="text-[0.625rem] font-semibold" style="color:var(--text-muted);">25%</span></div></div>
+            <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm" style="background:#8b5cf6;"></span><span class="text-xs font-medium" style="color:var(--text-secondary);">Supplies</span></div><div class="flex items-center gap-2"><span class="text-xs font-bold" style="color:var(--text-primary);">$2,490</span><span class="text-[0.625rem] font-semibold" style="color:var(--text-muted);">20%</span></div></div>
+            <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm" style="background:#f43f5e;"></span><span class="text-xs font-medium" style="color:var(--text-secondary);">Entertainment</span></div><div class="flex items-center gap-2"><span class="text-xs font-bold" style="color:var(--text-primary);">$1,868</span><span class="text-[0.625rem] font-semibold" style="color:var(--text-muted);">15%</span></div></div>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h2 class="text-sm font-bold mb-3" style="color:var(--text-primary);">Quick Summary</h2>
+          <div class="space-y-3">
+            <div class="flex justify-between items-center"><span class="text-xs" style="color:var(--text-secondary);">Avg. claim amount</span><span class="text-xs font-bold" style="color:var(--text-primary);">$436</span></div>
+            <div class="flex justify-between items-center"><span class="text-xs" style="color:var(--text-secondary);">Claims this month</span><span class="text-xs font-bold" style="color:var(--text-primary);">12</span></div>
+            <div class="flex justify-between items-center"><span class="text-xs" style="color:var(--text-secondary);">Approval rate</span><span class="text-xs font-bold text-emerald-600">72%</span></div>
+            <div class="flex justify-between items-center"><span class="text-xs" style="color:var(--text-secondary);">Avg. processing time</span><span class="text-xs font-bold" style="color:var(--text-primary);">2.3 days</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 pt-6 border-t" style="border-color:var(--card-border);"><a href="index.html" class="inline-flex items-center gap-2 text-sm hover:text-primary transition-colors" style="color:var(--text-muted);"><i class="ri-arrow-left-line"></i> Back to Index</a></div>
+  </main>
+
+  <!-- SUBMIT CLAIM MODAL -->
+  <div id="submitClaimModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('submitClaimModal')">
+    <div class="modal-box">
+      <div class="p-5 border-b" style="border-color:var(--card-border);"><div class="flex items-center justify-between"><h2 class="text-sm font-bold" style="color:var(--text-primary);">Submit Expense Claim</h2><button onclick="closeModal('submitClaimModal')" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800"><i class="ri-close-line" style="color:var(--text-muted);"></i></button></div></div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="form-label">Expense Type</label><select class="form-input"><option>Travel</option><option>Meals</option><option>Office Supplies</option><option>Client Entertainment</option><option>Miscellaneous</option></select></div>
+          <div><label class="form-label">Date</label><input type="date" class="form-input"/></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="form-label">Amount</label><input type="number" class="form-input" placeholder="0.00"/></div>
+          <div><label class="form-label">Currency</label><select class="form-input"><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option></select></div>
+        </div>
+        <div><label class="form-label">Description</label><textarea class="form-input" rows="2" placeholder="Brief description of expense..."></textarea></div>
+        <div><label class="form-label">Category</label><select class="form-input"><option>Travel</option><option>Meals</option><option>Office Supplies</option><option>Client Entertainment</option><option>Miscellaneous</option></select></div>
+        <div><label class="form-label">Merchant Name</label><input type="text" class="form-input" placeholder="e.g. Delta Airlines, Staples"/></div>
+        <div>
+          <label class="form-label">Bill / Receipt</label>
+          <div class="border-2 border-dashed rounded-xl p-4 text-center cursor-pointer hover:border-primary/50 transition-colors" style="border-color:var(--card-border);">
+            <i class="ri-upload-cloud-line text-2xl" style="color:var(--text-muted);"></i>
+            <p class="text-xs mt-1" style="color:var(--text-muted);">Drag &amp; drop or click to upload receipt</p>
+            <p class="text-[0.625rem] mt-0.5" style="color:var(--text-muted);">PDF, JPG, PNG up to 10MB</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-5 border-t flex justify-end gap-2" style="border-color:var(--card-border);">
+        <button onclick="closeModal('submitClaimModal')" class="px-4 py-2 rounded-lg text-xs font-semibold" style="background:var(--body-bg);color:var(--text-secondary);">Cancel</button>
+        <button onclick="closeModal('submitClaimModal')" class="px-4 py-2 rounded-lg text-xs font-semibold text-white" style="background:linear-gradient(135deg,#e11d48,#f43f5e);">Submit Claim</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay');s.classList.toggle('open');o.classList.toggle('active');}
+    function toggleDarkMode(){document.documentElement.classList.toggle('dark');localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'));}
+    if(localStorage.getItem('darkMode')==='true'||(!localStorage.getItem('darkMode')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');}
+    function openModal(id){document.getElementById(id).classList.add('active');}
+    function closeModal(id){document.getElementById(id).classList.remove('active');}
+    function switchTab(btn,tabId){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+  </script>
+</body>
+</html>

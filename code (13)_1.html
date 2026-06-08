@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editorial Drawer Menu</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=Source+Serif+4:wght@300;400;600&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+        /* ============================================
+           RESET
+           ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============================================
+           CUSTOM PROPERTIES
+           ============================================ */
+        :root {
+            --cream: #f5f0e8;
+            --charcoal: #1c1915;
+            --accent: #c4704b;
+            --muted: #a39e93;
+            --shadow: rgba(28, 25, 21, 0.08);
+        }
+
+        /* ============================================
+           BASE
+           ============================================ */
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--charcoal);
+            color: var(--charcoal);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        img { display: block; max-width: 100%; }
+
+        /* ============================================
+           HERO
+           ============================================ */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(ellipse at 20% 40%, rgba(196, 112, 75, 0.12) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 60%, rgba(60, 50, 40, 0.3) 0%, transparent 50%),
+                var(--charcoal);
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 6vw, 5rem);
+            font-weight: 400;
+            color: var(--cream);
+            opacity: 0.1;
+            letter-spacing: 0.02em;
+        }
+
+        /* ============================================
+           TOGGLE BUTTON — two lines
+           ============================================ */
+        .nav-toggle {
+            position: fixed;
+            top: 2.2rem;
+            right: 2.8rem;
+            z-index: 1001;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 8px 0;
+            user-select: none;
+        }
+
+        .toggle-line {
+            display: block;
+            width: 28px;
+            height: 1.5px;
+            background: var(--cream);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.3s ease;
+        }
+
+        .nav-toggle:hover .toggle-line--bottom {
+            opacity: 0;
+        }
+
+        .nav-toggle:hover .toggle-line--top {
+            transform: translateY(4.25px) rotate(45deg);
+        }
+
+        /* ============================================
+           DRAWER
+           ============================================ */
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 82vw;
+            max-width: 880px;
+            height: 100vh;
+            background: var(--cream);
+            z-index: 1000;
+            transform: translateX(100%);
+            box-shadow: -30px 0 80px var(--shadow);
+            overflow-y: auto;
+        }
+
+        .drawer.is-open {
+            pointer-events: auto;
+        }
+
+        /* ============================================
+           CLOSE BUTTON
+           ============================================ */
+        .close-btn {
+            position: absolute;
+            top: 2.2rem;
+            right: 2.8rem;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .close-btn::before,
+        .close-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 1.5px;
+            background: var(--charcoal);
+            transition: background 0.3s ease;
+        }
+
+        .close-btn::before { transform: rotate(45deg); }
+        .close-btn::after  { transform: rotate(-45deg); }
+
+        .close-btn:hover::before,
+        .close-btn:hover::after {
+            background: var(--accent);
+        }
+
+        /* ============================================
+           ACCENT LINE — draws on open
+           ============================================ */
+        .accent-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 3px;
+            background: var(--accent);
+        }
+
+        /* ============================================
+           DRAWER INNER LAYOUT
+           ============================================ */
+        .drawer-inner {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 7rem 3rem 3.5rem;
+        }
+
+        .drawer-nav {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        /* ============================================
+           NAV ITEMS
+           ============================================ */
+        .nav-item {
+            position: relative;
+            display: flex;
+            align-items: baseline;
+            cursor: pointer;
+            padding: 0.55rem 0;
+        }
+
+        .nav-number {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 400;
+            color: var(--charcoal);
+            opacity: 0.12;
+            margin-right: 1.8rem;
+            transition: color 0.4s ease;
+            flex-shrink: 0;
+            line-height: 1;
+            width: 3.5rem;
+            text-align: right;
+        }
+
+        .nav-link {
+            font-family: 'Source Serif 4', serif;
+            font-size: clamp(1.8rem, 3.5vw, 3.2rem);
+            font-weight: 300;
+            color: var(--charcoal);
+            text-decoration: none;
+            position: relative;
+            display: inline-block;
+            transition: color 0.35s ease;
+            line-height: 1.15;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0.08em;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav-item:hover .nav-link {
+            color: var(--accent);
+        }
+
+        .nav-item:hover .nav-link::after {
+            width: 100%;
+        }
+
+        /* ============================================
+           DIVIDER
+           ============================================ */
+        .drawer-divider {
+            width: 50px;
+            height: 1px;
+            background: var(--charcoal);
+            opacity: 0.15;
+            margin: 2.5rem 0;
+            flex-shrink: 0;
+        }
+
+        /* ============================================
+           INFO SECTION
+           ============================================ */
+        .drawer-info {
+            flex-shrink: 0;
+        }
+
+        .info-label {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--accent);
+            margin-bottom: 1.4rem;
+        }
+
+        .info-row {
+            margin-bottom: 0.4rem;
+        }
+
+        .info-row h3 {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        .info-row h6 {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 300;
+            color: var(--muted);
+            margin-bottom: 1.4rem;
+        }
+
+        .drawer-info address {
+            font-family: 'Source Sans 3', sans-serif;
+            font-style: normal;
+            font-size: 0.85rem;
+            font-weight: 300;
+            line-height: 1.85;
+            color: var(--muted);
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 768px) {
+            .drawer {
+                width: 100vw;
+                max-width: none;
+            }
+
+            .drawer-inner {
+                padding: 5.5rem 2rem 2.5rem;
+            }
+
+            .nav-number {
+                font-size: 2.2rem;
+                margin-right: 1.2rem;
+                width: 2.5rem;
+            }
+
+            .nav-link {
+                font-size: 1.6rem;
+            }
+
+            .nav-toggle {
+                top: 1.8rem;
+                right: 1.8rem;
+            }
+
+            .close-btn {
+                top: 1.8rem;
+                right: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==========================================
+         PAGE CONTENT
+         ========================================== -->
+    <section class="hero">
+        <h1 class="hero-title">Studio</h1>
+    </section>
+
+    <!-- ==========================================
+         TOGGLE BUTTON
+         ========================================== -->
+    <div class="nav-toggle">
+        <span class="toggle-line toggle-line--top"></span>
+        <span class="toggle-line toggle-line--bottom"></span>
+    </div>
+
+    <!-- ==========================================
+         DRAWER
+         ========================================== -->
+    <div class="drawer">
+        <div class="accent-line"></div>
+        <div class="close-btn"></div>
+
+        <div class="drawer-inner">
+            <nav class="drawer-nav">
+                <div class="nav-item">
+                    <span class="nav-number">01</span>
+                    <a class="nav-link" href="#">Home</a>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-number">02</span>
+                    <a class="nav-link" href="#">Work</a>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-number">03</span>
+                    <a class="nav-link" href="#">Studio</a>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-number">04</span>
+                    <a class="nav-link" href="#">Journal</a>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-number">05</span>
+                    <a class="nav-link" href="#">Services</a>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-number">06</span>
+                    <a class="nav-link" href="#">Contact</a>
+                </div>
+            </nav>
+
+            <div class="drawer-divider"></div>
+
+            <div class="drawer-info">
+                <p class="info-label">Get in Touch</p>
+                <div class="info-row">
+                    <h3>General</h3>
+                    <h6>hello@studio.com</h6>
+                </div>
+                <div class="info-row">
+                    <h3>New Business</h3>
+                    <h6>projects@studio.com</h6>
+                </div>
+                <address>
+                    42 Bruton Street<br>
+                    London, W1J 6QP<br>
+                    +44 20 7946 0958
+                </address>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT
+         ========================================== -->
+    <script>
+        // ==========================================
+        // DOM REFERENCES
+        // ==========================================
+        const drawer      = document.querySelector('.drawer');
+        const toggleBtn   = document.querySelector('.nav-toggle');
+        const closeBtn    = document.querySelector('.close-btn');
+        const navItems    = document.querySelectorAll('.nav-item');
+        const accentLine  = document.querySelector('.accent-line');
+        const infoSection = document.querySelector('.drawer-info');
+        const infoItems   = document.querySelectorAll('.info-label, .info-row, .drawer-info address');
+
+        // ==========================================
+        // STATE
+        // ==========================================
+        let isOpen      = false;
+        let isAnimating = false;
+
+        // ==========================================
+        // INITIAL STATES — hide everything off-screen
+        // ==========================================
+        gsap.set(navItems,     { opacity: 0, x: 50 });
+        gsap.set(infoItems,    { opacity: 0, y: 25 });
+        gsap.set(accentLine,   { width: 0 });
+
+        // ==========================================
+        // OPEN DRAWER
+        // ==========================================
+        function openMenu() {
+            drawer.classList.add('is-open');
+
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    isAnimating = false;
+                    // Clear GSAP inline styles so CSS
+                    // transitions handle hover from here
+                    navItems.forEach(item => item.style.cssText = '');
+                }
+            });
+
+            // Drawer slides in
+            tl.to(drawer, {
+                x: '0%',
+                duration: 0.75,
+                ease: 'power4.out'
+            });
+
+            // Accent line draws itself
+            tl.to(accentLine, {
+                width: 80,
+                duration: 0.6,
+                ease: 'power3.out'
+            }, 0.15);
+
+            // Nav items stagger in from right
+            tl.to(navItems, {
+                opacity: 1,
+                x: 0,
+                duration: 0.7,
+                ease: 'power3.out',
+                stagger: 0.07
+            }, 0.2);
+
+            // Info section fades up
+            tl.to(infoItems, {
+                opacity: 1,
+                y: 0,
+                duration: 0.6,
+                ease: 'power3.out',
+                stagger: 0.06
+            }, 0.55);
+
+            return tl;
+        }
+
+        // ==========================================
+        // CLOSE DRAWER
+        // ==========================================
+        function closeMenu() {
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    drawer.classList.remove('is-open');
+                    isAnimating = false;
+                    // Reset all inline styles
+                    navItems.forEach(item => item.style.cssText = '');
+                    infoItems.forEach(item => item.style.cssText = '');
+                    gsap.set(accentLine, { width: 0 });
+                }
+            });
+
+            // Content fades out together
+            tl.to(navItems, {
+                opacity: 0,
+                x: 30,
+                duration: 0.35,
+                ease: 'power2.in',
+                stagger: 0.02
+            }, 0);
+
+            tl.to(infoItems, {
+                opacity: 0,
+                y: 15,
+                duration: 0.3,
+                ease: 'power2.in',
+                stagger: 0.02
+            }, 0);
+
+            // Accent line retracts
+            tl.to(accentLine, {
+                width: 0,
+                duration: 0.3,
+                ease: 'power2.in'
+            }, 0);
+
+            // Drawer slides out
+            tl.to(drawer, {
+                x: '100%',
+                duration: 0.55,
+                ease: 'power4.in'
+            }, 0.1);
+
+            return tl;
+        }
+
+        // ==========================================
+        // TOGGLE HANDLER
+        // ==========================================
+        toggleBtn.addEventListener('click', () => {
+            if (isAnimating) return;
+            isAnimating = true;
+            isOpen = !isOpen;
+            isOpen ? openMenu() : closeMenu();
+        });
+
+        closeBtn.addEventListener('click', () => {
+            if (isAnimating || !isOpen) return;
+            isAnimating = true;
+            isOpen = false;
+            closeMenu();
+        });
+
+        // ==========================================
+        // HOVER — accent highlight with GSAP
+        // (runs only after entrance clears inline styles)
+        // ==========================================
+        navItems.forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                if (item.style.cssText === '') {
+                    navItems.forEach(other => {
+                        if (other !== item) {
+                            gsap.to(other, {
+                                opacity: 0.15,
+                                duration: 0.35,
+                                ease: 'power2.out'
+                            });
+                        }
+                    });
+                    gsap.to(item, {
+                        opacity: 1,
+                        duration: 0.35,
+                        ease: 'power2.out'
+                    });
+                }
+            });
+
+            item.addEventListener('mouseleave', () => {
+                if (item.style.cssText === '') {
+                    navItems.forEach(other => {
+                        gsap.to(other, {
+                            opacity: 1,
+                            duration: 0.4,
+                            ease: 'power2.out'
+                        });
+                    });
+                }
+            });
+        });
+
+        // ==========================================
+        // KEYBOARD — Escape closes drawer
+        // ==========================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOpen && !isAnimating) {
+                isAnimating = true;
+                isOpen = false;
+                closeMenu();
+            }
+        });
+    </script>
+
+</body>
+</html>
