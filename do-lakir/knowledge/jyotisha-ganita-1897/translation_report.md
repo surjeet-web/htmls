@@ -46,6 +46,8 @@ almanac manual, dense with worked numbers, light on prose.
 | Chapter III §7 end: 25th and 26th cycles (Kali 5,028–5,089) | 95–97 | Translated in full; 8 cells restored, each isolated and bracketed by correct neighbours |
 | Chapter III §8: the solar month, month lengths, the *vākkiya* mnemonics, weekday offsets | 97–101 | Translated in full; vākkiya syllable strings flagged unreliable |
 | Chapter III §8 end: the year and the months in sixteen named siddhāntas | 102–105 | Translated in full; p.104 table does not reconcile and is flagged |
+| Chapter III §9–11: lunar months and the adhika/nija rule, English months and the leap rule, Muhammadan months | 106–110 | Translated in full; Julian leap rule does not hold for AD 1900 |
+| Chapter IV §1–2: the weekday rule and its four-calendar table, the 248 vākkiyas and the candra-turuvam chain | 110–115 | Translated; all mnemonic words corrupt and left undecoded |
 
 Output files:
 
@@ -67,16 +69,28 @@ Output files:
 - `en/10-parivritti-end-and-chapter-3-months.md` — pages 95–105: the 25th and 26th *parivṛtti*
   cycles (Kali 5,028–5,089), the solar month and its lengths, the *vākkiya* mnemonics, and the
   comparative table of sixteen siddhāntas
+- `en/11-chapter-3-months-end-and-chapter-4-weekday-vakkiyas.md` — pages 106–115: lunar, English
+  and Muhammadan months, the weekday rule from the kali day, the four-calendar weekday table,
+  and the 248 *vākkiya* chain for the Moon's position
 
-Coverage: **99 of 155 prose pages (64%)**, plus the complete contents, which means the
-structure of all eleven chapters is now readable in English even where the body is not yet
-translated.
+Coverage, restated on a basis that can be checked page by page: **110 of 190 pages translated**
+(pp.1–115, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
+**75 pages remaining** (pp.116–190, of which pp.181–190 are references). The complete contents are
+translated, so the structure of all eleven chapters is readable in English even where the body is
+not.
+
+> **Why this line changed.** Earlier versions said "x of 155 prose pages". That denominator came
+> from a page-classification pass whose per-page breakdown was **not persisted** — `book.json` keeps
+> only the totals (155 prose / 28 table / 7 sparse / 1 unusable), never the list. Batches 09 and 10
+> therefore counted whole page ranges as prose when in fact part of each range (the parivṛtti tables)
+> had been classified as table. The percentages were too high as a result. The count above uses the
+> page range actually carried, which anyone can verify against the files.
 
 ## What is not translated yet, and why
 
-- **56 prose pages** remain (106–190). They are legible and translatable; the constraint is
-  throughput, not quality. At the rate of the current hand-reviewed translation this is roughly
-  three more passes.
+- **75 pages** remain (116–190). They are legible and translatable; the constraint is throughput,
+  not quality. At the rate of the current hand-reviewed translation this is roughly three more
+  passes.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
@@ -117,6 +131,7 @@ quietly patched:
 | `en/07`, p.67 | rendered **கி. பி.** as "Kollam (K. P.)" | it is the Tamil abbreviation for *AD* (கிறிஸ்து பிற்பட்ட); Śaka 1804 + 78 = AD 1882 |
 | `en/08`, p.77 vs p.78 | claimed the two sections contradict each other on remainder 15 | the parivṛtti table on p.93 gives Kali 4,983 = Cittirabāṉu, so both sections say the same thing from opposite sides |
 | `en/08`, p.83 note | attributed the book's year of 365.258681 d to the Sūrya-siddhānta | p.102–103 identifies it as the first **Ārya-paṭaya**; the Sūrya-siddhānta row is a different value |
+| coverage figures, batches 09–10 | counted whole page ranges as "prose pages", giving 57% and 64% | the page-class list was never persisted, so the denominator could not be checked; restated as 110 of 190 pages carried |
 
 ## Seven terms are deliberately left marked `[?]`
 
