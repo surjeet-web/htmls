@@ -49,6 +49,7 @@ almanac manual, dense with worked numbers, light on prose.
 | Chapter III §9–11: lunar months and the adhika/nija rule, English months and the leap rule, Muhammadan months | 106–110 | Translated in full; Julian leap rule does not hold for AD 1900 |
 | Chapter IV §1–2: the weekday rule and its four-calendar table, the 248 vākkiyas and the candra-turuvam chain | 110–115 | Translated; all mnemonic words corrupt and left undecoded |
 | Chapter IV §4–5: the *candra-turuvam* worked examples, the day-figure lookup table, the *jāpitā* year table | 116–125 | Translated in full; three worked examples arithmetically exact, two table cells do not reproduce, year table's absolutes unreconciled — see below |
+| Chapter IV §5 end and §6: the rest of the *jāpitā* table (Kali 5,002–5,089), the three notes that decode the `*` `†` `‡` marks, and the *keta-vākkiya* table rows 1–142 | 126–135 | Translated in full; 137 of 142 keta steps exact, five cells isolated and left as printed; the marks are now explained |
 
 Output files:
 
@@ -75,11 +76,15 @@ Output files:
   and the 248 *vākkiya* chain for the Moon's position
 - `en/12-candra-turuvam-worked-examples-and-tables.md` — pages 116–125: three fully worked
   *candra-turuvam* examples with their arithmetic shown, the 38-entry day-figure lookup table,
-  and the 94-row *jāpitā* year table for Kali 4,908–5,001, all machine-readable
+  and the first 94 rows of the *jāpitā* table (Kali 4,908–5,001), all machine-readable
+- `en/13-japita-table-end-notes-and-keta-vakkiyas.md` — pages 126–135: the remaining 88 rows of the
+  *jāpitā* table (Kali 5,002–5,089), the three printed notes that define the `*`, `†` and `‡`
+  margin marks, and the first 142 rows of the 248 *keta-vākkiya* table with its running arc and
+  per-row *gati*
 
-Coverage, restated on a basis that can be checked page by page: **120 of 190 pages translated**
-(pp.1–125, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
-**70 pages remaining** (pp.126–190, of which pp.181–190 are references). The complete contents are
+Coverage, restated on a basis that can be checked page by page: **130 of 190 pages translated**
+(pp.1–135, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
+**60 pages remaining** (pp.136–190, of which pp.181–190 are references). The complete contents are
 translated, so the structure of all eleven chapters is readable in English even where the body is
 not.
 
@@ -92,18 +97,18 @@ not.
 
 ## What is not translated yet, and why
 
-- **70 pages** remain (126–190). They are legible and translatable; the constraint is throughput,
-  not quality. At the rate of the current hand-reviewed translation this is roughly two more
-  passes.
+- **60 pages** remain (136–190). They are legible and translatable; the constraint is throughput,
+  not quality. At the current batch size of ten pages that is six more batches.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
-- **The *jāpitā* year table** (pp.122–125, Kali 4,908–5,001) is transcribed in full and can be
-  checked as a table: 94 contiguous rows, no duplicates, Śaka = Kali − 3,179 on every row. Its
-  absolute *katavākkiya* values, however, **cannot** be derived from the §2 chain — the chain gives
-  42 for Kali 4,908 where the table prints 61, and the offset is not constant across the table. The
-  book never states which day Cittirai 1 is counted from, so the table is reproduced as printed and
-  the internal arithmetic is certified while the origin of the absolute values is not.
+- **The *jāpitā* table** (pp.122–129, Kali 4,908–5,089) is now transcribed **complete**: 182
+  contiguous rows, no duplicates, Śaka = Kali − 3,179 on every row. Its absolute arcs, however,
+  **cannot** be derived from anything the book supplies — not from the §2 chain (which gives 42 for
+  Kali 4,908 where the table prints 61, with no constant offset), and not from the §6 *keta* table
+  either (0 matches of 107 comparable rows). The book never states which day Cittirai 1 is counted
+  from. So the table is reproduced as printed: its internal arithmetic is certified where it can be,
+  and the origin of the absolute values is not claimed at all.
 - **Verses 1–10** (pdf pp.5–8) are written in old verse Tamil and the scan mangles the
   ligatures. A verse translation from this image would be invention. Re-OCR at 400 dpi from
   the paper original, or a Tamil-specialised model, is required first.
@@ -132,12 +137,17 @@ translation with a note rather than silently corrected:
 | p.81 | English seasons mapped to only four of the six ṛtus | Varṣa and Śiśira unaccounted for |
 | p.120 | day-figure **4,94,880** printed as (1, 2, 6, 10) | rebuilt from the book's own base units (248, 3,031, 12,372) it is (1, 2, 6, **40**). No worked example exercises this cell, so it is left exactly as printed with a note rather than corrected |
 | p.121 | day-figure **6,062** printed as (10, 15, **5**, 2) | 6,062 = 2 × 3,031, and the base 3,031 is (11, 7, 31, 1), so the cell is (10, 15, **2**, 2). Confirmed by the p.121 example, which only sums to the printed (4, 21, 29, 43) with kalai = 2; with 5 it would give (4, 21, 32, 43). This is the one cell corrected in the translation, and the correction is marked in place |
-| pp.122–125 | ten rows of the year table carry `*`, `†` or `‡` | the book never says what the marks denote. They coincide exactly with the ten rows where *katavākkiya* advances by 62 or 63 instead of the usual 117 or 118 |
+| pp.89–97 vs pp.122–129 | the same 182 saṃvatsara names are printed twice and disagree on **28 rows** | most are single-letter scan variants (காளயுக்தி / காளயுத்தி, ருத்தோத்தகாரி / ருத்ரோத்தகாரி), but some change the name: Kali 4,949 லைக / கீலக, 5,025 ரத்தாகதி / ரத்தாகுரி, 5,053 நந்தன / சந்தன, 5,070 சௌமிய / ஸவும்பிய, 5,076 ராக்ஷஸ / இராசுஷல, 5,087 அக்ஷய / அகழய. Both printings are reproduced; neither is corrected |
+| p.129 | keta row 70, measure printed (6, 23, **30**) | rows 70 and 71 print `gati` 859 and 855, and those two values sum to exactly what the printed arcs require only if this cell is **36**. One digit explains both failures; whether the press set 30 or the scan lost a stroke cannot be told from this image |
+| p.130 | keta row 104, `gati` printed **88** | the printed arc requires **788**; neighbouring `gati` are 803 and 773. The leading figure is missing |
+| p.130 | keta row 108, `gati` printed **736** | the printed arc requires **734**. The arcs of rows 107–109 are each consistent with their own neighbours, so the fault is the printed `gati`, not the arc |
+| p.131 | keta row 131, `gati` printed **817** | the printed arc requires **797**; rows 130 and 132 both agree with their printed arcs |
+| p.130 | the *keta* table columns are headed **குறு** and **கூ.** | neither is defined anywhere in the book. Arithmetically the first behaves as a rāśi (30 pākai, 12 to a revolution) and the second as kalai (60 to a pākai). These readings are inferred from the arithmetic, not taken from the book, and are marked as inferred in `en/13` |
 
 ## Corrections to earlier passes of this translation
 
-Two errors were mine and are corrected in place, with the correction left visible rather than
-quietly patched:
+Each of these was a mistake in an earlier pass of this translation, not a defect in the book. They
+are corrected in place, with the correction left visible rather than quietly patched:
 
 | Where | What was wrong | How it was settled |
 | --- | --- | --- |
@@ -145,6 +155,8 @@ quietly patched:
 | `en/08`, p.77 vs p.78 | claimed the two sections contradict each other on remainder 15 | the parivṛtti table on p.93 gives Kali 4,983 = Cittirabāṉu, so both sections say the same thing from opposite sides |
 | `en/08`, p.83 note | attributed the book's year of 365.258681 d to the Sūrya-siddhānta | p.102–103 identifies it as the first **Ārya-paṭaya**; the Sūrya-siddhānta row is a different value |
 | coverage figures, batches 09–10 | counted whole page ranges as "prose pages", giving 57% and 64% | the page-class list was never persisted, so the denominator could not be checked; restated as 110 of 190 pages carried |
+| `en/12` and this report | stated that the `*`, `†` and `‡` marks were unexplained | pp.129–130 define all three in printing: each says to skip the 56th vākkiya and resume at the 1st, differing only in whether that falls in this *parivṛtti*, the next, or the third. `en/13` translates them and the claim is withdrawn |
+| `en/12` | called the *jāpitā* table a "year table" of 94 rows | the table is 182 rows (Kali 4,908–5,089); `en/12` had translated only the 94 rows printed on pp.122–125. `en/13` completes it |
 
 ## Seven terms are deliberately left marked `[?]`
 
