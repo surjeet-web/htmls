@@ -15,8 +15,13 @@ do-lakir/
 │   ├── extract_rules.py     sections → structured rule records (regex + optional LLM)
 │   ├── llm.py               provider abstraction (DeepSeek or any OpenAI-compatible endpoint)
 │   ├── validate.py          citation integrity, coverage, review queue
+│   ├── translate.py         bilingual translation runner (provider-driven, resumable)
 │   └── load_postgres.py     idempotent loader for the schema
 ├── search/query.py          hybrid retrieval over rules and passages, citation-first
+├── knowledge/jyotisha-ganita-1897/      Tamil, image-only scan, English translation layer
+│   ├── book.json / glossary.json / translation_report.md
+│   ├── ta/ocr_transcript.md             190 pages of OCR
+│   └── en/                              translated front matter + introduction
 └── knowledge/three-hundred-important-combinations/
     ├── book.json            metadata, checksums, extraction mode
     ├── chapters.json        document structure with page ranges
@@ -134,6 +139,20 @@ duplicate detection by passage checksum across editions.
 - **No cross-book reasoning yet.** `relationships` and `concepts` tables exist and are
   populated only where the book itself cross-references another yoga (captured per rule
   in `cross_references`).
+
+## Second book: an image-only Tamil scan
+
+`knowledge/jyotisha-ganita-1897/` holds a 1897 Tamil panchanga manual — 190 pages, all
+scanned images, zero embedded fonts, no text layer. That makes it the opposite of the English
+book: recognition is the bottleneck, not structure.
+
+- OCR: 155 prose pages, 28 numeric table pages, 7 sparse, 1 unusable.
+- Translated: pages 3–20 (front matter and the introduction that defines tithi, nakshatra,
+  yoga, karana, the three kinds of day and year, ayana and ayanamsa).
+- Verse pages 5–8 are summarised structurally, not translated: the scan degrades the ligatures
+  past the point where a verse translation would be honest.
+- `pipeline/translate.py` resumes the remaining 138 prose pages in batches, using
+  `glossary.json` so terms stay consistent across the whole book.
 
 ## Next milestones
 

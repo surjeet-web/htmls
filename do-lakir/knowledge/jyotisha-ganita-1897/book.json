@@ -1,0 +1,34 @@
+{
+  "book_id": "jg-1897-tamil",
+  "title_ta": "ஜோதிஷகணிதசாஸ்திரம். முதலாவது பாகம். பஞ்சாங்ககணை",
+  "title_en": "Jyotisha-ganita-sastra, Part One: Panchanga-ganana",
+  "title_transliteration": "Jyotiṣa-gaṇita-śāstra, Part One: Pañcāṅga-gaṇana",
+  "author": null,
+  "author_note": "Compositor line on the title page is corrupted in the scan; personal name not recoverable",
+  "publisher": "Sri Kanthimathi Vilasam Press, Tirunelveli",
+  "year": 1897,
+  "language": "ta",
+  "script": "Tamil",
+  "tradition": "vedic",
+  "system": "jyotisha",
+  "subject": "panchanga computation (pañcāṅga-gaṇana)",
+  "pages": 190,
+  "structure": {
+    "front_matter": [1, 8],
+    "introduction": [9, 20],
+    "body": [21, 180],
+    "references": [181, 190]
+  },
+  "page_classes": {
+    "prose": 155,
+    "table": 28,
+    "sparse": 7,
+    "unusable": 1
+  },
+  "source_file": "NEnfof0P-பஞ_ச_ங_க_கணணம__பக_த_-1.pdf",
+  "source_bytes": 5218279,
+  "extraction_mode": "image-OCR",
+  "text_layer": false,
+  "notes": "Every page is a scanned image (190 /Subtype /Image, zero fonts, no ToUnicode map). OCR is therefore the only text path, and verse pages are degraded.",
+  "rights": "Published 1897; public domain"
+}
