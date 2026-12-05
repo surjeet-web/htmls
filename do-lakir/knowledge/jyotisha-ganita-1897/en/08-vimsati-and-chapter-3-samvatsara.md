@@ -411,10 +411,17 @@ verb phrase are lost, so the constants and the shape of the method survive; in t
 itself does not. Neither has been reconstructed.
 
 **One cross-check that holds.** The year length given on p.83 — 365 d, 15 nāḻikai, 31 vināṭi,
-15 tatparai, at 60 vināṭi to the nāḻikai — works out to **365.258681 days**. The Sūrya-siddhānta
-sidereal year is 365.258756 d, so the book's figure is short of it by about 6.6 seconds; the
-modern sidereal year is 365.256363 d and the tropical year 365.242190 d, so the book's value is
-unmistakably sidereal and unmistakably of the older siddhānta family rather than the modern one.
-This is consistent with the constants used throughout Chapter II and confirms that the
-*kali-śuddha-dina* of Chapter III is built on the same year those chapters converted between eras
-with.
+15 tatparai, at 60 vināṭi to the nāḻikai — works out to **365.258681 days**. The modern sidereal
+year is 365.256363 d and the tropical year 365.242190 d, so the book's value is unmistakably
+sidereal and unmistakably of the older siddhānta family rather than the modern one. This confirms
+that the *kali-śuddha-dina* of Chapter III is built on the same year those chapters converted
+between eras with.
+
+> **Where that number comes from, corrected.** An earlier version of this note called it a
+> 6.6-second shortfall from the Sūrya-siddhānta year of 365.258756 d. The subtraction was right
+> but the attribution was not: this book never uses the Sūrya-siddhānta. The comparative table on
+> p.102–103, translated in `en/10`, lists 365 d 15 n 31 v 15 t as the **first Ārya-paṭaya** — the
+> exact figure used here and throughout §§5–7 — and its note names that system as one of the three
+> in current observance in 1897. The Sūrya-siddhānta value is a separate row in that table
+> (365:15:31:30) and differs from it. So the constant is Ārya-paṭaya, and the tables built on it
+> are Ārya-paṭaya tables.

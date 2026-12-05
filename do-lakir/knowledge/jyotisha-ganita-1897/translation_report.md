@@ -43,6 +43,9 @@ almanac manual, dense with worked numbers, light on prose.
 | Chapter II §19 (viṁśati) and Chapter III §1–4: the sixty saṁvatsara names, ayana, the six ṛtus, four kinds of day | 73–83 | Translated in full; §19 formula body corrupt, see below |
 | Chapter III §5–6: the *kali-śuddha-dina* by six independent methods, the year-multiples table | 84–88 | Translated in full; every figure checked |
 | Chapter III §7: the parivṛtti tables, 23rd and 24th cycles (Kali 4,908–5,027) | 89–94 | Translated in full; 120 of 120 rows arithmetically exact |
+| Chapter III §7 end: 25th and 26th cycles (Kali 5,028–5,089) | 95–97 | Translated in full; 8 cells restored, each isolated and bracketed by correct neighbours |
+| Chapter III §8: the solar month, month lengths, the *vākkiya* mnemonics, weekday offsets | 97–101 | Translated in full; vākkiya syllable strings flagged unreliable |
+| Chapter III §8 end: the year and the months in sixteen named siddhāntas | 102–105 | Translated in full; p.104 table does not reconcile and is flagged |
 
 Output files:
 
@@ -61,16 +64,19 @@ Output files:
 - `en/09-kali-suddha-dina-six-methods.md` — pages 84–94: six methods for the *kali-śuddha-dina*
   with their worked example, the 10,000-year multiples table, and the 23rd and 24th *parivṛtti*
   tables with running day-counts for Kali 4,908–5,027, machine-readable
+- `en/10-parivritti-end-and-chapter-3-months.md` — pages 95–105: the 25th and 26th *parivṛtti*
+  cycles (Kali 5,028–5,089), the solar month and its lengths, the *vākkiya* mnemonics, and the
+  comparative table of sixteen siddhāntas
 
-Coverage: **88 of 155 prose pages (57%)**, plus the complete contents, which means the
+Coverage: **99 of 155 prose pages (64%)**, plus the complete contents, which means the
 structure of all eleven chapters is now readable in English even where the body is not yet
 translated.
 
 ## What is not translated yet, and why
 
-- **67 prose pages** remain (95–190). They are legible and translatable; the constraint is
+- **56 prose pages** remain (106–190). They are legible and translatable; the constraint is
   throughput, not quality. At the rate of the current hand-reviewed translation this is roughly
-  four more passes.
+  three more passes.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
@@ -110,6 +116,7 @@ quietly patched:
 | --- | --- | --- |
 | `en/07`, p.67 | rendered **கி. பி.** as "Kollam (K. P.)" | it is the Tamil abbreviation for *AD* (கிறிஸ்து பிற்பட்ட); Śaka 1804 + 78 = AD 1882 |
 | `en/08`, p.77 vs p.78 | claimed the two sections contradict each other on remainder 15 | the parivṛtti table on p.93 gives Kali 4,983 = Cittirabāṉu, so both sections say the same thing from opposite sides |
+| `en/08`, p.83 note | attributed the book's year of 365.258681 d to the Sūrya-siddhānta | p.102–103 identifies it as the first **Ārya-paṭaya**; the Sūrya-siddhānta row is a different value |
 
 ## Seven terms are deliberately left marked `[?]`
 
