@@ -125,3 +125,40 @@ def extract_with_provider(section, base_record: dict) -> dict | None:
         return None
     parsed.setdefault("confidence", 0.75)
     return parsed
+
+
+ANSWER_SYSTEM_PROMPT = (
+    "You are the interpretation layer of Do Lakir, a source-backed astrology knowledge "
+    "engine. You receive a computed chart and numbered evidence records extracted from "
+    "specific books, each with a page citation.\n"
+    "Rules that bind you:\n"
+    "1. Use only the supplied evidence. Never introduce a rule, a placement, a page number "
+    "or a classical citation that is not in it.\n"
+    "2. Cite the evidence number in square brackets after every claim, e.g. [3].\n"
+    "3. The chart is computed; the evidence is quoted. Keep them distinct and never let a "
+    "computed value masquerade as a quoted one.\n"
+    "4. If the evidence does not answer the question, say so plainly and stop. An honest "
+    "gap is a correct answer.\n"
+    "5. Where an evidence record is marked partial or unmet, do not treat it as present. "
+    "State what could not be evaluated.\n"
+    "6. Describe what the cited source says, not astrology as established fact. No medical, "
+    "legal or financial directives, and no prediction of death, illness or disaster.\n"
+    "7. Be concise and plain. No flattery, no filler."
+)
+
+
+def chat(messages: list[dict], temperature: float = 0.2) -> str | None:
+    """Send a chat completion through the configured provider.
+
+    Returns ``None`` when no provider is configured or the call fails, so callers can
+    fall back to emitting the evidence pack instead of an interpreted answer.
+    """
+    config = provider_config()
+    if not config["api_key"]:
+        return None
+    payload = {"model": config["model"], "messages": messages, "temperature": temperature}
+    try:
+        response = _post(config, payload)
+        return response["choices"][0]["message"]["content"].strip()
+    except (urllib.error.URLError, KeyError, IndexError, TimeoutError, OSError, ValueError):
+        return None

@@ -3,12 +3,16 @@
 A working implementation of the four-layer architecture, proven end to end on one
 complete book: **B. V. Raman, _Three Hundred Important Combinations_ (1947)**.
 
-Book knowledge is extracted, structured and cited. User charts are never mixed in —
-they meet the knowledge only at query time. This directory is the knowledge side.
+Book knowledge is extracted, structured and cited. User charts are never mixed in — they
+meet the knowledge only at query time. All four layers of the architecture are now built:
+ingestion and extraction, the structured knowledge engine, the book library, and the
+calculation + personalization layer that joins a computed chart to cited rules.
 
 ```
 do-lakir/
-├── schema/schema.sql        PostgreSQL + pgvector schema (11 knowledge tables + personal schema)
+├── schema/
+│   ├── schema.sql           PostgreSQL + pgvector schema (11 knowledge tables + personal schema)
+│   └── personal_sqlite.sql  file-backed mirror of `personal` so layer four runs with no server
 ├── pipeline/
 │   ├── common.py            page/section parser, cluster merge, member recovery
 │   ├── ingest.py            PDF or transcript → book.json, chapters.json, chunks.jsonl
@@ -18,6 +22,17 @@ do-lakir/
 │   ├── translate.py         bilingual translation runner (provider-driven, resumable)
 │   └── load_postgres.py     idempotent loader for the schema
 ├── search/query.py          hybrid retrieval over rules and passages, citation-first
+├── calc/
+│   ├── units.py             pākai/kalai/vikalai and nāḻikai/vināṭi arithmetic
+│   ├── astro.py             deterministic positions, no third-party libraries
+│   ├── chart.py             sidereal chart, whole-sign houses, pañcāṅga, Vimśottarī dasha
+│   └── selfcheck.py         13 checks, including the 1897 book's own arithmetic chains
+├── personal/
+│   ├── store.py             profiles, charts, periods (SQLite mirror of `personal` schema)
+│   ├── bind.py              chart facts ⇄ rule conditions, with refusals
+│   ├── context.py           query-time join: chart + cited evidence + optional answer
+│   └── cli.py               profile-add / chart / ask / coverage / selfcheck
+├── tests/                   59 unit tests (python3 -m unittest discover -s tests)
 ├── knowledge/jyotisha-ganita-1897/      Tamil, image-only scan, English translation layer
 │   ├── book.json / glossary.json / translation_report.md
 │   ├── ta/ocr_transcript.md             190 pages of OCR
@@ -118,6 +133,117 @@ returns citations with every hit:
 This mirrors `rules.search_vector` and `knowledge_chunks.search_vector` in the schema,
 so moving to PostgreSQL + pgvector changes the storage, not the interface.
 
+## Layer four: calculation and personalization
+
+Two separate systems that meet for the length of one answer.
+
+**Calculation** (`calc/`) turns a birth record into a chart deterministically: sidereal
+positions for the nine grahas, whole-sign houses from the lagna, nakshatra and pada, tithi,
+yoga, karana, vāra, sunrise-anchored day, and Vimśottarī mahādaśā and antardaśā. No
+third-party packages, no network, no stored state.
+
+**Personalization** (`personal/` + `schema/personal_sqlite.sql`) stores profiles and their
+computed charts in a schema of its own, binds the chart against the rule conditions, and
+assembles cited evidence at query time. Nothing is written back into the knowledge base.
+
+### Conventions are stated, not assumed
+
+| Choice | Value | Why |
+| --- | --- | --- |
+| Zodiac | sidereal, Lahiri ayanāṁśa | the corpus is sidereal |
+| Houses | whole-sign rāśis from the lagna | the corpus counts houses by rāśi |
+| Day | sunrise to sunrise | so the vāra is the weekday of the opening sunrise |
+| Dasha | Vimśottarī, 365.25-day year | from the Moon's nakshatra |
+| Nodes | mean node, not true node | stated because the difference is degrees |
+
+Anything the corpus does not define is flagged in `chart["conventions"]` rather than
+presented as the book's own rule: combustion orbs are an outside convention, and the
+exaltation signs of Rāhu and Ketu are reported as `not_stated` instead of invented.
+
+### The model publishes its own error bar
+
+Mean elements plus dominant periodic terms — about a 19th-century almanac, which is what
+these books are:
+
+| Body | σ | 3σ | ≈ birth-time equivalent |
+| --- | --- | --- | --- |
+| Sun | 1′ | 3′ | about 1.2 hours of birth time |
+| Moon | 2′ | 6′ | about 11 minutes |
+| planets | 3′ | 9′ | 3–7 hours, depending on the planet's speed |
+
+Anything inside **3σ** of a rāśi, nakshatra or pada boundary is flagged in
+`chart.accuracy.warnings` and must not be read as a settled assignment. The last column is
+there so the reader can see why: for the outer planets, a birth time recorded to the nearest
+hour is not enough to settle which side of a boundary they fall on.
+
+This is not a precision ephemeris and is not sold as one. `calc/selfcheck.py` runs 13 checks
+and states what each proves: the JD epoch is definitional, the orbital periods and the
+ascendant are physical (the ascendant is re-substituted into the altitude equation it was
+solved from), and the last four are **the 1897 book's own arithmetic chains** — the p.176
+solar-sphuṭa correction, the p.189 and p.190 nakshatra divisions, and the cast-out — which
+this project translated and verified page by page in `en/18` and `en/19`. As an
+independent bound, the model's solar daily motion comes out at 57.20′–61.16′ against the
+56.9′–61.4′ the Tamil manual prints.
+
+### The binder refuses to over-claim
+
+Rule conditions are evaluated to **true / false / unknown**, and a rule is reported as
+`conditions_satisfied` only when every extracted condition is true *and* nothing was
+widened *and* no planet named in the quoted definition went untested.
+
+That last guard matters. The book says *"Venus **and Sun** should occupy the 7th, 9th or 5th
+house"*; the extractor captured only a house-occupancy condition, so a naive binder would
+announce the yoga on Venus alone. The binder compares the quoted definition to what the
+conditions actually test and demotes the rule to `conditions_partial` with the reason
+attached. On the demo chart that guard alone moved 9 rules from "satisfied" to "partial".
+
+Two recoveries are made, both from the verbatim `evidence` quote rather than guesswork: a
+**reference** the structured record dropped ("the 12th from Jupiter" is not "house 12"), and
+a **second or third house** the sentence lists but the record captured once.
+
+Measured coverage on one real chart (1990-05-14 14:30, Chennai):
+
+| Verdict | Rules |
+| --- | --- |
+| `unevaluable` | 186 |
+| `conditions_unmet` | 89 |
+| `conditions_partial` | 21 |
+| `conditions_satisfied` | 4 |
+
+Of 472 extracted conditions the binder reached 203; the other 269 are prose, or name a
+house lord without saying where it must sit. That number is published with every answer,
+because silence about a yoga is not evidence that it is absent.
+
+### What it refuses
+
+- **Transit questions.** The corpus is a collection of natal combinations and says nothing
+  about transits. Transit data is still computed, but the answer says the sources cannot
+  address the question instead of reaching for the nearest-looking yoga.
+- **Other traditions.** Western, BaZi and numerology are refused with the reason that no
+  such book has been ingested. The schema is tradition-scoped, so this is a data gap, not a
+  design limit.
+- **Benefic/malefic.** Not modelled; a condition saying "benefics" is evaluated as any
+  planet, and the answer says so.
+
+### Run it
+
+```bash
+python3 -m calc.selfcheck
+python3 -m unittest discover -s tests            # 59 tests
+
+python3 personal/cli.py profile-add --ref me --date 1990-05-14 --time 14:30 \
+    --tz Asia/Kolkata --lat 13.0827 --lon 80.2707
+python3 personal/cli.py chart --ref me --as-of 2026-02-19T00:00:00Z
+python3 personal/cli.py coverage --ref me        # how far the binder reached
+python3 personal/cli.py ask --ref me "What does the chart indicate about marriage?"
+python3 personal/cli.py ask --ref me "what should I focus on this month?" --llm
+```
+
+Without `--llm` (or without `LLM_API_KEY`) `ask` prints the evidence pack and nothing else:
+that is the complete answer the system can stand behind, and inventing the rest is exactly
+what this layer exists to avoid. With a provider configured, the prompt carries the chart,
+the numbered evidence with citations, and the limitations the answer must state.
+
 ## Book details (answers to the intake form)
 
 | Question | Answer for this book | What it implies |
@@ -134,8 +260,8 @@ duplicate detection by passage checksum across editions.
 ## Deliberate non-goals at this stage
 
 - **No fine-tuning.** The knowledge lives in structured records with page provenance.
-- **No chart calculation.** Deterministic ephemeris work belongs in its own service
-  writing to `personal.*`; this pipeline never computes or stores a chart.
+- **No chart calculation in the knowledge pipeline.** The extraction pipeline never computes
+  or stores a chart; that work lives in `calc/` and writes only to the `personal` schema.
 - **No cross-book reasoning yet.** `relationships` and `concepts` tables exist and are
   populated only where the book itself cross-references another yoga (captured per rule
   in `cross_references`).
@@ -147,12 +273,15 @@ scanned images, zero embedded fonts, no text layer. That makes it the opposite o
 book: recognition is the bottleneck, not structure.
 
 - OCR: 155 prose pages, 28 numeric table pages, 7 sparse, 1 unusable.
-- Translated: pages 3–20 (front matter and the introduction that defines tithi, nakshatra,
-  yoga, karana, the three kinds of day and year, ayana and ayanamsa).
+- Translated: **all 190 pages**, in nineteen files under `en/`. Pages 5–8 are carried as
+  structural summaries only; the scan degrades the ligatures past the point where a verse
+  translation would be honest. The book itself is truncated — p.190 stops mid-sentence.
 - Verse pages 5–8 are summarised structurally, not translated: the scan degrades the ligatures
   past the point where a verse translation would be honest.
-- `pipeline/translate.py` resumes the remaining 138 prose pages in batches, using
-  `glossary.json` so terms stay consistent across the whole book.
+- `pipeline/translate.py` remains the batching runner; `glossary.json` keeps terms consistent.
+- Every table was regenerated from the OCR and re-diffed cell by cell; the book's own
+  arithmetic was reproduced or explicitly flagged, and all fourteen translator errors found
+  along the way are recorded in `translation_report.md` rather than quietly patched.
 
 ## Next milestones
 
@@ -161,5 +290,6 @@ book: recognition is the bottleneck, not structure.
    section parser generalises beyond numbered yoga lists.
 3. Embeddings for `knowledge_chunks.embedding`, with hybrid rank fusion over
    PostgreSQL FTS + pgvector.
-4. Query-time assembly service: profile → chart → matching rules → cited answer,
-   with per-tradition comparison.
+4. ~~Query-time assembly service: profile → chart → matching rules → cited answer.~~
+   **Built** — see "Layer four" below. Per-tradition comparison is still outstanding,
+   because only one tradition has been ingested.
