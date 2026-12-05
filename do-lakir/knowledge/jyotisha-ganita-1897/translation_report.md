@@ -36,6 +36,8 @@ almanac manual, dense with worked numbers, light on prose.
 | **Complete table of contents**, chapters I–XI | 28–34 | Translated in full — the whole book's structure in English |
 | Source abbreviations | 35 | Translated, 5 titles marked uncertain |
 | Chapter I §1–2: methods of computation, notation, measures, square root | 36–45 | Translated in full |
+| Chapter I §3: the seven khandas | 46–48 | Translated in full |
+| Chapter II §1–3: creation epoch, kalpa, manvantara, with worked examples | 49–56 | Translated in full, all figures preserved |
 
 Output files:
 
@@ -44,16 +46,17 @@ Output files:
   three kinds of day, the three kinds of year, ayana and ayanamsa, year-fruits
 - `en/03-introduction-end-and-contents.md` — pages 21–32
 - `en/04-contents-end-and-chapter-1.md` — pages 33–45
+- `en/05-abda-ganita-creation-epoch.md` — pages 46–56
 
-Coverage: **39 of 155 prose pages (25%)**, plus the complete contents, which means the
+Coverage: **50 of 155 prose pages (32%)**, plus the complete contents, which means the
 structure of all eleven chapters is now readable in English even where the body is not yet
 translated.
 
 ## What is not translated yet, and why
 
-- **116 prose pages** remain (46–190). They are legible and translatable; the constraint is
+- **105 prose pages** remain (57–190). They are legible and translatable; the constraint is
   throughput, not quality. At the rate of the current hand-reviewed translation this is roughly
-  eight more passes.
+  seven more passes.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
