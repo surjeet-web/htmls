@@ -39,6 +39,7 @@ almanac manual, dense with worked numbers, light on prose.
 | Chapter I §3: the seven khandas | 46–48 | Translated in full |
 | Chapter II §1–3: creation epoch, kalpa, manvantara, with worked examples | 49–56 | Translated in full, all figures preserved |
 | Chapter II §4–14: yugas and every era conversion (Kali, Śaka, Pāṇḍava, Vikrama, Pojarāja, Kollam, Pratāparudra, Rāmadeva, Kṛṣṇarāya, Christian) | 57–66 | Translated in full, all constants preserved |
+| Chapter II §15–18: Parsi and Hijri eras, Bṛhaspati-cakra (both methods), saṁvatsara-gaṇa | 67–72 | Translated in full, formulas preserved |
 
 Output files:
 
@@ -49,16 +50,17 @@ Output files:
 - `en/04-contents-end-and-chapter-1.md` — pages 33–45
 - `en/05-abda-ganita-creation-epoch.md` — pages 46–56
 - `en/06-yuga-and-era-conversions.md` — pages 57–66
+- `en/07-parsi-hijri-and-jupiter-cycle.md` — pages 67–72
 
-Coverage: **60 of 155 prose pages (39%)**, plus the complete contents, which means the
+Coverage: **66 of 155 prose pages (43%)**, plus the complete contents, which means the
 structure of all eleven chapters is now readable in English even where the body is not yet
 translated.
 
 ## What is not translated yet, and why
 
-- **95 prose pages** remain (67–190). They are legible and translatable; the constraint is
+- **89 prose pages** remain (73–190). They are legible and translatable; the constraint is
   throughput, not quality. At the rate of the current hand-reviewed translation this is roughly
-  six more passes.
+  five more passes.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
