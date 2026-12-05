@@ -106,12 +106,23 @@ Output files:
   days, the opening of §18 on the nakshatra computation with its six numbered items, the
   27-nakshatra table, the fifteen sages, the *balattuvaya* rection, and the *māniyāti* and
   rāśi/nakshatra tables
+- `en/19-closing-tables-and-truncation.md` — pages 186–190: the pada table, the 27-nakshatra
+  nāḻikai table and its two totals, §18's only complete worked example (Viśākam 12 nā 21 vi, then
+  Anuṣṭam 13 nā 25 vi), the *nittiya-māniyāti* rule, and the point at which the book stops
 
-Coverage, restated on a basis that can be checked page by page: **180 of 190 pages translated**
-(pp.1–185, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
-**10 pages remaining** (pp.186–190). The complete contents are
+Coverage, restated on a basis that can be checked page by page: **190 of 190 pages carried**
+(pp.1–190). Of those, **185 are fully translated**; pp.5–8 are carried as structural summaries only
+(the Navagraha stotra verses are unrecoverable at this scan resolution) and p.4 is unusable.
+**No pages remain.** The complete contents are
 translated, so the structure of all eleven chapters is readable in English even where the body is
 not.
+
+> **The book does not end; the scan ends.** p.190 stops mid-sentence, mid-item, mid-chapter, at the
+> first syllable of மார்கழி in the clause that would say what to do with the six night-month
+> *saṅkramaṇas*. So the translation is complete *for this scan* and incomplete *for the book*: the
+> contents list names matter that is not present in the file. This is recorded in `book.json`
+> (`truncation.truncated: true`, `last_page: 190`, `ends_mid_sentence: true`) so no downstream step
+> treats §18 as finished.
 
 > **The last ten pages are the end of the book, not a reference section.** An earlier version of
 > this line called pp.181–190 "references". They are body text — §18 continues through them to
@@ -128,8 +139,11 @@ not.
 
 ## What is not translated yet, and why
 
-- **10 pages** remain (186–190). They are legible and translatable; the constraint is throughput,
-  not quality. That is one more batch — and it is the last one, because the source stops there.
+- **No pages remain.** pp.186–190 are done. Nothing is left to translate at the current scan
+  quality, and nothing further can be: the source stops at p.190.
+- **Four pages are summaries, not translations.** pp.5–8, the Navagraha stotra, verses 1–10. Old
+  verse Tamil whose ligatures the scan destroys; a verse translation from this image would be
+  invention. This needs a 400 dpi re-scan of the paper original before it can be attempted.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
@@ -140,9 +154,6 @@ not.
   either (0 matches of 107 comparable rows). The book never states which day Cittirai 1 is counted
   from. So the table is reproduced as printed: its internal arithmetic is certified where it can be,
   and the origin of the absolute values is not claimed at all.
-- **Verses 1–10** (pdf pp.5–8) are written in old verse Tamil and the scan mangles the
-  ligatures. A verse translation from this image would be invention. Re-OCR at 400 dpi from
-  the paper original, or a Tamil-specialised model, is required first.
 - **§19, the *viṁśati* formula** (pdf p.74) is half legible. The constants (21, 291, 1885,
   12, 30, 60) and the three 20-year divisions are clear, but the clause describing what
   happens to the carried year, and the two mnemonic words attached to 291 and 1885, are not.
@@ -200,6 +211,15 @@ translation with a note rather than silently corrected:
 | p.176 vs p.171–172 | the rule says to multiply by the *antirāṭai* between the **elapsed** vākkiya and the **next**; example 1 multiplies by **14**, the first vākkiya's own value, where the *antirāṭai* between entries 1 and 2 (14 and 32) is **18** | 18 produces 84″, not the printed 65″, and 14 reproduces the printed 654′ 44″ and 65″ exactly. Either the first entry is a special case the rule omits, or “elapsed vākkiya” means something else on day 1. Unresolved |
 | pp.179–185 | the *balattuvaya* rection and the whole of §18's vocabulary — *kālānala-balam*, *tēva-balam*, *iruṇa-vikalai*, *taṹa-vikalai*, *kuṇa-rākam*, *iruṇam*, *jeṹa-kalaskāram*, *māniyāti*, *candira-keti*, *kandira-mati-maka-keti* — is never defined | the operations are given only as manipulations of other undefined terms, and the two inputs (*kālānala-balam*, *tēva-balam*) are never derived anywhere in pp.1–185. Left transliterated rather than guessed |
 | p.184 | the twelve *māniyāti* values (15, 10, 7, 8, 11, 17, 21, 28, 30, 29, 26, 21) form no series that the surrounding pages explain | not an error, a gap: nothing in pp.176–185 consumes these numbers, and the worked nakshatra examples that would are on pp.188–190. No construction is claimed |
+| p.184 vs p.190 | the book gives two different twelve-month series: *māniyāti* 15, 10, 7, 8, 11, 17, 21, 28, 30, 29, 26, 21, and the *nittiya-māniyāti* multipliers 12, 10, 6, 2, 6, 12, 8, 15, 4, 2, 6, 10 | only Vaikāci's 10 is common to both, and no arithmetic relates the two series. They serve different quantities, and the page that would have stated the relation is the one the scan cuts off |
+| p.188 | two superior-figure marks, சித்திரைமீ¹ and பங்குனிமீ², are printed with **no notes anywhere on p.188 or p.189** | either the notes fell at the foot of a cut page or the press dropped them. Marked missing; not reconstructed |
+| p.188 | the nakshatra-nāḻikai is given as **1598** and the maṇḍala-pramāṇa-nāḻikai as **1642**, with no relation stated | the p.187 table sums to 1,598 exactly, so the first total is certified; the second differs by **44** and nothing on any page explains where those 44 come from. Recorded, not reconciled |
+| p.188 | every nakshatra is assigned **6½ nāḻikai** as *vaṟṟanai* and **4½ nāḻikai** as *kai* | 27 × 6½ = 175½ and 27 × 4½ = 121½, neither of which appears anywhere in the table or in either total. What *vaṟṟanai* and *kai* are is not stated |
+| p.189 | item 4's vināṭi step: 30,121 × 60 ÷ *hāraka* is printed as **39 vināṭi** | the divisor the page names, 47,377, gives **38.15 → 38**. The next day's 46,447 gives 38.91, which reaches 39 only by rounding — and the book truncates elsewhere. The one step in §18's worked example that does not reproduce. The printed 39 is what the following cast-out needs (60 nā − 47 nā 39 vi = 12 nā 21 vi), so the slip is confined to the division |
+| p.189 | the items are numbered **1, 3, 4, 5, 6** with no 2 | not a loss: item 2 was the *māniyāti* derivation, numbered on p.188. The press carried the numbering across the page-break and then restarted at 1 for the sub-result |
+| p.186 | all four column headers print the same word, **பொதுவானிய** ("generic") | a placeholder, not a header. The column meanings are recovered from the arithmetic (all nine rows are exact multiples of 3° 20′) and that reading is inferred, not read off the page. The running head also differs from the rest of the book and a stray **3** sits above the heading |
+| p.186 | the heading says **21**, and nothing on the page yields 21 of anything | the table's nine rows stop at one rāśi. The word preceding it, *ōppanta-pācu*, appears nowhere else in pp.1–190. Unresolved, marked `[?]` |
+| p.190 | the book **stops mid-sentence** on the last page, at the first syllable of மார்கழி | the sentence, the item, §18 and the chapter are all unfinished, and the contents list refers to matter that is not in the file. This is a truncated scan, not a translation gap |
 
 ## Corrections to earlier passes of this translation
 
@@ -221,6 +241,7 @@ are corrected in place, with the correction left visible rather than quietly pat
 | this pass | `book.json` recorded `structure.references: [181, 190]`, and this report repeated it: "20 pages remaining, of which pp.181–190 are references" | **pp.181–190 are body text.** They carry the 27-nakshatra table, the sage list, the *balattuvaya* rection, the *māniyāti* table, and a fully worked nakshatra example. The book has no reference pages. `structure.body` is now 21–190 and `structure.references` is empty; the mistake survived eleven batches because nobody translated past p.180 until now |
 | this pass | `en/17` headed p.172's rule as part of "PDF p.171 — §17 begins" and quoted only the shorter p.171 wording | p.172 restates the same item at greater length and adds two operative clauses that `en/17` omits: the **night case** (add the *saṅkramaṇa* remainder instead of casting it out) and the **closing subtraction** that turns *pūpāti-balam* into the solar sphuṭa. Both are required by every example in `en/18`. The missing text is supplied at the top of `en/18`; `en/17` should be read as incomplete there, not wrong |
 | this pass | `en/17`'s page headings skip pp.169 and 172, which looks like two missing pages | both pages are translated — p.169 inside the p.168 section, p.172 inside the p.171 section — the headings only failed to name them. Content is complete for 166–175; the labelling was defective and is noted so the next reader does not go looking |
+| this pass | `en/18`'s p.185 table labels its first column **"No."** and its last **"Stated total"** | neither is what the page prints. The first header survives only as the fragment **சு க தெ**, which I did not decode; the last reads சங்க யை. Both labels are the translator's reading of the column's function, and `en/18` did not say so. Disclosed here; the figures are unaffected |
 
 ## Seven terms are deliberately left marked `[?]`
 
