@@ -7,11 +7,20 @@ target_language: en
 ocr_quality: good; formula constants legible
 ---
 
-# Pages 67–72 — Kollam, Parsi and Hijri eras, and the Jupiter cycle
+# Pages 67–72 — the Christian era closed, then Parsi, Hijri and the Jupiter cycle
 
 ## PDF p.67 (printed 63)
 
-**5. To find the year** — adding **78** to the Śālivāhana-śaka gives the Kollam (K. P.) year.
+**5. To find the year** — adding **78** to the Śālivāhana-śaka gives the **Christian (AD)** year.
+
+> **Corrected.** An earlier version of this file rendered the printed abbreviation **கி. பி.** as
+> "Kollam (K. P.)". That was wrong. **கி. பி.** is the standard Tamil abbreviation for
+> **கிறிஸ்து பிற்பட்ட**, i.e. *AD* — as its counterpart **கி. மு.** (BC) on p.65 makes plain, and
+> as the arithmetic requires: Śaka 1804 + 78 = AD 1882. The Kollam era is a separate reckoning,
+> given in §10 on p.62–63, where the Kollam year follows with **747** elapsed in the Śaka — the
+> opposite sign. That relation is confirmed independently by §5 method 6 on p.87, which adds
+> **3,926** to the Kollam year to recover the Kali year (Kali = Śaka + 3,179, and Kollam = Śaka −
+> 747, so Kali = Kollam + 3,926).
 
 ### Section 15
 

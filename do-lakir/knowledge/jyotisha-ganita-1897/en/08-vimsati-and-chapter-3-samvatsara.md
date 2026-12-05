@@ -202,14 +202,17 @@ $$4983 - 3179 = 1804. \qquad \text{This is the Śālivāhana-śaka.}$$
 
 $$\frac{1804 - 349}{60} = \frac{1445}{60} = 24 \text{ r. } 15. \qquad \text{This is the } parivṛtti.$$
 
-For remainder **15**, counting from Prabhava, the reckoning is completed at the saṁvatsara named
-**Viruṣa** (Vṛṣa). Thereafter the saṁvatsara named **Cittirabātu** (Citrabhānu) begins.
+For remainder **15**, counting from Prabhava, the reckoning is **completed up to** the saṁvatsara
+named **Viruṣa** (Vṛṣa). Thereafter the saṁvatsara named **Cittirabātu** (Citrabhānu) begins — that
+is, the year now running is Citrabhānu.
 
 > **Discrepancy in the printed arithmetic.** The book prints **1445** in the numerator. But
 > 1804 − 349 = **1455**, and only 1455 ÷ 60 gives the remainder **15** that the book itself
-> states (24 × 60 = 1440; 1455 − 1440 = 15). With 1445 the remainder would be 5 and the named
-> year would not be Vṛṣa. The figure **1445** is therefore a press error. It is reproduced above
-> exactly as printed, with the correct value noted here rather than silently substituted.
+> states (24 × 60 = 1440; 1455 − 1440 = 15). With 1445 the remainder would be 5. The figure
+> **1445** cannot be right as it stands. It is reproduced exactly as printed, with the correct
+> value noted here rather than silently substituted. Whether the type or the scan turned a 5 into
+> a 4 I cannot settle from this image; the surrounding figures extract cleanly, which argues for
+> the type, but that is an inference and not a finding.
 >
 > The count itself is internally consistent: the 15th name in the table above is **Viruṣa** and
 > the 16th is **Cittirabātu**. So the book's *conclusion* is right and only the intermediate
@@ -227,13 +230,12 @@ $$\frac{4983 - 3528}{60} = \frac{1455}{60} = 24 \text{ r. } 15.$$
 This is the *parivṛtti*. For remainder **15**: the saṁvatsara named **Cittirabātu**
 (Citrabhānu).
 
-> **The book contradicts itself here.** See p.77 above. There, remainder 15 was said to *end* at
-> Viruṣa (the 15th) with Cittirabātu *beginning* next. Here, the same remainder 15 is said to be
-> Cittirabātu itself (the 16th). The two sections differ by one in how the remainder maps to the
-> table. Note that the constants agree — 3179 + 349 = 3528 — so this is not two different
-> offsets but two different statements of the same step. I have reproduced both as printed and
-> have not chosen between them. Whatever the resolution, §1's example on p.77 and §3's example
-> here cannot both be right.
+> **These two sections agree; an earlier version of this note said they did not.** See p.77
+> above: "completed up to Viruṣa, thereafter Cittirabātu begins" and "remainder 15 → Cittirabātu"
+> are the same statement made from two sides — fifteen names have run out, ending at Viruṣa (the
+> 15th), and the year now running is the 16th. The parivṛtti table on p.93 settles it: against
+> Kali 4,983 it prints the name **Cittirabāṉu**. The remainder-to-name mapping is therefore
+> offset-by-one, and both sections are correct. The error was mine.
 
 ### Section 2
 
@@ -387,17 +389,21 @@ their two computation methods (pp.75–78), ayana (pp.78–79), the six ṛtus (
 kinds of day the book distinguishes: solar, Muhammadan, European, and lunar (pp.81–83). Chapter
 III's fifth section, the *kali-śuddha-dina*, begins on the last line of p.83.
 
-**Four things in this batch are the book's own, not the scan's.** They are flagged in place and
+**Three things in this batch are the book's own, not the scan's.** They are flagged in place and
 collected here because they matter to anyone using this text:
 
 1. **p.77, the numerator 1445.** Should be 1455, as the book's own stated remainder requires.
-2. **p.77 versus p.78, remainder 15.** Mapped to Vṛṣa in one place and to Citrabhānu in the
-   other. The offsets agree (3179 + 349 = 3528), so this is a genuine internal contradiction.
-3. **p.73, name 8 of Jupiter's yugas** printed as Vāsutēvaṉ where the usual name is Vāsiṣṭha,
+2. **p.73, name 8 of Jupiter's yugas** printed as Vāsutēvaṉ where the usual name is Vāsiṣṭha,
    and **p.75, name 11 of the saṁvatsara cycle** printed as Cakavara where the usual name is
    Īśvara.
-4. **p.81, the English seasons** mapped to only four of the book's six ṛtus, with Varṣa and
+3. **p.81, the English seasons** mapped to only four of the book's six ṛtus, with Varṣa and
    Śiśira unaccounted for.
+
+**One thing that looked like a fourth was not.** I first read p.77 against p.78 as a contradiction
+about remainder 15 — Vṛṣa in one, Citrabhānu in the other. The parivṛtti table printed on p.93,
+translated in the next file, gives the name for Kali 4,983 (remainder 15) as Cittirabāṉu, and the
+two passages turn out to be saying the same thing from opposite sides. The contradiction was mine,
+not the book's. See `en/09-kali-suddha-dina-six-methods.md` for the demonstration.
 
 **Two things are the scan's, not the book's.** The §19 formula on p.74 is corrupt in its operative
 clause, and the verse on p.83 is unrecoverable. In the first case only two mnemonic words and one

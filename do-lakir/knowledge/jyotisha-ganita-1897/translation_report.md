@@ -41,6 +41,8 @@ almanac manual, dense with worked numbers, light on prose.
 | Chapter II §4–14: yugas and every era conversion (Kali, Śaka, Pāṇḍava, Vikrama, Pojarāja, Kollam, Pratāparudra, Rāmadeva, Kṛṣṇarāya, Christian) | 57–66 | Translated in full, all constants preserved |
 | Chapter II §15–18: Parsi and Hijri eras, Bṛhaspati-cakra (both methods), saṁvatsara-gaṇa | 67–72 | Translated in full, formulas preserved |
 | Chapter II §19 (viṁśati) and Chapter III §1–4: the sixty saṁvatsara names, ayana, the six ṛtus, four kinds of day | 73–83 | Translated in full; §19 formula body corrupt, see below |
+| Chapter III §5–6: the *kali-śuddha-dina* by six independent methods, the year-multiples table | 84–88 | Translated in full; every figure checked |
+| Chapter III §7: the parivṛtti tables, 23rd and 24th cycles (Kali 4,908–5,027) | 89–94 | Translated in full; 120 of 120 rows arithmetically exact |
 
 Output files:
 
@@ -56,14 +58,17 @@ Output files:
   saṁvatsara names with both computation methods, ayana and its traditional starting
   nakshatras, the six ṛtus including the book's own mapping of them to English seasons, and
   the four kinds of day — solar, Muhammadan, European and lunar
+- `en/09-kali-suddha-dina-six-methods.md` — pages 84–94: six methods for the *kali-śuddha-dina*
+  with their worked example, the 10,000-year multiples table, and the 23rd and 24th *parivṛtti*
+  tables with running day-counts for Kali 4,908–5,027, machine-readable
 
-Coverage: **77 of 155 prose pages (50%)**, plus the complete contents, which means the
+Coverage: **88 of 155 prose pages (57%)**, plus the complete contents, which means the
 structure of all eleven chapters is now readable in English even where the body is not yet
 translated.
 
 ## What is not translated yet, and why
 
-- **78 prose pages** remain (84–190). They are legible and translatable; the constraint is
+- **67 prose pages** remain (95–190). They are legible and translatable; the constraint is
   throughput, not quality. At the rate of the current hand-reviewed translation this is roughly
   four more passes.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
@@ -93,8 +98,18 @@ translation with a note rather than silently corrected:
 | p.73 | Jupiter's 8th yuga printed **Vāsutēvaṉ** | usual name is Vāsiṣṭha |
 | p.75 | saṁvatsara 11 printed **Cakavara** | usual name is Īśvara |
 | p.77 | numerator printed **1445** | 1804 − 349 = 1455, and only 1455 gives the stated remainder 15 |
-| p.77 vs p.78 | remainder 15 → Vṛṣa in §1, → Citrabhānu in §3 | the offsets agree, so the two sections contradict each other |
+| p.89 | year-multiples row for 90 and 100 years | the values do not follow from the stated year length; see the file |
 | p.81 | English seasons mapped to only four of the six ṛtus | Varṣa and Śiśira unaccounted for |
+
+## Corrections to earlier passes of this translation
+
+Two errors were mine and are corrected in place, with the correction left visible rather than
+quietly patched:
+
+| Where | What was wrong | How it was settled |
+| --- | --- | --- |
+| `en/07`, p.67 | rendered **கி. பி.** as "Kollam (K. P.)" | it is the Tamil abbreviation for *AD* (கிறிஸ்து பிற்பட்ட); Śaka 1804 + 78 = AD 1882 |
+| `en/08`, p.77 vs p.78 | claimed the two sections contradict each other on remainder 15 | the parivṛtti table on p.93 gives Kali 4,983 = Cittirabāṉu, so both sections say the same thing from opposite sides |
 
 ## Seven terms are deliberately left marked `[?]`
 
