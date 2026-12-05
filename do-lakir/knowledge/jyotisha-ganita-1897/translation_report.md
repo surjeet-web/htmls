@@ -48,6 +48,7 @@ almanac manual, dense with worked numbers, light on prose.
 | Chapter III §8 end: the year and the months in sixteen named siddhāntas | 102–105 | Translated in full; p.104 table does not reconcile and is flagged |
 | Chapter III §9–11: lunar months and the adhika/nija rule, English months and the leap rule, Muhammadan months | 106–110 | Translated in full; Julian leap rule does not hold for AD 1900 |
 | Chapter IV §1–2: the weekday rule and its four-calendar table, the 248 vākkiyas and the candra-turuvam chain | 110–115 | Translated; all mnemonic words corrupt and left undecoded |
+| Chapter IV §4–5: the *candra-turuvam* worked examples, the day-figure lookup table, the *jāpitā* year table | 116–125 | Translated in full; three worked examples arithmetically exact, two table cells do not reproduce, year table's absolutes unreconciled — see below |
 
 Output files:
 
@@ -72,10 +73,13 @@ Output files:
 - `en/11-chapter-3-months-end-and-chapter-4-weekday-vakkiyas.md` — pages 106–115: lunar, English
   and Muhammadan months, the weekday rule from the kali day, the four-calendar weekday table,
   and the 248 *vākkiya* chain for the Moon's position
+- `en/12-candra-turuvam-worked-examples-and-tables.md` — pages 116–125: three fully worked
+  *candra-turuvam* examples with their arithmetic shown, the 38-entry day-figure lookup table,
+  and the 94-row *jāpitā* year table for Kali 4,908–5,001, all machine-readable
 
-Coverage, restated on a basis that can be checked page by page: **110 of 190 pages translated**
-(pp.1–115, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
-**75 pages remaining** (pp.116–190, of which pp.181–190 are references). The complete contents are
+Coverage, restated on a basis that can be checked page by page: **120 of 190 pages translated**
+(pp.1–125, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
+**70 pages remaining** (pp.126–190, of which pp.181–190 are references). The complete contents are
 translated, so the structure of all eleven chapters is readable in English even where the body is
 not.
 
@@ -84,16 +88,22 @@ not.
 > only the totals (155 prose / 28 table / 7 sparse / 1 unusable), never the list. Batches 09 and 10
 > therefore counted whole page ranges as prose when in fact part of each range (the parivṛtti tables)
 > had been classified as table. The percentages were too high as a result. The count above uses the
-> page range actually carried, which anyone can verify against the files.
+> page range actually carried at this batch, which anyone can verify against the files.
 
 ## What is not translated yet, and why
 
-- **75 pages** remain (116–190). They are legible and translatable; the constraint is throughput,
-  not quality. At the rate of the current hand-reviewed translation this is roughly three more
+- **70 pages** remain (126–190). They are legible and translatable; the constraint is throughput,
+  not quality. At the rate of the current hand-reviewed translation this is roughly two more
   passes.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
+- **The *jāpitā* year table** (pp.122–125, Kali 4,908–5,001) is transcribed in full and can be
+  checked as a table: 94 contiguous rows, no duplicates, Śaka = Kali − 3,179 on every row. Its
+  absolute *katavākkiya* values, however, **cannot** be derived from the §2 chain — the chain gives
+  42 for Kali 4,908 where the table prints 61, and the offset is not constant across the table. The
+  book never states which day Cittirai 1 is counted from, so the table is reproduced as printed and
+  the internal arithmetic is certified while the origin of the absolute values is not.
 - **Verses 1–10** (pdf pp.5–8) are written in old verse Tamil and the scan mangles the
   ligatures. A verse translation from this image would be invention. Re-OCR at 400 dpi from
   the paper original, or a Tamil-specialised model, is required first.
@@ -120,6 +130,9 @@ translation with a note rather than silently corrected:
 | p.77 | numerator printed **1445** | 1804 − 349 = 1455, and only 1455 gives the stated remainder 15 |
 | p.89 | year-multiples row for 90 and 100 years | the values do not follow from the stated year length; see the file |
 | p.81 | English seasons mapped to only four of the six ṛtus | Varṣa and Śiśira unaccounted for |
+| p.120 | day-figure **4,94,880** printed as (1, 2, 6, 10) | rebuilt from the book's own base units (248, 3,031, 12,372) it is (1, 2, 6, **40**). No worked example exercises this cell, so it is left exactly as printed with a note rather than corrected |
+| p.121 | day-figure **6,062** printed as (10, 15, **5**, 2) | 6,062 = 2 × 3,031, and the base 3,031 is (11, 7, 31, 1), so the cell is (10, 15, **2**, 2). Confirmed by the p.121 example, which only sums to the printed (4, 21, 29, 43) with kalai = 2; with 5 it would give (4, 21, 32, 43). This is the one cell corrected in the translation, and the correction is marked in place |
+| pp.122–125 | ten rows of the year table carry `*`, `†` or `‡` | the book never says what the marks denote. They coincide exactly with the ten rows where *katavākkiya* advances by 62 or 63 instead of the usual 117 or 118 |
 
 ## Corrections to earlier passes of this translation
 
