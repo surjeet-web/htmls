@@ -56,6 +56,8 @@ almanac manual, dense with worked numbers, light on prose.
 | Chapter IV §11, opening: the *candra-turuvam* by a third way | 155 | Translated; the section breaks off after one sentence |
 | Chapter IV §11 end and §12: the third way's example, and a fourth way with an example of its own | 156–160 | Translated in full; §12's example is exact at all five steps, §11's steps 2–4 are not reproducible from the print |
 | Chapter IV §13–14: a fifth way with its example, and the beginning of the jīyā procedure with the 24-entry table | 161–165 | Translated; §13's division chain is exact, §14's vocabulary is undefined in the book and is left unglossed |
+| Chapter IV §14 end and §15–16: generating a vākkiya, correcting a wrong one, and the true *candra-turuvam* with three worked examples | 166–171 | Translated; all three §16 examples exact against their printed totals, §15 exact, §14's last subtraction 2 kalai short |
+| Chapter IV §17: the pañcāṅga solar sphuṭa, the *pūpāti-vākkiya* table and the sun's daily-motion table | 171–175 | Translated; both tables transcribed in full (37 entries each) |
 
 Output files:
 
@@ -96,10 +98,13 @@ Output files:
 - `en/16-turuvam-third-fourth-fifth-ways-and-japita.md` — pages 156–165: §11's example and eight
   notes, §12's fourth way and its exact worked example, §13's fifth way, and §14's opening with the
   24-entry jīyā table
+- `en/17-vakkiya-generation-and-solar-sphuta.md` — pages 166–175: §14's vākkiya example, §15's
+  correction rule, §16's true *candra-turuvam* with three worked examples verified against their
+  totals, and §17's opening with the two solar tables
 
-Coverage, restated on a basis that can be checked page by page: **160 of 190 pages translated**
-(pp.1–165, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
-**30 pages remaining** (pp.166–190, of which pp.181–190 are references). The complete contents are
+Coverage, restated on a basis that can be checked page by page: **170 of 190 pages translated**
+(pp.1–175, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
+**20 pages remaining** (pp.176–190, of which pp.181–190 are references). The complete contents are
 translated, so the structure of all eleven chapters is readable in English even where the body is
 not.
 
@@ -112,8 +117,8 @@ not.
 
 ## What is not translated yet, and why
 
-- **30 pages** remain (166–190). They are legible and translatable; the constraint is throughput,
-  not quality. At the current batch size of ten pages that is three more batches.
+- **20 pages** remain (176–190). They are legible and translatable; the constraint is throughput,
+  not quality. At the current batch size of ten pages that is two more batches.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
@@ -174,6 +179,10 @@ translation with a note rather than silently corrected:
 | p.160 | note 1 declares the third and fourth ways “one and the same” | both compute Kali 4,985 Cittirai 1, and §11 gets (6,24,19) where §12 gets (6,24,20,42) — 1 kalai 42 vikalē apart. The declaration is contradicted by the book's own two examples |
 | p.164 | the *சந்திரலிபா 24* table carries kalai values for entries 13–24 | the scan's cell boundary cuts them off: only 12 of the 24 values survive. Twelve names and serials are legible, their twelve figures are not |
 | pp.161–165 | §14's technical vocabulary — *iruṇa-tanam*, *tanam*, *pujākōṭi*, *jīyā*, *candra-jīya-kriyā*, *anvākkiya*, *keti* — is never defined | the operations are described only by the names of other undefined operations. Left unglossed rather than guessed |
+| p.166 | §14's vākkiya example ends **4 rāśi 7° 56′** | the chain as printed gives **(4,7,58)** — 2 kalai short. Six of its seven steps are exact, including the *pujākōṭi* result, so the slip is confined to the final subtraction |
+| pp.158, 168, 136 | the 3,031-day turuvam is printed as **(11,7,31,1)**, **(11,7,31,22)** and **(11,7,31,10)** in three different sections | three variants in one book. Each is exact inside the worked examples that use it, which is the only reason these can be recorded as variants rather than as errors |
+| p.173 | table A, entries 29 and 37 are both named **வாதாடி** and both carry kalai **322** | either the table repeats an entry or its sequence closes on itself. The book does not say which |
+| p.174 | the sun's daily motion is printed identically for entries 9, 10 and 11 (57:0) and again for 24 and 25 (61:12) | the solar motion should not hold constant across three consecutive days. Press or scan cannot be distinguished from this image |
 
 ## Corrections to earlier passes of this translation
 
@@ -191,6 +200,7 @@ are corrected in place, with the correction left visible rather than quietly pat
 | `en/12` | derived the 3,031-day turuvam as (11, 7, 31, 1) and could find no 248-day base that worked | p.136 states 3,031 → (11, 7, 31, 10) and 248 → (0, 27, 43, 29) outright, and the §8 table reproduces completely on the first. `en/12`'s reading is kept because the pp.117–121 examples really do need it; the conflict is the book's and is now recorded as such |
 | `en/14` | described the book's conflicting turuvam constants as a single conflict that “cannot both be intended”, and said `en/12`'s (11,7,31,1) was superseded | **revised, not withdrawn**: §12 (pp.158–160) works with exactly `en/12`'s values — 3,031 → (11,7,31,1) and 248 → (0,27,44,6) — and its worked example is exact at all five steps. So the book runs **two constant families**, each exact inside its own section: §7 and §10 use (11,7,31,10)/(0,27,43,29), while §4–5 and §12 use (11,7,31,1)/(0,27,44,6). `en/12` was not wrong; it was right for the sections it translated |
 | `en/14` | recorded the 248-day turuvam as “uncertified”, with §7 and the §8 table in open conflict | §10's own last row prints **(0,27,43,29)**, digit for digit the §7 value. Two printings now agree against one, so the constant is settled in §7's favour and §8's base row `(0,27,43,2)` is the outlier. §8's arithmetic still fails on its own terms — even with the corrected base only 6 of its 12 multiples of 248 reproduce |
+| this pass, caught before commit | recorded p.162's 12,96,000 ÷ 47,034 time remainder as wrong, giving 6 nāḻikai 58 vināṭi against the book's 33 nāḻikai 16 vināṭi 19 taṟparai | the book is **exact to the last taṟparai**. My working had used 25,082 as the remainder where 1,296,000 − 27 × 47,034 = **26,082**, and then converted the wrong number. Stated in `en/17` as an exact step, with the error recorded here |
 
 ## Seven terms are deliberately left marked `[?]`
 
