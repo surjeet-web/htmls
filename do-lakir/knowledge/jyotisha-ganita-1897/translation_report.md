@@ -40,6 +40,7 @@ almanac manual, dense with worked numbers, light on prose.
 | Chapter II §1–3: creation epoch, kalpa, manvantara, with worked examples | 49–56 | Translated in full, all figures preserved |
 | Chapter II §4–14: yugas and every era conversion (Kali, Śaka, Pāṇḍava, Vikrama, Pojarāja, Kollam, Pratāparudra, Rāmadeva, Kṛṣṇarāya, Christian) | 57–66 | Translated in full, all constants preserved |
 | Chapter II §15–18: Parsi and Hijri eras, Bṛhaspati-cakra (both methods), saṁvatsara-gaṇa | 67–72 | Translated in full, formulas preserved |
+| Chapter II §19 (viṁśati) and Chapter III §1–4: the sixty saṁvatsara names, ayana, the six ṛtus, four kinds of day | 73–83 | Translated in full; §19 formula body corrupt, see below |
 
 Output files:
 
@@ -51,22 +52,49 @@ Output files:
 - `en/05-abda-ganita-creation-epoch.md` — pages 46–56
 - `en/06-yuga-and-era-conversions.md` — pages 57–66
 - `en/07-parsi-hijri-and-jupiter-cycle.md` — pages 67–72
+- `en/08-vimsati-and-chapter-3-samvatsara.md` — pages 73–83: the *viṁśati*, the sixty
+  saṁvatsara names with both computation methods, ayana and its traditional starting
+  nakshatras, the six ṛtus including the book's own mapping of them to English seasons, and
+  the four kinds of day — solar, Muhammadan, European and lunar
 
-Coverage: **66 of 155 prose pages (43%)**, plus the complete contents, which means the
+Coverage: **77 of 155 prose pages (50%)**, plus the complete contents, which means the
 structure of all eleven chapters is now readable in English even where the body is not yet
 translated.
 
 ## What is not translated yet, and why
 
-- **89 prose pages** remain (73–190). They are legible and translatable; the constraint is
+- **78 prose pages** remain (84–190). They are legible and translatable; the constraint is
   throughput, not quality. At the rate of the current hand-reviewed translation this is roughly
-  five more passes.
+  four more passes.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
 - **Verses 1–10** (pdf pp.5–8) are written in old verse Tamil and the scan mangles the
   ligatures. A verse translation from this image would be invention. Re-OCR at 400 dpi from
   the paper original, or a Tamil-specialised model, is required first.
+- **§19, the *viṁśati* formula** (pdf p.74) is half legible. The constants (21, 291, 1885,
+  12, 30, 60) and the three 20-year divisions are clear, but the clause describing what
+  happens to the carried year, and the two mnemonic words attached to 291 and 1885, are not.
+  The method is described in translation without an arithmetic reconstruction, because a
+  reconstruction would be the translator's arithmetic presented as the book's.
+- **The verse on pdf p.83** is unrecoverable. Six lines of OCR output survive as Tamil-shaped
+  noise; a handful of words (*cakkaram*, *puvic cūḻtal*, *pakal iravāku*) hint at a
+  cosmological sense, which is exactly enough to tempt a fabricated verse. Left untranslated.
+
+## Discrepancies in the book itself, reproduced and flagged
+
+These are not OCR failures. They are what the 1897 press set, and they are kept in the
+translation with a note rather than silently corrected:
+
+| Page | What is printed | Why it is flagged |
+| --- | --- | --- |
+| p.46 | square-root radicand and root do not agree | arithmetic |
+| p.53 | two conflicting figures for the same day count | arithmetic |
+| p.73 | Jupiter's 8th yuga printed **Vāsutēvaṉ** | usual name is Vāsiṣṭha |
+| p.75 | saṁvatsara 11 printed **Cakavara** | usual name is Īśvara |
+| p.77 | numerator printed **1445** | 1804 − 349 = 1455, and only 1455 gives the stated remainder 15 |
+| p.77 vs p.78 | remainder 15 → Vṛṣa in §1, → Citrabhānu in §3 | the offsets agree, so the two sections contradict each other |
+| p.81 | English seasons mapped to only four of the six ṛtus | Varṣa and Śiśira unaccounted for |
 
 ## Seven terms are deliberately left marked `[?]`
 
