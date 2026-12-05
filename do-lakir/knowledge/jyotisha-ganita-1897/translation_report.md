@@ -32,21 +32,28 @@ almanac manual, dense with worked numbers, light on prose.
 | Title page, imprint | 3 | Translated, with the compositor line flagged as corrupted |
 | Navagraha stotra (verses 1–10) | 5–8 | **Structural summary only** — verse text is too degraded to translate honestly |
 | Introduction: the elements of the panchanga | 9–20 | **Translated in full**, page by page |
+| Qualifications of an astrologer, colophon | 21–27 | Translated in full |
+| **Complete table of contents**, chapters I–XI | 28–34 | Translated in full — the whole book's structure in English |
+| Source abbreviations | 35 | Translated, 5 titles marked uncertain |
+| Chapter I §1–2: methods of computation, notation, measures, square root | 36–45 | Translated in full |
 
 Output files:
 
 - `en/01-front-matter.md` — pages 1–8
-- `en/02-introduction-panchanga-elements.md` — pages 9–20, the section that defines tithi,
-  nakshatra, yoga, karana, the three kinds of day, the three kinds of year, ayana and
-  ayanamsa, and the year-fruits
+- `en/02-introduction-panchanga-elements.md` — pages 9–20: tithi, nakshatra, yoga, karana, the
+  three kinds of day, the three kinds of year, ayana and ayanamsa, year-fruits
+- `en/03-introduction-end-and-contents.md` — pages 21–32
+- `en/04-contents-end-and-chapter-1.md` — pages 33–45
 
-Coverage: **17 of 155 prose pages (11%)**, chosen because the introduction is the book's
-conceptual core and the part the knowledge engine needs first.
+Coverage: **39 of 155 prose pages (25%)**, plus the complete contents, which means the
+structure of all eleven chapters is now readable in English even where the body is not yet
+translated.
 
 ## What is not translated yet, and why
 
-- **138 prose pages** remain. They are legible and translatable; the constraint is throughput,
-  not quality.
+- **116 prose pages** remain (46–190). They are legible and translatable; the constraint is
+  throughput, not quality. At the rate of the current hand-reviewed translation this is roughly
+  eight more passes.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
