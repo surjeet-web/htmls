@@ -54,6 +54,8 @@ almanac manual, dense with worked numbers, light on prose.
 | Chapter IV §7–9: the *candra-turuvam* by a second method with a fully worked example, the “easy way” lookup table, and a jāpitā table for the 24th *parivṛtti* | 140–145 | Translated in full; the §7 example is exact at every step; §9's jāpitā column differs from §5's by exactly 55 |
 | Chapter IV §10: the *nakṣatra-vikalādi-vākkiya* table, 248 rows | 146–155 | Translated in full; 202 of 247 steps exact, one column-group unreadable on 221 of 248 rows, six ordinals restored by sequence. Row 248 prints the 248-day turuvam and so settles the §8/§7 conflict |
 | Chapter IV §11, opening: the *candra-turuvam* by a third way | 155 | Translated; the section breaks off after one sentence |
+| Chapter IV §11 end and §12: the third way's example, and a fourth way with an example of its own | 156–160 | Translated in full; §12's example is exact at all five steps, §11's steps 2–4 are not reproducible from the print |
+| Chapter IV §13–14: a fifth way with its example, and the beginning of the jīyā procedure with the 24-entry table | 161–165 | Translated; §13's division chain is exact, §14's vocabulary is undefined in the book and is left unglossed |
 
 Output files:
 
@@ -91,10 +93,13 @@ Output files:
   4,968–5,028
 - `en/15-nakshatra-vikaladi-vakkiya-table.md` — pages 146–155: §10's full 248-row table with its
   cumulative turuvam, increment and *hārakam* columns, and the opening sentence of §11
+- `en/16-turuvam-third-fourth-fifth-ways-and-japita.md` — pages 156–165: §11's example and eight
+  notes, §12's fourth way and its exact worked example, §13's fifth way, and §14's opening with the
+  24-entry jīyā table
 
-Coverage, restated on a basis that can be checked page by page: **150 of 190 pages translated**
-(pp.1–155, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
-**40 pages remaining** (pp.156–190, of which pp.181–190 are references). The complete contents are
+Coverage, restated on a basis that can be checked page by page: **160 of 190 pages translated**
+(pp.1–165, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
+**30 pages remaining** (pp.166–190, of which pp.181–190 are references). The complete contents are
 translated, so the structure of all eleven chapters is readable in English even where the body is
 not.
 
@@ -107,8 +112,8 @@ not.
 
 ## What is not translated yet, and why
 
-- **40 pages** remain (156–190). They are legible and translatable; the constraint is throughput,
-  not quality. At the current batch size of ten pages that is four more batches.
+- **30 pages** remain (166–190). They are legible and translatable; the constraint is throughput,
+  not quality. At the current batch size of ten pages that is three more batches.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
@@ -162,6 +167,13 @@ translation with a note rather than silently corrected:
 | p.145 | the ordinal column of the §10 table prints `5, 6, 7, 8, 9, 0` for rows **75–80** | every leading digit was lost on six consecutive rows. Restored to 75–80, which the sequence forces — the page opens at 74 and resumes at 81 — and nothing else does |
 | pp.142–151 | one column-group of the §10 table prints as `…` on **221 of its 248 rows** | the scan does not resolve it. Preserved as a visible gap rather than filled in; the 27 rows that do print it (p.151) still do not agree with the increment their own cumulative column implies |
 | pp.142–151 | the printed increment contradicts the cumulative column on 27 rows | they arrive in **neighbouring pairs with identical deltas** (114/115, 144/145, 148/149, 208/209), and the deltas are round multiples — 1,800, 36,000, 72,000, 1,224,000 vikalē. That is one misread digit in a single row's cumulative figure breaking the step into and out of it, not 27 independent errors |
+| p.156 | note 3 says the 3,031 days lie within **110** *jāmaṇḍalas*; note 4 says a *jāmaṇḍala* is **248** days | 110 × 248 = 27,280, not 3,031. The two notes cannot both hold, and the book gives no third figure to arbitrate |
+| p.165 | note 4 says the *jīyā-maṇḍala* “completes 9” in 248 days | 248 ÷ 9 ≈ 27.6 days per *maṇḍala*, against the 248-day *jāmaṇḍala* of p.152. Again incompatible, and again unflagged in the book |
+| p.158 | §11's example, steps 2–4 | the multipliers print as bare `08` and `02` with no unit, and no arrangement of the three groups reconciles them by addition or subtraction. Reproduced as printed; no reconstruction is offered |
+| p.160 | §12 step 4 prints **1°** 24′ 37″ 42″ | must be **11°**; only 11 reaches the stated final answer (6,24,20,42). Leading digit lost |
+| p.160 | note 1 declares the third and fourth ways “one and the same” | both compute Kali 4,985 Cittirai 1, and §11 gets (6,24,19) where §12 gets (6,24,20,42) — 1 kalai 42 vikalē apart. The declaration is contradicted by the book's own two examples |
+| p.164 | the *சந்திரலிபா 24* table carries kalai values for entries 13–24 | the scan's cell boundary cuts them off: only 12 of the 24 values survive. Twelve names and serials are legible, their twelve figures are not |
+| pp.161–165 | §14's technical vocabulary — *iruṇa-tanam*, *tanam*, *pujākōṭi*, *jīyā*, *candra-jīya-kriyā*, *anvākkiya*, *keti* — is never defined | the operations are described only by the names of other undefined operations. Left unglossed rather than guessed |
 
 ## Corrections to earlier passes of this translation
 
@@ -177,6 +189,7 @@ are corrected in place, with the correction left visible rather than quietly pat
 | `en/12` and this report | stated that the `*`, `†` and `‡` marks were unexplained | pp.129–130 define all three in printing: each says to skip the 56th vākkiya and resume at the 1st, differing only in whether that falls in this *parivṛtti*, the next, or the third. `en/13` translates them and the claim is withdrawn |
 | `en/12` | called the *jāpitā* table a "year table" of 94 rows | the table is 182 rows (Kali 4,908–5,089); `en/12` had translated only the 94 rows printed on pp.122–125. `en/13` completes it |
 | `en/12` | derived the 3,031-day turuvam as (11, 7, 31, 1) and could find no 248-day base that worked | p.136 states 3,031 → (11, 7, 31, 10) and 248 → (0, 27, 43, 29) outright, and the §8 table reproduces completely on the first. `en/12`'s reading is kept because the pp.117–121 examples really do need it; the conflict is the book's and is now recorded as such |
+| `en/14` | described the book's conflicting turuvam constants as a single conflict that “cannot both be intended”, and said `en/12`'s (11,7,31,1) was superseded | **revised, not withdrawn**: §12 (pp.158–160) works with exactly `en/12`'s values — 3,031 → (11,7,31,1) and 248 → (0,27,44,6) — and its worked example is exact at all five steps. So the book runs **two constant families**, each exact inside its own section: §7 and §10 use (11,7,31,10)/(0,27,43,29), while §4–5 and §12 use (11,7,31,1)/(0,27,44,6). `en/12` was not wrong; it was right for the sections it translated |
 | `en/14` | recorded the 248-day turuvam as “uncertified”, with §7 and the §8 table in open conflict | §10's own last row prints **(0,27,43,29)**, digit for digit the §7 value. Two printings now agree against one, so the constant is settled in §7's favour and §8's base row `(0,27,43,2)` is the outlier. §8's arithmetic still fails on its own terms — even with the corrected base only 6 of its 12 multiples of 248 reproduce |
 
 ## Seven terms are deliberately left marked `[?]`
