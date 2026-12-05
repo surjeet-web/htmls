@@ -101,12 +101,23 @@ Output files:
 - `en/17-vakkiya-generation-and-solar-sphuta.md` — pages 166–175: §14's vākkiya example, §15's
   correction rule, §16's true *candra-turuvam* with three worked examples verified against their
   totals, and §17's opening with the two solar tables
+- `en/18-nakshatra-computation-and-bala-dvaya.md` — pages 176–185: §17's examples 2, 3 and 4 all
+  verified exact (10இ 16° 50′ 7″, 5இ 18° 50′ 0″, 5இ 13° 19′ 15″) plus example 1's first nine
+  days, the opening of §18 on the nakshatra computation with its six numbered items, the
+  27-nakshatra table, the fifteen sages, the *balattuvaya* rection, and the *māniyāti* and
+  rāśi/nakshatra tables
 
-Coverage, restated on a basis that can be checked page by page: **170 of 190 pages translated**
-(pp.1–175, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
-**20 pages remaining** (pp.176–190, of which pp.181–190 are references). The complete contents are
+Coverage, restated on a basis that can be checked page by page: **180 of 190 pages translated**
+(pp.1–185, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
+**10 pages remaining** (pp.186–190). The complete contents are
 translated, so the structure of all eleven chapters is readable in English even where the body is
 not.
+
+> **The last ten pages are the end of the book, not a reference section.** An earlier version of
+> this line called pp.181–190 "references". They are body text — §18 continues through them to
+> the last page — and this PDF has no reference pages at all. `book.json` has been corrected
+> (`structure.body` is now 21–190, `structure.references` is empty) and a `truncation` block added,
+> because **the scan ends mid-sentence on p.190** in the middle of the month-comparison rule.
 
 > **Why this line changed.** Earlier versions said "x of 155 prose pages". That denominator came
 > from a page-classification pass whose per-page breakdown was **not persisted** — `book.json` keeps
@@ -117,8 +128,8 @@ not.
 
 ## What is not translated yet, and why
 
-- **20 pages** remain (176–190). They are legible and translatable; the constraint is throughput,
-  not quality. At the current batch size of ten pages that is two more batches.
+- **10 pages** remain (186–190). They are legible and translatable; the constraint is throughput,
+  not quality. That is one more batch — and it is the last one, because the source stops there.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
@@ -183,6 +194,12 @@ translation with a note rather than silently corrected:
 | pp.158, 168, 136 | the 3,031-day turuvam is printed as **(11,7,31,1)**, **(11,7,31,22)** and **(11,7,31,10)** in three different sections | three variants in one book. Each is exact inside the worked examples that use it, which is the only reason these can be recorded as variants rather than as errors |
 | p.173 | table A, entries 29 and 37 are both named **வாதாடி** and both carry kalai **322** | either the table repeats an entry or its sequence closes on itself. The book does not say which |
 | p.174 | the sun's daily motion is printed identically for entries 9, 10 and 11 (57:0) and again for 24 and 25 (61:12) | the solar motion should not hold constant across three consecutive days. Press or scan cannot be distinguished from this image |
+| p.181 | entry **11** of the 27-nakshatra table gives its Tamil name as **பூசம்**, the same word as entry 8 | the transliteration column on the same row reads பூர்வபற்குணி (Pūrva-phalgunī), whose Tamil name is பூரம். The row cannot name Puṣya twice out of 27. Reproduced as printed |
+| p.185 | the 12-rāśi table states **2¼** nakshatras per rāśi on every row, but the fractions inside five rows do not sum to 2¼ | rows 2, 6, 7 and 10 sum to 1¾; row 11 sums to 1½. Across the table the printed fractions total **24¼, not 27**. This is a row contradicting its own stated total, not a cross-page disagreement. The correct fractions are determinate (13⅓° per nakshatra) and are given in `en/18` as a separate reconstruction, while the printed cells stand |
+| pp.181 vs 185 | four nakshatra names are spelled differently two pages apart: ரோஹிணி/ரோகணி, முலம்/மூலம், திருவோணம்/திருவேணம், மிருகசீர்ஷம்/மிருகசீர்வம் | each table is internally consistent, so normalising them would erase which spelling a given table expects. Both spellings are kept |
+| p.176 vs p.171–172 | the rule says to multiply by the *antirāṭai* between the **elapsed** vākkiya and the **next**; example 1 multiplies by **14**, the first vākkiya's own value, where the *antirāṭai* between entries 1 and 2 (14 and 32) is **18** | 18 produces 84″, not the printed 65″, and 14 reproduces the printed 654′ 44″ and 65″ exactly. Either the first entry is a special case the rule omits, or “elapsed vākkiya” means something else on day 1. Unresolved |
+| pp.179–185 | the *balattuvaya* rection and the whole of §18's vocabulary — *kālānala-balam*, *tēva-balam*, *iruṇa-vikalai*, *taṹa-vikalai*, *kuṇa-rākam*, *iruṇam*, *jeṹa-kalaskāram*, *māniyāti*, *candira-keti*, *kandira-mati-maka-keti* — is never defined | the operations are given only as manipulations of other undefined terms, and the two inputs (*kālānala-balam*, *tēva-balam*) are never derived anywhere in pp.1–185. Left transliterated rather than guessed |
+| p.184 | the twelve *māniyāti* values (15, 10, 7, 8, 11, 17, 21, 28, 30, 29, 26, 21) form no series that the surrounding pages explain | not an error, a gap: nothing in pp.176–185 consumes these numbers, and the worked nakshatra examples that would are on pp.188–190. No construction is claimed |
 
 ## Corrections to earlier passes of this translation
 
@@ -201,6 +218,9 @@ are corrected in place, with the correction left visible rather than quietly pat
 | `en/14` | described the book's conflicting turuvam constants as a single conflict that “cannot both be intended”, and said `en/12`'s (11,7,31,1) was superseded | **revised, not withdrawn**: §12 (pp.158–160) works with exactly `en/12`'s values — 3,031 → (11,7,31,1) and 248 → (0,27,44,6) — and its worked example is exact at all five steps. So the book runs **two constant families**, each exact inside its own section: §7 and §10 use (11,7,31,10)/(0,27,43,29), while §4–5 and §12 use (11,7,31,1)/(0,27,44,6). `en/12` was not wrong; it was right for the sections it translated |
 | `en/14` | recorded the 248-day turuvam as “uncertified”, with §7 and the §8 table in open conflict | §10's own last row prints **(0,27,43,29)**, digit for digit the §7 value. Two printings now agree against one, so the constant is settled in §7's favour and §8's base row `(0,27,43,2)` is the outlier. §8's arithmetic still fails on its own terms — even with the corrected base only 6 of its 12 multiples of 248 reproduce |
 | this pass, caught before commit | recorded p.162's 12,96,000 ÷ 47,034 time remainder as wrong, giving 6 nāḻikai 58 vināṭi against the book's 33 nāḻikai 16 vināṭi 19 taṟparai | the book is **exact to the last taṟparai**. My working had used 25,082 as the remainder where 1,296,000 − 27 × 47,034 = **26,082**, and then converted the wrong number. Stated in `en/17` as an exact step, with the error recorded here |
+| this pass | `book.json` recorded `structure.references: [181, 190]`, and this report repeated it: "20 pages remaining, of which pp.181–190 are references" | **pp.181–190 are body text.** They carry the 27-nakshatra table, the sage list, the *balattuvaya* rection, the *māniyāti* table, and a fully worked nakshatra example. The book has no reference pages. `structure.body` is now 21–190 and `structure.references` is empty; the mistake survived eleven batches because nobody translated past p.180 until now |
+| this pass | `en/17` headed p.172's rule as part of "PDF p.171 — §17 begins" and quoted only the shorter p.171 wording | p.172 restates the same item at greater length and adds two operative clauses that `en/17` omits: the **night case** (add the *saṅkramaṇa* remainder instead of casting it out) and the **closing subtraction** that turns *pūpāti-balam* into the solar sphuṭa. Both are required by every example in `en/18`. The missing text is supplied at the top of `en/18`; `en/17` should be read as incomplete there, not wrong |
+| this pass | `en/17`'s page headings skip pp.169 and 172, which looks like two missing pages | both pages are translated — p.169 inside the p.168 section, p.172 inside the p.171 section — the headings only failed to name them. Content is complete for 166–175; the labelling was defective and is noted so the next reader does not go looking |
 
 ## Seven terms are deliberately left marked `[?]`
 

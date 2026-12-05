@@ -16,8 +16,15 @@
   "structure": {
     "front_matter": [1, 8],
     "introduction": [9, 20],
-    "body": [21, 180],
-    "references": [181, 190]
+    "body": [21, 190],
+    "references": []
+  },
+  "structure_note": "Corrected 2026: the earlier map gave references as [181,190]. Pages 181-190 are body text (the 18th prakarana on the nakshatra computation continues through them), and this PDF has no reference pages at all.",
+  "truncation": {
+    "truncated": true,
+    "last_page": 190,
+    "ends_mid_sentence": true,
+    "note": "Page 190 stops mid-sentence in the middle of the month-comparison rule, so the source scan is incomplete; the book's own contents list refers to matter that is not present."
   },
   "page_classes": {
     "prose": 155,
