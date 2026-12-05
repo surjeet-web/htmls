@@ -50,6 +50,8 @@ almanac manual, dense with worked numbers, light on prose.
 | Chapter IV §1–2: the weekday rule and its four-calendar table, the 248 vākkiyas and the candra-turuvam chain | 110–115 | Translated; all mnemonic words corrupt and left undecoded |
 | Chapter IV §4–5: the *candra-turuvam* worked examples, the day-figure lookup table, the *jāpitā* year table | 116–125 | Translated in full; three worked examples arithmetically exact, two table cells do not reproduce, year table's absolutes unreconciled — see below |
 | Chapter IV §5 end and §6: the rest of the *jāpitā* table (Kali 5,002–5,089), the three notes that decode the `*` `†` `‡` marks, and the *keta-vākkiya* table rows 1–142 | 126–135 | Translated in full; 137 of 142 keta steps exact, five cells isolated and left as printed; the marks are now explained |
+| Chapter IV §6 end: *keta-vākkiya* rows 143–248, completing the table | 136–139 | Translated in full; 213 of 247 steps exact, 27 of the 34 failures are one lost column-digit on p.138 |
+| Chapter IV §7–9: the *candra-turuvam* by a second method with a fully worked example, the “easy way” lookup table, and a jāpitā table for the 24th *parivṛtti* | 140–145 | Translated in full; the §7 example is exact at every step; §9's jāpitā column differs from §5's by exactly 55 |
 
 Output files:
 
@@ -81,10 +83,14 @@ Output files:
   *jāpitā* table (Kali 5,002–5,089), the three printed notes that define the `*`, `†` and `‡`
   margin marks, and the first 142 rows of the 248 *keta-vākkiya* table with its running arc and
   per-row *gati*
+- `en/14-candra-turuvam-second-and-easy-methods-and-japita.md` — pages 136–145: the *keta* rows
+  143–248 that complete that table, §7's second method for the *candra-turuvam* with its worked
+  example verified step by step, §8's 36-entry lookup table, and §9's jāpitā table for Kali
+  4,968–5,028
 
-Coverage, restated on a basis that can be checked page by page: **130 of 190 pages translated**
-(pp.1–135, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
-**60 pages remaining** (pp.136–190, of which pp.181–190 are references). The complete contents are
+Coverage, restated on a basis that can be checked page by page: **140 of 190 pages translated**
+(pp.1–145, less p.4 which is unusable, and less pp.5–8 which are structurally summarised only),
+**50 pages remaining** (pp.146–190, of which pp.181–190 are references). The complete contents are
 translated, so the structure of all eleven chapters is readable in English even where the body is
 not.
 
@@ -97,8 +103,8 @@ not.
 
 ## What is not translated yet, and why
 
-- **60 pages** remain (136–190). They are legible and translatable; the constraint is throughput,
-  not quality. At the current batch size of ten pages that is six more batches.
+- **50 pages** remain (146–190). They are legible and translatable; the constraint is throughput,
+  not quality. At the current batch size of ten pages that is five more batches.
 - **28 table pages** should not be translated wholesale. Their value is the numbers, which OCR
   already captures. What they need is header translation and a machine-readable transcription
   (columns for Kaliyugadi, samvatsara, weekday, tithi, nakshatra, etc.), not prose.
@@ -143,6 +149,12 @@ translation with a note rather than silently corrected:
 | p.130 | keta row 108, `gati` printed **736** | the printed arc requires **734**. The arcs of rows 107–109 are each consistent with their own neighbours, so the fault is the printed `gati`, not the arc |
 | p.131 | keta row 131, `gati` printed **817** | the printed arc requires **797**; rows 130 and 132 both agree with their printed arcs |
 | p.130 | the *keta* table columns are headed **குறு** and **கூ.** | neither is defined anywhere in the book. Arithmetically the first behaves as a rāśi (30 pākai, 12 to a revolution) and the second as kalai (60 to a pākai). These readings are inferred from the arithmetic, not taken from the book, and are marked as inferred in `en/13` |
+| p.134 | the *gati* column loses its final digit on **27 consecutive rows** (197–223) | one production or scan fault, not 27 setting errors: the printed figure is in every case the derived step with its last digit cut off — 744 prints as `74`, 850 as `85`, 725 as `72`. Reproduced as printed, with the derived steps tabulated |
+| p.132 | keta row 157, `gati` printed **870** | neighbours require **820**; rows 156 and 158 each agree with their own printed arcs |
+| p.135 | keta row 226, `gati` printed **773** | neighbours require **763**; only this row's `gati` departs from its arc |
+| p.136 | the 248-day turuvam is stated as **(0, 27, 43, 29)** | the §8 lookup table's own base row prints **(0, 27, 43, 2)**, and **neither** regenerates the table's twelve multiples of 248. No rounding rule is given that would explain the drift, so the column is reproduced and left uncertified |
+| pp.117–121 vs p.136 | the 3,031-day turuvam is **(11, 7, 31, 1)** in the §4–5 examples and **(11, 7, 31, 10)** in §7's text and again in the §8 table | the two readings cannot both be intended. The §8 table decides for (11,7,31,10) — all four of its multiples of 3,031 reproduce with it and four fail with the other — but §4–5's examples equally require (11,7,31,1). Recorded as the book's conflict, not resolved |
+| pp.122–129 vs pp.138–141 | the same **katavākkiya / jāpitā** value is printed twice per year, and the two printings differ by **exactly 55** on alternate runs of four years (Kali 4,972–4,975, 4,980–4,983, 4,989–4,992, and so on) | 31 of 61 rows identical, 20 differ by 55 and 10 by 56 — the same number seen across the 249 modulus. 55 is exactly what “skip the 56th vākkiya and resume at the 1st” implies (56 − 1), so the two tables differ by the very adjustment the notes describe. The book never states this |
 
 ## Corrections to earlier passes of this translation
 
@@ -157,6 +169,7 @@ are corrected in place, with the correction left visible rather than quietly pat
 | coverage figures, batches 09–10 | counted whole page ranges as "prose pages", giving 57% and 64% | the page-class list was never persisted, so the denominator could not be checked; restated as 110 of 190 pages carried |
 | `en/12` and this report | stated that the `*`, `†` and `‡` marks were unexplained | pp.129–130 define all three in printing: each says to skip the 56th vākkiya and resume at the 1st, differing only in whether that falls in this *parivṛtti*, the next, or the third. `en/13` translates them and the claim is withdrawn |
 | `en/12` | called the *jāpitā* table a "year table" of 94 rows | the table is 182 rows (Kali 4,908–5,089); `en/12` had translated only the 94 rows printed on pp.122–125. `en/13` completes it |
+| `en/12` | derived the 3,031-day turuvam as (11, 7, 31, 1) and could find no 248-day base that worked | p.136 states 3,031 → (11, 7, 31, 10) and 248 → (0, 27, 43, 29) outright, and the §8 table reproduces completely on the first. `en/12`'s reading is kept because the pp.117–121 examples really do need it; the conflict is the book's and is now recorded as such |
 
 ## Seven terms are deliberately left marked `[?]`
 
