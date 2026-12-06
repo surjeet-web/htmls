@@ -519,12 +519,26 @@ class TestCoverageCap(unittest.TestCase):
                            "evidence": "Venus in the shashtiamsa of the 10th lord."}])
         self.assertIn("divisional chart", self.binder._coverage_cap(rule))
 
-    def test_the_navamsa_no_longer_caps_a_rule(self):
-        rule = make_rule("Varga", "Venus in the navamsa of the 10th lord.",
-                         [{"kind": "placement", "planet": "Venus",
-                           "location": {"type": "house", "house": 10},
-                           "evidence": "Venus in the navamsa of the 10th lord."}])
-        self.assertIsNone(self.binder._coverage_cap(rule))
+    def test_a_navamsa_rule_is_capped_only_when_the_navamsa_is_not_its_subject(self):
+        as_subject = make_rule(
+            "D9", "The lord of the Navamsa occupied by the Moon should be in a kendra.",
+            [{"kind": "lordship", "house": "lagna",
+              "evidence": "The lord of the Navamsa occupied by the Moon should be in a kendra."}])
+        self.assertIsNone(self.binder._coverage_cap(as_subject))
+        as_aside = make_rule(
+            "D9-aside",
+            "The lord of the 10th should occupy a kendra, and the lord of Lagna should be in a "
+            "friendly Navamsa.",
+            [{"kind": "lordship", "house": 10,
+              "evidence": "The lord of the 10th should occupy a kendra"}])
+        self.assertIn("nav\u0101\u1e41\u015ba", self.binder._coverage_cap(as_aside))
+
+    def test_an_amsa_grade_caps_the_rule(self):
+        rule = make_rule("Grade", "The lord of the 2nd should join Vaisesikamsa.",
+                         [{"kind": "lordship", "house": 2,
+                           "evidence": "The lord of the 2nd should join Vaisesikamsa."}])
+        self.assertIn("amsa strength grade", self.binder._coverage_cap(rule))
+
 
     def test_one_clause_of_a_benefic_malefic_pair_is_capped(self):
         rule = make_rule(
@@ -540,6 +554,31 @@ class TestCoverageCap(unittest.TestCase):
                            "evidence": "Venus should be in the 7th"}])
         self.assertIn("necessary, not sufficient", self.binder._coverage_cap(rule))
 
+
+class TestAmsaGrades(unittest.TestCase):
+    def test_grade_names_are_strength_scheme_not_navamsa(self):
+        for text in ("Vaisesikamsa", "Gopuramsa", "Parvatamsa", "Simhasanamsa",
+                     "Neechamsa", "Uttamamsa", "Mrudwamsa", "paramochha"):
+            self.assertTrue(bind_module.AMSA_GRADE_RE.search(text), text)
+            self.assertFalse(bind_module.NAVAMSA_RE.search(text), text)
+
+    def test_the_navamsa_word_itself_is_still_navamsa(self):
+        for text in ("Navamsa", "navamsha", "Navamsa Lagna"):
+            self.assertTrue(bind_module.NAVAMSA_RE.search(text), text)
+            self.assertFalse(bind_module.AMSA_GRADE_RE.search(text), text)
+
+    def test_a_grade_condition_is_refused_rather_than_evaluated(self):
+        binder = bind_module.Binder(KNOWLEDGE)
+        built = chart.build_chart(BIRTH)
+        frames = {"rasi": chart.facts(built), "navamsa": chart.facts(built, "navamsa")}
+        definition = ("The strong lord of the 2nd should join the lord of the 6th or Mars and "
+                      "the powerful lord of Lagna should be in Vaisesikamsa.")
+        rule = make_rule("Grade", definition,
+                         [{"kind": "lordship", "house": 2, "evidence": definition}])
+        report = binder.bind(rule, frames["rasi"], frames)
+        condition = report["conditions"][0]
+        self.assertEqual(condition["status"], "unknown")
+        self.assertEqual(condition["reason"], "strength_scheme")
 
 class TestDashaTree(unittest.TestCase):
     def test_pratyantardasha_returns_nine_nodes_with_one_current(self):

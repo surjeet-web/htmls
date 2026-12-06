@@ -123,10 +123,14 @@ LORD_PARTNER_RE = re.compile(
     r"((?:\d{1,2}(?:st|nd|rd|th))(?:\s*(?:,|and|or)\s*(?:the\s+)?\d{1,2}(?:st|nd|rd|th))*)",
     re.IGNORECASE)
 CLASS_RE = re.compile(r"\b(benefics?|malefics?)\b", re.IGNORECASE)
-NAVAMSA_RE = re.compile(r"navamsa|navamsha|nav\u0101\u1e41\u015ba|amsa", re.IGNORECASE)
-NAVAMSA_SCOPED_RE = re.compile(
-    r"lord\s+of\s+(?:the\s+)?navamsa|lord\s+of\s+navamsa|navamsa\s+lagna",
+NAVAMSA_RE = re.compile(r"navamsa|navamsha|nav\u0101\u1e41\u015ba", re.IGNORECASE)
+AMSA_GRADE_RE = re.compile(
+    r"\b(?:vaisesika|vaiseshika|gopura|parvata|simhasana|neecha|nich|mrudu|mridu|"
+    r"uttama|sridhama|devaloka|brahmaloka|airavata|goloka|paramochha|mrudw|mridw)\w*"
+    r"|\bamsas?\b",
     re.IGNORECASE)
+NAVAMSA_SCOPED_RE = re.compile(
+    r"^\s*(?:if\s+)?(?:the\s+)?lord\s+of\s+(?:the\s+)?navamsa", re.IGNORECASE)
 MUTUAL_RE = re.compile(r"from\s+each\s+other|mutual", re.IGNORECASE)
 
 VARGA_RE = re.compile(r"navamsa|navamsha|amsa|shashtiamsa|shastiamsa|dwatrimsamsa|"
@@ -480,9 +484,13 @@ class Binder:
           without this cap both would be announced on the benefic half alone.
         """
         text = " ".join(filter(None, [rule.get("definition") or "", rule.get("remarks") or ""]))
-        if OTHER_VARGA_RE.search(text):
-            return ("the quoted text refers to a divisional chart other than the navamsa, "
-                    "or a strength scheme, which this engine does not compute")
+        definition_only = rule.get("definition") or ""
+        if NAVAMSA_RE.search(definition_only) and not NAVAMSA_SCOPED_RE.search(definition_only):
+            return ("the sentence also refers to the navāṁśa, and a condition evaluated in the "
+                    "rāśi chart cannot test that part of it")
+        if OTHER_VARGA_RE.search(text) or AMSA_GRADE_RE.search(text):
+            return ("the quoted text refers to a divisional chart other than the navamsa, or "
+                    "to an amsa strength grade, which this engine does not compute")
         conditions = rule.get("conditions") or []
         definition = rule.get("definition") or ""
         if (len(conditions) == 1
@@ -535,6 +543,12 @@ class Binder:
                    frames: dict | None = None) -> dict:
         kind = condition.get("kind")
         evidence = condition.get("evidence") or ""
+        if OTHER_VARGA_RE.search(evidence) or AMSA_GRADE_RE.search(evidence):
+            code = "divisional_chart" if OTHER_VARGA_RE.search(evidence) else "strength_scheme"
+            return _result(STATUS_UNKNOWN,
+                           "the condition is stated in a divisional chart or an amsa strength "
+                           "grade that this engine does not compute",
+                           kind=kind, index=index, evidence=evidence, reason=code)
         frame = facts
         if NAVAMSA_RE.search(evidence):
             if NAVAMSA_SCOPED_RE.search(evidence) and frames:
@@ -1008,6 +1022,8 @@ def refusal_code(text: str) -> str:
     body = text or ""
     if OTHER_VARGA_RE.search(body):
         return "divisional_chart"
+    if AMSA_GRADE_RE.search(body):
+        return "strength_scheme"
     if STRENGTH_RE.search(body):
         return "strength_scheme"
     if UNMODELLED_RE.search(body):

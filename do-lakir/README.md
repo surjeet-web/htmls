@@ -35,7 +35,7 @@ do-lakir/
 │   ├── cli.py               profile-add / chart / ask / coverage / selfcheck
 │   ├── api.py               JSON-in/JSON-out seam for the Go service
 │   └── load_postgres.py     SQLite store → `personal` schema, with a runnable --dry-run
-├── tests/                   152 unit tests (python3 -m unittest discover -s tests)
+├── tests/                   156 unit tests (python3 -m unittest discover -s tests)
 ├── knowledge/jyotisha-ganita-1897/      Tamil, image-only scan, English translation layer
 │   ├── book.json / glossary.json / translation_report.md
 │   ├── ta/ocr_transcript.md             190 pages of OCR
@@ -218,12 +218,12 @@ Measured coverage on one real chart (1990-05-14 14:30, Chennai):
 
 | Verdict | Rules |
 | --- | --- |
-| `unevaluable` | 119 |
-| `conditions_unmet` | 145 |
-| `conditions_partial` | 28 |
+| `unevaluable` | 122 |
+| `conditions_unmet` | 143 |
+| `conditions_partial` | 27 |
 | `conditions_satisfied` | 8 |
 
-Of 472 extracted conditions the binder **decided 285** and **refused 187**. That number is
+Of 472 extracted conditions the binder **decided 279** and **refused 193**. That number is
 published with every answer, because silence about a yoga is not evidence that it is
 absent. The eight satisfied rules on this chart are Sunapha, Vasi, Budha-Aditya, Kuta,
 Damni, Duryoga, Dehakashta and Ekaputra; each was read back against its own sentence before
@@ -236,12 +236,12 @@ vocabulary, and `coverage` reports the whole corpus:
 
 | Refusal | Count | Why the sentence cannot be decided |
 | --- | --- | --- |
-| `grammar_gap` | 89 | not a shape the grammar covers; it needs a reading, not a rule |
-| `mixed_frame` | 63 | the clause mixes a rāśi condition with a navāṁśa one, so neither chart scopes it |
-| `strength_scheme` | 19 | leans on "powerful", "strong" or shadbala, which is a different computation |
+| `grammar_gap` | 82 | not a shape the grammar covers; it needs a reading, not a rule |
+| `strength_scheme` | 49 | leans on "powerful", "strong", or an amsa strength grade — a different computation |
+| `mixed_frame` | 38 | the clause mixes a rāśi condition with a navāṁśa one, so neither chart scopes it |
 | `vacuous_relation` | 12 | the two lords it relates are the same planet, so the relation says nothing |
+| `divisional_chart` | 9 | stated for a varga other than the navāṁśa (shashtiamsa and the rest) |
 | `unmodelled_entity` | 3 | depends on Mandi or Gulika, which the engine does not place |
-| `divisional_chart` | 1 | stated for a varga other than the navāṁśa (shashtiamsa and the rest) |
 
 `decided + refused = 472`, and a test fails if any condition reaches `unknown` without a
 code or if the two ever fail to add up. The corpus is no longer "243 conditions and a
@@ -270,6 +270,30 @@ binder had been over-claiming, and each is now refused:
 
 The count is lower because it is what survives those four guards. A higher number was
 available at any point by not looking.
+
+### "Amsa" is two different things, and the book uses both
+
+Chasing the remaining navāṁśa refusals turned up a reading error worth recording. The
+corpus writes **Vaisesikamsa, Gopuramsa, Parvatamsa, Simhasanamsa, Neechamsa, Uttamamsa,
+Mrudwamsa** — and a regex ending in `amsa` swept all of them into "the navāṁśa". They are not
+the D9 cycle at all. They are **amsa strength grades**: a scheme that grades a placement by
+how good the varga it falls in is, so that *"the lord of the 2nd should join Vaisesikamsa"*
+is a dignity judgement, not a divisional chart.
+
+Treating them as navāṁśa had two costs. It refused 12 conditions that belong to the strength
+family, and — once the regex was narrowed — it let 19 conditions be decided in the **rāśi**
+chart while their sentence still depended on a grade the engine cannot compute. Both are now
+handled: grade names are their own pattern, they are refused as `strength_scheme`, and the
+navāṁśa word is matched only when it is actually written.
+
+The same pass tightened frame scoping. A navāṁśa reference now puts a condition in the D9
+chart only when the navāṁśa is the sentence's **subject** (`The lord of the Navamsa occupied
+by …`), not when it appears in a trailing clause. *"The lords of the 2nd and 10th should be
+in conjunction in a kendra, aspected by the lord of the Navamsa"* is a rāśi condition with a
+D9 aside; it is now decided in rāśi and the rule is capped, instead of being decided in D9.
+And the cap reads the **definition**, not the remarks — commentary mentions the navāṁśa on
+many rules that have nothing to do with it, and keying on that wrongly demoted two correct
+ones (Sunapha and Damni).
 
 ### What made the rest decidable
 
@@ -338,7 +362,7 @@ read as evidence about the 7th lord.
 
 ```bash
 python3 -m calc.selfcheck
-python3 -m unittest discover -s tests            # 152 tests
+python3 -m unittest discover -s tests            # 156 tests
 
 python3 personal/cli.py profile-add --ref me --date 1990-05-14 --time 14:30 \
     --tz Asia/Kolkata --lat 13.0827 --lon 80.2707
