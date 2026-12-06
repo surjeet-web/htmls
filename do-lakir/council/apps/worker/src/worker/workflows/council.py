@@ -4,8 +4,13 @@ A single pass over a corpus finds only what it was built to look for. This workf
 independent auditors over the same claim records, each looking for one kind of fault:
 
 - ``audit_shape`` is deterministic and uses no model. Whether a result field is empty, or
-  whether a condition was copied from the whole sentence, is a fact about the data. Asking
-  a model to establish a fact invites it to be creative about one.
+  whether a result was cut mid-phrase, is a fact about the data. Asking a model to
+  establish a fact invites it to be creative about one.
+
+A claim whose condition equals its quote is *not* checked here. One corpus stores those
+two as a single clause, so the first version reported it for all 435 of that book's claims
+— a property of how a corpus writes a claim, not a fault in one. It belongs to whoever
+produces the claims, and the feed reports it once per corpus.
 - ``audit_meaning`` asks a model whether an extracted condition and result actually say
   what the quoted sentence says.
 - ``audit_contradictions`` asks a model whether two claims about the same feature assert
@@ -158,10 +163,6 @@ async def audit_shape(claims: list[Claim]) -> list[Finding]:
         if not condition:
             found.append(Finding(rule_id=claim.rule_id, auditor="shape", severity="defect",
                                  reason="the condition is empty"))
-        elif condition.lower() == claim.quote.strip().lower():
-            found.append(Finding(
-                rule_id=claim.rule_id, auditor="shape", severity="warning",
-                reason="the condition is the whole quote, so nothing was separated from it"))
         if claim.page < 1:
             found.append(Finding(rule_id=claim.rule_id, auditor="shape", severity="defect",
                                  reason=f"page {claim.page} cannot be a page in a book"))

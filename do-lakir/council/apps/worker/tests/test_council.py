@@ -100,11 +100,11 @@ class TestShapeAuditor:
         assert any("result is empty" in finding.reason for finding in findings)
 
     @pytest.mark.asyncio
-    async def test_a_condition_equal_to_the_quote_is_a_warning(self):
-        claim = HEALTHY[0].model_copy(update={"rule_id": "r5", "condition": "SOMETHING"})
+    async def test_a_condition_equal_to_the_quote_is_not_a_claim_defect(self):
+        """One corpus stores both as a single clause; flagging it per claim is 435/435 noise."""
+        claim = HEALTHY[0].model_copy(update={"rule_id": "r5"})
         claim = claim.model_copy(update={"condition": claim.quote})
-        findings = await audit_shape([claim])
-        assert any("whole quote" in finding.reason for finding in findings)
+        assert await audit_shape([claim]) == []
 
 
 class StubModels:

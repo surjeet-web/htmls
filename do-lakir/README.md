@@ -92,6 +92,33 @@ it is emitted with `needs_review: true` and an empty definition rather than a gu
 Yogas 247 and 248 fail the verbatim-quote check because their clauses straddle a page
 break; both are listed in the validation report rather than quietly passed.
 
+### What the deterministic auditor found, with no model at all
+
+`pipeline/council_feed.py` turns a corpus into claims, and the council's `shape` auditor
+checks them mechanically. Run over this book's 435 claims it reports **seven results cut
+mid-phrase**, each of which is a real truncation rather than a false alarm:
+
+| Rule | Page | End of the stored result |
+| --- | --- | --- |
+| `y042` | p.75 | `...skilful and lovely women; and` |
+| `y073` | p.113 | `...ul, devoid of riches, and generally disliked by people and` |
+| `y075` | p.115 | `...es one occasionally happy, famous and miserly; one born in` |
+| `y077` | p.115 | `...Chhatra Yoga produces a happy individual while one born in` |
+| `y082` | p.117 | `...ers one poor and unhappy in domestic life; and one born in` |
+| `y105#1` | p.139 | `...g, wealthy, famous and afraid of sinful deeds. One born in` |
+| `y105#2` | p.139 | `...g, wealthy, famous and afraid of sinful deeds. One born in` |
+
+The same run is why this corpus yields 435 claims from 299 rules rather than 300. **Nineteen
+of the 300 rules carry a definition and no result at all** — 114–116 and 248–263 — so the
+feed refuses to emit a claim for them and names each one. Nothing in the pipeline invented a
+result to fill the gap.
+
+That makes "300/300 yogas covered" a count of headings found, not of complete records. It is
+left in place because it is the honest count of *that* number, but it should not be read as
+300 finished rules: 19 of them stop at the definition, and 7 more have a result that was
+truncated.
+
+
 ## Run it
 
 ```bash
