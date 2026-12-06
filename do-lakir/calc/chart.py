@@ -177,6 +177,56 @@ def _nakshatra_of(longitude: float) -> tuple[str, str, int]:
     return name, lord, units.pada(longitude)
 
 
+NATURAL_FRIENDS = {
+    "Sun": (("Moon", "Mars", "Jupiter"), ("Venus", "Saturn")),
+    "Moon": (("Sun", "Mercury"), ()),
+    "Mars": (("Sun", "Moon", "Jupiter"), ("Mercury",)),
+    "Mercury": (("Sun", "Venus"), ("Moon",)),
+    "Jupiter": (("Sun", "Moon", "Mars"), ("Mercury", "Venus")),
+    "Venus": (("Mercury", "Saturn"), ("Sun", "Moon")),
+    "Saturn": (("Mercury", "Venus"), ("Sun", "Moon", "Mars")),
+}
+
+
+def relationship(planet: str, rashi: str) -> str:
+    """A planet's standing in a rāśi: own, friend, neutral or enemy.
+
+    The corpus says strength comes from "disposition in a friendly, neutral or inimical
+    Rāśi" and never gives the table, so the standard natural friendship (naisargika
+    maitri) is used and recorded as an outside convention. The relation is asymmetric in
+    the classical scheme — the Moon counts Mercury a friend while Mercury counts the Moon
+    an enemy — and that asymmetry is preserved rather than tidied away.
+    """
+    if planet in ("Rahu", "Ketu"):
+        return "not_stated"
+    if rashi in OWN_SIGNS.get(planet, ()):
+        return "own"
+    friends, enemies = NATURAL_FRIENDS.get(planet, ((), ()))
+    lord = RASHI_LORD[rashi]
+    if lord == planet:
+        return "own"
+    if lord in friends:
+        return "friend"
+    if lord in enemies:
+        return "enemy"
+    return "neutral"
+
+
+def dignity_in_sign(planet: str, rashi: str) -> str:
+    """Dignity read from a rāśi alone, so the navāṁśa sign can be graded the same way."""
+    if planet in ("Rahu", "Ketu"):
+        return "not_stated"
+    if planet in EXALTATION:
+        sign, _deep = EXALTATION[planet]
+        if rashi == sign:
+            return "exalted"
+        if rashi == RASHIS[(RASHIS.index(sign) + 6) % 12]:
+            return "debilitated"
+    if rashi in OWN_SIGNS.get(planet, ()):
+        return "own-sign"
+    return "neutral"
+
+
 def dignity(planet: str, sidereal: float) -> str:
     """Exaltation, debilitation or own-sign for a planet; ``not_stated`` otherwise.
 
@@ -514,6 +564,12 @@ def build_chart(birth: dict, *, ayanamsa_model: str = "lahiri",
             "rahu_ketu_dignity": "not stated by the corpus and disputed between traditions; "
                                  "reported as not_stated",
             "node_type": "mean node, not true node",
+            "natural_friendship": "outside convention: the corpus names 'friendly, "
+                                  "neutral or inimical' dispositions but never gives the "
+                                  "table, so standard naisargika maitri is used",
+            "strength": "the corpus defines strength as shadbala or saptavargaja bala and "
+                        "explicitly defers both to another work (PDF p.18, printed p.8), so "
+                        "this engine computes neither",
             "navamsa": "D9 by the standard rule: nine 3\u00b020' parts per r\u0101\u015bi, counted "
                        "from the r\u0101\u015bi itself in a movable sign, the ninth from it in a "
                        "fixed sign, the fifth from it in a common sign",
@@ -639,6 +695,14 @@ def facts(chart: dict, frame: str = "rasi") -> dict:
         "sign_of": sign_of,
         "relative_house": relative,
         "navamsa": {name: data.get("navamsa") for name, data in positions.items()},
+        "navamsa_dignity": {name: dignity_in_sign(name, data["navamsa"]["rashi"])
+                            if data.get("navamsa") else "not_stated"
+                            for name, data in positions.items()},
+        "navamsa_relationship": {name: relationship(name, data["navamsa"]["rashi"])
+                                 if data.get("navamsa") else "not_stated"
+                                 for name, data in positions.items()},
+        "relationship": {name: relationship(name, data["rashi"])
+                         for name, data in positions.items()},
         "lagna_navamsa": chart["lagna"].get("navamsa"),
         "houses": houses,
         "sign_index": {name: index for index, name in enumerate(RASHIS)},
@@ -651,7 +715,9 @@ def facts(chart: dict, frame: str = "rasi") -> dict:
             "all_houses": sorted(set(house_of.values())),
         },
         "retrograde": {n: d.get("retrograde", False) for n, d in positions.items()},
-        "dignity": {n: d.get("dignity") for n, d in positions.items()},
+        "dignity": ({n: dignity_in_sign(n, d["navamsa"]["rashi"]) for n, d in positions.items()}
+                    if frame == "navamsa"
+                    else {n: d.get("dignity") for n, d in positions.items()}),
         "combust": {n: d.get("combust") for n, d in positions.items() if "combust" in d},
         "class": benefic_malefic(chart),
         "panchanga": chart["panchanga"],

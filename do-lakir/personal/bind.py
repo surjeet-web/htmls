@@ -981,8 +981,9 @@ def ordinal(number: int) -> str:
 REFUSAL_LABELS = {
     "divisional_chart": "the sentence is stated for a divisional chart, which this engine "
                         "does not compute",
-    "strength_scheme": "the sentence depends on a strength judgement (\'powerful\', \'strong\', "
-                       "shadbala, vargas) that this engine does not compute",
+    "strength_scheme": "the sentence depends on a strength judgement, and the corpus itself "
+                       "defines strength as shadbala or saptavargaja bala while explicitly "
+                       "deferring both to another work (PDF p.18, printed p.8)",
     "mixed_frame": "the sentence mixes a rāśi condition with a navāṁśa one in a single "
                    "clause, so it cannot be scoped to either chart",
     "unmodelled_entity": "the sentence depends on a body the engine does not model (Mandi, "

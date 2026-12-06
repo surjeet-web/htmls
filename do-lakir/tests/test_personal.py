@@ -949,6 +949,11 @@ class TestRefusalCodes(unittest.TestCase):
                     self.assertIn(condition.get("reason"), bind_module.REFUSAL_LABELS,
                                   condition.get("reason"))
 
+    def test_the_strength_refusal_cites_the_corpus_deferral(self):
+        label = bind_module.REFUSAL_LABELS["strength_scheme"]
+        self.assertIn("shadbala", label)
+        self.assertIn("p.18", label)
+
     def test_no_condition_is_left_unclassified(self):
         self.assertNotIn("unclassified", self.summary["refusals"])
 

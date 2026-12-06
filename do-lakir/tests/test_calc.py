@@ -300,5 +300,48 @@ class TestNavamsaFrame(unittest.TestCase):
         self.assertEqual(rasi["lagna_rashi"], self.built["lagna"]["rashi"])
 
 
+class TestDignityAndFriendship(unittest.TestCase):
+    def test_dignity_from_a_sign_alone(self):
+        self.assertEqual(chart.dignity_in_sign("Venus", "Pisces"), "exalted")
+        self.assertEqual(chart.dignity_in_sign("Venus", "Virgo"), "debilitated")
+        self.assertEqual(chart.dignity_in_sign("Venus", "Taurus"), "own-sign")
+        self.assertEqual(chart.dignity_in_sign("Venus", "Gemini"), "neutral")
+        self.assertEqual(chart.dignity_in_sign("Rahu", "Aries"), "not_stated")
+
+    def test_dignity_agrees_with_the_longitude_form(self):
+        built = chart.build_chart(BIRTH)
+        for name, position in built["positions"].items():
+            self.assertEqual(position["dignity"],
+                             chart.dignity_in_sign(name, position["rashi"]))
+
+    def test_friendship_is_asymmetric_as_the_scheme_says(self):
+        self.assertEqual(chart.relationship("Moon", "Gemini"), "friend")
+        self.assertEqual(chart.relationship("Mercury", "Cancer"), "enemy")
+
+    def test_own_sign_beats_friendship(self):
+        self.assertEqual(chart.relationship("Mars", "Aries"), "own")
+
+    def test_nodes_have_no_friendship_stated(self):
+        self.assertEqual(chart.relationship("Rahu", "Aries"), "not_stated")
+
+    def test_the_navamsa_frame_grades_dignity_in_d9(self):
+        built = chart.build_chart(BIRTH)
+        rasi = chart.facts(built)
+        navamsa = chart.facts(built, "navamsa")
+        differs = [name for name in rasi["dignity"]
+                   if rasi["dignity"][name] != navamsa["dignity"][name]]
+        self.assertTrue(differs, "D9 dignity should not equal rasi dignity for every graha")
+        for name in navamsa["dignity"]:
+            self.assertEqual(navamsa["dignity"][name],
+                             chart.dignity_in_sign(name, built["positions"][name]["navamsa"]["rashi"]))
+
+    def test_the_strength_deferral_is_recorded_in_the_conventions(self):
+        built = chart.build_chart(BIRTH)
+        conventions = built["conventions"]
+        self.assertIn("strength", conventions)
+        self.assertIn("p.18", conventions["strength"])
+        self.assertIn("natural_friendship", conventions)
+
+
 if __name__ == "__main__":
     unittest.main()

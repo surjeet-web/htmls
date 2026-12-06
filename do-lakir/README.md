@@ -35,7 +35,7 @@ do-lakir/
 │   ├── cli.py               profile-add / chart / ask / coverage / selfcheck
 │   ├── api.py               JSON-in/JSON-out seam for the Go service
 │   └── load_postgres.py     SQLite store → `personal` schema, with a runnable --dry-run
-├── tests/                   156 unit tests (python3 -m unittest discover -s tests)
+├── tests/                   164 unit tests (python3 -m unittest discover -s tests)
 ├── knowledge/jyotisha-ganita-1897/      Tamil, image-only scan, English translation layer
 │   ├── book.json / glossary.json / translation_report.md
 │   ├── ta/ocr_transcript.md             190 pages of OCR
@@ -159,6 +159,8 @@ assembles cited evidence at query time. Nothing is written back into the knowled
 | Dasha | Vimśottarī, 365.25-day year | from the Moon's nakshatra |
 | Nodes | mean node, not true node | stated because the difference is degrees |
 | Navāṁśa | D9, nine 3°20´ parts per rāśi | the standard start rule: movable from itself, fixed from the ninth, common from the fifth |
+| Friendship | natural (naisargika maitrī) | the corpus names friendly/neutral/inimical dispositions but never gives the table |
+| Strength | not computed | the corpus defers shadbala and saptavargaja bala to another work (p.18) |
 
 Anything the corpus does not define is flagged in `chart["conventions"]` rather than
 presented as the book's own rule: combustion orbs are an outside convention, and the
@@ -271,6 +273,40 @@ binder had been over-claiming, and each is now refused:
 The count is lower because it is what survives those four guards. A higher number was
 available at any point by not looking.
 
+### The book refuses to define strength, and says where it lives
+
+The 49 `strength_scheme` refusals are not a gap in this engine. The corpus addresses them
+directly, on PDF p.18 (printed p.8):
+
+> calculate the six sources of strength and weakness of planets. The majority of readers
+> will probably find it difficult to work out the shadbalas so that for purposes of
+> interpreting yogas they can rely on the 'approximate' method. This consists in
+> ascertaining the Saptavargaja bala which has been fully described in my *Graha and Bhava
+> Balas* and which I do not propose to discuss here. … Saptavargaja bala means the strength
+> a planet gets by virtue of its disposition in a friendly, neutral or inimical Rāśi, Hora,
+> Drekkana, Sapthamsa, Navamsa, Dwadasamsa and Thrimsamsa.
+
+So when a rule says *"the lord of Lagna must be powerful"*, the book has already told the
+reader that answering it requires either shadbala or saptavargaja bala, and that both are
+defined in a **different book**. That is recorded verbatim in `chart["conventions"]["strength"]`
+and quoted back in the `strength_scheme` refusal, with the page. This engine cannot decide
+those 49 conditions from this corpus, and importing a scoring table from an un-ingested
+work would be exactly the kind of invention the rest of the layer refuses.
+
+Two things in that passage *are* usable, and both are now computed:
+
+- the **seven vargas it names** include the navāṁśa, which is implemented;
+- **"a friendly, neutral or inimical Rāśi"** is a disposition this engine can grade. The
+  table itself is not in the corpus, so the standard natural friendship (naisargika maitrī)
+  is used and labelled an outside convention — including its asymmetry, where the Moon
+  counts Mercury a friend while Mercury counts the Moon an enemy. Tidying that away would
+  be a quiet error.
+
+`dignity_in_sign()` and `relationship()` now grade any sign, so the navāṁśa chart is graded
+by the same tables as the rāśi chart, and the D9 frame reports **D9 dignity** rather than
+silently reusing the rāśi one. That fix had no effect on the verdict counts, which is itself
+the useful part: it means no condition was already being graded the wrong way.
+
 ### "Amsa" is two different things, and the book uses both
 
 Chasing the remaining navāṁśa refusals turned up a reading error worth recording. The
@@ -362,7 +398,7 @@ read as evidence about the 7th lord.
 
 ```bash
 python3 -m calc.selfcheck
-python3 -m unittest discover -s tests            # 156 tests
+python3 -m unittest discover -s tests            # 164 tests
 
 python3 personal/cli.py profile-add --ref me --date 1990-05-14 --time 14:30 \
     --tz Asia/Kolkata --lat 13.0827 --lon 80.2707
