@@ -1,0 +1,66 @@
+{
+  "book_id": "tic-1947-bvraman",
+  "pages": 350,
+  "chunks": 350,
+  "chapters": 6,
+  "rules": 300,
+  "yogas_expected": 300,
+  "yogas_covered": 300,
+  "missing_yoga_numbers": [],
+  "rules_with_definition": 299,
+  "rules_with_structured_conditions": 191,
+  "rules_with_exceptions": 142,
+  "rules_with_chart_examples": 143,
+  "rules_needing_review": 18,
+  "citation_checks_passed": 279,
+  "citation_checks_warned": 19,
+  "citation_checks_failed": 2,
+  "duplicate_names": {
+    "Sakata Yoga": 2,
+    "Chapa Yoga": 2,
+    "Gola Yoga": 2
+  },
+  "confidence_distribution": {
+    "0.1": 1,
+    "0.5": 1,
+    "0.6": 30,
+    "0.7": 34,
+    "0.8": 181,
+    "0.9": 53
+  },
+  "category_distribution": {
+    "children": 148,
+    "wealth": 87,
+    "career": 61,
+    "misfortune": 55,
+    "fame": 54,
+    "character": 42,
+    "relations": 36,
+    "health": 26,
+    "longevity": 22,
+    "education": 20,
+    "marriage": 16,
+    "body": 14,
+    "spirituality": 13,
+    "speech": 10,
+    "enemies": 6,
+    "debts": 1
+  },
+  "recovered_members": [
+    {
+      "yoga_no": 85,
+      "name": "Yava Yoga",
+      "host_section": "Vajra Yoga",
+      "host_pdf_page": 120,
+      "reason": "heading absent from source; yoga named inside neighbouring section"
+    },
+    {
+      "yoga_no": 102,
+      "name": "Sarpa Yoga",
+      "host_section": "Srik Yoga",
+      "host_pdf_page": 135,
+      "reason": "heading absent from source; yoga named inside neighbouring section"
+    }
+  ],
+  "avg_confidence": 0.788
+}

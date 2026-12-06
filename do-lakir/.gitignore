@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+
+# personal store (regenerate with personal/cli.py)
+knowledge/personal.sqlite3
+knowledge/*.sqlite3-*
+
+# face-and-palm-2021 is in copyright. Its extracted claims are committed with the rights
+# holder's permission; the full page-text dump is not, because it is the whole book
+# verbatim rather than a derived record. Regenerate with:
+#   ./run_claims.sh <transcript.md> profiles/face-and-palm-2021.json
+knowledge/face-and-palm-2021/chunks.jsonl

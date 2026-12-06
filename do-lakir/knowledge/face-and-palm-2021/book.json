@@ -1,0 +1,19 @@
+{
+  "book_id": "face-and-palm-2021",
+  "short_title": "Face and Palm Reading",
+  "title": "Face and Palm Reading: How to Read People Using Chinese Physiognomy and Palmistry",
+  "author": "Mari Silva",
+  "year": 2021,
+  "publisher": "Not named in the book",
+  "tradition": "chinese-physiognomy",
+  "tradition_secondary": "palmistry",
+  "language": "en",
+  "rights": "In copyright. The book's own notice forbids use, quotation or paraphrase without consent, so artefacts derived from it must not be published without the rights holder's permission.",
+  "source_pdf_pages": 232,
+  "extraction_profile": "feature-state",
+  "notes": "No publisher, ISBN or edition statement appears on the title or copyright pages, so none is recorded here. The copyright page is the only rights statement in the book.",
+  "rights_basis": "The repository owner states that the rights holder's permission has been obtained. This repository records that assertion; it cannot verify it independently.",
+  "pages": 230,
+  "sections": 255,
+  "source_sha256": "94a565e3dce9c21bc459802e17d5c247901d3d9b354bb8f1a7f438ee765ae7d8"
+}
