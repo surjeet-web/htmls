@@ -100,6 +100,22 @@ def excluded_in(text: str) -> list[str]:
     return [_canonical(m.group(1)) for m in EXCEPT_RE.finditer(text or "")]
 
 
+CHART_MARKER_RE = re.compile(r"\*\*Chart No\.|^\s*\|", re.MULTILINE)
+
+
+def prose_only(text: str) -> str:
+    """The rule sentence, with any example horoscope table cut away.
+
+    The evidence window sometimes runs into the worked example that follows a rule, and
+    those examples are tables whose column headers include the words RASI and NAVAMSA.
+    Reading a header as a doctrinal claim refused Kurma-class rules for mentioning the
+    navāṁśa when their condition never does.
+    """
+    body = text or ""
+    match = CHART_MARKER_RE.search(body)
+    return body[:match.start()] if match else body
+
+
 def _result(status: str, detail: str, **extra) -> dict:
     payload = {"status": status, "detail": detail}
     payload.update(extra)
@@ -543,15 +559,16 @@ class Binder:
                    frames: dict | None = None) -> dict:
         kind = condition.get("kind")
         evidence = condition.get("evidence") or ""
-        if OTHER_VARGA_RE.search(evidence) or AMSA_GRADE_RE.search(evidence):
-            code = "divisional_chart" if OTHER_VARGA_RE.search(evidence) else "strength_scheme"
+        prose = prose_only(evidence)
+        if OTHER_VARGA_RE.search(prose) or AMSA_GRADE_RE.search(prose):
+            code = "divisional_chart" if OTHER_VARGA_RE.search(prose) else "strength_scheme"
             return _result(STATUS_UNKNOWN,
                            "the condition is stated in a divisional chart or an amsa strength "
                            "grade that this engine does not compute",
                            kind=kind, index=index, evidence=evidence, reason=code)
         frame = facts
-        if NAVAMSA_RE.search(evidence):
-            if NAVAMSA_SCOPED_RE.search(evidence) and frames:
+        if NAVAMSA_RE.search(prose):
+            if NAVAMSA_SCOPED_RE.search(prose) and frames:
                 frame = frames.get("navamsa") or facts
             else:
                 return _result(STATUS_UNKNOWN,

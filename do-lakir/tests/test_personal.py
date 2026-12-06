@@ -1061,5 +1061,33 @@ class TestStatedRequirementsCap(unittest.TestCase):
         self.assertIsNone(self.binder._coverage_cap(rule))
 
 
+class TestProseOnly(unittest.TestCase):
+    def test_a_chart_table_is_cut_from_the_rule_sentence(self):
+        evidence = ("Kamala Yoga will result when the planets are in the four kendras. "
+                    "**Chart No. 54.**\u2014Born on 25-7-1896 | Rahu | RASI | NAVAMSA |")
+        text = bind_module.prose_only(evidence)
+        self.assertIn("four kendras", text)
+        self.assertNotIn("NAVAMSA", text)
+        self.assertNotIn("Chart No.", text)
+
+    def test_a_pipe_table_is_cut_even_without_the_chart_marker(self):
+        self.assertEqual(bind_module.prose_only("Saturn in the 7th.\n| a | b |" ),
+                         "Saturn in the 7th.\n")
+
+    def test_text_without_a_table_is_unchanged(self):
+        self.assertEqual(bind_module.prose_only("Saturn in the 7th."), "Saturn in the 7th.")
+
+    def test_a_table_header_no_longer_refuses_a_kendra_rule(self):
+        binder = bind_module.Binder(KNOWLEDGE)
+        built = chart.build_chart(BIRTH)
+        frames = {"rasi": chart.facts(built), "navamsa": chart.facts(built, "navamsa")}
+        definition = ("Kamala Yoga will result when the planets are situated in the four "
+                      "kendras. **Chart No. 54.** | Rahu | RASI | NAVAMSA |")
+        rule = make_rule("Kamala", definition,
+                         [{"kind": "statement", "text": definition, "evidence": definition}])
+        condition = binder.bind(rule, frames["rasi"], frames)["conditions"][0]
+        self.assertNotEqual(condition.get("reason"), "mixed_frame")
+
+
 if __name__ == "__main__":
     unittest.main()

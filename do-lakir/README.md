@@ -35,7 +35,7 @@ do-lakir/
 │   ├── cli.py               profile-add / chart / ask / coverage / selfcheck
 │   ├── api.py               JSON-in/JSON-out seam for the Go service
 │   └── load_postgres.py     SQLite store → `personal` schema, with a runnable --dry-run
-├── tests/                   164 unit tests (python3 -m unittest discover -s tests)
+├── tests/                   168 unit tests (python3 -m unittest discover -s tests)
 ├── knowledge/jyotisha-ganita-1897/      Tamil, image-only scan, English translation layer
 │   ├── book.json / glossary.json / translation_report.md
 │   ├── ta/ocr_transcript.md             190 pages of OCR
@@ -220,12 +220,12 @@ Measured coverage on one real chart (1990-05-14 14:30, Chennai):
 
 | Verdict | Rules |
 | --- | --- |
-| `unevaluable` | 122 |
-| `conditions_unmet` | 143 |
+| `unevaluable` | 120 |
+| `conditions_unmet` | 145 |
 | `conditions_partial` | 27 |
 | `conditions_satisfied` | 8 |
 
-Of 472 extracted conditions the binder **decided 279** and **refused 193**. That number is
+Of 472 extracted conditions the binder **decided 281** and **refused 191**. That number is
 published with every answer, because silence about a yoga is not evidence that it is
 absent. The eight satisfied rules on this chart are Sunapha, Vasi, Budha-Aditya, Kuta,
 Damni, Duryoga, Dehakashta and Ekaputra; each was read back against its own sentence before
@@ -240,7 +240,7 @@ vocabulary, and `coverage` reports the whole corpus:
 | --- | --- | --- |
 | `grammar_gap` | 82 | not a shape the grammar covers; it needs a reading, not a rule |
 | `strength_scheme` | 49 | leans on "powerful", "strong", or an amsa strength grade — a different computation |
-| `mixed_frame` | 38 | the clause mixes a rāśi condition with a navāṁśa one, so neither chart scopes it |
+| `mixed_frame` | 36 | the clause mixes a rāśi condition with a navāṁśa one, so neither chart scopes it |
 | `vacuous_relation` | 12 | the two lords it relates are the same planet, so the relation says nothing |
 | `divisional_chart` | 9 | stated for a varga other than the navāṁśa (shashtiamsa and the rest) |
 | `unmodelled_entity` | 3 | depends on Mandi or Gulika, which the engine does not place |
@@ -301,6 +301,14 @@ Two things in that passage *are* usable, and both are now computed:
   is used and labelled an outside convention — including its asymmetry, where the Moon
   counts Mercury a friend while Mercury counts the Moon an enemy. Tidying that away would
   be a quiet error.
+
+One more reading error was found and fixed in the same area: the evidence window sometimes
+runs past the rule into the worked example that follows it, and those examples are tables
+whose **column headers include the words RASI and NAVAMSA**. Reading a header as a doctrinal
+claim refused Kurma and Kamala-class rules for mentioning the navāṁśa when their own sentence
+never does. `prose_only()` now cuts the evidence at the first table or `Chart No.` marker, so
+y88 and y89 are decided from their sentence — Kamala fails because all seven grahas are not
+in the four kendras, and the answer names the four that fall outside.
 
 `dignity_in_sign()` and `relationship()` now grade any sign, so the navāṁśa chart is graded
 by the same tables as the rāśi chart, and the D9 frame reports **D9 dignity** rather than
@@ -398,7 +406,7 @@ read as evidence about the 7th lord.
 
 ```bash
 python3 -m calc.selfcheck
-python3 -m unittest discover -s tests            # 164 tests
+python3 -m unittest discover -s tests            # 168 tests
 
 python3 personal/cli.py profile-add --ref me --date 1990-05-14 --time 14:30 \
     --tz Asia/Kolkata --lat 13.0827 --lon 80.2707
