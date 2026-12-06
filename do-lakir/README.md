@@ -638,6 +638,43 @@ committed under `knowledge/three-hundred-important-combinations/`, so anyone reu
 repository should settle that question for book 1 too rather than read its presence as a
 clearance.
 
+## The council: several auditors, and one that checks them
+
+A single pass finds only what it was built to look for, so `council/` runs independent
+auditors over the same claim records as a Mistral Workflow, then makes the disagreement
+explicit.
+
+| Auditor | Uses a model? | Looks for |
+| --- | --- | --- |
+| `shape` | no | empty results, results that end on a function word, a condition copied from the whole sentence, a page that cannot exist |
+| `meaning` | yes | an extraction that does not say what its quoted sentence says |
+| `contradiction` | yes | two claims about one feature that cannot both hold |
+| `adjudicate` | yes | strikes a finding that misreads the claim or repeats another |
+
+Three things are deliberate:
+
+1. **The mechanical auditor uses no model.** Whether a result field is empty is a fact
+   about the data; asking a model to establish a fact invites it to be creative about one.
+2. **The adjudicator can overrule.** Over-eager auditors are the failure mode, so struck
+   findings are returned in `struck` with the reason, never discarded silently.
+3. **A finding the adjudicator never rules on is kept**, and counted in
+   `adjudicator_omissions`. An omission is not a dismissal.
+
+It reads its claims from the request and touches nothing else — no corpus path, no
+database — so the same code runs locally and in a deployment. Claims are capped at 200 per
+run; the adjudication stage is capped at 60 findings, and anything past the cap is returned
+as unadjudicated with a note rather than dropped.
+
+```bash
+cd council
+bash tools/uv.sh sync --all-packages
+bash tools/uv.sh run --all-packages pytest apps/worker/tests -q
+bunx nx run worker:semgrep
+```
+
+The unit tests stub the model at the plugin boundary, so they exercise orchestration
+without a network call. The first real model call is a deployed execution.
+
 ## Next milestones
 
 1. Human review of the 18 flagged rules, then set `validated = true`.
