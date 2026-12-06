@@ -37,6 +37,22 @@ RASHI_LORD = {
     "Sagittarius": "Jupiter", "Capricorn": "Saturn", "Aquarius": "Saturn", "Pisces": "Jupiter",
 }
 
+SIGN_MODALITY = {
+    "Aries": "movable", "Taurus": "fixed", "Gemini": "common",
+    "Cancer": "movable", "Leo": "fixed", "Virgo": "common",
+    "Libra": "movable", "Scorpio": "fixed", "Sagittarius": "common",
+    "Capricorn": "movable", "Aquarius": "fixed", "Pisces": "common",
+}
+
+SIGN_ELEMENT = {
+    "Aries": "fire", "Leo": "fire", "Sagittarius": "fire",
+    "Taurus": "earth", "Virgo": "earth", "Capricorn": "earth",
+    "Gemini": "air", "Libra": "air", "Aquarius": "air",
+    "Cancer": "water", "Scorpio": "water", "Pisces": "water",
+}
+
+SEVEN_GRAHAS = ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn")
+
 NAKSHATRAS = (
     ("Aśvinī", "Ketu"), ("Bharaṇī", "Venus"), ("Kṛttikā", "Sun"), ("Rohiṇī", "Moon"),
     ("Mṛgaśīrṣa", "Mars"), ("Ārdrā", "Rahu"), ("Punarvasu", "Jupiter"), ("Puṣya", "Saturn"),
@@ -562,6 +578,15 @@ def facts(chart: dict) -> dict:
         "lord_of_house": lord_of_house,
         "sign_of": sign_of,
         "relative_house": relative,
+        "sign_index": {name: index for index, name in enumerate(RASHIS)},
+        "sign_modality": dict(SIGN_MODALITY),
+        "sign_element": dict(SIGN_ELEMENT),
+        "distribution": {
+            "seven_houses": sorted({house_of[p] for p in SEVEN_GRAHAS if p in house_of}),
+            "seven_signs": sorted({sign_of[p] for p in SEVEN_GRAHAS if p in sign_of},
+                                  key=RASHIS.index),
+            "all_houses": sorted(set(house_of.values())),
+        },
         "retrograde": {n: d.get("retrograde", False) for n, d in positions.items()},
         "dignity": {n: d.get("dignity") for n, d in positions.items()},
         "combust": {n: d.get("combust") for n, d in positions.items() if "combust" in d},

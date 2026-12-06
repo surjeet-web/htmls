@@ -54,6 +54,9 @@ PLANET_ALT = ("Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu")
 KENDRAS = (1, 4, 7, 10)
 TRINES = (1, 5, 9)
 
+from calc.chart import RASHIS
+from personal import distribution as distribution_module
+
 STATUS_TRUE = "true"
 STATUS_FALSE = "false"
 STATUS_UNKNOWN = "unknown"
@@ -104,8 +107,21 @@ def _result(status: str, detail: str, **extra) -> dict:
 
 
 LORDS_RE = re.compile(
-    r"\blords?\s+of\s+(?:the\s+)?(?:\d{1,2}(?:st|nd|rd|th)|lagna)\b", re.IGNORECASE
+    r"\blords?\s+of\s+(?:the\s+)?("
+    r"(?:(?:\d{1,2}(?:st|nd|rd|th)|lagna)(?:\s*(?:,|and|or|&)\s*)?)+)",
+    re.IGNORECASE
 )
+EXCHANGE_RE = re.compile(r"\b(?:exchange|interchange)\b", re.IGNORECASE)
+PLACEMENT_LIST_RE = re.compile(
+    r"\b(?:in|into|occup(?:y|ies|ying)|join(?:s|ing)?|placed?\s+in|posited\s+in|"
+    r"situated\s+in|disposed\s+in|be|is|are)\s+(?:the\s+)?"
+    r"((?:\d{1,2}(?:st|nd|rd|th))(?:\s*(?:,|and|or)\s*(?:the\s+)?"
+    r"\d{1,2}(?:st|nd|rd|th))*)", re.IGNORECASE)
+LORD_PARTNER_RE = re.compile(
+    r"\b(?:with|joins?|joined\s+by|associated\s+with|combined\s+with)\s+(?:the\s+)?"
+    r"(?:lords?\s+of\s+(?:the\s+)?)?"
+    r"((?:\d{1,2}(?:st|nd|rd|th))(?:\s*(?:,|and|or)\s*(?:the\s+)?\d{1,2}(?:st|nd|rd|th))*)",
+    re.IGNORECASE)
 CLASS_RE = re.compile(r"\b(benefics?|malefics?)\b", re.IGNORECASE)
 NAVAMSA_RE = re.compile(r"navamsa|navamsha|nav\u0101\u1e41\u015ba|amsa", re.IGNORECASE)
 MUTUAL_RE = re.compile(r"from\s+each\s+other|mutual", re.IGNORECASE)
@@ -114,7 +130,9 @@ VARGA_RE = re.compile(r"navamsa|navamsha|amsa|shashtiamsa|shastiamsa|dwatrimsams
                       r"trimsamsa|saptamsa|dasamsa|ashtakavarga|shadbala|vargas?", re.IGNORECASE)
 COMPOUND_RE = re.compile(
     r"\bwhile\b|\beither\b|\bprovided\b|\bunless\b|"
-    r"(?:\band\b|\bor\b)[^.]{0,45}?\b(?:should|must|has\s+to|have\s+to)\b",
+    r"(?:\band\b|\bor\b)[^.]{0,45}?\b(?:should|must|has\s+to|have\s+to)\b|"
+    r"\band\b[^.]{0,60}?\b(?:subjected|aspected|associated|conjoined|joined|posited|"
+    r"placed|occup(?:y|ies)|exalted|debilitated|in\s+exaltation)\b",
     re.IGNORECASE)
 
 PLANET_PATTERNS = ("conjunction", "relative-house", "either-side", "either-side/negated")
@@ -134,76 +152,135 @@ def normalise_ordinals(text: str) -> str:
 UPACHAYA = (3, 6, 10, 11)
 KENDRA = (1, 4, 7, 10)
 TRINE = (1, 5, 9)
+DUSTHANA = (6, 8, 12)
 SEVEN = ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn")
 
 
-def lord_clauses(evidence: str) -> list[tuple[object, str]]:
+def _lord_keys(text: str) -> list[object]:
+    """The lords named in one "lord of ..." run, as house numbers and possibly 'lagna'."""
+    keys: list[object] = [int(token) for token in ORDINAL_RE.findall(text or "")]
+    if re.search(r"\blagna\b", text or "", re.IGNORECASE):
+        keys.insert(0, "lagna")
+    return keys
+
+
+def lord_clauses(evidence: str) -> list[tuple[list, str]]:
     """Split a quote into the clause belonging to each named house lord.
 
     A single evidence fragment often carries several lords - "the lord of the 9th is in
     the 10th and the lord of the 10th is in the 5th" - so a predicate has to be attributed
     to the clause that follows its own lord, not to the first number in the sentence.
+    A run that names several lords at once ("the lords of the 6th, 8th and 12th occupying
+    the 6th, 8th or 12th") is returned as one clause with all three keys, because the
+    sentence says the predicate holds of all of them together.
     A fragment that begins mid-phrase ("of the 5th is in the 9th") is attributed to the
     leading ordinal, because the lord's name was cut off at the start.
     """
-    out: list[tuple[object, str]] = []
+    out: list[tuple[list, str]] = []
     matches = list(LORDS_RE.finditer(evidence or ""))
     lead = (evidence or "")[:matches[0].start()] if matches else (evidence or "")
     lead_ordinals = [int(x) for x in ORDINAL_RE.findall(lead)]
     if lead.strip() and lead_ordinals and not planets_in(lead):
-        stripped = re.sub(r"^\W*(?:of\s+)?the\s+\d{1,2}(?:st|nd|rd|th)", " ", lead, flags=re.IGNORECASE)
-        out.append((lead_ordinals[0], stripped))
+        stripped = re.sub(r"^\W*(?:of\s+)?the\s+\d{1,2}(?:st|nd|rd|th)", " ", lead,
+                          flags=re.IGNORECASE)
+        out.append(([lead_ordinals[0]], stripped))
     for index, match in enumerate(matches):
         end = matches[index + 1].start() if index + 1 < len(matches) else len(evidence)
-        token = match.group(0).lower()
-        key = "lagna" if "lagna" in token else int(ORDINAL_RE.search(token).group(1))
-        out.append((key, evidence[match.end():end]))
+        keys = _lord_keys(match.group(1))
+        if not keys:
+            continue
+        out.append((keys, evidence[match.end():end]))
     return out
 
 
-def derive_lordship_target(evidence: str, want: object) -> tuple[dict | None, str | None]:
-    """What the quote says the lord must do, attributed to this lord.
-
-    Returns ``(target, None)`` when a predicate can be read, or ``(None, reason)`` when it
-    cannot. The refusals are the point: a navāṁśa statement cannot be checked against a
-    rāśi chart, and "in kendras from each other" is a relation between two lords that the
-    separate ``mutual_relation`` condition already carries.
-    """
-    if NAVAMSA_RE.search(evidence or ""):
-        return None, "the quote refers to a navāṁśa, which this engine does not compute"
-    if MUTUAL_RE.search(evidence or ""):
-        return None, "the relation between lords is carried by the mutual_relation condition"
-
-    clauses = [clause for key, clause in lord_clauses(evidence) if key == want]
-    if len(clauses) != 1:
-        return None, "the quote names several lords and this one cannot be isolated"
-    clause = clauses[0]
-    if LORDS_RE.search(clause):
-        return None, "the clause still contains another lord reference"
-
+def _parse_clause(clause: str, evidence: str) -> dict:
+    """What one clause says its lord(s) must do, or an empty dict."""
     target: dict = {}
-    ordinals = [int(x) for x in ORDINAL_RE.findall(clause)]
-    if len(ordinals) == 1 and 1 <= ordinals[0] <= 12:
-        placed = re.search(
-            r"\b(?:in|into|occup(?:y|ies|ying)|join(?:s|ing)?|placed?\s+in|posited\s+in|be)"
-            r"\s+(?:the\s+)?\d{1,2}(?:st|nd|rd|th)\b(?!\s*lords?\b)", clause, re.IGNORECASE)
-        if placed and not re.search(r"from\s+the\s+" + PLANET_ALT, clause, re.IGNORECASE):
-            target["house"] = ordinals[0]
-    if re.search(r"\b(?:in|into)\s+(?:a\s+)?(?:kendra|quadrant)s?\b", clause, re.IGNORECASE):
-        target["relation"] = "kendra"
-    elif re.search(r"\b(?:in|into)\s+(?:a\s+)?(?:trine|thrikona)s?\b", clause, re.IGNORECASE):
-        target["relation"] = "trine"
+
+    listed = PLACEMENT_LIST_RE.search(clause)
+    if listed and not re.search(r"from\s+the\s+" + PLANET_ALT, clause, re.IGNORECASE):
+        houses = [int(x) for x in ORDINAL_RE.findall(listed.group(1))]
+        houses = [house for house in houses if 1 <= house <= 12]
+        if houses:
+            target["houses"] = houses
+
+    if EXCHANGE_RE.search(clause):
+        target["exchange"] = True
+
+    relation = re.search(
+        r"\b(?:in|into|occup(?:y|ies|ying)|be\s+(?:posited\s+)?in)\s+(?:a\s+|the\s+)?"
+        r"(kendras?|quadrants?|trines?|thrikonas?|trikonas?|dusthanas?)\b",
+        clause, re.IGNORECASE)
+    if relation:
+        word = relation.group(1).lower()
+        if word.startswith(("kendra", "quadrant")):
+            target["relation"] = "kendra"
+        elif word.startswith("dusthana"):
+            target["relation"] = "dusthana"
+        else:
+            target["relation"] = "trine"
+    elif re.search(r"\b(?:kendra|quadrant)\s+or\s+(?:a\s+)?(?:trine|thrikona|trikona)\b"
+                   r"|\b(?:trine|thrikona|trikona)\s+or\s+(?:a\s+)?(?:kendra|quadrant)\b",
+                   clause, re.IGNORECASE):
+        target["relation"] = "kendra-or-trine"
+
     if re.search(r"\bown\s+or\s+exaltation\b|\bexaltation\s+sign\b", clause, re.IGNORECASE):
         target["dignity"] = "own-or-exalted"
     elif re.search(r"\bexalted\b", clause, re.IGNORECASE):
         target["dignity"] = "exalted"
     elif re.search(r"\bdebilitated\b", clause, re.IGNORECASE):
         target["dignity"] = "debilitated"
-    partner = re.search(r"\b(?:with|combined\s+with|associated\s+with)\s+(?:the\s+)?("
-                        + PLANET_ALT + r")", evidence or "", re.IGNORECASE)
+
+    partner = re.search(r"\b(?:with|joins?|joined\s+by|associated\s+with|combined\s+with)"
+                        r"\s+(?:the\s+)?(" + PLANET_ALT + r")", evidence or "", re.IGNORECASE)
     if partner:
         target["partners"] = [_canonical(partner.group(1))]
-    return (target or None), (None if target else "no target parsed from the quote")
+    lord_partner = LORD_PARTNER_RE.search(evidence or "")
+    if lord_partner:
+        houses = [int(token) for token in ORDINAL_RE.findall(lord_partner.group(1))]
+        houses = [house for house in houses if 1 <= house <= 12]
+        if houses:
+            target.setdefault("partner_houses", []).extend(houses)
+            if re.search(r"\bor\b", lord_partner.group(1), re.IGNORECASE):
+                target["partner_any"] = True
+
+    return target
+
+
+def derive_lordship_target(evidence: str, want: object) -> tuple[dict | None, str | None]:
+    """What the quote says the lord must do, attributed to this lord.
+
+    Returns ``(target, None)`` when a predicate can be read, or ``(None, reason)`` when it
+    cannot. The refusals are the point: a navāṁśa statement cannot be checked
+    against a rāśi chart, and "in kendras from each other" is a relation between two
+    lords that the separate ``mutual_relation`` condition already carries.
+    """
+    if NAVAMSA_RE.search(evidence or ""):
+        return None, "the quote refers to a nav\u0101\u1e41\u015ba, which this engine does not compute"
+    if MUTUAL_RE.search(evidence or ""):
+        return None, "the relation between lords is carried by the mutual_relation condition"
+
+    owned = [(keys, clause) for keys, clause in lord_clauses(evidence)
+             if want in keys or (want == "lagna" and "lagna" in keys)
+             or (want == 1 and "lagna" in keys)]
+    if len(owned) != 1:
+        return None, "the quote names several lords and this one cannot be isolated"
+    keys, clause = owned[0]
+    other = LORDS_RE.search(clause)
+    if other:
+        prefix = clause[:other.start()].lower()
+        if not re.search(r"(?:join\w*|with|associated|associated\s+with|aspect\w*|by|and\s+be\s+aspected\s+by)\s*$",
+                         prefix):
+            return None, "the clause still contains another lord reference"
+
+    target = _parse_clause(clause, evidence)
+    if len(keys) > 1:
+        target["lords"] = keys
+        if target.get("exchange") and len(keys) != 2:
+            return None, "an exchange is stated over more than two lords"
+    if not target:
+        return None, "no target parsed from the quote"
+    return target, None
 
 
 def _class_filter(text: str, facts: dict) -> tuple[list[str], str | None]:
@@ -216,7 +293,7 @@ def _class_filter(text: str, facts: dict) -> tuple[list[str], str | None]:
     return [planet for planet in PLANETS if classes.get(planet) == wanted], wanted
 
 
-def evaluate_statement(text: str, facts: dict) -> tuple[str, str, str | None]:
+def evaluate_statement(text: str, facts: dict, slot=None) -> tuple[str, str, str | None]:
     """A small grammar for the prose conditions the extractor could not structure.
 
     Each pattern is mechanical and checkable, and anything that does not match is left
@@ -224,8 +301,8 @@ def evaluate_statement(text: str, facts: dict) -> tuple[str, str, str | None]:
     """
     text = normalise_ordinals(text or "")
 
-    match = re.search(r"(no\s+)?planets?\s+on\s+(?:either|both)\s+sides?\s+of\s+(?:the\s+)?("
-                      + PLANET_ALT + r")", text, re.IGNORECASE)
+    match = re.search(r"(no\s+)?planets?\b[^.]{0,40}?\bon\s+(?:either|both)\s+sides?\s+of\s+"
+                      r"(?:the\s+)?(" + PLANET_ALT + r")", text, re.IGNORECASE)
     if match:
         reference = _canonical(match.group(2))
         occupied = [p for p in PLANETS if p != reference
@@ -305,6 +382,11 @@ def evaluate_statement(text: str, facts: dict) -> tuple[str, str, str | None]:
                 status = STATUS_TRUE if found else STATUS_FALSE
                 return status, (f"{wanted}s in {[ordinal(h) for h in houses]}: "
                                 + (", ".join(found) if found else "none")), "class-occupancy"
+
+    shaped = distribution_module.evaluate_distribution(text, facts, slot)
+    if shaped is not None:
+        status, detail, pattern = shaped
+        return status, detail, pattern or "distribution"
 
     return STATUS_UNKNOWN, "not in the statement grammar; it needs a reading, not a rule", None
 
@@ -434,19 +516,55 @@ class Binder:
         if handler is None:
             return _result(STATUS_UNKNOWN,
                            f"condition kind {kind!r} is not implemented by the binder",
-                           kind=kind, index=index, evidence=evidence)
+                           kind=kind, index=index, evidence=evidence,
+                           reason="unimplemented_kind")
         try:
             outcome = handler(rule, condition, facts, evidence)
         except Exception as exc:
             return _result(STATUS_UNKNOWN, f"binder error on {kind}: {type(exc).__name__}: {exc}",
-                           kind=kind, index=index, evidence=evidence)
+                           kind=kind, index=index, evidence=evidence,
+                           reason="binder_error")
         outcome.update({"kind": kind, "index": index, "evidence": evidence})
+        if outcome.get("status") == STATUS_UNKNOWN and not outcome.get("reason"):
+            outcome["reason"] = refusal_code(evidence)
         return outcome
 
     def _kind_statement(self, rule, condition, facts, evidence) -> dict:
         text = condition.get("text") or evidence or ""
-        status, detail, pattern = evaluate_statement(text, facts)
+        slot = self._group_slot(rule)
+        scoped = distribution_module.narrow(text, rule.get("name"), slot)
+        status, detail, pattern = evaluate_statement(scoped, facts, slot)
         return _result(status, detail, text=text[:160], pattern=pattern)
+
+    def _group_slot(self, rule: dict) -> dict | None:
+        """This rule's position in a sentence that names several yogas at once.
+
+        The book groups yogas ("Sula, Yuga and Gola ... any three signs, two signs or
+        single sign") and says "respectively". Which member gets which value is then
+        a fact about the sentence order, so the position is recovered from the
+        records themselves: rules sharing one definition, ordered by yoga number,
+        and each name verified to appear in the definition in that same order.
+        If the names do not line up, no slot is offered and the condition is refused.
+        """
+        definition = (rule.get("definition") or "").strip()
+        if not definition:
+            return None
+        same = [other for other in self.rules
+                if (other.get("definition") or "").strip() == definition]
+        if len(same) < 2:
+            return None
+        same.sort(key=lambda other: other.get("yoga_no") or 0)
+        names = [(other.get("name") or "").replace(" Yoga", "").strip() for other in same]
+        cursor = 0
+        for name in names:
+            position = definition.find(name, cursor) if name else -1
+            if position < 0:
+                return None
+            cursor = position + len(name)
+        if len(set(names)) != len(names) or len(names) < 2:
+            return None
+        mine = (rule.get("name") or "").replace(" Yoga", "").strip()
+        return {"index": names.index(mine), "names": names, "size": len(names)}
 
     def _kind_placement(self, rule, condition, facts, evidence) -> dict:
         planet = _canonical(condition["planet"]) if condition.get("planet") else None
@@ -648,39 +766,108 @@ class Binder:
             return _result(STATUS_UNKNOWN, f"names the lord of house {house} ({lord}): {why}",
                            lord=lord)
 
+        subjects = []
+        for key in target.get("lords") or [want]:
+            subjects.append((key, facts["lord_of_house"]["1"] if key == "lagna"
+                             else facts["lord_of_house"][str(key)]))
+        if not subjects:
+            subjects = [(want, lord)]
+
         checks: list[tuple[str, bool, str]] = []
-        if "house" in target:
-            actual = facts["house_of"][lord]
-            checks.append((f"occupies the {ordinal(target['house'])}",
-                           actual == target["house"],
-                           f"{lord} is in the {ordinal(actual)}"))
+
+        if "houses" in target:
+            allowed = set(target["houses"])
+            for key, owner in subjects:
+                actual = facts["house_of"][owner]
+                checks.append((f"the lord of the {key} occupies one of "
+                               f"{[ordinal(h) for h in target['houses']]}",
+                               actual in allowed,
+                               f"{owner} is in the {ordinal(actual)}"))
+
+        if "exchange" in target:
+            if len(subjects) != 2:
+                return _result(STATUS_UNKNOWN,
+                               "an exchange needs exactly two named lords", lord=lord)
+            (key_a, lord_a), (key_b, lord_b) = subjects[0], subjects[1]
+            lagna_sign = facts["lagna_rashi"]
+
+            def sign_of_house(key) -> str:
+                offset = 0 if key == "lagna" else int(key) - 1
+                return RASHIS[(RASHIS.index(lagna_sign) + offset) % 12]
+
+            wants_a, wants_b = sign_of_house(key_b), sign_of_house(key_a)
+            has_a, has_b = facts["sign_of"][lord_a], facts["sign_of"][lord_b]
+            checks.append((f"the lord of the {key_a} sits in the sign of the {key_b}",
+                           has_a == wants_a, f"{lord_a} is in {has_a}, not {wants_a}"))
+            checks.append((f"the lord of the {key_b} sits in the sign of the {key_a}",
+                           has_b == wants_b, f"{lord_b} is in {has_b}, not {wants_b}"))
+
         if "relation" in target:
-            allowed = KENDRA if target["relation"] == "kendra" else TRINE
-            actual = facts["house_of"][lord]
-            checks.append((f"in a {target['relation']}",
-                           actual in allowed,
-                           f"{lord} is in the {ordinal(actual)}"))
-        if "dignity" in target:
-            actual = facts["dignity"].get(lord)
-            if target["dignity"] == "own-or-exalted":
-                held = actual in ("own-sign", "exalted")
+            relation = target["relation"]
+            if relation == "kendra":
+                allowed = KENDRA
+            elif relation == "trine":
+                allowed = TRINE
+            elif relation == "dusthana":
+                allowed = DUSTHANA
             else:
-                held = actual == target["dignity"]
-            checks.append((f"is {target['dignity']}", held, f"{lord} is {actual}"))
-        if "partners" in target:
-            for partner in target["partners"]:
-                same = facts["sign_of"][lord] == facts["sign_of"][partner]
-                checks.append((f"is with {partner}", same,
-                               f"{lord} in {facts['sign_of'][lord]}, "
+                allowed = tuple(sorted(set(KENDRA) | set(TRINE)))
+            for key, owner in subjects:
+                actual = facts["house_of"][owner]
+                checks.append((f"the lord of the {key} is in a {target['relation']}",
+                               actual in allowed, f"{owner} is in the {ordinal(actual)}"))
+
+        if "dignity" in target:
+            for key, owner in subjects:
+                actual = facts["dignity"].get(owner)
+                if target["dignity"] == "own-or-exalted":
+                    held = actual in ("own-sign", "exalted")
+                else:
+                    held = actual == target["dignity"]
+                checks.append((f"the lord of the {key} is {target['dignity']}", held,
+                               f"{owner} is {actual}"))
+
+        for partner in target.get("partners") or []:
+            for key, owner in subjects:
+                same = facts["sign_of"][owner] == facts["sign_of"][partner]
+                checks.append((f"the lord of the {key} is with {partner}", same,
+                               f"{owner} in {facts['sign_of'][owner]}, "
                                f"{partner} in {facts['sign_of'][partner]}"))
+
+        partner_houses = target.get("partner_houses") or []
+        if partner_houses:
+            partner_planets = {facts["lord_of_house"][str(house)] for house in partner_houses}
+            if partner_planets and partner_planets <= {owner for _, owner in subjects}:
+                return _result(STATUS_UNKNOWN,
+                               f"the {', '.join(ordinal(h) for h in partner_houses)} lord "
+                               f"is the same planet as the subject lord "
+                               f"({', '.join(sorted(partner_planets))}), so the relation is "
+                               f"vacuous", lord=lord, reason="vacuous_relation")
+            any_of = bool(target.get("partner_any"))
+            for key, owner in subjects:
+                outcomes = []
+                seen = []
+                for partner_house in partner_houses:
+                    partner = facts["lord_of_house"][str(partner_house)]
+                    same = facts["sign_of"][owner] == facts["sign_of"][partner]
+                    outcomes.append(same)
+                    seen.append(f"{ordinal(partner_house)} lord {partner} in "
+                                f"{facts['sign_of'][partner]}")
+                held = any(outcomes) if any_of else all(outcomes)
+                joiner = "any of" if any_of else "each of"
+                checks.append((f"the lord of the {key} is with {joiner} the "
+                               f"{', '.join(ordinal(h) for h in partner_houses)} lord(s)",
+                               held, f"{owner} in {facts['sign_of'][owner]}; "
+                                      + "; ".join(seen)))
 
         if not checks:
             return _result(STATUS_UNKNOWN,
                            f"names the lord of house {house} ({lord}) but no target parsed",
                            lord=lord)
         status = STATUS_TRUE if all(ok for _, ok, _ in checks) else STATUS_FALSE
-        detail = f"lord of house {house} is {lord}; " + "; ".join(
-            f"{'✓' if ok else '✗'} {want_} ({seen})" for want_, ok, seen in checks)
+        detail = (f"lords named: {', '.join(str(owner) for _, owner in subjects)}; "
+                  + "; ".join(f"{'\u2713' if ok else '\u2717'} {wanted} ({seen})"
+                              for wanted, ok, seen in checks))
         return _result(status, detail, lord=lord, parsed_from_evidence=True,
                        note="the target was read from the verbatim quote, not the structured "
                             "record, which names the lord but not what it must do")
@@ -724,18 +911,84 @@ def ordinal(number: int) -> str:
     return f"{number}{suffix}"
 
 
+REFUSAL_LABELS = {
+    "divisional_chart": "the sentence is stated for a divisional chart, which this engine "
+                        "does not compute",
+    "strength_scheme": "the sentence depends on a strength judgement (\'powerful\', \'strong\', "
+                       "shadbala, vargas) that this engine does not compute",
+    "unmodelled_entity": "the sentence depends on a body the engine does not model (Mandi, "
+                         "Gulika, a karaka)",
+    "lord_target_not_in_quote": "the sentence names the lord but states no checkable target "
+                                "for it",
+    "multiple_subjects": "the sentence names several planets or lords and this one cannot be "
+                         "isolated",
+    "unresolvable_subject": "the condition names no planet or state the chart can be asked "
+                            "about",
+    "vacuous_relation": "the two lords the sentence relates are the same planet, so the "
+                        "relation holds trivially and says nothing about the chart",
+    "ambiguous_compound": "the sentence states more than one requirement and only one was "
+                          "extracted",
+    "not_stated_by_corpus": "the corpus does not define this state, so it cannot be tested",
+    "grammar_gap": "the sentence is not in the statement grammar and needs a reading",
+    "unimplemented_kind": "no handler exists for this condition kind",
+    "binder_error": "the binder raised while evaluating this condition",
+    "unclassified": "no refusal code was recorded; this is a defect, not a finding",
+}
+
+STRENGTH_RE = re.compile(
+    r"\b(?:powerful|powerfully|strong|strongest|strongly|weak|weakest|shadbala)\b",
+    re.IGNORECASE)
+UNMODELLED_RE = re.compile(
+    r"\b(?:mandi|mandhi|gulika|gulik|karaka|sahaja|dhuma|vyatipata|parivesha|indrachapa|"
+    r"upaketu|mrithyu|kaala)\b", re.IGNORECASE)
+
+
+def refusal_code(text: str) -> str:
+    """Why an unevaluated condition could not be decided, from a closed vocabulary.
+
+    Checked in order of what makes the sentence unreadable: a divisional chart is a
+    different chart, a strength vocabulary is a different computation, and a body the
+    engine does not model cannot be placed at all. Anything left is a grammar gap.
+    """
+    body = text or ""
+    if NAVAMSA_RE.search(body) or VARGA_RE.search(body):
+        return "divisional_chart"
+    if STRENGTH_RE.search(body):
+        return "strength_scheme"
+    if UNMODELLED_RE.search(body):
+        return "unmodelled_entity"
+    return "grammar_gap"
+
+
 def coverage(reports: list[dict]) -> dict:
-    """How much of the corpus the binder could actually reach for this chart."""
+    """How much of the corpus the binder could actually reach for this chart.
+
+    Every condition ends in one of three states, and every ``unknown`` carries a refusal
+    code from ``REFUSAL_LABELS``. ``accounted`` therefore equals ``total``: nothing is
+    silently dropped, and a condition that reaches no verdict is still counted and
+    explained.
+    """
     verdicts: dict[str, int] = {}
     condition_states: dict[str, int] = {}
+    refusals: dict[str, int] = {}
+    total = 0
     for report in reports:
         verdicts[report["verdict"]] = verdicts.get(report["verdict"], 0) + 1
         for condition in report["conditions"]:
-            condition_states[condition["status"]] = condition_states.get(condition["status"], 0) + 1
+            total += 1
+            condition_states[condition["status"]] = \
+                condition_states.get(condition["status"], 0) + 1
+            if condition["status"] == STATUS_UNKNOWN:
+                code = condition.get("reason") or "unclassified"
+                refusals[code] = refusals.get(code, 0) + 1
     return {
         "rules": len(reports),
         "verdicts": verdicts,
         "conditions": condition_states,
+        "conditions_total": total,
+        "decided": condition_states.get(STATUS_TRUE, 0) + condition_states.get(STATUS_FALSE, 0),
+        "refused": sum(refusals.values()),
+        "refusals": dict(sorted(refusals.items(), key=lambda item: -item[1])),
         "rules_with_no_evaluable_condition": verdicts.get("unevaluable", 0),
     }
 

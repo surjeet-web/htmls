@@ -18,7 +18,7 @@
           "kind": "relative_relation",
           "relation": "kendra",
           "reference": "Moon",
-          "evidence": "If Jupiter is in a kendra from the Moon the combination goes under th"
+          "evidence": "If Jupiter is in a kendra from the Moon the combination goes under the name Gajakesari."
         }
       ],
       "definition": "If Jupiter is in a kendra from the Moon the combination goes under the name Gajakesari.",
@@ -424,7 +424,7 @@
           "kind": "relative_placement",
           "offset": 8,
           "reference": "Moon",
-          "evidence": "situated in the 6th, 7th and 8th from the Moon, the combination goes under t"
+          "evidence": "If benefics are situated in the 6th, 7th and 8th from the Moon, the combination goes under the name of *Adhi Yoga*."
         }
       ],
       "definition": "If benefics are situated in the 6th, 7th and 8th from the Moon, the combination goes under the name of *Adhi Yoga*.",
@@ -701,7 +701,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "Kendras and Thrikonas; or the lord of Lagna is combined with Rahu, Saturn"
+          "evidence": "The Lagna is occupied by a malefic with Gulika in a trine: or Gulika is associated with the lords of Kendras and Thrikonas; or the lord of Lagna is combined with Rahu, Saturn or Kethu."
         }
       ],
       "definition": "The Lagna is occupied by a malefic with Gulika in a trine: or Gulika is associated with the lords of Kendras and Thrikonas; or the lord of Lagna is combined with Rahu, Saturn or Kethu.",
@@ -777,7 +777,7 @@
             "type": "house",
             "house": 12
           },
-          "evidence": "The Moon in the 12th, 6th or 8th from Jupiter give"
+          "evidence": "The Moon in the 12th, 6th or 8th from Jupiter gives rise to Sakata Yoga."
         }
       ],
       "definition": "The Moon in the 12th, 6th or 8th from Jupiter gives rise to Sakata Yoga.",
@@ -841,7 +841,7 @@
           "kind": "relative_placement",
           "offset": 10,
           "reference": "Moon",
-          "evidence": "The 10th from the Moon or Lagna should be occupied b"
+          "evidence": "The 10th from the Moon or Lagna should be occupied by a benefic planet."
         }
       ],
       "definition": "The 10th from the Moon or Lagna should be occupied by a benefic planet.",
@@ -980,19 +980,19 @@
           "kind": "lordship",
           "house": 4,
           "relation": "occupies",
-          "evidence": "Lords of the 4th and 9th houses should be in K"
+          "evidence": "Lords of the 4th and 9th houses should be in Kendras from each other and the lord of Lagna should be strongly disposed."
         },
         {
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "ndras from each other and the lord of Lagna should be strongly disposed."
+          "evidence": "Lords of the 4th and 9th houses should be in Kendras from each other and the lord of Lagna should be strongly disposed."
         },
         {
           "kind": "mutual_relation",
           "relation": "kendra",
           "reference": null,
-          "evidence": "4th and 9th houses should be in Kendras from each other and the lord of Lagna should"
+          "evidence": "Lords of the 4th and 9th houses should be in Kendras from each other and the lord of Lagna should be strongly disposed."
         }
       ],
       "definition": "Lords of the fourth and ninth houses should be in Kendras from each other and the lord of Lagna should be strongly disposed.",
@@ -1062,12 +1062,12 @@
           "kind": "relative_placement",
           "offset": 2,
           "reference": "Sun",
-          "evidence": "ther than the Moon occupy the 2nd from the Sun, Vesi Yoga is formed."
+          "evidence": "If planets other than the Moon occupy the 2nd from the Sun, Vesi Yoga is formed."
         },
         {
           "kind": "house_occupancy",
           "house": 2,
-          "evidence": "f planets other than the Moon occupy the 2nd from the Sun, Vesi Yoga is"
+          "evidence": "If planets other than the Moon occupy the 2nd from the Sun, Vesi Yoga is formed."
         }
       ],
       "definition": "If planets other than the Moon occupy the 2nd from the Sun, Vesi Yoga is formed.",
@@ -1140,12 +1140,12 @@
           "kind": "relative_placement",
           "offset": 12,
           "reference": "Sun",
-          "evidence": "r than the Moon occupying the 12th from the Sun give rise to Vasi Yoga."
+          "evidence": "Planets other than the Moon occupying the 12th from the Sun give rise to Vasi Yoga."
         },
         {
           "kind": "house_occupancy",
           "house": 12,
-          "evidence": "Planets other than the Moon occupying the 12th from the Sun give rise to V"
+          "evidence": "Planets other than the Moon occupying the 12th from the Sun give rise to Vasi Yoga."
         }
       ],
       "definition": "Planets other than the Moon occupying the 12th from the Sun give rise to Vasi Yoga.",
@@ -1283,7 +1283,7 @@
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "a Kendra which should be his own house or exaltation sign."
+          "evidence": "Jupiter should occupy a Kendra which should be his own house or exaltation sign."
         }
       ],
       "definition": "Jupiter should occupy a Kendra which should be his own house or exaltation sign.",
@@ -1508,12 +1508,12 @@
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "Mars should be exalted in a Kendra or occupy a Kendr"
+          "evidence": "Mars should be exalted in a Kendra or occupy a Kendra which should be his own sign."
         },
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "a Kendra which should be his own sign."
+          "evidence": "Mars should be exalted in a Kendra or occupy a Kendra which should be his own sign."
         }
       ],
       "definition": "Mars should be exalted in a Kendra or occupy a Kendra which should be his own sign.",
@@ -1785,7 +1785,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "who should be associated with lord of Lagna) should be in a Kendra or in"
+          "evidence": "The lord of the sign occupied by the Moon (who should be associated with lord of Lagna) should be in a Kendra or in the house of an intimate friend aspecting Lagna and at the same time, Lagna should be occupied by a powerful planet."
         }
       ],
       "definition": "The lord of the sign occupied by the Moon (who should be associated with lord of Lagna) should be in a Kendra or in the house of an intimate friend aspecting Lagna and at the same time, Lagna should be occupied by a powerful planet.",
@@ -1855,13 +1855,13 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "If the lord of Lagna is powerful and the lord of t"
+          "evidence": "If the lord of Lagna is powerful and the lord of the 9th occupies own or exaltation sign identical with a Kendra or Thrikona, Lakshmi Yoga is caused."
         },
         {
           "kind": "lordship",
           "house": 9,
           "relation": "occupies",
-          "evidence": "of Lagna is powerful and the lord of the 9th occupies own or exaltation si"
+          "evidence": "If the lord of Lagna is powerful and the lord of the 9th occupies own or exaltation sign identical with a Kendra or Thrikona, Lakshmi Yoga is caused."
         }
       ],
       "definition": "If the lord of Lagna is powerful and the lord of the 9th occupies own or exaltation sign identical with a Kendra or Thrikona, Lakshmi Yoga is caused.",
@@ -1925,13 +1925,13 @@
           "kind": "lordship",
           "house": 10,
           "relation": "occupies",
-          "evidence": "f the Navamsa occupied by the lord of the 10th should join the 10th in exalt"
+          "evidence": "The lord of the Navamsa occupied by the lord of the 10th should join the 10th in exaltation and combined with the lord of Lagna."
         },
         {
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "ltation and combined with the lord of Lagna."
+          "evidence": "The lord of the Navamsa occupied by the lord of the 10th should join the 10th in exaltation and combined with the lord of Lagna."
         }
       ],
       "definition": "The lord of the Navamsa occupied by the lord of the 10th should join the 10th in exaltation and combined with the lord of Lagna.",
@@ -2006,12 +2006,12 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "f the Navamsa occupied by the lords of the 2nd, 5th and 11th should be exalt"
+          "evidence": "The lord of the Navamsa occupied by the lords of the 2nd, 5th and 11th should be exalted and combined with the 9th lord."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "e 2nd, 5th and 11th should be exalted and combined with the 9th lor"
+          "evidence": "The lord of the Navamsa occupied by the lords of the 2nd, 5th and 11th should be exalted and combined with the 9th lord."
         }
       ],
       "definition": "The lord of the Navamsa occupied by the lords of the 2nd, 5th and 11th should be exalted and combined with the 9th lord.",
@@ -2080,7 +2080,7 @@
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "If the Ascendant lord is exalted and the 4th and 10th lords ha"
+          "evidence": "If the Ascendant lord is exalted and the 4th and 10th lords have interchanged houses, Chapa Yoga is caused."
         }
       ],
       "definition": "If the Ascendant lord is exalted and the 4th and 10th lords have interchanged houses, Chapa Yoga is caused.",
@@ -2141,23 +2141,23 @@
           "kind": "lordship",
           "house": 7,
           "relation": "occupies",
-          "evidence": "If the exalted lord of the 7th occupies the 10th and the lor"
+          "evidence": "If the exalted lord of the 7th occupies the 10th and the lord of the 10th is with the 9th lord, Sreenatha Yoga is caused."
         },
         {
           "kind": "lordship",
           "house": 10,
           "relation": "occupies",
-          "evidence": "7th occupies the 10th and the lord of the 10th is with the 9th lord, Sreenat"
+          "evidence": "If the exalted lord of the 7th occupies the 10th and the lord of the 10th is with the 9th lord, Sreenatha Yoga is caused."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "If the exalted lord of the 7th occupies the"
+          "evidence": "If the exalted lord of the 7th occupies the 10th and the lord of the 10th is with the 9th lord, Sreenatha Yoga is caused."
         },
         {
           "kind": "house_occupancy",
           "house": 10,
-          "evidence": "f the exalted lord of the 7th occupies the 10th and the lord of the 10th is"
+          "evidence": "If the exalted lord of the 7th occupies the 10th and the lord of the 10th is with the 9th lord, Sreenatha Yoga is caused."
         }
       ],
       "definition": "If the exalted lord of the 7th occupies the 10th and the lord of the 10th is with the 9th lord, Sreenatha Yoga is caused.",
@@ -2938,13 +2938,13 @@
           "kind": "lordship",
           "house": 5,
           "relation": "occupies",
-          "evidence": "The lords of the 5th and 6th should be in mutual K"
+          "evidence": "The lords of the 5th and 6th should be in mutual Kendras and the lord of Lagna must be powerful."
         },
         {
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "be in mutual Kendras and the lord of Lagna must be powerful."
+          "evidence": "The lords of the 5th and 6th should be in mutual Kendras and the lord of Lagna must be powerful."
         }
       ],
       "definition": "The lords of the 5th and 6th should be in mutual Kendras and the lord of Lagna must be powerful.",
@@ -3014,13 +3014,13 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "If Venus, lord of Lagna and Jupiter are in mutual Ken"
+          "evidence": "If Venus, lord of Lagna and Jupiter are in mutual Kendras and the lord of the 9th is powerfully disposed, Bheri Yoga is caused."
         },
         {
           "kind": "lordship",
           "house": 9,
           "relation": "occupies",
-          "evidence": "are in mutual Kendras and the lord of the 9th is powerfully disposed, Bheri"
+          "evidence": "If Venus, lord of Lagna and Jupiter are in mutual Kendras and the lord of the 9th is powerfully disposed, Bheri Yoga is caused."
         }
       ],
       "definition": "If Venus, lord of Lagna and Jupiter are in mutual Kendras and the lord of the 9th is powerfully disposed, Bheri Yoga is caused.",
@@ -3083,17 +3083,17 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "ndly or exalted sign, and the lord of Lagna should be strongly disposed."
+          "evidence": "The lord of the Navamsa occupied by an exalted planet should be posited in a trine or quadrant identical with friendly or exalted sign, and the lord of Lagna should be strongly disposed."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "of the Navamsa occupied by an exalted planet should be posited in a"
+          "evidence": "The lord of the Navamsa occupied by an exalted planet should be posited in a trine or quadrant identical with friendly or exalted sign, and the lord of Lagna should be strongly disposed."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "nt identical with friendly or exalted sign, and the lord of Lagna s"
+          "evidence": "The lord of the Navamsa occupied by an exalted planet should be posited in a trine or quadrant identical with friendly or exalted sign, and the lord of Lagna should be strongly disposed."
         }
       ],
       "definition": "The lord of the Navamsa occupied by an exalted planet should be posited in a trine or quadrant identical with friendly or exalted sign, and the lord of Lagna should be strongly disposed.",
@@ -3216,25 +3216,25 @@
           "kind": "lordship",
           "house": 9,
           "relation": "occupies",
-          "evidence": "The lord of the 9th from the 11th should occupy t"
+          "evidence": "The lord of the 9th from the 11th should occupy the 11th in conjunction with the Moon and aspected by the lord of the 11th."
         },
         {
           "kind": "lordship",
           "house": 11,
           "relation": "occupies",
-          "evidence": "the Moon and aspected by the lord of the 11th."
+          "evidence": "The lord of the 9th from the 11th should occupy the 11th in conjunction with the Moon and aspected by the lord of the 11th."
         },
         {
           "kind": "aspect",
           "planets": [
             "Moon"
           ],
-          "evidence": "1th should occupy the 11th in conjunction with the Moon and aspected by the lord of the 11th."
+          "evidence": "The lord of the 9th from the 11th should occupy the 11th in conjunction with the Moon and aspected by the lord of the 11th."
         },
         {
           "kind": "house_occupancy",
           "house": 11,
-          "evidence": "the 9th from the 11th should occupy the 11th in conjunction with the Moo"
+          "evidence": "The lord of the 9th from the 11th should occupy the 11th in conjunction with the Moon and aspected by the lord of the 11th."
         }
       ],
       "definition": "The lord of the 9th from the 11th should occupy the 11th in conjunction with the Moon and aspected by the lord of the 11th.",
@@ -3308,12 +3308,12 @@
             "Mercury",
             "Venus"
           ],
-          "evidence": "Jupiter must join or be aspected by Mercury and Venus either in the 2nd or in the 5th house; Jupit"
+          "evidence": "Jupiter must join or be aspected by Mercury and Venus either in the 2nd or in the 5th house; Jupiter must occupy the 2nd or 5th identical with the swakshetra of Mercury or Venus."
         },
         {
           "kind": "house_occupancy",
           "house": 2,
-          "evidence": "n the 5th house; Jupiter must occupy the 2nd or 5th identical with the s"
+          "evidence": "Jupiter must join or be aspected by Mercury and Venus either in the 2nd or in the 5th house; Jupiter must occupy the 2nd or 5th identical with the swakshetra of Mercury or Venus."
         }
       ],
       "definition": "Jupiter must join or be aspected by Mercury and Venus either in the 2nd or in the 5th house; Jupiter must occupy the 2nd or 5th identical with the swakshetra of Mercury or Venus.",
@@ -3374,7 +3374,7 @@
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "vable sign and Saturn must be exalted in a Kendra."
+          "evidence": "Venus and Jupiter should be in Kendras, the Lagna must fall in a movable sign and Saturn must be exalted in a Kendra."
         }
       ],
       "definition": "Venus and Jupiter should be in Kendras, the Lagna must fall in a movable sign and Saturn must be exalted in a Kendra.",
@@ -3447,7 +3447,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "e 4th, 10th and 11th from the lord of Lagna, the above Yoga is caused."
+          "evidence": "If benefics are in the 8th or 12th from the 2nd lord; or if Jupiter, the Moon and Mercury are in the 4th, 9th and 8th from the 7th lord; or if the Sun, Venus and Mars are in the 4th, 10th and 11th from the lord of Lagna, the above Yoga is caused."
         },
         {
           "kind": "placement",
@@ -3456,7 +3456,7 @@
             "type": "house",
             "house": 4
           },
-          "evidence": "; or if Jupiter, the Moon and Mercury are in the 4th, 9th and 8th from the 7th lor"
+          "evidence": "If benefics are in the 8th or 12th from the 2nd lord; or if Jupiter, the Moon and Mercury are in the 4th, 9th and 8th from the 7th lord; or if the Sun, Venus and Mars are in the 4th, 10th and 11th from the lord of Lagna, the above Yoga is caused."
         },
         {
           "kind": "placement",
@@ -3465,7 +3465,7 @@
             "type": "house",
             "house": 4
           },
-          "evidence": "ord; or if the Sun, Venus and Mars are in the 4th, 10th and 11th from the lord"
+          "evidence": "If benefics are in the 8th or 12th from the 2nd lord; or if Jupiter, the Moon and Mercury are in the 4th, 9th and 8th from the 7th lord; or if the Sun, Venus and Mars are in the 4th, 10th and 11th from the lord of Lagna, the above Yoga is caused."
         }
       ],
       "definition": "If benefics are in the 8th or 12th from the 2nd lord; or if Jupiter, the Moon and Mercury are in the 4th, 9th and 8th from the 7th lord; or if the Sun, Venus and Mars are in the 4th, 10th and 11th from the lord of Lagna, the above Yoga is caused.",
@@ -3534,7 +3534,7 @@
             "type": "house",
             "house": 7
           },
-          "evidence": "If Jupiter is in Lagna, the Moon in the 7th and the Sun in the 8th from th"
+          "evidence": "If Jupiter is in Lagna, the Moon in the 7th and the Sun in the 8th from the Moon, Kusuma Yoga is caused."
         },
         {
           "kind": "placement",
@@ -3543,13 +3543,13 @@
             "type": "house",
             "house": 8
           },
-          "evidence": "agna, the Moon in the 7th and the Sun in the 8th from the Moon, Kusuma Yoga is"
+          "evidence": "If Jupiter is in Lagna, the Moon in the 7th and the Sun in the 8th from the Moon, Kusuma Yoga is caused."
         },
         {
           "kind": "relative_placement",
           "offset": 8,
           "reference": "Moon",
-          "evidence": "in the 7th and the Sun in the 8th from the Moon, Kusuma Yoga is caused."
+          "evidence": "If Jupiter is in Lagna, the Moon in the 7th and the Sun in the 8th from the Moon, Kusuma Yoga is caused."
         }
       ],
       "definition": "If Jupiter is in Lagna, the Moon in the 7th and the Sun in the 8th from the Moon, Kusuma Yoga is caused.",
@@ -3688,12 +3688,12 @@
         {
           "kind": "house_occupancy",
           "house": 5,
-          "evidence": "When benefics occupy the 5th, 6th and 7th and join their"
+          "evidence": "When benefics occupy the 5th, 6th and 7th and join their exaltation, own or friendly Navamsas; or when benefics occupy the 1st, 3rd and 11th identical with their exaltation, own or friendly signs, there results what is called Kurma Yoga."
         },
         {
           "kind": "house_occupancy",
           "house": 1,
-          "evidence": "ly Navamsas; or when benefics occupy the 1st, 3rd and 11th identical wit"
+          "evidence": "When benefics occupy the 5th, 6th and 7th and join their exaltation, own or friendly Navamsas; or when benefics occupy the 1st, 3rd and 11th identical with their exaltation, own or friendly signs, there results what is called Kurma Yoga."
         }
       ],
       "definition": "When benefics occupy the 5th, 6th and 7th and join their exaltation, own or friendly Navamsas; or when benefics occupy the 1st, 3rd and 11th identical with their exaltation, own or friendly signs, there results what is called Kurma Yoga.",
@@ -3756,13 +3756,13 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "en Lagna is a fixed sign, the lords of the Lagna and the 11th interchange thei"
+          "evidence": "When Lagna is a fixed sign, the lords of the Lagna and the 11th interchange their houses and the lord of the 2nd is in the 10th and *vice versa*, the combination is called Devendra Yoga."
         },
         {
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "erchange their houses and the lord of the 2nd is in the 10th and *vice vers"
+          "evidence": "When Lagna is a fixed sign, the lords of the Lagna and the 11th interchange their houses and the lord of the 2nd is in the 10th and *vice versa*, the combination is called Devendra Yoga."
         }
       ],
       "definition": "When Lagna is a fixed sign, the lords of the Lagna and the eleventh interchange their houses and the lord of the 2nd is in the 10th and *vice versa*, the combination is called Devendra Yoga.",
@@ -3828,7 +3828,7 @@
             "type": "house",
             "house": 9
           },
-          "evidence": "If Jupiter is in the 9th from the 9th lord, a benefic i"
+          "evidence": "If Jupiter is in the 9th from the 9th lord, a benefic is in the 9th from Jupiter and Saturn is in the 10th, Makuta is caused."
         },
         {
           "kind": "placement",
@@ -3837,7 +3837,7 @@
             "type": "house",
             "house": 10
           },
-          "evidence": "s in the 9th from Jupiter and Saturn is in the 10th, Makuta is caused."
+          "evidence": "If Jupiter is in the 9th from the 9th lord, a benefic is in the 9th from Jupiter and Saturn is in the 10th, Makuta is caused."
         }
       ],
       "definition": "If Jupiter is in the 9th from the 9th lord, a benefic is in the 9th from Jupiter and Saturn is in the 10th, Makuta is caused.",
@@ -3898,19 +3898,19 @@
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "f the Navamsa occupied by the lord of the 6th and the lord of the Navamsa o"
+          "evidence": "If the lord of the Navamsa occupied by the lord of the 6th and the lord of the Navamsa occupied by the lord of the 9th combine with the Sun and if the Lagna being a fixed sign is aspected by the lord of the 6th, Chandika Yoga is caused."
         },
         {
           "kind": "lordship",
           "house": 9,
           "relation": "occupies",
-          "evidence": "f the Navamsa occupied by the lord of the 9th combine with the Sun and if t"
+          "evidence": "If the lord of the Navamsa occupied by the lord of the 6th and the lord of the Navamsa occupied by the lord of the 9th combine with the Sun and if the Lagna being a fixed sign is aspected by the lord of the 6th, Chandika Yoga is caused."
         },
         {
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "fixed sign is aspected by the lord of the 6th, Chandika Yoga is caused."
+          "evidence": "If the lord of the Navamsa occupied by the lord of the 6th and the lord of the Navamsa occupied by the lord of the 9th combine with the Sun and if the Lagna being a fixed sign is aspected by the lord of the 6th, Chandika Yoga is caused."
         }
       ],
       "definition": "If the lord of the Navamsa occupied by the lord of the 6th and the lord of the Navamsa occupied by the lord of the 9th combine with the Sun and if the Lagna being a fixed sign is aspected by the lord of the 6th, Chandika Yoga is caused.",
@@ -3970,23 +3970,23 @@
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "When the lord of the 6th is debilitated and the lord o"
+          "evidence": "When the lord of the 6th is debilitated and the lord of the 10th is deeply exalted Jaya Yoga will arise."
         },
         {
           "kind": "lordship",
           "house": 10,
           "relation": "occupies",
-          "evidence": "he 6th is debilitated and the lord of the 10th is deeply exalted Jaya Yoga w"
+          "evidence": "When the lord of the 6th is debilitated and the lord of the 10th is deeply exalted Jaya Yoga will arise."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "he lord of the 10th is deeply exalted Jaya Yoga will arise."
+          "evidence": "When the lord of the 6th is debilitated and the lord of the 10th is deeply exalted Jaya Yoga will arise."
         },
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "When the lord of the 6th is debilitated and the lord of the 10th is d"
+          "evidence": "When the lord of the 6th is debilitated and the lord of the 10th is deeply exalted Jaya Yoga will arise."
         }
       ],
       "definition": "When the lord of the 6th is debilitated and the lord of the 10th is deeply exalted Jaya Yoga will arise.",
@@ -4057,7 +4057,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "ns Venus in a Kendra from the lord of Lagna, Vidyut Yoga is caused."
+          "evidence": "When the 11th lord is in deep exaltation and joins Venus in a Kendra from the lord of Lagna, Vidyut Yoga is caused."
         }
       ],
       "definition": "When the 11th lord is in deep exaltation and joins Venus in a Kendra from the lord of Lagna, Vidyut Yoga is caused.",
@@ -4117,17 +4117,17 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "rd is in a Kama Thrikona, the lord of Lagna and Jupiter are in associatio"
+          "evidence": "If the 10th lord is in a Kama Thrikona, the lord of Lagna and Jupiter are in association, the Sun being strong, is exalted and the Moon occupies the 9th, Gandharva Yoga arises."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "ion, the Sun being strong, is exalted and the Moon occupies the 9th"
+          "evidence": "If the 10th lord is in a Kama Thrikona, the lord of Lagna and Jupiter are in association, the Sun being strong, is exalted and the Moon occupies the 9th, Gandharva Yoga arises."
         },
         {
           "kind": "house_occupancy",
           "house": 9,
-          "evidence": "rong, is exalted and the Moon occupies the 9th, Gandharva Yoga arises."
+          "evidence": "If the 10th lord is in a Kama Thrikona, the lord of Lagna and Jupiter are in association, the Sun being strong, is exalted and the Moon occupies the 9th, Gandharva Yoga arises."
         }
       ],
       "definition": "If the 10th lord is in a Kama Thrikona, the lord of Lagna and Jupiter are in association, the Sun being strong, is exalted and the Moon occupies the 9th, Gandharva Yoga arises.",
@@ -4188,19 +4188,19 @@
           "kind": "lordship",
           "house": 5,
           "relation": "occupies",
-          "evidence": "If the lord of the 5th is in the 9th, the lord of th"
+          "evidence": "If the lord of the 5th is in the 9th, the lord of the 9th is in the 10th and the lord of the 10th is in the 5th, Siva Yoga is caused."
         },
         {
           "kind": "lordship",
           "house": 9,
           "relation": "occupies",
-          "evidence": "of the 5th is in the 9th, the lord of the 9th is in the 10th and the lord o"
+          "evidence": "If the lord of the 5th is in the 9th, the lord of the 9th is in the 10th and the lord of the 10th is in the 5th, Siva Yoga is caused."
         },
         {
           "kind": "lordship",
           "house": 10,
           "relation": "occupies",
-          "evidence": "he 9th is in the 10th and the lord of the 10th is in the 5th, Siva Yoga is c"
+          "evidence": "If the lord of the 5th is in the 9th, the lord of the 9th is in the 10th and the lord of the 10th is in the 5th, Siva Yoga is caused."
         }
       ],
       "definition": "If the lord of the 5th is in the 9th, the lord of the 9th is in the 10th and the lord of the 10th is in the 5th, Siva Yoga is caused.",
@@ -4336,7 +4336,7 @@
           "kind": "lordship",
           "house": 9,
           "relation": "occupies",
-          "evidence": "Kendras respectively from the lords of the 9th and 11th, and Mercury is in a"
+          "evidence": "If Jupiter and Venus are in Kendras respectively from the lords of the 9th and 11th, and Mercury is in a similar position from the lord of either Lagna or the 10th, Brahma Yoga is caused."
         }
       ],
       "definition": "If Jupiter and Venus are in Kendras respectively from the lords of the 9th and 11th, and Mercury is in a similar position from the lord of either Lagna or the 10th, Brahma Yoga is caused.",
@@ -4432,7 +4432,7 @@
           "kind": "lordship",
           "house": 5,
           "relation": "occupies",
-          "evidence": "If the lords of the 5th and 11th interchange their ho"
+          "evidence": "If the lords of the 5th and 11th interchange their houses and the Moon is in the 5th, Indra Yoga is caused."
         },
         {
           "kind": "placement",
@@ -4441,7 +4441,7 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "interchange their houses and the Moon is in the 5th, Indra Yoga is caused."
+          "evidence": "If the lords of the 5th and 11th interchange their houses and the Moon is in the 5th, Indra Yoga is caused."
         }
       ],
       "definition": "If the lords of the 5th and 11th interchange their houses and the Moon is in the 5th, Indra Yoga is caused.",
@@ -4510,14 +4510,14 @@
           "kind": "lordship",
           "house": 10,
           "relation": "occupies",
-          "evidence": "should join the 10th and the lord of the 10th must be in the 3rd in conjunc"
+          "evidence": "The Sun should join the 10th and the lord of the 10th must be in the 3rd in conjunction with Saturn."
         },
         {
           "kind": "conjunction",
           "planets": [
             "Saturn"
           ],
-          "evidence": "he 10th must be in the 3rd in conjunction with Saturn."
+          "evidence": "The Sun should join the 10th and the lord of the 10th must be in the 3rd in conjunction with Saturn."
         }
       ],
       "definition": "The Sun should join the 10th and the lord of the 10th must be in the 3rd in conjunction with Saturn.",
@@ -4601,7 +4601,7 @@
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "ccupied by the Moon should be exalted and birth should occur during"
+          "evidence": "The lord of Navamsa occupied by the Moon should be exalted and birth should occur during daytime when the Moon is waxing."
         }
       ],
       "definition": "The lord of Navamsa occupied by the Moon should be exalted and birth should occur during daytime when the Moon is waxing.",
@@ -4681,13 +4681,13 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "py his Moolathrikona with the lord of the 2nd house and the lord of Lagna s"
+          "evidence": "Strong Jupiter should occupy his Moolathrikona with the lord of the 2nd house and the lord of Lagna should be in exaltation."
         },
         {
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "lord of the 2nd house and the lord of Lagna should be in exaltation."
+          "evidence": "Strong Jupiter should occupy his Moolathrikona with the lord of the 2nd house and the lord of Lagna should be in exaltation."
         }
       ],
       "definition": "Strong Jupiter should occupy his Moolathrikona with the lord of the 2nd house and the lord of Lagna should be in exaltation.",
@@ -4775,7 +4775,7 @@
             "type": "house",
             "house": 9
           },
-          "evidence": "If the Full Moon is in the 9th in conjunction with Jupiter an"
+          "evidence": "If the Full Moon is in the 9th in conjunction with Jupiter and Venus, and Mercury joins Navamsa Lagna, Gola Yoga is produced."
         },
         {
           "kind": "conjunction",
@@ -4784,7 +4784,7 @@
             "Venus",
             "Mercury"
           ],
-          "evidence": "he Full Moon is in the 9th in conjunction with Jupiter and Venus, and Mercury joins Navamsa Lagna, Gola Yoga is produced."
+          "evidence": "If the Full Moon is in the 9th in conjunction with Jupiter and Venus, and Mercury joins Navamsa Lagna, Gola Yoga is produced."
         }
       ],
       "definition": "If the Full Moon is in the 9th in conjunction with Jupiter and Venus, and Mercury joins Navamsa Lagna, Gola Yoga is produced.",
@@ -4854,7 +4854,7 @@
           "kind": "mutual_relation",
           "relation": "trine",
           "reference": null,
-          "evidence": ", the Moon and Mars should be in trines from each other."
+          "evidence": "The Sun, the Moon and Mars should be in trines from each other."
         }
       ],
       "definition": "The Sun, the Moon and Mars should be in trines from each other.",
@@ -5542,7 +5542,7 @@
         {
           "kind": "house_occupancy",
           "house": 1,
-          "evidence": "All the planets should occupy the 1st, 3rd, 5th, 7th, 9th and 11t"
+          "evidence": "All the planets should occupy the 1st, 3rd, 5th, 7th, 9th and 11th houses."
         }
       ],
       "definition": "All the planets should occupy the 1st, 3rd, 5th, 7th, 9th and 11th houses.",
@@ -5823,7 +5823,7 @@
         {
           "kind": "house_occupancy",
           "house": 4,
-          "evidence": "the 7th house, while malefics occupying the 4th and the 10th give rise to V"
+          "evidence": "Benefits occupying the ascendant and the 7th house, while malefics occupying the 4th and the 10th give rise to Vajra Yoga; the reverse will be the case in Yava Yoga."
         }
       ],
       "definition": "Benefits occupying the ascendant and the 7th house, while malefics occupying the 4th and the 10th give rise to Vajra Yoga; the reverse will be the case in Yava Yoga.",
@@ -5895,7 +5895,7 @@
         {
           "kind": "house_occupancy",
           "house": 4,
-          "evidence": "the 7th house, while malefics occupying the 4th and the 10th give rise to V"
+          "evidence": "Benefits occupying the ascendant and the 7th house, while malefics occupying the 4th and the 10th give rise to Vajra Yoga; the reverse will be the case in Yava Yoga."
         }
       ],
       "definition": "Benefits occupying the ascendant and the 7th house, while malefics occupying the 4th and the 10th give rise to Vajra Yoga; the reverse will be the case in Yava Yoga.",
@@ -7141,7 +7141,7 @@
           "kind": "lordship",
           "house": 10,
           "relation": "occupies",
-          "evidence": "If the lord of the 10th is situated in the 6th, 8th o"
+          "evidence": "If the lord of the 10th is situated in the 6th, 8th or 12th, Duryoga is caused."
         }
       ],
       "definition": "If the lord of the 10th is situated in the 6th, 8th or 12th, Duryoga is caused.",
@@ -7202,7 +7202,7 @@
           "kind": "lordship",
           "house": 11,
           "relation": "occupies",
-          "evidence": "The lord of the 11th in the 6th, 8th or 12th will"
+          "evidence": "The lord of the 11th in the 6th, 8th or 12th will give rise to Daridra Yoga."
         }
       ],
       "definition": "The lord of the 11th in the 6th, 8th or 12th will give rise to Daridra Yoga.",
@@ -7270,12 +7270,12 @@
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "The lords of the 6th, 8th and 12th occupying the 6"
+          "evidence": "The lords of the 6th, 8th and 12th occupying the 6th, 8th and 12th will give rise to Harsha, Sarala and Vimala Yogas respectively."
         },
         {
           "kind": "house_occupancy",
           "house": 6,
-          "evidence": "ords of the 6th, 8th and 12th occupying the 6th, 8th and 12th will give ris"
+          "evidence": "The lords of the 6th, 8th and 12th occupying the 6th, 8th and 12th will give rise to Harsha, Sarala and Vimala Yogas respectively."
         }
       ],
       "definition": "The lords of the 6th, 8th and 12th occupying the 6th, 8th and 12th will give rise to Harsha, Sarala and Vimala Yogas respectively.",
@@ -7350,12 +7350,12 @@
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "The lords of the 6th, 8th and 12th occupying the 6"
+          "evidence": "The lords of the 6th, 8th and 12th occupying the 6th, 8th and 12th will give rise to Harsha, Sarala and Vimala Yogas respectively."
         },
         {
           "kind": "house_occupancy",
           "house": 6,
-          "evidence": "ords of the 6th, 8th and 12th occupying the 6th, 8th and 12th will give ris"
+          "evidence": "The lords of the 6th, 8th and 12th occupying the 6th, 8th and 12th will give rise to Harsha, Sarala and Vimala Yogas respectively."
         }
       ],
       "definition": "The lords of the 6th, 8th and 12th occupying the 6th, 8th and 12th will give rise to Harsha, Sarala and Vimala Yogas respectively.",
@@ -7429,12 +7429,12 @@
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "The lords of the 6th, 8th and 12th occupying the 6"
+          "evidence": "The lords of the 6th, 8th and 12th occupying the 6th, 8th and 12th will give rise to Harsha, Sarala and Vimala Yogas respectively."
         },
         {
           "kind": "house_occupancy",
           "house": 6,
-          "evidence": "ords of the 6th, 8th and 12th occupying the 6th, 8th and 12th will give ris"
+          "evidence": "The lords of the 6th, 8th and 12th occupying the 6th, 8th and 12th will give rise to Harsha, Sarala and Vimala Yogas respectively."
         }
       ],
       "definition": "The lords of the 6th, 8th and 12th occupying the 6th, 8th and 12th will give rise to Harsha, Sarala and Vimala Yogas respectively.",
@@ -7507,7 +7507,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The lord of Lagna, Jupiter or Venus should occu"
+          "evidence": "The lord of Lagna, Jupiter or Venus should occupy a quadrant."
         }
       ],
       "definition": "The lord of Lagna, Jupiter or Venus should occupy a quadrant.",
@@ -7626,12 +7626,12 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The lord of Lagna must join a malefic or occupy"
+          "evidence": "The lord of Lagna must join a malefic or occupy the 8th house."
         },
         {
           "kind": "house_occupancy",
           "house": 8,
-          "evidence": "Lagna must join a malefic or occupy the 8th house."
+          "evidence": "The lord of Lagna must join a malefic or occupy the 8th house."
         }
       ],
       "definition": "The lord of Lagna must join a malefic or occupy the 8th house.",
@@ -7690,19 +7690,19 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "(a) If the lord of Lagna occupies the ascendant in con"
+          "evidence": "(a) If the lord of Lagna occupies the ascendant in conjunction with the lord of the 6th, 8th or 12th; or (b) if the weak lord of Lagna joins a trine or a quadrant, Rogagrastha Yoga is caused."
         },
         {
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "ndant in conjunction with the lord of the 6th, 8th or 12th; or (b) if the w"
+          "evidence": "(a) If the lord of Lagna occupies the ascendant in conjunction with the lord of the 6th, 8th or 12th; or (b) if the weak lord of Lagna joins a trine or a quadrant, Rogagrastha Yoga is caused."
         },
         {
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "h or 12th; or (b) if the weak lord of Lagna joins a trine or a quadrant,"
+          "evidence": "(a) If the lord of Lagna occupies the ascendant in conjunction with the lord of the 6th, 8th or 12th; or (b) if the weak lord of Lagna joins a trine or a quadrant, Rogagrastha Yoga is caused."
         }
       ],
       "definition": "(a) If the lord of Lagna occupies the ascendant in conjunction with the lord of the 6th, 8th or 12th; or (b) if the weak lord of Lagna joins a trine or a quadrant, Rogagrastha Yoga is caused.",
@@ -7892,13 +7892,13 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "Lord of Lagna and the planet, in whose Nava"
+          "evidence": "Lord of Lagna and the planet, in whose Navamsa the lord of Lagna is placed, should occupy watery signs"
         },
         {
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "planet, in whose Navamsa the lord of Lagna is placed, should occupy wate"
+          "evidence": "Lord of Lagna and the planet, in whose Navamsa the lord of Lagna is placed, should occupy watery signs"
         }
       ],
       "definition": "Lord of Lagna and the planet, in whose Navamsa the lord of Lagna is placed, should occupy watery signs",
@@ -8132,13 +8132,13 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "gn of Venus, and if Venus and Saturn are situated in the 5th and 11th respectively, Dhana Y"
+          "evidence": "If the 5th from the Ascendant happens to be a sign of Venus, and if Venus and Saturn are situated in the 5th and 11th respectively, Dhana Yoga is caused"
         },
         {
           "kind": "relative_placement",
           "offset": 5,
           "reference": "Lagna",
-          "evidence": "If the 5th from the Ascendant happens to be a sign of Venus"
+          "evidence": "If the 5th from the Ascendant happens to be a sign of Venus, and if Venus and Saturn are situated in the 5th and 11th respectively, Dhana Yoga is caused"
         }
       ],
       "definition": "If the 5th from the Ascendant happens to be a sign of Venus, and if Venus and Saturn are situated in the 5th and 11th respectively, Dhana Yoga is caused",
@@ -8215,18 +8215,18 @@
             "type": "house",
             "house": 11
           },
-          "evidence": "h from Lagna and the Moon and Mars should be in the 11th"
+          "evidence": "Mercury should occupy his own sign which should be the 5th from Lagna and the Moon and Mars should be in the 11th"
         },
         {
           "kind": "relative_placement",
           "offset": 5,
           "reference": "Lagna",
-          "evidence": "own sign which should be the 5th from Lagna and the Moon and Mars should"
+          "evidence": "Mercury should occupy his own sign which should be the 5th from Lagna and the Moon and Mars should be in the 11th"
         },
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "Mercury should occupy his own sign which should be the 5th from"
+          "evidence": "Mercury should occupy his own sign which should be the 5th from Lagna and the Moon and Mars should be in the 11th"
         }
       ],
       "definition": "Mercury should occupy his own sign which should be the 5th from Lagna and the Moon and Mars should be in the 11th",
@@ -8303,18 +8303,18 @@
             "type": "house",
             "house": 11
           },
-          "evidence": "h from Lagna, and Mercury and Mars should be posited in the 11th"
+          "evidence": "Saturn should occupy his own sign which should be the 5th from Lagna, and Mercury and Mars should be posited in the 11th"
         },
         {
           "kind": "relative_placement",
           "offset": 5,
           "reference": "Lagna",
-          "evidence": "own sign which should be the 5th from Lagna, and Mercury and Mars should"
+          "evidence": "Saturn should occupy his own sign which should be the 5th from Lagna, and Mercury and Mars should be posited in the 11th"
         },
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "Saturn should occupy his own sign which should be the 5th from"
+          "evidence": "Saturn should occupy his own sign which should be the 5th from Lagna, and Mercury and Mars should be posited in the 11th"
         }
       ],
       "definition": "Saturn should occupy his own sign which should be the 5th from Lagna, and Mercury and Mars should be posited in the 11th",
@@ -8391,17 +8391,17 @@
             "type": "house",
             "house": 11
           },
-          "evidence": "his own sign and Jupiter and the Moon should be in the 11th"
+          "evidence": "The Sun must occupy the 5th identical with his own sign and Jupiter and the Moon should be in the 11th"
         },
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "py the 5th identical with his own sign and Jupiter and the Moon shou"
+          "evidence": "The Sun must occupy the 5th identical with his own sign and Jupiter and the Moon should be in the 11th"
         },
         {
           "kind": "house_occupancy",
           "house": 5,
-          "evidence": "The Sun must occupy the 5th identical with his own sign"
+          "evidence": "The Sun must occupy the 5th identical with his own sign and Jupiter and the Moon should be in the 11th"
         }
       ],
       "definition": "The Sun must occupy the 5th identical with his own sign and Jupiter and the Moon should be in the 11th",
@@ -8478,13 +8478,13 @@
             "type": "house",
             "house": 11
           },
-          "evidence": "th Jupiter there and Mars and the Moon in the 11th, Dhana Yoga arises"
+          "evidence": "If the 5th from Lagna happens to be a house of Jupiter with Jupiter there and Mars and the Moon in the 11th, Dhana Yoga arises"
         },
         {
           "kind": "relative_placement",
           "offset": 5,
           "reference": "Lagna",
-          "evidence": "If the 5th from Lagna happens to be a house of Jupi"
+          "evidence": "If the 5th from Lagna happens to be a house of Jupiter with Jupiter there and Mars and the Moon in the 11th, Dhana Yoga arises"
         }
       ],
       "definition": "If the 5th from Lagna happens to be a house of Jupiter with Jupiter there and Mars and the Moon in the 11th, Dhana Yoga arises",
@@ -8561,7 +8561,7 @@
             "Mars",
             "Jupiter"
           ],
-          "evidence": "cal with Leo, and aspected or joined by Mars and Jupiter, Dhana Yoga is formed"
+          "evidence": "If the Sun is in Lagna identical with Leo, and aspected or joined by Mars and Jupiter, Dhana Yoga is formed"
         }
       ],
       "definition": "If the Sun is in Lagna identical with Leo, and aspected or joined by Mars and Jupiter, Dhana Yoga is formed",
@@ -8636,7 +8636,7 @@
             "Jupiter",
             "Mars"
           ],
-          "evidence": "gna identical with Cancer and aspected by Jupiter and Mars, Dhana Yoga is caused"
+          "evidence": "If the Moon is in Lagna identical with Cancer and aspected by Jupiter and Mars, Dhana Yoga is caused"
         }
       ],
       "definition": "If the Moon is in Lagna identical with Cancer and aspected by Jupiter and Mars, Dhana Yoga is caused",
@@ -8713,7 +8713,7 @@
             "Venus",
             "Saturn"
           ],
-          "evidence": "ries or Scorpio and joined or aspected by the Moon, Venus and Saturn"
+          "evidence": "Mars should be in Lagna identical with Aries or Scorpio and joined or aspected by the Moon, Venus and Saturn"
         }
       ],
       "definition": "Mars should be in Lagna identical with Aries or Scorpio and joined or aspected by the Moon, Venus and Saturn",
@@ -8785,7 +8785,7 @@
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "e in Lagna identical with his own sign and joined or aspected by Sat"
+          "evidence": "Mercury should be in Lagna identical with his own sign and joined or aspected by Saturn and Venus"
         },
         {
           "kind": "aspect",
@@ -8793,7 +8793,7 @@
             "Saturn",
             "Venus"
           ],
-          "evidence": "th his own sign and joined or aspected by Saturn and Venus"
+          "evidence": "Mercury should be in Lagna identical with his own sign and joined or aspected by Saturn and Venus"
         }
       ],
       "definition": "Mercury should be in Lagna identical with his own sign and joined or aspected by Saturn and Venus",
@@ -8865,7 +8865,7 @@
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "e in Lagna identical with his own sign and joined or aspected by Mer"
+          "evidence": "Jupiter should be in Lagna identical with his own sign and joined or aspected by Mercury and Mars"
         },
         {
           "kind": "aspect",
@@ -8873,7 +8873,7 @@
             "Mercury",
             "Mars"
           ],
-          "evidence": "th his own sign and joined or aspected by Mercury and Mars"
+          "evidence": "Jupiter should be in Lagna identical with his own sign and joined or aspected by Mercury and Mars"
         }
       ],
       "definition": "Jupiter should be in Lagna identical with his own sign and joined or aspected by Mercury and Mars",
@@ -8945,7 +8945,7 @@
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "e in Lagna identical with his own sign and joined or aspected by Sat"
+          "evidence": "Venus should be in Lagna identical with his own sign and joined or aspected by Saturn and Mercury"
         },
         {
           "kind": "aspect",
@@ -8953,7 +8953,7 @@
             "Saturn",
             "Mercury"
           ],
-          "evidence": "th his own sign and joined or aspected by Saturn and Mercury"
+          "evidence": "Venus should be in Lagna identical with his own sign and joined or aspected by Saturn and Mercury"
         }
       ],
       "definition": "Venus should be in Lagna identical with his own sign and joined or aspected by Saturn and Mercury",
@@ -9023,19 +9023,19 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "Lord of the Lagna in the 2nd, lord of the 2nd i"
+          "evidence": "Lord of the Lagna in the 2nd, lord of the 2nd in the 11th and the lord of the 11th in Lagna will give rise to this Yoga."
         },
         {
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "Lord of the Lagna in the 2nd, lord of the 2nd in the 11th and the lord of t"
+          "evidence": "Lord of the Lagna in the 2nd, lord of the 2nd in the 11th and the lord of the 11th in Lagna will give rise to this Yoga."
         },
         {
           "kind": "lordship",
           "house": 11,
           "relation": "occupies",
-          "evidence": "f the 2nd in the 11th and the lord of the 11th in Lagna will give rise to th"
+          "evidence": "Lord of the Lagna in the 2nd, lord of the 2nd in the 11th and the lord of the 11th in Lagna will give rise to this Yoga."
         }
       ],
       "definition": "Lord of the Lagna in the 2nd, lord of the 2nd in the 11th and the lord of the 11th in Lagna will give rise to this Yoga.",
@@ -9105,14 +9105,14 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The Lord of Lagna, being the strongest planet,"
+          "evidence": "The Lord of Lagna, being the strongest planet, should occupy a kendra in conjunction with Jupiter and the 2nd lord should join Vaisesikamsa"
         },
         {
           "kind": "conjunction",
           "planets": [
             "Jupiter"
           ],
-          "evidence": "et, should occupy a kendra in conjunction with Jupiter and the 2nd lord should join Vaisesika"
+          "evidence": "The Lord of Lagna, being the strongest planet, should occupy a kendra in conjunction with Jupiter and the 2nd lord should join Vaisesikamsa"
         }
       ],
       "definition": "The Lord of Lagna, being the strongest planet, should occupy a kendra in conjunction with Jupiter and the 2nd lord should join Vaisesikamsa",
@@ -9256,7 +9256,7 @@
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "ion or in conjunction with an exalted planet"
+          "evidence": "The 2nd lord should occupy a quadrant or trine from the 1st lord or the 2nd lord being a benefic should be either in deep exaltation or in conjunction with an exalted planet"
         }
       ],
       "definition": "The 2nd lord should occupy a quadrant or trine from the 1st lord or the 2nd lord being a benefic should be either in deep exaltation or in conjunction with an exalted planet",
@@ -9331,7 +9331,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "essing Kalabala must join the lords of Lagna and the 11th in a quadrant or"
+          "evidence": "The 2nd lord possessing Kalabala must join the lords of Lagna and the 11th in a quadrant or a trine and be aspected by benefics."
         }
       ],
       "definition": "The 2nd lord possessing Kalabala must join the lords of Lagna and the 11th in a quadrant or a trine and be aspected by benefics.",
@@ -9390,7 +9390,7 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "owning the sign in which the lords of the 2nd and 1st together with a natur"
+          "evidence": "The planets owning the sign in which the lords of the 2nd and 1st together with a natural benefic are placed, should be strongly disposed in Lagna."
         }
       ],
       "definition": "The planets owning the sign in which the lords of the 2nd and 1st together with a natural benefic are placed, should be strongly disposed in Lagna.",
@@ -9450,7 +9450,7 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "The lords of the 2nd and 10th should be in conjunc"
+          "evidence": "The lords of the 2nd and 10th should be in conjunction in a kendra aspected by the lord of the Navamsa occupied by the ascendant lord."
         }
       ],
       "definition": "The lords of the 2nd and 10th should be in conjunction in a kendra aspected by the lord of the Navamsa occupied by the ascendant lord.",
@@ -9512,7 +9512,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The lords of Lagna and the 2nd should join the 3"
+          "evidence": "The lords of Lagna and the 2nd should join the 3rd aspected by benefics"
         }
       ],
       "definition": "The lords of Lagna and the 2nd should join the 3rd aspected by benefics",
@@ -9573,13 +9573,13 @@
           "kind": "lordship",
           "house": 3,
           "relation": "occupies",
-          "evidence": "The lord of the 3rd should be in the 2nd with Jup"
+          "evidence": "The lord of the 3rd should be in the 2nd with Jupiter and aspected by or conjoined with the lord of Lagna who should have attained Vaiseshikamsa"
         },
         {
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "cted by or conjoined with the lord of Lagna who should have attained Vais"
+          "evidence": "The lord of the 3rd should be in the 2nd with Jupiter and aspected by or conjoined with the lord of Lagna who should have attained Vaiseshikamsa"
         }
       ],
       "definition": "The lord of the 3rd should be in the 2nd with Jupiter and aspected by or conjoined with the lord of Lagna who should have attained Vaiseshikamsa",
@@ -9640,7 +9640,7 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "If the lord of the 2nd joins the 4th lord or is aspe"
+          "evidence": "If the lord of the 2nd joins the 4th lord or is aspected by him the above yoga will be caused."
         }
       ],
       "definition": "If the lord of the 2nd joins the 4th lord or is aspected by him the above yoga will be caused.",
@@ -9700,13 +9700,13 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "If the strong lord of the 2nd is in conjunction with the 5t"
+          "evidence": "If the strong lord of the 2nd is in conjunction with the 5th lord or Jupiter and if the lord of Lagna is in Vaisesikamsa, the above yoga arises."
         },
         {
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "th lord or Jupiter and if the lord of Lagna is in Vaisesikamsa, the above"
+          "evidence": "If the strong lord of the 2nd is in conjunction with the 5th lord or Jupiter and if the lord of Lagna is in Vaisesikamsa, the above yoga arises."
         }
       ],
       "definition": "If the strong lord of the 2nd is in conjunction with the 5th lord or Jupiter and if the lord of Lagna is in Vaisesikamsa, the above yoga arises.",
@@ -9775,19 +9775,19 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "The strong lord of the 2nd should join the lord of the 6"
+          "evidence": "The strong lord of the 2nd should join the lord of the 6th or Mars and the powerful lord of Lagna should be in Vaisesikamsa."
         },
         {
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "rd of the 2nd should join the lord of the 6th or Mars and the powerful lord"
+          "evidence": "The strong lord of the 2nd should join the lord of the 6th or Mars and the powerful lord of Lagna should be in Vaisesikamsa."
         },
         {
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "6th or Mars and the powerful lord of Lagna should be in Vaisesikamsa."
+          "evidence": "The strong lord of the 2nd should join the lord of the 6th or Mars and the powerful lord of Lagna should be in Vaisesikamsa."
         }
       ],
       "definition": "The strong lord of the 2nd should join the lord of the 6th or Mars and the powerful lord of Lagna should be in Vaisesikamsa.",
@@ -9847,13 +9847,13 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "The strong lord of the 2nd should join or be aspected by"
+          "evidence": "The strong lord of the 2nd should join or be aspected by the 7th lord and Venus and the lord of Lagna must be powerful."
         },
         {
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "he 7th lord and Venus and the lord of Lagna must be powerful."
+          "evidence": "The strong lord of the 2nd should join or be aspected by the 7th lord and Venus and the lord of Lagna must be powerful."
         }
       ],
       "definition": "The strong lord of the 2nd should join or be aspected by the 7th lord and Venus and the lord of Lagna must be powerful.",
@@ -9911,7 +9911,7 @@
         {
           "kind": "house_occupancy",
           "house": 2,
-          "evidence": "If a number of planets occupy the 2nd house and the wealth-giving"
+          "evidence": "If a number of planets occupy the 2nd house and the wealth-giving ones are strong or occupy own or exaltation signs, the above Yoga is caused."
         }
       ],
       "definition": "If a number of planets occupy the 2nd house and the wealth-giving ones are strong or occupy own or exaltation signs, the above Yoga is caused.",
@@ -9971,7 +9971,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The lord of the Lagna and the 2nd must exchange the"
+          "evidence": "The lord of the Lagna and the 2nd must exchange their places."
         }
       ],
       "definition": "The lord of the Lagna and the 2nd must exchange their places.",
@@ -10031,13 +10031,13 @@
           "kind": "lordship",
           "house": 12,
           "relation": "occupies",
-          "evidence": "The lords of the 12th and Lagna should exchange the"
+          "evidence": "The lords of the 12th and Lagna should exchange their positions and be conjoined or be aspected by the lord of the 7th"
         },
         {
           "kind": "lordship",
           "house": 7,
           "relation": "occupies",
-          "evidence": "njoined or be aspected by the lord of the 7th"
+          "evidence": "The lords of the 12th and Lagna should exchange their positions and be conjoined or be aspected by the lord of the 7th"
         }
       ],
       "definition": "The lords of the 12th and Lagna should exchange their positions and be conjoined or be aspected by the lord of the 7th",
@@ -10098,7 +10098,7 @@
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "The lords of the 6th and Lagna interchange their p"
+          "evidence": "The lords of the 6th and Lagna interchange their positions and the Moon is aspected by the 2nd or 7th lord"
         }
       ],
       "definition": "The lords of the 6th and Lagna interchange their positions and the Moon is aspected by the 2nd or 7th lord",
@@ -10215,7 +10215,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The lord of Lagna is in the 8th aspected by or"
+          "evidence": "The lord of Lagna is in the 8th aspected by or in conjunction with the 2nd or 7th lord"
         }
       ],
       "definition": "The lord of Lagna is in the 8th aspected by or in conjunction with the 2nd or 7th lord",
@@ -10275,7 +10275,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The lord of Lagna joins the 6th, 8th or 12th wi"
+          "evidence": "The lord of Lagna joins the 6th, 8th or 12th with a malefic aspected by or combined with the 2nd or 7th lord"
         }
       ],
       "definition": "The lord of Lagna joins the 6th, 8th or 12th with a malefic aspected by or combined with the 2nd or 7th lord",
@@ -10335,7 +10335,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "Lord of Lagna is associated with the 6th, 8"
+          "evidence": "Lord of Lagna is associated with the 6th, 8th or 12th lord and subjected to malefic aspects"
         }
       ],
       "definition": "Lord of Lagna is associated with the 6th, 8th or 12th lord and subjected to malefic aspects",
@@ -10395,13 +10395,13 @@
           "kind": "lordship",
           "house": 5,
           "relation": "occupies",
-          "evidence": "The lord of the 5th joins the lord of the 6th, 8t"
+          "evidence": "The lord of the 5th joins the lord of the 6th, 8th or 12th without beneficial aspects or conjunctions"
         },
         {
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "The lord of the 5th joins the lord of the 6th, 8th or 12th without benefici"
+          "evidence": "The lord of the 5th joins the lord of the 6th, 8th or 12th without beneficial aspects or conjunctions"
         }
       ],
       "definition": "The lord of the 5th joins the lord of the 6th, 8th or 12th without beneficial aspects or conjunctions",
@@ -10461,13 +10461,13 @@
           "kind": "lordship",
           "house": 5,
           "relation": "occupies",
-          "evidence": "The lord of the 5th is in the 6th or 10th aspecte"
+          "evidence": "The lord of the 5th is in the 6th or 10th aspected by lords of the 2nd, 6th, 7th, 8th or 12th"
         },
         {
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "n the 6th or 10th aspected by lords of the 2nd, 6th, 7th, 8th or 12th"
+          "evidence": "The lord of the 5th is in the 6th or 10th aspected by lords of the 2nd, 6th, 7th, 8th or 12th"
         }
       ],
       "definition": "The lord of the 5th is in the 6th or 10th aspected by lords of the 2nd, 6th, 7th, 8th or 12th",
@@ -10584,18 +10584,18 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The lords of the Lagna and Navamsa Lagna should occu"
+          "evidence": "The lords of the Lagna and Navamsa Lagna should occupy the 6th, 8th or 12th and have the aspect or conjunction of the lords of the 2nd and 7th"
         },
         {
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "aspect or conjunction of the lords of the 2nd and 7th"
+          "evidence": "The lords of the Lagna and Navamsa Lagna should occupy the 6th, 8th or 12th and have the aspect or conjunction of the lords of the 2nd and 7th"
         },
         {
           "kind": "house_occupancy",
           "house": 6,
-          "evidence": "agna and Navamsa Lagna should occupy the 6th, 8th or 12th and have the a"
+          "evidence": "The lords of the Lagna and Navamsa Lagna should occupy the 6th, 8th or 12th and have the aspect or conjunction of the lords of the 2nd and 7th"
         }
       ],
       "definition": "The lords of the Lagna and Navamsa Lagna should occupy the 6th, 8th or 12th and have the aspect or conjunction of the lords of the 2nd and 7th",
@@ -10655,7 +10655,7 @@
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "n a kendra or thrikona, or be exalted and combined with Jupiter"
+          "evidence": "The 2nd lord should join a benefic in a kendra or thrikona, or be exalted and combined with Jupiter"
         }
       ],
       "definition": "The 2nd lord should join a benefic in a kendra or thrikona, or be exalted and combined with Jupiter",
@@ -10850,7 +10850,7 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "If the lord of the 2nd occupies the house of Saturn"
+          "evidence": "If the lord of the 2nd occupies the house of Saturn or Mars and if malefics join kendras and thrikonas, the above Yoga is caused."
         }
       ],
       "definition": "If the lord of the 2nd occupies the house of Saturn or Mars and if malefics join kendras and thrikonas, the above Yoga is caused.",
@@ -10911,14 +10911,14 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "The lord of the 2nd should be posited in the 10th"
+          "evidence": "The lord of the 2nd should be posited in the 10th with malefics or the 2nd must be joined by the Sun and Mandi."
         },
         {
           "kind": "conjunction",
           "planets": [
             "Sun"
           ],
-          "evidence": "h malefics or the 2nd must be joined by the Sun and Mandi."
+          "evidence": "The lord of the 2nd should be posited in the 10th with malefics or the 2nd must be joined by the Sun and Mandi."
         }
       ],
       "definition": "The lord of the 2nd should be posited in the 10th with malefics or the 2nd must be joined by the Sun and Mandi.",
@@ -10986,7 +10986,7 @@
             "type": "house",
             "house": 2
           },
-          "evidence": "Mercury in the 2nd from the Sun, the Moon in the"
+          "evidence": "Mercury in the 2nd from the Sun, the Moon in the 11th from Mercury and Jupiter in the 5th or 9th from the Moon give rise to Bhaskara Yoga."
         },
         {
           "kind": "placement",
@@ -10995,7 +10995,7 @@
             "type": "house",
             "house": 11
           },
-          "evidence": "cury in the 2nd from the Sun, the Moon in the 11th from Mercury and Jupiter in th"
+          "evidence": "Mercury in the 2nd from the Sun, the Moon in the 11th from Mercury and Jupiter in the 5th or 9th from the Moon give rise to Bhaskara Yoga."
         },
         {
           "kind": "placement",
@@ -11004,19 +11004,19 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "in the 11th from Mercury and Jupiter in the 5th or 9th from the Moon give rise"
+          "evidence": "Mercury in the 2nd from the Sun, the Moon in the 11th from Mercury and Jupiter in the 5th or 9th from the Moon give rise to Bhaskara Yoga."
         },
         {
           "kind": "relative_placement",
           "offset": 2,
           "reference": "Sun",
-          "evidence": "Mercury in the 2nd from the Sun, the Moon in the 11th from Me"
+          "evidence": "Mercury in the 2nd from the Sun, the Moon in the 11th from Mercury and Jupiter in the 5th or 9th from the Moon give rise to Bhaskara Yoga."
         },
         {
           "kind": "relative_placement",
           "offset": 9,
           "reference": "Moon",
-          "evidence": "ury and Jupiter in the 5th or 9th from the Moon give rise to Bhaskara Yoga."
+          "evidence": "Mercury in the 2nd from the Sun, the Moon in the 11th from Mercury and Jupiter in the 5th or 9th from the Moon give rise to Bhaskara Yoga."
         }
       ],
       "definition": "Mercury in the 2nd from the Sun, the Moon in the 11th from Mercury and Jupiter in the 5th or 9th from the Moon give rise to Bhaskara Yoga.",
@@ -11085,7 +11085,7 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "Jupiter in 5th or 9th from Venus, the Moon in"
+          "evidence": "Jupiter in 5th or 9th from Venus, the Moon in the 5th from Jupiter and the Sun in a kendra from the Moon give rise to Marud Yoga."
         },
         {
           "kind": "placement",
@@ -11094,13 +11094,13 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "ter in 5th or 9th from Venus, the Moon in the 5th from Jupiter and the Sun in a"
+          "evidence": "Jupiter in 5th or 9th from Venus, the Moon in the 5th from Jupiter and the Sun in a kendra from the Moon give rise to Marud Yoga."
         },
         {
           "kind": "relative_relation",
           "relation": "kendra",
           "reference": "Moon",
-          "evidence": "5th from Jupiter and the Sun in a kendra from the Moon give rise to Marud Yoga."
+          "evidence": "Jupiter in 5th or 9th from Venus, the Moon in the 5th from Jupiter and the Sun in a kendra from the Moon give rise to Marud Yoga."
         }
       ],
       "definition": "Jupiter in 5th or 9th from Venus, the Moon in the 5th from Jupiter and the Sun in a kendra from the Moon give rise to Marud Yoga.",
@@ -11229,7 +11229,7 @@
             "type": "house",
             "house": 2
           },
-          "evidence": "Lagna, the Moon in a kendra, Rahu in the 2nd from the Moon and the Sun and"
+          "evidence": "Jupiter in Lagna, the Moon in a kendra, Rahu in the 2nd from the Moon and the Sun and Mars in the 3rd from Rahu."
         },
         {
           "kind": "placement",
@@ -11238,13 +11238,13 @@
             "type": "house",
             "house": 3
           },
-          "evidence": "from the Moon and the Sun and Mars in the 3rd from Rahu."
+          "evidence": "Jupiter in Lagna, the Moon in a kendra, Rahu in the 2nd from the Moon and the Sun and Mars in the 3rd from Rahu."
         },
         {
           "kind": "relative_placement",
           "offset": 2,
           "reference": "Moon",
-          "evidence": "Moon in a kendra, Rahu in the 2nd from the Moon and the Sun and Mars in the 3"
+          "evidence": "Jupiter in Lagna, the Moon in a kendra, Rahu in the 2nd from the Moon and the Sun and Mars in the 3rd from Rahu."
         }
       ],
       "definition": "Jupiter in Lagna, the Moon in a kendra, Rahu in the 2nd from the Moon and the Sun and Mars in the 3rd from Rahu.",
@@ -11369,7 +11369,7 @@
           "kind": "lordship",
           "house": 10,
           "relation": "occupies",
-          "evidence": "If the lords of the 10th and 6th occupy Lagna with the"
+          "evidence": "If the lords of the 10th and 6th occupy Lagna with the 2nd lord, or if they are in Neechamsa, the above yoga is caused."
         }
       ],
       "definition": "If the lords of the 10th and 6th occupy Lagna with the 2nd lord, or if they are in Neechamsa, the above yoga is caused.",
@@ -11433,7 +11433,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "n should be in the 2nd or the lords of Lagna and the 2nd should join the 2"
+          "evidence": "Mercury and the Moon should be in the 2nd or the lords of Lagna and the 2nd should join the 2nd with the Sun."
         },
         {
           "kind": "placement",
@@ -11442,7 +11442,7 @@
             "type": "house",
             "house": 2
           },
-          "evidence": "Mercury and the Moon should be in the 2nd or the lords of Lagna and the"
+          "evidence": "Mercury and the Moon should be in the 2nd or the lords of Lagna and the 2nd should join the 2nd with the Sun."
         }
       ],
       "definition": "Mercury and the Moon should be in the 2nd or the lords of Lagna and the 2nd should join the 2nd with the Sun.",
@@ -11510,7 +11510,7 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "The lord of the 2nd should be in a kendra aspecte"
+          "evidence": "The lord of the 2nd should be in a kendra aspected by benefics, or benefics should join the 2nd house"
         }
       ],
       "definition": "The lord of the 2nd should be in a kendra aspected by benefics, or benefics should join the 2nd house",
@@ -11579,7 +11579,7 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "The lord of the 2nd should be posited in a kendra"
+          "evidence": "The lord of the 2nd should be posited in a kendra which should be his exaltation, own or friendly sign and the lord of the kendra should attain Gopuramsa"
         }
       ],
       "definition": "The lord of the 2nd should be posited in a kendra which should be his exaltation, own or friendly sign and the lord of the kendra should attain Gopuramsa",
@@ -11646,7 +11646,7 @@
         {
           "kind": "house_occupancy",
           "house": 2,
-          "evidence": "Malefics should occupy the 2nd and its lord should join an"
+          "evidence": "Malefics should occupy the 2nd and its lord should join an evil planet or be in debilitation"
         }
       ],
       "definition": "Malefics should occupy the 2nd and its lord should join an evil planet or be in debilitation",
@@ -11714,12 +11714,12 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "The lord of the 2nd being evil, should join Gulik"
+          "evidence": "The lord of the 2nd being evil, should join Gulika or occupy unfriendly and debilitated Navamsa with malefics"
         },
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "lika or occupy unfriendly and debilitated Navamsa with malefics"
+          "evidence": "The lord of the 2nd being evil, should join Gulika or occupy unfriendly and debilitated Navamsa with malefics"
         }
       ],
       "definition": "The lord of the 2nd being evil, should join Gulika or occupy unfriendly and debilitated Navamsa with malefics",
@@ -11786,7 +11786,7 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "The powerful lord of the 2nd should occupy Vaisesikamsa an"
+          "evidence": "The powerful lord of the 2nd should occupy Vaisesikamsa and have the aspect of Jupiter or Venus."
         }
       ],
       "definition": "The powerful lord of the 2nd should occupy Vaisesikamsa and have the aspect of Jupiter or Venus.",
@@ -11848,7 +11848,7 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "The lord of the 2nd should join Vaisesikamsa and"
+          "evidence": "The lord of the 2nd should join Vaisesikamsa and be in conjunction with or aspected by Jupiter and Mercury."
         },
         {
           "kind": "aspect",
@@ -11856,7 +11856,7 @@
             "Jupiter",
             "Mercury"
           ],
-          "evidence": "d join Vaisesikamsa and be in conjunction with or aspected by Jupiter and Mercury."
+          "evidence": "The lord of the 2nd should join Vaisesikamsa and be in conjunction with or aspected by Jupiter and Mercury."
         }
       ],
       "definition": "The lord of the 2nd should join Vaisesikamsa and be in conjunction with or aspected by Jupiter and Mercury.",
@@ -11917,12 +11917,12 @@
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "The lord of the 2nd should be in debilitation or"
+          "evidence": "The lord of the 2nd should be in debilitation or in unfriendly navamsas and aspected by a debilitated planet."
         },
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "ly navamsas and aspected by a debilitated planet."
+          "evidence": "The lord of the 2nd should be in debilitation or in unfriendly navamsas and aspected by a debilitated planet."
         }
       ],
       "definition": "The lord of the 2nd should be in debilitation or in unfriendly navamsas and aspected by a debilitated planet.",
@@ -11984,14 +11984,14 @@
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "or if the 2nd is aspected by debilitated Saturn, the above yoga is cau"
+          "evidence": "If Saturn happens to own the 2nd, or join the 2nd lord or if the 2nd is aspected by debilitated Saturn, the above yoga is caused."
         },
         {
           "kind": "aspect",
           "planets": [
             "Saturn"
           ],
-          "evidence": "the 2nd lord or if the 2nd is aspected by debilitated Saturn, the above yoga is caused."
+          "evidence": "If Saturn happens to own the 2nd, or join the 2nd lord or if the 2nd is aspected by debilitated Saturn, the above yoga is caused."
         }
       ],
       "definition": "If Saturn happens to own the 2nd, or join the 2nd lord or if the 2nd is aspected by debilitated Saturn, the above yoga is caused.",
@@ -12294,7 +12294,7 @@
         {
           "kind": "house_occupancy",
           "house": 8,
-          "evidence": "Mars and the 3rd lord should occupy the 8th (3rd, 5th or 7th) house and"
+          "evidence": "Mars and the 3rd lord should occupy the 8th (3rd, 5th or 7th) house and be aspected by malefics."
         }
       ],
       "definition": "Mars and the 3rd lord should occupy the 8th (3rd, 5th or 7th) house and be aspected by malefics.",
@@ -12359,7 +12359,7 @@
           "kind": "lordship",
           "house": 3,
           "relation": "occupies",
-          "evidence": "Mercury, the lord of the 3rd and Mars should join the 3rd"
+          "evidence": "Mercury, the lord of the 3rd and Mars should join the 3rd house, the Moon and Saturn respectively."
         }
       ],
       "definition": "Mercury, the lord of the 3rd and Mars should join the 3rd house, the Moon and Saturn respectively.",
@@ -12417,7 +12417,7 @@
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "e 3rd lord is in a kendra and exalted Mars joins Jupiter in a thrik"
+          "evidence": "If the 3rd lord is in a kendra and exalted Mars joins Jupiter in a thrikona from the 3rd lord, the above yoga is caused."
         }
       ],
       "definition": "If the 3rd lord is in a kendra and exalted Mars joins Jupiter in a thrikona from the 3rd lord, the above yoga is caused.",
@@ -12497,7 +12497,7 @@
           "kind": "lordship",
           "house": 12,
           "relation": "occupies",
-          "evidence": "Lord of the 12th should join Mars and the Moon"
+          "evidence": "Lord of the 12th should join Mars and the Moon should be in the 3rd with Jupiter, devoid of association with or aspect of Venus."
         },
         {
           "kind": "placement",
@@ -12506,7 +12506,7 @@
             "type": "house",
             "house": 3
           },
-          "evidence": "the 12th should join Mars and the Moon should be in the 3rd with Jupiter, devoid of associ"
+          "evidence": "Lord of the 12th should join Mars and the Moon should be in the 3rd with Jupiter, devoid of association with or aspect of Venus."
         }
       ],
       "definition": "Lord of the 12th should join Mars and the Moon should be in the 3rd with Jupiter, devoid of association with or aspect of Venus.",
@@ -12567,7 +12567,7 @@
           "kind": "lordship",
           "house": 3,
           "relation": "occupies",
-          "evidence": "The lord of the 3rd should join a benefic navamsa"
+          "evidence": "The lord of the 3rd should join a benefic navamsa being aspected by (or conjoined with) benefic planets, and Mars should occupy benefic signs."
         }
       ],
       "definition": "The lord of the 3rd should join a benefic navamsa being aspected by (or conjoined with) benefic planets, and Mars should occupy benefic signs.",
@@ -12686,12 +12686,12 @@
           "kind": "lordship",
           "house": 3,
           "relation": "occupies",
-          "evidence": "The exalted lord of the 3rd should join malefics in movab"
+          "evidence": "The exalted lord of the 3rd should join malefics in movable Rasis or Navamsas."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "The exalted lord of the 3rd should join m"
+          "evidence": "The exalted lord of the 3rd should join malefics in movable Rasis or Navamsas."
         }
       ],
       "definition": "The exalted lord of the 3rd should join malefics in movable Rasis or Navamsas.",
@@ -12751,7 +12751,7 @@
           "kind": "lordship",
           "house": 3,
           "relation": "occupies",
-          "evidence": "The lord of the 3rd should occupy a fixed Rasi, a"
+          "evidence": "The lord of the 3rd should occupy a fixed Rasi, a fixed Navamsa and a cruel Shahtiamsa and the lord of the Rasi so occupied should be in debility."
         }
       ],
       "definition": "The lord of the 3rd should occupy a fixed Rasi, a fixed Navamsa and a cruel Shahtiamsa and the lord of the Rasi so occupied should be in debility.",
@@ -12880,7 +12880,7 @@
           "kind": "lordship",
           "house": 4,
           "relation": "occupies",
-          "evidence": "The lord of the 4th house should join benefics in"
+          "evidence": "The lord of the 4th house should join benefics in a kendra or thrikona."
         }
       ],
       "definition": "The lord of the 4th house should join benefics in a kendra or thrikona.",
@@ -12941,7 +12941,7 @@
           "kind": "lordship",
           "house": 4,
           "relation": "occupies",
-          "evidence": "If the lords of the 4th and 10th are conjoined togeth"
+          "evidence": "If the lords of the 4th and 10th are conjoined together with Saturn and Mars, the above yoga is given rise to."
         }
       ],
       "definition": "If the lords of the 4th and 10th are conjoined together with Saturn and Mars, the above yoga is given rise to.",
@@ -13009,7 +13009,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "Lords of Lagna and the 7th should occupy Lag"
+          "evidence": "Lords of Lagna and the 7th should occupy Lagna or the 4th, aspected by benefics"
         }
       ],
       "definition": "Lords of Lagna and the 7th should occupy Lagna or the 4th, aspected by benefics",
@@ -13078,18 +13078,18 @@
           "kind": "lordship",
           "house": 9,
           "relation": "occupies",
-          "evidence": "The lord of the 9th should be posited in a kendra"
+          "evidence": "The lord of the 9th should be posited in a kendra and the lord of the 4th must be in exaltation, moolathrikona or own house"
         },
         {
           "kind": "lordship",
           "house": 4,
           "relation": "occupies",
-          "evidence": "e posited in a kendra and the lord of the 4th must be in exaltation, moolat"
+          "evidence": "The lord of the 9th should be posited in a kendra and the lord of the 4th must be in exaltation, moolathrikona or own house"
         },
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "exaltation, moolathrikona or own house"
+          "evidence": "The lord of the 9th should be posited in a kendra and the lord of the 4th must be in exaltation, moolathrikona or own house"
         }
       ],
       "definition": "The lord of the 9th should be posited in a kendra and the lord of the 4th must be in exaltation, moolathrikona or own house",
@@ -13159,7 +13159,7 @@
           "kind": "lordship",
           "house": 4,
           "relation": "occupies",
-          "evidence": "The lord of the 4th should be in the 12th aspecte"
+          "evidence": "The lord of the 4th should be in the 12th aspected by a malefic"
         }
       ],
       "definition": "The lord of the 4th should be in the 12th aspected by a malefic",
@@ -13220,7 +13220,7 @@
           "kind": "lordship",
           "house": 4,
           "relation": "occupies",
-          "evidence": "f the navamsa occupied by the lord of the 4th should be disposed in the 12t"
+          "evidence": "The lord of the navamsa occupied by the lord of the 4th should be disposed in the 12th"
         }
       ],
       "definition": "The lord of the navamsa occupied by the lord of the 4th should be disposed in the 12th",
@@ -13284,14 +13284,14 @@
           "kind": "lordship",
           "house": 4,
           "relation": "occupies",
-          "evidence": "If the benefic lord of the 4th is aspected by another benefi"
+          "evidence": "If the benefic lord of the 4th is aspected by another benefic and Mercury is situated in Lagna, the above yoga is given rise to"
         },
         {
           "kind": "aspect",
           "planets": [
             "Mercury"
           ],
-          "evidence": "he benefic lord of the 4th is aspected by another benefic and Mercury is situated in Lagna, the above yoga is given rise to"
+          "evidence": "If the benefic lord of the 4th is aspected by another benefic and Mercury is situated in Lagna, the above yoga is given rise to"
         }
       ],
       "definition": "If the benefic lord of the 4th is aspected by another benefic and Mercury is situated in Lagna, the above yoga is given rise to",
@@ -13478,12 +13478,12 @@
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "the 4th, the 4th lord must be exalted, and the Moon must be strong"
+          "evidence": "A benefic must occupy the 4th, the 4th lord must be exalted, and the Moon must be strong"
         },
         {
           "kind": "house_occupancy",
           "house": 4,
-          "evidence": "A benefic must occupy the 4th, the 4th lord must be exalt"
+          "evidence": "A benefic must occupy the 4th, the 4th lord must be exalted, and the Moon must be strong"
         }
       ],
       "definition": "A benefic must occupy the 4th, the 4th lord must be exalted, and the Moon must be strong",
@@ -13543,7 +13543,7 @@
           "kind": "relative_relation",
           "relation": "kendra",
           "reference": "Lagna",
-          "evidence": "4th lord should be strong and occupy a kendra from Lagna as well as Chandra Lagna"
+          "evidence": "The lord of the navamsa occupied by the 4th lord should be strong and occupy a kendra from Lagna as well as Chandra Lagna"
         }
       ],
       "definition": "The lord of the navamsa occupied by the 4th lord should be strong and occupy a kendra from Lagna as well as Chandra Lagna",
@@ -13730,7 +13730,7 @@
         {
           "kind": "house_occupancy",
           "house": 4,
-          "evidence": "ic, and an evil planet should occupy the 4th house."
+          "evidence": "The Moon or Venus should join a kendra in conjunction with or aspected by a malefic, and an evil planet should occupy the 4th house."
         }
       ],
       "definition": "The Moon or Venus should join a kendra in conjunction with or aspected by a malefic, and an evil planet should occupy the 4th house.",
@@ -13798,7 +13798,7 @@
           "kind": "lordship",
           "house": 7,
           "relation": "occupies",
-          "evidence": "If the lord of the 7th and Venus are in conjunction"
+          "evidence": "If the lord of the 7th and Venus are in conjunction in the 4th house and are aspected by or associated with malefics or are in cruel shashtiamsas, the above yoga is given rise to."
         }
       ],
       "definition": "If the lord of the 7th and Venus are in conjunction in the 4th house and are aspected by or associated with malefics or are in cruel shashtiamsas, the above yoga is given rise to.",
@@ -14040,7 +14040,7 @@
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "et in exaltation, friendly or own house, or the 4th house must be a b"
+          "evidence": "The 4th house must be occupied by a benefic, or a planet in exaltation, friendly or own house, or the 4th house must be a benefic sign"
         }
       ],
       "definition": "The 4th house must be occupied by a benefic, or a planet in exaltation, friendly or own house, or the 4th house must be a benefic sign",
@@ -14112,7 +14112,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "Lord of Lagna should join the 4th in conjun"
+          "evidence": "Lord of Lagna should join the 4th in conjunction with or aspected by a benefic or occupy Parvata or Uttamamsa"
         }
       ],
       "definition": "Lord of Lagna should join the 4th in conjunction with or aspected by a benefic or occupy Parvata or Uttamamsa",
@@ -14185,7 +14185,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "Mercury, being lord of Lagna and the 4th, must join with o"
+          "evidence": "Mercury, being lord of Lagna and the 4th, must join with or be aspected by a malefic."
         }
       ],
       "definition": "Mercury, being lord of Lagna and the 4th, must join with or be aspected by a malefic.",
@@ -14245,7 +14245,7 @@
           "kind": "lordship",
           "house": 1,
           "relation": "occupies",
-          "evidence": "st have a common lord, or the lords of the 1st and 4th must be temporal or n"
+          "evidence": "The 1st and 4th houses must have a common lord, or the lords of the 1st and 4th must be temporal or natural friends or aspected by benefics."
         }
       ],
       "definition": "The 1st and 4th houses must have a common lord, or the lords of the 1st and 4th must be temporal or natural friends or aspected by benefics.",
@@ -14306,7 +14306,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The lord of Lagna must join the 4th, 11th or th"
+          "evidence": "The lord of Lagna must join the 4th, 11th or the 9th"
         }
       ],
       "definition": "The lord of Lagna must join the 4th, 11th or the 9th",
@@ -14384,7 +14384,7 @@
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "The 4th lord must be exalted and the lord of the exaltatio"
+          "evidence": "The 4th lord must be exalted and the lord of the exaltation sign must occupy a kendra or trikona"
         }
       ],
       "definition": "The 4th lord must be exalted and the lord of the exaltation sign must occupy a kendra or trikona",
@@ -14461,7 +14461,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "If Jupiter and the lords of Lagna, the 7th and the 5th are weak"
+          "evidence": "If Jupiter and the lords of Lagna, the 7th and the 5th are weak, the above yoga is given rise to."
         }
       ],
       "definition": "If Jupiter and the lords of Lagna, the 7th and the 5th are weak, the above yoga is given rise to.",
@@ -14612,7 +14612,7 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "in conjunction with Rahu, and Saturn is in the 5th house aspected by or associated wit"
+          "evidence": "If the 5th lord is in conjunction with Rahu, and Saturn is in the 5th house aspected by or associated with the Moon, the above yoga is given rise to"
         },
         {
           "kind": "conjunction",
@@ -14620,14 +14620,14 @@
             "Rahu",
             "Saturn"
           ],
-          "evidence": "If the 5th lord is in conjunction with Rahu, and Saturn is in the 5th house aspected by or assoc"
+          "evidence": "If the 5th lord is in conjunction with Rahu, and Saturn is in the 5th house aspected by or associated with the Moon, the above yoga is given rise to"
         },
         {
           "kind": "aspect",
           "planets": [
             "Moon"
           ],
-          "evidence": "nd Saturn is in the 5th house aspected by or associated with the Moon, the above yoga is given rise to"
+          "evidence": "If the 5th lord is in conjunction with Rahu, and Saturn is in the 5th house aspected by or associated with the Moon, the above yoga is given rise to"
         }
       ],
       "definition": "If the 5th lord is in conjunction with Rahu, and Saturn is in the 5th house aspected by or associated with the Moon, the above yoga is given rise to",
@@ -14789,7 +14789,7 @@
             "Rahu",
             "Mercury"
           ],
-          "evidence": "ng a sign of Mars, must be conjoined by Rahu and aspected by or associated with Mercury"
+          "evidence": "The 5th house, being a sign of Mars, must be conjoined by Rahu and aspected by or associated with Mercury"
         }
       ],
       "definition": "The 5th house, being a sign of Mars, must be conjoined by Rahu and aspected by or associated with Mercury",
@@ -14867,7 +14867,7 @@
         {
           "kind": "house_occupancy",
           "house": 5,
-          "evidence": "The Sun must occupy the 5th house which should be his p"
+          "evidence": "The Sun must occupy the 5th house which should be his place of debilitation, or the amsas of Makara and Kumbha, or in between malefics."
         }
       ],
       "definition": "The Sun must occupy the 5th house which should be his place of debilitation, or the amsas of Makara and Kumbha, or in between malefics.",
@@ -15031,13 +15031,13 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The lords of Lagna and the 5th must join the 8th"
+          "evidence": "The lords of Lagna and the 5th must join the 8th and the lord of the 3rd should combine with Mars and Rahu in the 5th."
         },
         {
           "kind": "lordship",
           "house": 3,
           "relation": "occupies",
-          "evidence": "5th must join the 8th and the lord of the 3rd should combine with Mars and"
+          "evidence": "The lords of Lagna and the 5th must join the 8th and the lord of the 3rd should combine with Mars and Rahu in the 5th."
         },
         {
           "kind": "placement",
@@ -15046,7 +15046,7 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "should combine with Mars and Rahu in the 5th."
+          "evidence": "The lords of Lagna and the 5th must join the 8th and the lord of the 3rd should combine with Mars and Rahu in the 5th."
         }
       ],
       "definition": "The lords of Lagna and the 5th must join the 8th and the lord of the 3rd should combine with Mars and Rahu in the 5th.",
@@ -15113,7 +15113,7 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "The Sun and Saturn in the 5th, weak Moon in the 7th, Rahu i"
+          "evidence": "The Sun and Saturn in the 5th, weak Moon in the 7th, Rahu in Lagna and Jupiter in the 12th give rise to Pretasapa Yoga."
         },
         {
           "kind": "placement",
@@ -15122,7 +15122,7 @@
             "type": "house",
             "house": 7
           },
-          "evidence": "n and Saturn in the 5th, weak Moon in the 7th, Rahu in Lagna and Jupiter in"
+          "evidence": "The Sun and Saturn in the 5th, weak Moon in the 7th, Rahu in Lagna and Jupiter in the 12th give rise to Pretasapa Yoga."
         },
         {
           "kind": "placement",
@@ -15131,7 +15131,7 @@
             "type": "house",
             "house": 12
           },
-          "evidence": "in the 7th, Rahu in Lagna and Jupiter in the 12th give rise to Pretasapa Yoga."
+          "evidence": "The Sun and Saturn in the 5th, weak Moon in the 7th, Rahu in Lagna and Jupiter in the 12th give rise to Pretasapa Yoga."
         }
       ],
       "definition": "The Sun and Saturn in the 5th, weak Moon in the 7th, Rahu in Lagna and Jupiter in the 12th give rise to Pretasapa Yoga.",
@@ -15219,7 +15219,7 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "Rahu in the 5th house, in a Navamsa other than that"
+          "evidence": "Rahu in the 5th house, in a Navamsa other than that of Saturn, gives rise to this yoga"
         }
       ],
       "definition": "Rahu in the 5th house, in a Navamsa other than that of Saturn, gives rise to this yoga",
@@ -15354,12 +15354,12 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "occupy the 5th house and the lord of Lagna should be in a sign of Mercur"
+          "evidence": "Mars and Saturn should occupy the 5th house and the lord of Lagna should be in a sign of Mercury, aspected by or in association with the same planet"
         },
         {
           "kind": "house_occupancy",
           "house": 5,
-          "evidence": "Mars and Saturn should occupy the 5th house and the lord of Lagna"
+          "evidence": "Mars and Saturn should occupy the 5th house and the lord of Lagna should be in a sign of Mercury, aspected by or in association with the same planet"
         }
       ],
       "definition": "Mars and Saturn should occupy the 5th house and the lord of Lagna should be in a sign of Mercury, aspected by or in association with the same planet",
@@ -15428,7 +15428,7 @@
           "kind": "lordship",
           "house": 7,
           "relation": "occupies",
-          "evidence": "The lord of the 7th must be posited in the 11th,"
+          "evidence": "The lord of the 7th must be posited in the 11th, the 5th lord must join a benefic and the 5th house must be occupied by Mars or Saturn"
         }
       ],
       "definition": "The lord of the 7th must be posited in the 11th, the 5th lord must join a benefic and the 5th house must be occupied by Mars or Saturn",
@@ -15497,7 +15497,7 @@
           "kind": "lordship",
           "house": 5,
           "relation": "occupies",
-          "evidence": "The lord of the 5th house should occupy a dusthan"
+          "evidence": "The lord of the 5th house should occupy a dusthana."
         }
       ],
       "definition": "The lord of the 5th house should occupy a dusthana.",
@@ -15558,7 +15558,7 @@
           "kind": "lordship",
           "house": 5,
           "relation": "occupies",
-          "evidence": "Lord of the 5th house should join a kendra or"
+          "evidence": "Lord of the 5th house should join a kendra or trikona."
         }
       ],
       "definition": "Lord of the 5th house should join a kendra or trikona.",
@@ -15625,7 +15625,7 @@
           "kind": "lordship",
           "house": 5,
           "relation": "occupies",
-          "evidence": "If Jupiter is lord of the 5th house and the Sun occupies a"
+          "evidence": "If Jupiter is lord of the 5th house and the Sun occupies a favourable position, this yoga is caused."
         }
       ],
       "definition": "If Jupiter is lord of the 5th house and the Sun occupies a favourable position, this yoga is caused.",
@@ -15693,7 +15693,7 @@
           "kind": "lordship",
           "house": 5,
           "relation": "occupies",
-          "evidence": "d be in the 5th house and the lord of the 5th should join Venus"
+          "evidence": "Jupiter should be in the 5th house and the lord of the 5th should join Venus"
         },
         {
           "kind": "placement",
@@ -15702,7 +15702,7 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "Jupiter should be in the 5th house and the lord of the 5th shoul"
+          "evidence": "Jupiter should be in the 5th house and the lord of the 5th should join Venus"
         }
       ],
       "definition": "Jupiter should be in the 5th house and the lord of the 5th should join Venus",
@@ -15776,7 +15776,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "iter, in conjunction with the lord of Lagna"
+          "evidence": "Jupiter must also occupy the 9th from Lagna and Venus should be in the 9th from Jupiter, in conjunction with the lord of Lagna"
         },
         {
           "kind": "placement",
@@ -15785,18 +15785,18 @@
             "type": "house",
             "house": 9
           },
-          "evidence": "occupy the 9th from Lagna and Venus should be in the 9th from Jupiter, in conjunction w"
+          "evidence": "Jupiter must also occupy the 9th from Lagna and Venus should be in the 9th from Jupiter, in conjunction with the lord of Lagna"
         },
         {
           "kind": "relative_placement",
           "offset": 9,
           "reference": "Lagna",
-          "evidence": "Jupiter must also occupy the 9th from Lagna and Venus should be in the 9t"
+          "evidence": "Jupiter must also occupy the 9th from Lagna and Venus should be in the 9th from Jupiter, in conjunction with the lord of Lagna"
         },
         {
           "kind": "house_occupancy",
           "house": 9,
-          "evidence": "Jupiter must also occupy the 9th from Lagna and Venus should"
+          "evidence": "Jupiter must also occupy the 9th from Lagna and Venus should be in the 9th from Jupiter, in conjunction with the lord of Lagna"
         }
       ],
       "definition": "Jupiter must also occupy the 9th from Lagna and Venus should be in the 9th from Jupiter, in conjunction with the lord of Lagna",
@@ -15871,24 +15871,24 @@
           "kind": "lordship",
           "house": 5,
           "relation": "occupies",
-          "evidence": "ust occupy the 5th house, the lord of the 5th must be in conjunction with a"
+          "evidence": "Rahu must occupy the 5th house, the lord of the 5th must be in conjunction with a malefic and Jupiter should be debilitated"
         },
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "malefic and Jupiter should be debilitated"
+          "evidence": "Rahu must occupy the 5th house, the lord of the 5th must be in conjunction with a malefic and Jupiter should be debilitated"
         },
         {
           "kind": "conjunction",
           "planets": [
             "Jupiter"
           ],
-          "evidence": "he lord of the 5th must be in conjunction with a malefic and Jupiter should be debilitated"
+          "evidence": "Rahu must occupy the 5th house, the lord of the 5th must be in conjunction with a malefic and Jupiter should be debilitated"
         },
         {
           "kind": "house_occupancy",
           "house": 5,
-          "evidence": "Rahu must occupy the 5th house, the lord of the 5th"
+          "evidence": "Rahu must occupy the 5th house, the lord of the 5th must be in conjunction with a malefic and Jupiter should be debilitated"
         }
       ],
       "definition": "Rahu must occupy the 5th house, the lord of the 5th must be in conjunction with a malefic and Jupiter should be debilitated",
@@ -16082,7 +16082,7 @@
           "kind": "lordship",
           "house": 5,
           "relation": "occupies",
-          "evidence": "of the navamsa, in which the lord of the 5th is placed, should be aspected"
+          "evidence": "The lord of the navamsa, in which the lord of the 5th is placed, should be aspected by benefics, and the 5th lord himself should be a benefic."
         }
       ],
       "definition": "The lord of the navamsa, in which the lord of the 5th is placed, should be aspected by benefics, and the 5th lord himself should be a benefic.",
@@ -16146,26 +16146,26 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "turn occupies the 5th and the lord of Lagna is aspected by Saturn, the ab"
+          "evidence": "If the lord of the Ascendant is conjoined with or aspected by evil planets, Saturn occupies the 5th and the lord of Lagna is aspected by Saturn, the above yoga is caused."
         },
         {
           "kind": "aspect",
           "planets": [
             "Saturn"
           ],
-          "evidence": "the lord of the Ascendant is conjoined with or aspected by evil planets, Saturn occupies the 5th and the lord of Lagna is a"
+          "evidence": "If the lord of the Ascendant is conjoined with or aspected by evil planets, Saturn occupies the 5th and the lord of Lagna is aspected by Saturn, the above yoga is caused."
         },
         {
           "kind": "aspect",
           "planets": [
             "Saturn"
           ],
-          "evidence": "5th and the lord of Lagna is aspected by Saturn, the above yoga is caused."
+          "evidence": "If the lord of the Ascendant is conjoined with or aspected by evil planets, Saturn occupies the 5th and the lord of Lagna is aspected by Saturn, the above yoga is caused."
         },
         {
           "kind": "house_occupancy",
           "house": 5,
-          "evidence": "ected by evil planets, Saturn occupies the 5th and the lord of Lagna is as"
+          "evidence": "If the lord of the Ascendant is conjoined with or aspected by evil planets, Saturn occupies the 5th and the lord of Lagna is aspected by Saturn, the above yoga is caused."
         }
       ],
       "definition": "If the lord of the Ascendant is conjoined with or aspected by evil planets, Saturn occupies the 5th and the lord of Lagna is aspected by Saturn, the above yoga is caused.",
@@ -16364,7 +16364,7 @@
           "kind": "lordship",
           "house": 10,
           "relation": "occupies",
-          "evidence": "house must be occupied by the lords of the 10th, 2nd and 7th."
+          "evidence": "The 10th house must be occupied by the lords of the 10th, 2nd and 7th."
         }
       ],
       "definition": "The 10th house must be occupied by the lords of the 10th, 2nd and 7th.",
@@ -16433,13 +16433,13 @@
           "kind": "lordship",
           "house": 5,
           "relation": "occupies",
-          "evidence": "Powerful lords of the 5th and the 7th must join with th"
+          "evidence": "Powerful lords of the 5th and the 7th must join with the lord of the 6th and be aspected by benefics."
         },
         {
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "nd the 7th must join with the lord of the 6th and be aspected by benefics."
+          "evidence": "Powerful lords of the 5th and the 7th must join with the lord of the 6th and be aspected by benefics."
         }
       ],
       "definition": "Powerful lords of the 5th and the 7th must join with the lord of the 6th and be aspected by benefics.",
@@ -16505,7 +16505,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "If the lords of the Lagna and the 7th are in conjunctio"
+          "evidence": "If the lords of the Lagna and the 7th are in conjunction or aspect with each other, the above yoga is given rise to."
         }
       ],
       "definition": "If the lords of the Lagna and the 7th are in conjunction or aspect with each other, the above yoga is given rise to.",
@@ -16571,7 +16571,7 @@
           "kind": "lordship",
           "house": 7,
           "relation": "occupies",
-          "evidence": "The lord of the 7th or Venus should join or be as"
+          "evidence": "The lord of the 7th or Venus should join or be aspected by Jupiter or Mercury."
         },
         {
           "kind": "aspect",
@@ -16579,7 +16579,7 @@
             "Jupiter",
             "Mercury"
           ],
-          "evidence": "th or Venus should join or be aspected by Jupiter or Mercury."
+          "evidence": "The lord of the 7th or Venus should join or be aspected by Jupiter or Mercury."
         }
       ],
       "definition": "The lord of the 7th or Venus should join or be aspected by Jupiter or Mercury.",
@@ -16643,14 +16643,14 @@
           "kind": "lordship",
           "house": 7,
           "relation": "occupies",
-          "evidence": "If the lord of the 7th is in the 4th in conjunction"
+          "evidence": "If the lord of the 7th is in the 4th in conjunction with Venus, the above yoga is caused."
         },
         {
           "kind": "conjunction",
           "planets": [
             "Venus"
           ],
-          "evidence": "d of the 7th is in the 4th in conjunction with Venus, the above yoga is caused."
+          "evidence": "If the lord of the 7th is in the 4th in conjunction with Venus, the above yoga is caused."
         }
       ],
       "definition": "If the lord of the 7th is in the 4th in conjunction with Venus, the above yoga is caused.",
@@ -16767,19 +16767,19 @@
           "kind": "lordship",
           "house": 8,
           "relation": "occupies",
-          "evidence": "t be in the 6th, 8th or 12th; lord of the 8th must be in the 9th; lord of t"
+          "evidence": "The Sun must be in the 6th, 8th or 12th; lord of the 8th must be in the 9th; lord of the 12th in Lagna and the lord of the 6th in the 5th."
         },
         {
           "kind": "lordship",
           "house": 12,
           "relation": "occupies",
-          "evidence": "f the 8th must be in the 9th; lord of the 12th in Lagna and the lord of the"
+          "evidence": "The Sun must be in the 6th, 8th or 12th; lord of the 8th must be in the 9th; lord of the 12th in Lagna and the lord of the 6th in the 5th."
         },
         {
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "of the 12th in Lagna and the lord of the 6th in the 5th."
+          "evidence": "The Sun must be in the 6th, 8th or 12th; lord of the 8th must be in the 9th; lord of the 12th in Lagna and the lord of the 6th in the 5th."
         },
         {
           "kind": "placement",
@@ -16788,7 +16788,7 @@
             "type": "house",
             "house": 6
           },
-          "evidence": "The Sun must be in the 6th, 8th or 12th; lord of the 8th"
+          "evidence": "The Sun must be in the 6th, 8th or 12th; lord of the 8th must be in the 9th; lord of the 12th in Lagna and the lord of the 6th in the 5th."
         }
       ],
       "definition": "The Sun must be in the 6th, 8th or 12th; lord of the 8th must be in the 9th; lord of the 12th in Lagna and the lord of the 6th in the 5th.",
@@ -16849,12 +16849,12 @@
           "kind": "lordship",
           "house": 9,
           "relation": "occupies",
-          "evidence": "The lord of the 9th should be exalted, and aspect"
+          "evidence": "The lord of the 9th should be exalted, and aspected by a benefic, and the 9th should be occupied by a benefic."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "The lord of the 9th should be exalted, and aspected by a benefic, a"
+          "evidence": "The lord of the 9th should be exalted, and aspected by a benefic, and the 9th should be occupied by a benefic."
         }
       ],
       "definition": "The lord of the 9th should be exalted, and aspected by a benefic, and the 9th should be occupied by a benefic.",
@@ -16983,7 +16983,7 @@
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "ts should be in exaltation or own house occupying kendras."
+          "evidence": "Three or more planets should be in exaltation or own house occupying kendras."
         }
       ],
       "definition": "Three or more planets should be in exaltation or own house occupying kendras.",
@@ -17042,7 +17042,7 @@
         {
           "kind": "dignity",
           "state": "retrograde",
-          "evidence": "tion but with bright rays, or retrograde, and occupies favourable posi"
+          "evidence": "When a planet is in debilitation but with bright rays, or retrograde, and occupies favourable positions, Raja Yoga will be caused."
         }
       ],
       "definition": "When a planet is in debilitation but with bright rays, or retrograde, and occupies favourable positions, Raja Yoga will be caused.",
@@ -17107,49 +17107,49 @@
           "kind": "lordship",
           "house": 9,
           "relation": "occupies",
-          "evidence": "aspected respectively by the lords of the 9th and 11th—253. Saturn in exalt"
+          "evidence": "Jupiter in Lagna and Mercury in a kendra must be aspected respectively by the lords of the 9th and 11th—253. Saturn in exaltation or Moola-thrikona should occupy a kendra or thrikona aspected by the lord of the 10th—254."
         },
         {
           "kind": "lordship",
           "house": 10,
           "relation": "occupies",
-          "evidence": "a or thrikona aspected by the lord of the 10th—254. The Moon should join Mar"
+          "evidence": "Saturn in exaltation or Moola-thrikona should occupy a kendra or thrikona aspected by the lord of the 10th—254. The Moon should join Mars in the 2nd or 3rd and Rahu must occupy the 5th—255."
         },
         {
           "kind": "lordship",
           "house": 10,
           "relation": "occupies",
-          "evidence": "must occupy the 5th—255. The lord of the 10th should occupy an exalted or f"
+          "evidence": "The Moon should join Mars in the 2nd or 3rd and Rahu must occupy the 5th—255. The lord of the 10th should occupy an exalted or friendly navamsa in the 9th having attained Uttamamsa—256."
         },
         {
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "uld be a movable sign and the lord of the Lagna should also be in a movable s"
+          "evidence": "The lord of the Navamsa occupied by a debilitated planet should join a quadrant or trine from Lagna which should be a movable sign and the lord of the Lagna should also be in a movable sign—260."
         },
         {
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "be in a movable sign—260. The lord of Lagna should join a debilitated pla"
+          "evidence": "The lord of the Navamsa occupied by a debilitated planet should join a quadrant or trine from Lagna which should be a movable sign and the lord of the Lagna should also be in a movable sign—260. The lord of Lagna should join a debilitated planet and Rahu and Saturn should occupy the 10th, aspected by the lord of the 9th—261."
         },
         {
           "kind": "lordship",
           "house": 9,
           "relation": "occupies",
-          "evidence": "upy the 10th, aspected by the lord of the 9th—261. Out of the lords of the"
+          "evidence": "The lord of Lagna should join a debilitated planet and Rahu and Saturn should occupy the 10th, aspected by the lord of the 9th—261. Out of the lords of the 11th, the 9th and the 2nd houses, at least one planet should be in a kendra from the Moon and Jupiter must be lord of the 2nd, 5th or the 11th house—262."
         },
         {
           "kind": "lordship",
           "house": 11,
           "relation": "occupies",
-          "evidence": "rd of the 9th—261. Out of the lords of the 11th, the 9th and the 2nd houses,"
+          "evidence": "The lord of Lagna should join a debilitated planet and Rahu and Saturn should occupy the 10th, aspected by the lord of the 9th—261. Out of the lords of the 11th, the 9th and the 2nd houses, at least one planet should be in a kendra from the Moon and Jupiter must be lord of the 2nd, 5th or the 11th house—262."
         },
         {
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "the Moon and Jupiter must be lord of the 2nd, 5th or the 11th house—262. J"
+          "evidence": "Out of the lords of the 11th, the 9th and the 2nd houses, at least one planet should be in a kendra from the Moon and Jupiter must be lord of the 2nd, 5th or the 11th house—262. Jupiter, Mercury, Venus or the Moon should join the 9th, free from combustion and be aspected by or associated with friendly planets—263."
         },
         {
           "kind": "placement",
@@ -17158,7 +17158,7 @@
             "type": "house",
             "house": 4
           },
-          "evidence": "8. The Moon must be in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn"
+          "evidence": "The Lagna must be Kumbha with Sukra in it and four planets should be exalted without occupying evil navamsas or shastiamsas—248. The Moon must be in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in his own house—249."
         },
         {
           "kind": "placement",
@@ -17167,7 +17167,7 @@
             "type": "house",
             "house": 10
           },
-          "evidence": "in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in his o"
+          "evidence": "The Moon must be in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in his own house—249."
         },
         {
           "kind": "placement",
@@ -17176,7 +17176,7 @@
             "type": "house",
             "house": 2
           },
-          "evidence": "0th—254. The Moon should join Mars in the 2nd or 3rd and Rahu must occupy th"
+          "evidence": "Saturn in exaltation or Moola-thrikona should occupy a kendra or thrikona aspected by the lord of the 10th—254. The Moon should join Mars in the 2nd or 3rd and Rahu must occupy the 5th—255."
         },
         {
           "kind": "placement",
@@ -17185,113 +17185,113 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "aving attained Uttamamsa—256. Jupiter must be in the 5th from Lagna and in a kendra fro"
+          "evidence": "The lord of the 10th should occupy an exalted or friendly navamsa in the 9th having attained Uttamamsa—256. Jupiter must be in the 5th from Lagna and in a kendra from the Moon and the Lagna being a fixed sign the lord should occupy the 10th—257."
         },
         {
           "kind": "relative_placement",
           "offset": 5,
           "reference": "Lagna",
-          "evidence": "a—256. Jupiter must be in the 5th from Lagna and in a kendra from the Moon"
+          "evidence": "The lord of the 10th should occupy an exalted or friendly navamsa in the 9th having attained Uttamamsa—256. Jupiter must be in the 5th from Lagna and in a kendra from the Moon and the Lagna being a fixed sign the lord should occupy the 10th—257."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "it and four planets should be exalted without occupying evil navams"
+          "evidence": "The Lagna must be Kumbha with Sukra in it and four planets should be exalted without occupying evil navamsas or shastiamsas—248."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "Venus in the 10th and Saturn exalted or in his own house—249. The"
+          "evidence": "The Moon must be in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in his own house—249. The lord of the sign, a planet is debilitated in, or the planet, who would be exalted there, should be in a kendra from the Moon or Lagna—250."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": ", or the planet, who would be exalted there, should be in a kendra"
+          "evidence": "The lord of the sign, a planet is debilitated in, or the planet, who would be exalted there, should be in a kendra from the Moon or Lagna—250."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "bilitated Rasis should occupy exalted Navamsas—252. Jupiter in Lagn"
+          "evidence": "Planets in debilitated Rasis should occupy exalted Navamsas—252. Jupiter in Lagna and Mercury in a kendra must be aspected respectively by the lords of the 9th and 11th—253."
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "of the 10th should occupy an exalted or friendly navamsa in the 9t"
+          "evidence": "The lord of the 10th should occupy an exalted or friendly navamsa in the 9th having attained Uttamamsa—256."
         },
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "lord of the sign, a planet is debilitated in, or the planet, who would"
+          "evidence": "The lord of the sign, a planet is debilitated in, or the planet, who would be exalted there, should be in a kendra from the Moon or Lagna—250."
         },
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "ise, powerful—251. Planets in debilitated Rasis should occupy exalted N"
+          "evidence": "The Moon must be in a kendra other than Lagna and aspected by Jupiter, and otherwise, powerful—251. Planets in debilitated Rasis should occupy exalted Navamsas—252."
         },
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "of the Navamsa occupied by a debilitated planet should join a quadrant"
+          "evidence": "The lord of the Navamsa occupied by a debilitated planet should join a quadrant or trine from Lagna which should be a movable sign and the lord of the Lagna should also be in a movable sign—260."
         },
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "e lord of Lagna should join a debilitated planet and Rahu and Saturn sh"
+          "evidence": "The lord of Lagna should join a debilitated planet and Rahu and Saturn should occupy the 10th, aspected by the lord of the 9th—261."
         },
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "and Saturn exalted or in his own house—249. The lord of the sign, a"
+          "evidence": "The Moon must be in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in his own house—249. The lord of the sign, a planet is debilitated in, or the planet, who would be exalted there, should be in a kendra from the Moon or Lagna—250."
         },
         {
           "kind": "dignity",
           "state": "combust",
-          "evidence": "hould join the 9th, free from combustion and be aspected by or asso"
+          "evidence": "Jupiter, Mercury, Venus or the Moon should join the 9th, free from combustion and be aspected by or associated with friendly planets—263."
         },
         {
           "kind": "aspect",
           "planets": [
             "Jupiter"
           ],
-          "evidence": "a kendra other than Lagna and aspected by Jupiter, and otherwise, powerful—251. Planets in debilitated R"
+          "evidence": "The Moon must be in a kendra other than Lagna and aspected by Jupiter, and otherwise, powerful—251. Planets in debilitated Rasis should occupy exalted Navamsas—252."
         },
         {
           "kind": "relative_relation",
           "relation": "kendra",
           "reference": "Moon",
-          "evidence": "d be exalted there, should be in a kendra from the Moon or Lagna—250. The Moon must b"
+          "evidence": "The lord of the sign, a planet is debilitated in, or the planet, who would be exalted there, should be in a kendra from the Moon or Lagna—250. The Moon must be in a kendra other than Lagna and aspected by Jupiter, and otherwise, powerful—251."
         },
         {
           "kind": "relative_relation",
           "relation": "kendra",
           "reference": "Moon",
-          "evidence": "be in the 5th from Lagna and in a kendra from the Moon and the Lagna being a fixed s"
+          "evidence": "Jupiter must be in the 5th from Lagna and in a kendra from the Moon and the Lagna being a fixed sign the lord should occupy the 10th—257."
         },
         {
           "kind": "relative_relation",
           "relation": "kendra",
           "reference": "Moon",
-          "evidence": "at least one planet should be in a kendra from the Moon and Jupiter must be lord of t"
+          "evidence": "Out of the lords of the 11th, the 9th and the 2nd houses, at least one planet should be in a kendra from the Moon and Jupiter must be lord of the 2nd, 5th or the 11th house—262."
         },
         {
           "kind": "house_occupancy",
           "house": 5,
-          "evidence": "the 2nd or 3rd and Rahu must occupy the 5th—255. The lord of the 10th s"
+          "evidence": "The Moon should join Mars in the 2nd or 3rd and Rahu must occupy the 5th—255. The lord of the 10th should occupy an exalted or friendly navamsa in the 9th having attained Uttamamsa—256."
         },
         {
           "kind": "house_occupancy",
           "house": 10,
-          "evidence": "a fixed sign the lord should occupy the 10th—257. The lord of the navams"
+          "evidence": "Jupiter must be in the 5th from Lagna and in a kendra from the Moon and the Lagna being a fixed sign the lord should occupy the 10th—257. The lord of the navamsa occupied by the Moon should be disposed in a quadrant or trine either from Lagna or Mercury—258."
         },
         {
           "kind": "house_occupancy",
           "house": 10,
-          "evidence": "urn, the Sun and Jupiter must occupy the 10th, 4th and 7th houses respect"
+          "evidence": "The Lagna being Taurus with the Moon in it, Saturn, the Sun and Jupiter must occupy the 10th, 4th and 7th houses respectively."
         },
         {
           "kind": "house_occupancy",
           "house": 10,
-          "evidence": "et and Rahu and Saturn should occupy the 10th, aspected by the lord of th"
+          "evidence": "The lord of Lagna should join a debilitated planet and Rahu and Saturn should occupy the 10th, aspected by the lord of the 9th—261."
         }
       ],
       "definition": "Two, there or four planets should possess Digbala. The Lagna must be Kumbha with Sukra in it and four planets should be exalted without occupying evil navamsas or shastiamsas—248. The Moon must be in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in his own house—249. The lord of the sign, a planet is debilitated in, or the planet, who would be exalted there, should be in a kendra from the Moon or Lagna—250. The Moon must be in a kendra other than Lagna and aspected by Jupiter, and otherwise, powerful—251. Planets in debilitated Rasis should occupy exalted Navamsas—252. Jupiter in Lagna and Mercury in a kendra must be aspected respectively by the lords of the 9th and 11th—253. Saturn in exaltation or Moola-thrikona should occupy a kendra or thrikona aspected by the lord of the 10th—254. The Moon should join Mars in the 2nd or 3rd and Rahu must occupy the 5th—255. The lord of the 10th should occupy an exalted or friendly navamsa in the 9th having attained Uttamamsa—256. Jupiter must be in the 5th from Lagna and in a kendra from the Moon and the Lagna being a fixed sign the lord should occupy the 10th—257. The lord of the navamsa occupied by the Moon should be disposed in a quadrant or trine either from Lagna or Mercury—258. The Lagna being Taurus with the Moon in it, Saturn, the Sun and Jupiter must occupy the 10th, 4th and 7th houses respectively. The lord of the Navamsa occupied by a debilitated planet should join a quadrant or trine from Lagna which should be a movable sign and the lord of the Lagna should also be in a movable sign—260. The lord of Lagna should join a debilitated planet and Rahu and Saturn should occupy the 10th, aspected by the lord of the 9th—261. Out of the lords of the 11th, the 9th and the 2nd houses, at least one planet should be in a kendra from the Moon and Jupiter must be lord of the 2nd, 5th or the 11th house—262. Jupiter, Mercury, Venus or the Moon should join the 9th, free from combustion and be aspected by or associated with friendly planets—263.",
@@ -17359,7 +17359,7 @@
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "it and four planets should be exalted without occupying evil navams"
+          "evidence": "The Lagna must be Kumbha with Sukra in it and four planets should be exalted without occupying evil navamsas or shastiamsas"
         }
       ],
       "definition": "Two, there or four planets should possess Digbala. The Lagna must be Kumbha with Sukra in it and four planets should be exalted without occupying evil navamsas or shastiamsas",
@@ -17425,7 +17425,7 @@
             "type": "house",
             "house": 4
           },
-          "evidence": "The Moon must be in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn"
+          "evidence": "The Moon must be in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in his own house"
         },
         {
           "kind": "placement",
@@ -17434,17 +17434,17 @@
             "type": "house",
             "house": 10
           },
-          "evidence": "in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in his o"
+          "evidence": "The Moon must be in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in his own house"
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "Venus in the 10th and Saturn exalted or in his own house"
+          "evidence": "The Moon must be in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in his own house"
         },
         {
           "kind": "dignity",
           "state": "own-sign",
-          "evidence": "and Saturn exalted or in his own house"
+          "evidence": "The Moon must be in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in his own house"
         }
       ],
       "definition": "The Moon must be in Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in his own house",
@@ -17503,18 +17503,18 @@
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": ", or the planet, who would be exalted there, should be in a kendra"
+          "evidence": "The lord of the sign, a planet is debilitated in, or the planet, who would be exalted there, should be in a kendra from the Moon or Lagna"
         },
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "lord of the sign, a planet is debilitated in, or the planet, who would"
+          "evidence": "The lord of the sign, a planet is debilitated in, or the planet, who would be exalted there, should be in a kendra from the Moon or Lagna"
         },
         {
           "kind": "relative_relation",
           "relation": "kendra",
           "reference": "Moon",
-          "evidence": "d be exalted there, should be in a kendra from the Moon or Lagna"
+          "evidence": "The lord of the sign, a planet is debilitated in, or the planet, who would be exalted there, should be in a kendra from the Moon or Lagna"
         }
       ],
       "definition": "The lord of the sign, a planet is debilitated in, or the planet, who would be exalted there, should be in a kendra from the Moon or Lagna",
@@ -17577,7 +17577,7 @@
           "planets": [
             "Jupiter"
           ],
-          "evidence": "a kendra other than Lagna and aspected by Jupiter, and otherwise, powerful"
+          "evidence": "The Moon must be in a kendra other than Lagna and aspected by Jupiter, and otherwise, powerful"
         }
       ],
       "definition": "The Moon must be in a kendra other than Lagna and aspected by Jupiter, and otherwise, powerful",
@@ -17636,12 +17636,12 @@
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "bilitated Rasis should occupy exalted Navamsas"
+          "evidence": "Planets in debilitated Rasis should occupy exalted Navamsas"
         },
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "Planets in debilitated Rasis should occupy exalted N"
+          "evidence": "Planets in debilitated Rasis should occupy exalted Navamsas"
         }
       ],
       "definition": "Planets in debilitated Rasis should occupy exalted Navamsas",
@@ -17701,7 +17701,7 @@
           "kind": "lordship",
           "house": 9,
           "relation": "occupies",
-          "evidence": "aspected respectively by the lords of the 9th and 11th"
+          "evidence": "Jupiter in Lagna and Mercury in a kendra must be aspected respectively by the lords of the 9th and 11th"
         }
       ],
       "definition": "Jupiter in Lagna and Mercury in a kendra must be aspected respectively by the lords of the 9th and 11th",
@@ -17761,7 +17761,7 @@
           "kind": "lordship",
           "house": 10,
           "relation": "occupies",
-          "evidence": "a or thrikona aspected by the lord of the 10th"
+          "evidence": "Saturn in exaltation or Moola-thrikona should occupy a kendra or thrikona aspected by the lord of the 10th"
         }
       ],
       "definition": "Saturn in exaltation or Moola-thrikona should occupy a kendra or thrikona aspected by the lord of the 10th",
@@ -17826,12 +17826,12 @@
             "type": "house",
             "house": 2
           },
-          "evidence": "The Moon should join Mars in the 2nd or 3rd and Rahu must occupy th"
+          "evidence": "The Moon should join Mars in the 2nd or 3rd and Rahu must occupy the 5th"
         },
         {
           "kind": "house_occupancy",
           "house": 5,
-          "evidence": "the 2nd or 3rd and Rahu must occupy the 5th"
+          "evidence": "The Moon should join Mars in the 2nd or 3rd and Rahu must occupy the 5th"
         }
       ],
       "definition": "The Moon should join Mars in the 2nd or 3rd and Rahu must occupy the 5th",
@@ -17891,12 +17891,12 @@
           "kind": "lordship",
           "house": 10,
           "relation": "occupies",
-          "evidence": "The lord of the 10th should occupy an exalted or f"
+          "evidence": "The lord of the 10th should occupy an exalted or friendly navamsa in the 9th having attained Uttamamsa"
         },
         {
           "kind": "dignity",
           "state": "exalted",
-          "evidence": "of the 10th should occupy an exalted or friendly navamsa in the 9t"
+          "evidence": "The lord of the 10th should occupy an exalted or friendly navamsa in the 9th having attained Uttamamsa"
         }
       ],
       "definition": "The lord of the 10th should occupy an exalted or friendly navamsa in the 9th having attained Uttamamsa",
@@ -17961,24 +17961,24 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "Jupiter must be in the 5th from Lagna and in a kendra fro"
+          "evidence": "Jupiter must be in the 5th from Lagna and in a kendra from the Moon and the Lagna being a fixed sign the lord should occupy the 10th"
         },
         {
           "kind": "relative_placement",
           "offset": 5,
           "reference": "Lagna",
-          "evidence": "Jupiter must be in the 5th from Lagna and in a kendra from the Moon"
+          "evidence": "Jupiter must be in the 5th from Lagna and in a kendra from the Moon and the Lagna being a fixed sign the lord should occupy the 10th"
         },
         {
           "kind": "relative_relation",
           "relation": "kendra",
           "reference": "Moon",
-          "evidence": "be in the 5th from Lagna and in a kendra from the Moon and the Lagna being a fixed s"
+          "evidence": "Jupiter must be in the 5th from Lagna and in a kendra from the Moon and the Lagna being a fixed sign the lord should occupy the 10th"
         },
         {
           "kind": "house_occupancy",
           "house": 10,
-          "evidence": "a fixed sign the lord should occupy the 10th"
+          "evidence": "Jupiter must be in the 5th from Lagna and in a kendra from the Moon and the Lagna being a fixed sign the lord should occupy the 10th"
         }
       ],
       "definition": "Jupiter must be in the 5th from Lagna and in a kendra from the Moon and the Lagna being a fixed sign the lord should occupy the 10th",
@@ -18146,17 +18146,17 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "uld be a movable sign and the lord of the Lagna should also be in a movable s"
+          "evidence": "The lord of the Navamsa occupied by a debilitated planet should join a quadrant or trine from Lagna which should be a movable sign and the lord of the Lagna should also be in a movable sign"
         },
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "of the Navamsa occupied by a debilitated planet should join a quadrant"
+          "evidence": "The lord of the Navamsa occupied by a debilitated planet should join a quadrant or trine from Lagna which should be a movable sign and the lord of the Lagna should also be in a movable sign"
         },
         {
           "kind": "house_occupancy",
           "house": 10,
-          "evidence": "urn, the Sun and Jupiter must occupy the 10th, 4th and 7th houses respect"
+          "evidence": "The Lagna being Taurus with the Moon in it, Saturn, the Sun and Jupiter must occupy the 10th, 4th and 7th houses respectively."
         }
       ],
       "definition": "The Lagna being Taurus with the Moon in it, Saturn, the Sun and Jupiter must occupy the 10th, 4th and 7th houses respectively. The lord of the Navamsa occupied by a debilitated planet should join a quadrant or trine from Lagna which should be a movable sign and the lord of the Lagna should also be in a movable sign",
@@ -18216,23 +18216,23 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The lord of Lagna should join a debilitated pla"
+          "evidence": "The lord of Lagna should join a debilitated planet and Rahu and Saturn should occupy the 10th, aspected by the lord of the 9th"
         },
         {
           "kind": "lordship",
           "house": 9,
           "relation": "occupies",
-          "evidence": "upy the 10th, aspected by the lord of the 9th"
+          "evidence": "The lord of Lagna should join a debilitated planet and Rahu and Saturn should occupy the 10th, aspected by the lord of the 9th"
         },
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "e lord of Lagna should join a debilitated planet and Rahu and Saturn sh"
+          "evidence": "The lord of Lagna should join a debilitated planet and Rahu and Saturn should occupy the 10th, aspected by the lord of the 9th"
         },
         {
           "kind": "house_occupancy",
           "house": 10,
-          "evidence": "et and Rahu and Saturn should occupy the 10th, aspected by the lord of th"
+          "evidence": "The lord of Lagna should join a debilitated planet and Rahu and Saturn should occupy the 10th, aspected by the lord of the 9th"
         }
       ],
       "definition": "The lord of Lagna should join a debilitated planet and Rahu and Saturn should occupy the 10th, aspected by the lord of the 9th",
@@ -18292,19 +18292,19 @@
           "kind": "lordship",
           "house": 11,
           "relation": "occupies",
-          "evidence": "Out of the lords of the 11th, the 9th and the 2nd houses,"
+          "evidence": "Out of the lords of the 11th, the 9th and the 2nd houses, at least one planet should be in a kendra from the Moon and Jupiter must be lord of the 2nd, 5th or the 11th house"
         },
         {
           "kind": "lordship",
           "house": 2,
           "relation": "occupies",
-          "evidence": "the Moon and Jupiter must be lord of the 2nd, 5th or the 11th house"
+          "evidence": "Out of the lords of the 11th, the 9th and the 2nd houses, at least one planet should be in a kendra from the Moon and Jupiter must be lord of the 2nd, 5th or the 11th house"
         },
         {
           "kind": "relative_relation",
           "relation": "kendra",
           "reference": "Moon",
-          "evidence": "at least one planet should be in a kendra from the Moon and Jupiter must be lord of t"
+          "evidence": "Out of the lords of the 11th, the 9th and the 2nd houses, at least one planet should be in a kendra from the Moon and Jupiter must be lord of the 2nd, 5th or the 11th house"
         }
       ],
       "definition": "Out of the lords of the 11th, the 9th and the 2nd houses, at least one planet should be in a kendra from the Moon and Jupiter must be lord of the 2nd, 5th or the 11th house",
@@ -18363,7 +18363,7 @@
         {
           "kind": "dignity",
           "state": "combust",
-          "evidence": "hould join the 9th, free from combustion and be aspected by or asso"
+          "evidence": "Jupiter, Mercury, Venus or the Moon should join the 9th, free from combustion and be aspected by or associated with friendly planets"
         }
       ],
       "definition": "Jupiter, Mercury, Venus or the Moon should join the 9th, free from combustion and be aspected by or associated with friendly planets",
@@ -18557,7 +18557,7 @@
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "Lagna in association with the lords of the 6th and 8th."
+          "evidence": "Mercury should join Lagna in association with the lords of the 6th and 8th."
         }
       ],
       "definition": "Mercury should join Lagna in association with the lords of the 6th and 8th.",
@@ -18619,7 +18619,7 @@
           "kind": "lordship",
           "house": 7,
           "relation": "occupies",
-          "evidence": "The lord of the 7th should join the 6th with Venu"
+          "evidence": "The lord of the 7th should join the 6th with Venus."
         }
       ],
       "definition": "The lord of the 7th should join the 6th with Venus.",
@@ -18683,7 +18683,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The lord of Lagna must join the 4th or 12th in"
+          "evidence": "The lord of Lagna must join the 4th or 12th in conjunction with Mars and Mercury"
         },
         {
           "kind": "conjunction",
@@ -18691,7 +18691,7 @@
             "Mars",
             "Mercury"
           ],
-          "evidence": "must join the 4th or 12th in conjunction with Mars and Mercury"
+          "evidence": "The lord of Lagna must join the 4th or 12th in conjunction with Mars and Mercury"
         }
       ],
       "definition": "The lord of Lagna must join the 4th or 12th in conjunction with Mars and Mercury",
@@ -18759,7 +18759,7 @@
         {
           "kind": "house_occupancy",
           "house": 6,
-          "evidence": "Jupiter should occupy the 6th in association with Saturn"
+          "evidence": "Jupiter should occupy the 6th in association with Saturn and the Moon"
         }
       ],
       "definition": "Jupiter should occupy the 6th in association with Saturn and the Moon",
@@ -18829,7 +18829,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "a kendra from Lagna, and the lord of Lagna in the 8th gives rise to this"
+          "evidence": "Rahu in the 6th, Mandi in a kendra from Lagna, and the lord of Lagna in the 8th gives rise to this yoga."
         },
         {
           "kind": "placement",
@@ -18838,13 +18838,13 @@
             "type": "house",
             "house": 6
           },
-          "evidence": "Rahu in the 6th, Mandi in a kendra from Lagna"
+          "evidence": "Rahu in the 6th, Mandi in a kendra from Lagna, and the lord of Lagna in the 8th gives rise to this yoga."
         },
         {
           "kind": "relative_relation",
           "relation": "kendra",
           "reference": "Lagna",
-          "evidence": "Rahu in the 6th, Mandi in a kendra from Lagna, and the lord of Lagna in the"
+          "evidence": "Rahu in the 6th, Mandi in a kendra from Lagna, and the lord of Lagna in the 8th gives rise to this yoga."
         }
       ],
       "definition": "Rahu in the 6th, Mandi in a kendra from Lagna, and the lord of Lagna in the 8th gives rise to this yoga.",
@@ -18920,7 +18920,7 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "If the lord of the Lagna and the 6th join a kendra or"
+          "evidence": "If the lord of the Lagna and the 6th join a kendra or thrikona with Saturn, Rahu or Kethu, the above yoga is given rise to."
         }
       ],
       "definition": "If the lord of the Lagna and the 6th join a kendra or thrikona with Saturn, Rahu or Kethu, the above yoga is given rise to.",
@@ -19064,7 +19064,7 @@
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "The lord of the 6th must be in conjunction with V"
+          "evidence": "The lord of the 6th must be in conjunction with Venus while the Sun or Saturn should join Rahu in a cruel shashtiamsa."
         },
         {
           "kind": "conjunction",
@@ -19074,7 +19074,7 @@
             "Saturn",
             "Rahu"
           ],
-          "evidence": "he lord of the 6th must be in conjunction with Venus while the Sun or Saturn should join Rahu in a cruel shashtiamsa."
+          "evidence": "The lord of the 6th must be in conjunction with Venus while the Sun or Saturn should join Rahu in a cruel shashtiamsa."
         }
       ],
       "definition": "The lord of the 6th must be in conjunction with Venus while the Sun or Saturn should join Rahu in a cruel shashtiamsa.",
@@ -19136,12 +19136,12 @@
           "kind": "lordship",
           "house": "lagna",
           "relation": "occupies",
-          "evidence": "The Moon being aspected by lord of Lagna should occupy the 6th, 8th or"
+          "evidence": "The Moon being aspected by lord of Lagna should occupy the 6th, 8th or 12th in association with Saturn, Mandi or Rahu."
         },
         {
           "kind": "house_occupancy",
           "house": 6,
-          "evidence": "ected by lord of Lagna should occupy the 6th, 8th or 12th in association"
+          "evidence": "The Moon being aspected by lord of Lagna should occupy the 6th, 8th or 12th in association with Saturn, Mandi or Rahu."
         }
       ],
       "definition": "The Moon being aspected by lord of Lagna should occupy the 6th, 8th or 12th in association with Saturn, Mandi or Rahu.",
@@ -19201,7 +19201,7 @@
           "kind": "lordship",
           "house": 6,
           "relation": "occupies",
-          "evidence": "Mars, being lord of the 6th or 8th, should conjoin the 3r"
+          "evidence": "Mars, being lord of the 6th or 8th, should conjoin the 3rd lord and Rahu, Saturn or Mandi in cruel amsas."
         }
       ],
       "definition": "Mars, being lord of the 6th or 8th, should conjoin the 3rd lord and Rahu, Saturn or Mandi in cruel amsas.",
@@ -19581,12 +19581,12 @@
             "type": "house",
             "house": 5
           },
-          "evidence": "When the waning Moon is in the 5th and malefics occupy the 12th,"
+          "evidence": "When the waning Moon is in the 5th and malefics occupy the 12th, 7th and Lagna, the above yoga is formed."
         },
         {
           "kind": "house_occupancy",
           "house": 12,
-          "evidence": "on is in the 5th and malefics occupy the 12th, 7th and Lagna, the above y"
+          "evidence": "When the waning Moon is in the 5th and malefics occupy the 12th, 7th and Lagna, the above yoga is formed."
         }
       ],
       "definition": "When the waning Moon is in the 5th and malefics occupy the 12th, 7th and Lagna, the above yoga is formed.",
@@ -19657,7 +19657,7 @@
             "type": "house",
             "house": 7
           },
-          "evidence": "us, Saturn and Mars must join the Moon in the 7th house."
+          "evidence": "Venus, Saturn and Mars must join the Moon in the 7th house."
         }
       ],
       "definition": "Venus, Saturn and Mars must join the Moon in the 7th house.",
@@ -19843,7 +19843,7 @@
             "type": "house",
             "house": 10
           },
-          "evidence": "When the Moon is in the 10th, Mars in the 7th and Saturn i"
+          "evidence": "When the Moon is in the 10th, Mars in the 7th and Saturn in the 2nd from the Sun, the above yoga is formed."
         },
         {
           "kind": "placement",
@@ -19852,7 +19852,7 @@
             "type": "house",
             "house": 7
           },
-          "evidence": "When the Moon is in the 10th, Mars in the 7th and Saturn in the 2nd from the"
+          "evidence": "When the Moon is in the 10th, Mars in the 7th and Saturn in the 2nd from the Sun, the above yoga is formed."
         },
         {
           "kind": "placement",
@@ -19861,13 +19861,13 @@
             "type": "house",
             "house": 2
           },
-          "evidence": "the 10th, Mars in the 7th and Saturn in the 2nd from the Sun, the above yoga i"
+          "evidence": "When the Moon is in the 10th, Mars in the 7th and Saturn in the 2nd from the Sun, the above yoga is formed."
         },
         {
           "kind": "relative_placement",
           "offset": 2,
           "reference": "Sun",
-          "evidence": "in the 7th and Saturn in the 2nd from the Sun, the above yoga is formed."
+          "evidence": "When the Moon is in the 10th, Mars in the 7th and Saturn in the 2nd from the Sun, the above yoga is formed."
         }
       ],
       "definition": "When the Moon is in the 10th, Mars in the 7th and Saturn in the 2nd from the Sun, the above yoga is formed.",
@@ -19934,7 +19934,7 @@
             "type": "house",
             "house": 2
           },
-          "evidence": "If Mars and Saturn are in the 2nd and 12th, the Moon in Lagna an"
+          "evidence": "If Mars and Saturn are in the 2nd and 12th, the Moon in Lagna and the Sun in the 7th, the above yoga is given rise to."
         },
         {
           "kind": "placement",
@@ -19943,7 +19943,7 @@
             "type": "house",
             "house": 7
           },
-          "evidence": "d 12th, the Moon in Lagna and the Sun in the 7th, the above yoga is given rise"
+          "evidence": "If Mars and Saturn are in the 2nd and 12th, the Moon in Lagna and the Sun in the 7th, the above yoga is given rise to."
         }
       ],
       "definition": "If Mars and Saturn are in the 2nd and 12th, the Moon in Lagna and the Sun in the 7th, the above yoga is given rise to.",
@@ -20159,7 +20159,7 @@
         {
           "kind": "house_occupancy",
           "house": 2,
-          "evidence": "d the Sun should respectively occupy the 2nd, 6th, 12th and 8th"
+          "evidence": "Mars, the Moon, Saturn and the Sun should respectively occupy the 2nd, 6th, 12th and 8th"
         }
       ],
       "definition": "Mars, the Moon, Saturn and the Sun should respectively occupy the 2nd, 6th, 12th and 8th",
@@ -20862,7 +20862,7 @@
         {
           "kind": "dignity",
           "state": "debilitated",
-          "evidence": "be in exaltation occupying a debilitated Navamsa or aspected by benefi"
+          "evidence": "The ascendant being Leo, Saturn must be in exaltation occupying a debilitated Navamsa or aspected by benefics"
         }
       ],
       "definition": "The ascendant being Leo, Saturn must be in exaltation occupying a debilitated Navamsa or aspected by benefics",
@@ -21010,7 +21010,7 @@
             "type": "house",
             "house": 8
           },
-          "evidence": "enefic aspect in a kendra and Jupiter in the 8th house gives rise to this yoga."
+          "evidence": "A malefic devoid of benefic aspect in a kendra and Jupiter in the 8th house gives rise to this yoga."
         }
       ],
       "definition": "A malefic devoid of benefic aspect in a kendra and Jupiter in the 8th house gives rise to this yoga.",

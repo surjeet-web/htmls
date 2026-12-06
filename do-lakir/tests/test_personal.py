@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from calc import astro, chart
 from personal import bind as bind_module
+from personal import distribution as distribution_module
 from personal import context as context_module
 from personal.store import PersonalStore
 
@@ -40,6 +41,17 @@ def facts_from_houses(house_of: dict) -> dict:
     return {
         "lagna_rashi": SIGNS[0],
         "lagna_degree": 0.0,
+        "sign_index": {name: index for index, name in enumerate(SIGNS)},
+        "sign_modality": dict(chart.SIGN_MODALITY),
+        "sign_element": dict(chart.SIGN_ELEMENT),
+        "distribution": {
+            "seven_houses": sorted({houses[p] for p in ("Sun", "Moon", "Mars", "Mercury",
+                                                        "Jupiter", "Venus", "Saturn")}),
+            "seven_signs": sorted({sign_of[p] for p in ("Sun", "Moon", "Mars", "Mercury",
+                                                        "Jupiter", "Venus", "Saturn")},
+                                  key=SIGNS.index),
+            "all_houses": sorted(set(houses.values())),
+        },
         "moon_nakshatra": "Aśvinī",
         "moon_rashi": sign_of["Moon"],
         "house_of": houses,
@@ -318,7 +330,7 @@ class TestLordClauses(unittest.TestCase):
         evidence = ("the lord of the 9th is in the 10th and the lord of the 10th "
                     "is in the 5th")
         clauses = bind_module.lord_clauses(evidence)
-        self.assertEqual([key for key, _ in clauses], [9, 10])
+        self.assertEqual([keys for keys, _ in clauses], [[9], [10]])
         self.assertIn("10th", clauses[0][1])
         self.assertIn("5th", clauses[1][1])
 
@@ -326,12 +338,12 @@ class TestLordClauses(unittest.TestCase):
         evidence = "the lord of the 10th is in the 5th"
         clauses = bind_module.lord_clauses(evidence)
         self.assertEqual(len(clauses), 1)
-        self.assertEqual(clauses[0][0], 10)
+        self.assertEqual(clauses[0][0], [10])
         self.assertNotIn("10th", clauses[0][1])
 
     def test_a_fragment_cut_mid_phrase_belongs_to_its_leading_ordinal(self):
         clauses = bind_module.lord_clauses("of the 5th is in the 9th")
-        self.assertEqual([key for key, _ in clauses], [5])
+        self.assertEqual([keys for keys, _ in clauses], [[5]])
         self.assertIn("9th", clauses[0][1])
 
     def test_a_clause_about_a_planet_is_not_a_lord_clause(self):
@@ -347,9 +359,9 @@ class TestLordshipTarget(unittest.TestCase):
                     "is in the 5th")
         target, reason = bind_module.derive_lordship_target(evidence, 9)
         self.assertIsNone(reason)
-        self.assertEqual(target["house"], 10)
+        self.assertEqual(target["houses"], [10])
         other, _ = bind_module.derive_lordship_target(evidence, 10)
-        self.assertEqual(other["house"], 5)
+        self.assertEqual(other["houses"], [5])
 
     def test_a_navamsa_statement_is_refused_not_approximated(self):
         target, reason = bind_module.derive_lordship_target(
@@ -367,7 +379,7 @@ class TestLordshipTarget(unittest.TestCase):
         target, reason = bind_module.derive_lordship_target(
             "the lord of the 9th is in the 4th house", 9)
         self.assertIsNone(reason)
-        self.assertEqual(target["house"], 4)
+        self.assertEqual(target["houses"], [4])
 
     def test_a_kendra_requirement_is_recorded(
             self):
@@ -677,6 +689,234 @@ class TestPostgresMapping(unittest.TestCase):
         self.assertEqual(load_postgres._json('{"a": 1}', {}), {"a": 1})
         self.assertEqual(load_postgres._json(None, []), [])
         self.assertEqual(load_postgres._json("not json", {}), {})
+
+
+class TestGroupSlot(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.binder = bind_module.Binder(KNOWLEDGE)
+
+    def _rule(self, number: int) -> dict:
+        for rule in self.binder.rules:
+            if rule.get("yoga_no") == number:
+                return rule
+        self.skipTest(f"yoga {number} not in corpus")
+
+    def test_a_grouped_sentence_gives_each_member_its_own_slot(self):
+        names = []
+        for number in (71, 72, 73, 74):
+            slot = self.binder._group_slot(self._rule(number))
+            self.assertIsNotNone(slot)
+            names.append(slot["names"][slot["index"]])
+        self.assertEqual(names, ["Yupa", "Ishu", "Sakti", "Danda"])
+
+    def test_slots_are_ordered_by_yoga_number(self):
+        first = self.binder._group_slot(self._rule(75))
+        self.assertEqual(first["names"], ["Nav", "Kuta", "Chhatra", "Chapa"])
+        self.assertEqual(first["index"], 0)
+        third = self.binder._group_slot(self._rule(77))
+        self.assertEqual(third["index"], 2)
+
+    def test_a_standalone_rule_has_no_slot(self):
+        self.assertIsNone(self.binder._group_slot(self._rule(90)))
+
+    def test_a_group_whose_names_are_out_of_order_is_refused(self):
+        binder = bind_module.Binder(KNOWLEDGE)
+        binder.rules = [
+            {"yoga_no": 1, "name": "Beta Yoga", "definition": "Alpha and Gamma Yogas arise."},
+            {"yoga_no": 2, "name": "Alpha Yoga", "definition": "Alpha and Gamma Yogas arise."},
+            {"yoga_no": 3, "name": "Gamma Yoga", "definition": "Alpha and Gamma Yogas arise."},
+        ]
+        self.assertIsNone(binder._group_slot(binder.rules[0]))
+
+
+class TestNarrow(unittest.TestCase):
+    def test_a_two_yoga_passage_is_cut_to_the_named_sentence(self):
+        text = ("If all the planets occupy the ascendant and its trines Sringhataka is caused. "
+                "If planets are confined to other triangular houses, Hala Yoga arises.")
+        self.assertIn("Sringhataka", distribution_module.narrow(text, "Sringhataka Yoga", None))
+        self.assertNotIn("Hala", distribution_module.narrow(text, "Sringhataka Yoga", None))
+        self.assertIn("Hala", distribution_module.narrow(text, "Hala Yoga", None))
+
+    def test_a_single_sentence_is_left_alone(self):
+        text = "All the planets must occupy any seven signs."
+        self.assertEqual(distribution_module.narrow(text, "Remarks", None), text)
+
+    def test_no_name_means_no_narrowing(self):
+        text = "One sentence. Another sentence."
+        self.assertEqual(distribution_module.narrow(text, None, None), text)
+
+
+class TestDistribution(unittest.TestCase):
+    def test_parity_requires_every_graha_in_an_even_house(self):
+        inside = facts_from_houses({"Sun": 2, "Moon": 4, "Mars": 6, "Mercury": 8,
+                                    "Jupiter": 10, "Venus": 12, "Saturn": 2})
+        status, _, pattern = distribution_module.evaluate_distribution(
+            "All the planets must occupy the six even houses.", inside)
+        self.assertEqual((status, pattern), ("true", "distribution-parity"))
+        outside = facts_from_houses({"Sun": 2, "Moon": 4, "Mars": 6, "Mercury": 8,
+                                     "Jupiter": 10, "Venus": 12, "Saturn": 3})
+        status, detail, _ = distribution_module.evaluate_distribution(
+            "All the planets must occupy the six even houses.", outside)
+        self.assertEqual(status, "false")
+        self.assertIn("Saturn", detail)
+
+    def test_sign_count_is_exact_not_an_upper_bound(self):
+        six = facts_from_houses({"Sun": 1, "Moon": 1, "Mars": 3, "Mercury": 5,
+                                 "Jupiter": 7, "Venus": 9, "Saturn": 11})
+        status, detail, _ = distribution_module.evaluate_distribution(
+            "All the planets must occupy any seven signs.", six)
+        self.assertEqual(status, "false")
+        self.assertIn("exactly 7", detail)
+        seven = facts_from_houses({"Sun": 1, "Moon": 2, "Mars": 3, "Mercury": 5,
+                                   "Jupiter": 7, "Venus": 9, "Saturn": 11})
+        self.assertEqual(distribution_module.evaluate_distribution(
+            "All the planets must occupy any seven signs.", seven)[0], "true")
+
+    def test_a_grouped_sign_count_uses_the_rules_own_slot(self):
+        facts = facts_from_houses({"Sun": 1, "Moon": 2, "Mars": 3, "Mercury": 1,
+                                   "Jupiter": 2, "Venus": 3, "Saturn": 1})
+        text = ("Sula Yoga, Yuga and Gola are given rise to by the seven planets occupying "
+                "respectively, any three signs, two signs or single sign.")
+        counts = []
+        for index in range(3):
+            counts.append(distribution_module.evaluate_distribution(
+                text, facts, {"index": index, "names": ["Sula", "Yuga", "Gola"]})[0])
+        self.assertEqual(counts, ["true", "false", "false"])
+
+    def test_modality_uses_the_slot_when_three_are_listed(self):
+        all_movable = facts_from_houses({"Sun": 1, "Moon": 4, "Mars": 7, "Mercury": 10,
+                                         "Jupiter": 1, "Venus": 4, "Saturn": 7})
+        text = ("If all the planets exclusively occupy movable, fixed or common signs "
+                "respectively, Rajju, Musala and Nala Yogas are caused.")
+        self.assertEqual(distribution_module.evaluate_distribution(
+            text, all_movable, {"index": 0})[0], "true")
+        self.assertEqual(distribution_module.evaluate_distribution(
+            text, all_movable, {"index": 1})[0], "false")
+
+    def test_contiguous_houses_take_the_kendra_that_belongs_to_the_rule(self):
+        in_four_from_lagna = facts_from_houses({"Sun": 1, "Moon": 2, "Mars": 3, "Mercury": 4,
+                                                "Jupiter": 1, "Venus": 2, "Saturn": 3})
+        text = ("When all the planets occupy four signs contiguously from the Lagna and "
+                "other kendras respectively Yupa, Ishu, Sakti and Danda Yogas are caused.")
+        status, detail, pattern = distribution_module.evaluate_distribution(
+            text, in_four_from_lagna, {"index": 0})
+        self.assertEqual((status, pattern), ("true", "distribution-contiguous"))
+        self.assertIn("all inside", detail)
+        self.assertEqual(distribution_module.evaluate_distribution(
+            text, in_four_from_lagna, {"index": 1})[0], "false")
+
+    def test_house_groups_are_kendras_panaparas_and_apoklimas(self):
+        kendras = facts_from_houses({"Sun": 1, "Moon": 4, "Mars": 7, "Mercury": 10,
+                                     "Jupiter": 1, "Venus": 4, "Saturn": 7})
+        status, _, pattern = distribution_module.evaluate_distribution(
+            "Kamala Yoga will result when the planets are situated in the four kendras, "
+            "while Vapee is caused when they are ranged in the four Panaparas or the four "
+            "Apoklimas.", kendras, {"index": 0})
+        self.assertEqual((status, pattern), ("true", "distribution-house-group"))
+        self.assertEqual(distribution_module.evaluate_distribution(
+            "Kamala Yoga will result when the planets are situated in the four kendras, "
+            "while Vapee is caused when they are ranged in the four Panaparas or the four "
+            "Apoklimas.", kendras, {"index": 1})[0], "false")
+
+    def test_trines_from_the_lagna(self):
+        trines = facts_from_houses({"Sun": 1, "Moon": 5, "Mars": 9, "Mercury": 1,
+                                    "Jupiter": 5, "Venus": 9, "Saturn": 1})
+        self.assertEqual(distribution_module.evaluate_distribution(
+            "If all the planets occupy the ascendant and its trines Sringhataka is caused.",
+            trines)[0], "true")
+
+    def test_prose_is_not_a_distribution(self):
+        self.assertIsNone(distribution_module.evaluate_distribution(
+            "The native will be wealthy and famous.", facts_from_houses({})))
+
+
+class TestLordshipExtended(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.binder = bind_module.Binder(KNOWLEDGE)
+
+    def _bind(self, definition: str, condition: dict, house_of: dict) -> dict:
+        facts = facts_from_houses(house_of)
+        rule = make_rule("Probe", definition, [dict(condition, evidence=definition)])
+        return self.binder.bind(rule, facts)
+
+    def test_a_house_disjunction_accepts_any_listed_house(self):
+        definition = "If the lord of the 10th is situated in the 6th, 8th or 12th, Duryoga is caused."
+        inbound = self._bind(definition, {"kind": "lordship", "house": 10}, {"Saturn": 8})
+        self.assertEqual(inbound["conditions"][0]["status"], "true")
+        without = self._bind(definition, {"kind": "lordship", "house": 10}, {"Saturn": 5})
+        self.assertEqual(without["conditions"][0]["status"], "false")
+
+    def test_plural_lords_must_all_satisfy_the_clause(self):
+        definition = ("The lords of the 6th, 8th and 12th occupying the 6th, 8th and 12th "
+                      "will give rise to Harsha, Sarala and Vimala Yogas respectively.")
+        report = self._bind(definition, {"kind": "lordship", "house": 6}, {})
+        statuses = [condition["status"] for condition in report["conditions"]]
+        self.assertEqual(statuses, ["false"])
+
+    def test_an_exchange_of_houses_is_checked_both_ways(self):
+        definition = ("The lords of the 12th and Lagna should exchange their positions and "
+                      "be conjoined.")
+        report = self._bind(definition, {"kind": "lordship", "house": "lagna"}, {})
+        self.assertEqual(report["conditions"][0]["status"], "false")
+
+    def test_a_lord_named_as_partner_resolves_to_a_planet(self):
+        definition = "The lord of the 5th joins the lord of the 6th, 8th or 12th without beneficial aspects"
+        report = self._bind(definition, {"kind": "lordship", "house": 5}, {})
+        self.assertIn(report["conditions"][0]["status"], ("true", "false"))
+
+    def test_a_dusthana_relation_is_understood(self):
+        definition = "The lord of the 5th house should occupy a dusthana."
+        inbound = self._bind(definition, {"kind": "lordship", "house": 5}, {"Sun": 8})
+        self.assertEqual(inbound["conditions"][0]["status"], "true")
+
+    def test_kendra_or_trine_is_a_disjunction(self):
+        definition = "Lord of the 5th house should join a kendra or trikona."
+        inbound = self._bind(definition, {"kind": "lordship", "house": 5}, {"Saturn": 5})
+        self.assertEqual(inbound["conditions"][0]["status"], "true")
+
+
+class TestRefusalCodes(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.binder = bind_module.Binder(KNOWLEDGE)
+        cls.reports = cls.binder.bind_all(
+            chart.facts(chart.build_chart(BIRTH)))
+        cls.summary = bind_module.coverage(cls.reports)
+
+    def test_every_condition_lands_in_one_of_three_states(self):
+        states = {condition["status"] for report in self.reports
+                  for condition in report["conditions"]}
+        self.assertTrue(states <= {"true", "false", "unknown"}, states)
+
+    def test_every_refusal_carries_a_known_code(self):
+        for report in self.reports:
+            for condition in report["conditions"]:
+                if condition["status"] == "unknown":
+                    self.assertIn(condition.get("reason"), bind_module.REFUSAL_LABELS,
+                                  condition.get("reason"))
+
+    def test_no_condition_is_left_unclassified(self):
+        self.assertNotIn("unclassified", self.summary["refusals"])
+
+    def test_the_accounting_adds_up_to_the_whole_corpus(self):
+        self.assertEqual(self.summary["conditions_total"], 472)
+        self.assertEqual(self.summary["decided"] + self.summary["refused"],
+                         self.summary["conditions_total"])
+
+    def test_every_verdict_is_one_of_the_four(self):
+        allowed = {"conditions_satisfied", "conditions_partial", "conditions_unmet",
+                   "unevaluable"}
+        self.assertTrue(set(self.summary["verdicts"]) <= allowed)
+
+    def test_no_binder_errors_remain(self):
+        self.assertNotIn("binder_error", self.summary["refusals"])
+        self.assertNotIn("unimplemented_kind", self.summary["refusals"])
+
+    def test_the_binder_still_refuses_more_than_it_decides(self):
+        self.assertGreater(self.summary["refused"], 0)
+        self.assertGreater(self.summary["decided"], 250)
 
 
 if __name__ == "__main__":

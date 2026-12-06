@@ -30,11 +30,12 @@ do-lakir/
 ├── personal/
 │   ├── store.py             profiles, charts, periods (SQLite mirror of `personal` schema)
 │   ├── bind.py              chart facts ⇄ rule conditions, with refusals
+│   ├── distribution.py      whole-chart shapes: the Nābhasa yogas and their relatives
 │   ├── context.py           query-time join: chart + cited evidence + optional answer
 │   ├── cli.py               profile-add / chart / ask / coverage / selfcheck
 │   ├── api.py               JSON-in/JSON-out seam for the Go service
 │   └── load_postgres.py     SQLite store → `personal` schema, with a runnable --dry-run
-├── tests/                   107 unit tests (python3 -m unittest discover -s tests)
+├── tests/                   135 unit tests (python3 -m unittest discover -s tests)
 ├── knowledge/jyotisha-ganita-1897/      Tamil, image-only scan, English translation layer
 │   ├── book.json / glossary.json / translation_report.md
 │   ├── ta/ocr_transcript.md             190 pages of OCR
@@ -216,14 +217,60 @@ Measured coverage on one real chart (1990-05-14 14:30, Chennai):
 
 | Verdict | Rules |
 | --- | --- |
-| `unevaluable` | 154 |
-| `conditions_unmet` | 105 |
-| `conditions_partial` | 39 |
-| `conditions_satisfied` | 2 |
+| `unevaluable` | 105 |
+| `conditions_unmet` | 151 |
+| `conditions_partial` | 38 |
+| `conditions_satisfied` | 6 |
 
-Of 472 extracted conditions the binder reached 243; the other 229 are prose, or name a
-house lord without saying where it must sit. That number is published with every answer,
-because silence about a yoga is not evidence that it is absent.
+Of 472 extracted conditions the binder **decided 306** and **refused 166**. That number is
+published with every answer, because silence about a yoga is not evidence that it is
+absent. The six satisfied rules on this chart are Vasi, Budha-Aditya, Kuta, Duryoga,
+Dehakashta and Ekaputra; each was read back against its own sentence before being reported.
+
+### Every condition is accounted for
+
+"Unknown" is not an answer, so each refused condition carries a code from a closed
+vocabulary, and `coverage` reports the whole corpus:
+
+| Refusal | Count | Why the sentence cannot be decided |
+| --- | --- | --- |
+| `grammar_gap` | 74 | not a shape the grammar covers; it needs a reading, not a rule |
+| `divisional_chart` | 62 | stated for a navāṁśa or another varga this engine does not compute |
+| `strength_scheme` | 16 | leans on "powerful", "strong" or shadbala, which is a different computation |
+| `vacuous_relation` | 11 | the two lords it relates are the same planet, so the relation says nothing |
+| `unmodelled_entity` | 3 | depends on Mandi or Gulika, which the engine does not place |
+
+`decided + refused = 472`, and a test fails if any condition reaches `unknown` without a
+code or if the two ever fail to add up. The corpus is no longer "243 conditions and a
+silent remainder"; it is 472 conditions, each either decided against the chart or refused
+with the reason it could not be.
+
+### What made the rest decidable
+
+Two changes, and only one of them is in the binder.
+
+**The evidence quote was too short.** Extraction stored a thirty-character window around
+each match, so a sentence arrived as *"The lord of the 11th in the 6th, 8th or 12th will"* —
+the predicate was cut off and no grammar could recover it. The window now extends to the
+enclosing sentence, which is still verbatim and still carries a page citation. Regenerating
+the corpus from the OCR changed 300 definitions in **zero** cases, kept 472 conditions and
+left the validation report identical (279 citation checks passed, 2 failed, 18 for review,
+confidence 0.788) — only the quotes grew.
+
+**Whole-chart shapes are now a first-class predicate.** The Nābhasa group is not about one
+planet in one house; it asks what shape the nine grahas trace — "all the planets in four
+contiguous signs", "the seven planets in any three signs", "all exclusively in movable
+signs". Those are set relations over computed positions, so `distribution.py` decides them
+by subset, equality, cardinality and modality, and names the planets that fall outside.
+
+Grouped sentences needed one more idea. *"Sula, Yuga and Gola ... any three signs, two signs
+or single sign"* says **respectively**, so each member gets its own values — recovered from
+the records rather than guessed: the rules sharing one definition, ordered by yoga number,
+with each name verified to appear in the sentence in that same order. If the names do not
+line up, no slot is offered and the condition is refused. *"If the planets occupy the
+ascendant and its trines Sringhataka is caused. If they are in other triangular houses, Hala
+arises"* is the opposite problem — two opposite conditions in one sentence — so the passage
+is cut to the sentence that names this rule.
 
 Three further guards were added after the output, not before it, each because a run showed
 the binder announcing something the sentence did not support:
@@ -236,7 +283,13 @@ the binder announcing something the sentence did not support:
   quantifier, and the answer names the benefics left outside.
 - **A compound sentence with one extracted clause** is capped. Srik Yoga and Sarpa Yoga share
   a single sentence — one defined by benefics, one by malefics — so with only one clause
-  extracted each was being satisfied by the other's half.
+  extracted each was being satisfied by the other's half. The same cap caught *"associated
+  with the 6th, 8th or 12th lord **and subjected to malefic aspects**"*, where only the first
+  requirement had been extracted.
+- **A relation between a lord and itself is vacuous.** With a Virgo lagna the 5th and 6th
+  lords are both Saturn, so *"the lord of the 5th joins the lord of the 6th"* held trivially
+  and announced two Daridra yogas. That is now refused as `vacuous_relation` rather than
+  counted as a satisfied rule.
 
 A `lordship` condition is likewise attributed per clause: in *"the lord of the 9th is in the
 10th and the lord of the 10th is in the 5th"* each predicate belongs to its own lord, and a
@@ -259,7 +312,7 @@ read as evidence about the 7th lord.
 
 ```bash
 python3 -m calc.selfcheck
-python3 -m unittest discover -s tests            # 107 tests
+python3 -m unittest discover -s tests            # 135 tests
 
 python3 personal/cli.py profile-add --ref me --date 1990-05-14 --time 14:30 \
     --tz Asia/Kolkata --lat 13.0827 --lon 80.2707

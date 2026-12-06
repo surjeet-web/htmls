@@ -273,8 +273,26 @@ def _location(raw: str) -> dict:
     return {"type": "text", "value": value}
 
 
+SENTENCE_END = ".!?"
+MAX_EVIDENCE_CHARS = 400
+
+
 def _window(text: str, start: int, end: int, pad: int = 30) -> str:
-    return text[max(0, start - pad): min(len(text), end + pad)].strip()
+    """The enclosing sentence around a match, not a fixed character window.
+
+    A fixed window cut predicates in half - "the lord of the 2nd is in the 6th, 8th or
+    12th" was stored as far as "should be in K" - so the quote could not decide the
+    condition it was attached to. A sentence is the smallest unit that carries a
+    complete predicate, and it is still verbatim.
+    """
+    left = max(0, start - pad)
+    while left > 0 and text[left - 1] not in SENTENCE_END and start - left < MAX_EVIDENCE_CHARS:
+        left -= 1
+    right = min(len(text), end + pad)
+    while right < len(text) and text[right - 1] not in SENTENCE_END \
+            and right - end < MAX_EVIDENCE_CHARS:
+        right += 1
+    return text[left:right].strip()
 
 
 def split_definition(definition: str, members: list[int]) -> tuple[dict[int, str], str]:
