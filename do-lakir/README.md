@@ -26,7 +26,7 @@ do-lakir/
 │   ├── units.py             pākai/kalai/vikalai and nāḻikai/vināṭi arithmetic
 │   ├── astro.py             deterministic positions, no third-party libraries
 │   ├── chart.py             sidereal chart, whole-sign houses, pañcāṅga, Vimśottarī dasha
-│   └── selfcheck.py         13 checks, including the 1897 book's own arithmetic chains
+│   └── selfcheck.py         14 checks, including the 1897 book's own arithmetic chains
 ├── personal/
 │   ├── store.py             profiles, charts, periods (SQLite mirror of `personal` schema)
 │   ├── bind.py              chart facts ⇄ rule conditions, with refusals
@@ -35,7 +35,7 @@ do-lakir/
 │   ├── cli.py               profile-add / chart / ask / coverage / selfcheck
 │   ├── api.py               JSON-in/JSON-out seam for the Go service
 │   └── load_postgres.py     SQLite store → `personal` schema, with a runnable --dry-run
-├── tests/                   135 unit tests (python3 -m unittest discover -s tests)
+├── tests/                   152 unit tests (python3 -m unittest discover -s tests)
 ├── knowledge/jyotisha-ganita-1897/      Tamil, image-only scan, English translation layer
 │   ├── book.json / glossary.json / translation_report.md
 │   ├── ta/ocr_transcript.md             190 pages of OCR
@@ -158,6 +158,7 @@ assembles cited evidence at query time. Nothing is written back into the knowled
 | Day | sunrise to sunrise | so the vāra is the weekday of the opening sunrise |
 | Dasha | Vimśottarī, 365.25-day year | from the Moon's nakshatra |
 | Nodes | mean node, not true node | stated because the difference is degrees |
+| Navāṁśa | D9, nine 3°20´ parts per rāśi | the standard start rule: movable from itself, fixed from the ninth, common from the fifth |
 
 Anything the corpus does not define is flagged in `chart["conventions"]` rather than
 presented as the book's own rule: combustion orbs are an outside convention, and the
@@ -188,7 +189,7 @@ Anything inside **3σ** of a rāśi, nakshatra or pada boundary is flagged in
 there so the reader can see why: for the outer planets, a birth time recorded to the nearest
 hour is not enough to settle which side of a boundary they fall on.
 
-This is not a precision ephemeris and is not sold as one. `calc/selfcheck.py` runs 13 checks
+This is not a precision ephemeris and is not sold as one. `calc/selfcheck.py` runs 14 checks
 and states what each proves: the JD epoch is definitional, the orbital periods and the
 ascendant are physical (the ascendant is re-substituted into the altitude equation it was
 solved from), and the last four are **the 1897 book's own arithmetic chains** — the p.176
@@ -217,15 +218,16 @@ Measured coverage on one real chart (1990-05-14 14:30, Chennai):
 
 | Verdict | Rules |
 | --- | --- |
-| `unevaluable` | 105 |
-| `conditions_unmet` | 151 |
-| `conditions_partial` | 38 |
-| `conditions_satisfied` | 6 |
+| `unevaluable` | 119 |
+| `conditions_unmet` | 145 |
+| `conditions_partial` | 28 |
+| `conditions_satisfied` | 8 |
 
-Of 472 extracted conditions the binder **decided 306** and **refused 166**. That number is
+Of 472 extracted conditions the binder **decided 285** and **refused 187**. That number is
 published with every answer, because silence about a yoga is not evidence that it is
-absent. The six satisfied rules on this chart are Vasi, Budha-Aditya, Kuta, Duryoga,
-Dehakashta and Ekaputra; each was read back against its own sentence before being reported.
+absent. The eight satisfied rules on this chart are Sunapha, Vasi, Budha-Aditya, Kuta,
+Damni, Duryoga, Dehakashta and Ekaputra; each was read back against its own sentence before
+being reported.
 
 ### Every condition is accounted for
 
@@ -234,16 +236,40 @@ vocabulary, and `coverage` reports the whole corpus:
 
 | Refusal | Count | Why the sentence cannot be decided |
 | --- | --- | --- |
-| `grammar_gap` | 74 | not a shape the grammar covers; it needs a reading, not a rule |
-| `divisional_chart` | 62 | stated for a navāṁśa or another varga this engine does not compute |
-| `strength_scheme` | 16 | leans on "powerful", "strong" or shadbala, which is a different computation |
-| `vacuous_relation` | 11 | the two lords it relates are the same planet, so the relation says nothing |
+| `grammar_gap` | 89 | not a shape the grammar covers; it needs a reading, not a rule |
+| `mixed_frame` | 63 | the clause mixes a rāśi condition with a navāṁśa one, so neither chart scopes it |
+| `strength_scheme` | 19 | leans on "powerful", "strong" or shadbala, which is a different computation |
+| `vacuous_relation` | 12 | the two lords it relates are the same planet, so the relation says nothing |
 | `unmodelled_entity` | 3 | depends on Mandi or Gulika, which the engine does not place |
+| `divisional_chart` | 1 | stated for a varga other than the navāṁśa (shashtiamsa and the rest) |
 
 `decided + refused = 472`, and a test fails if any condition reaches `unknown` without a
 code or if the two ever fail to add up. The corpus is no longer "243 conditions and a
 silent remainder"; it is 472 conditions, each either decided against the chart or refused
 with the reason it could not be.
+
+### The navāṁśa is computed, and it cost decisions to add
+
+The D9 chart is now real: each rāśi divides into nine 3°20´ navāṁśas, counted from the rāśi
+itself in a movable sign, the ninth from it in a fixed sign, and the fifth from it in a
+common sign, and the lagna runs through the same function. `selfcheck` proves the mapping
+is a partition — 108 ninths, every sign receiving exactly nine — which no spot-check
+establishes, and the four classical anchors are asserted alongside.
+
+That removed the largest single refusal. But wiring it honestly **lowered** the decided
+count from 306 to 285 on this chart, because evaluating D9 sentences exposed four ways the
+binder had been over-claiming, and each is now refused:
+
+- a sentence naming a house lord (*"the 6th lord, being a malefic, should occupy the Lagna,
+  8th or 10th"*) was being read as a class-occupancy statement about malefics, and passed;
+- *"join benefics in a kendra"* tested only the kendra and silently dropped the benefic;
+- *"exalted, and aspected by a benefic, and the 9th occupied by a benefic"* had two of its
+  three requirements extracted, both testing the same thing, and passed;
+- *"Rahu in the 5th house, in a Navamsa other than that of Saturn"* moved a rāśi clause into
+  the navāṁśa frame.
+
+The count is lower because it is what survives those four guards. A higher number was
+available at any point by not looking.
 
 ### What made the rest decidable
 
@@ -312,7 +338,7 @@ read as evidence about the 7th lord.
 
 ```bash
 python3 -m calc.selfcheck
-python3 -m unittest discover -s tests            # 135 tests
+python3 -m unittest discover -s tests            # 152 tests
 
 python3 personal/cli.py profile-add --ref me --date 1990-05-14 --time 14:30 \
     --tz Asia/Kolkata --lat 13.0827 --lon 80.2707

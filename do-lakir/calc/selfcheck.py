@@ -196,6 +196,33 @@ def check_book_cast_out() -> tuple[bool, str]:
     return ok, f"p.189: 60 nāḻikai − 47 nā 39 vi = {int(minutes)} nā {int(seconds)} vi"
 
 
+def check_navamsa_partition() -> tuple[bool, str]:
+    """The D9 mapping must be a partition: 108 ninths spread evenly over 12 signs.
+
+    Each rāśi divides into nine navāṁśas, so 12 x 9 = 108 ninths. If the three starting
+    points (movable from itself, fixed from the ninth, common from the fifth) are right,
+    every navāṁśa sign receives exactly nine ninths -- a property no spot-check proves.
+    The classical anchors are checked too.
+    """
+    counts = {sign: 0 for sign in chart.RASHIS}
+    for sign in chart.RASHIS:
+        starts = chart.navamsa(sign, 0.0)["rashi_index"]
+        for ninth in range(9):
+            degrees = ninth * chart.NAVAMSA_SPAN + 0.01
+            result = chart.navamsa(sign, degrees)
+            counts[result["rashi"]] += 1
+            if result["rashi_index"] != (starts + ninth) % 12:
+                return False, f"{sign} ninth {ninth + 1} breaks the run"
+    even = all(count == 9 for count in counts.values())
+    anchors = (chart.navamsa("Aries", 29.5)["rashi"] == "Sagittarius"
+               and chart.navamsa("Taurus", 0.5)["rashi"] == "Capricorn"
+               and chart.navamsa("Cancer", 0.5)["rashi"] == "Cancer"
+               and chart.navamsa("Virgo", 0.5)["rashi"] == "Capricorn")
+    return even and anchors, (f"108 ninths, every sign holds 9; anchors "
+                              f"Aries 29.5 Sagittarius, Taurus 0.5 Capricorn, "
+                              f"Cancer 0.5 Cancer, Virgo 0.5 Capricorn")
+
+
 CHECKS = (
     ("julian day epoch", check_julian_day),
     ("orbital periods", check_orbital_periods),
@@ -205,6 +232,7 @@ CHECKS = (
     ("dasha invariants", check_dasha_invariants),
     ("pañcāṅga at new moon", check_panchanga_new_moon),
     ("whole-sign houses", check_whole_sign_houses),
+    ("navamsa partition", check_navamsa_partition),
     ("boundary flagging", check_boundary_flagging),
     ("book chain p.176", check_book_chain_176),
     ("book chain p.189", check_book_chain_189),

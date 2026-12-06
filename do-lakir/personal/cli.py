@@ -150,9 +150,10 @@ def command_coverage(args) -> None:
         builder = context_module.ContextBuilder(args.knowledge, store=store)
         result = builder.chart_for(profile["id"], as_of=args.as_of)
         facts = chart_module.facts(result["chart"])
+        frames = {"rasi": facts, "navamsa": chart_module.facts(result["chart"], "navamsa")}
         reports = []
         for _, binder in builder.binders:
-            reports.extend(binder.bind_all(facts))
+            reports.extend(binder.bind_all(facts, frames))
         summary = bind_module.coverage(reports)
         print(json.dumps(summary, indent=1))
         print()

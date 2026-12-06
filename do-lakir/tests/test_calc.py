@@ -240,5 +240,65 @@ class TestBookArithmetic(unittest.TestCase):
         self.assertEqual(passed, total)
 
 
+class TestNavamsa(unittest.TestCase):
+    def test_classical_anchors(self):
+        self.assertEqual(chart.navamsa("Aries", 0.1)["rashi"], "Aries")
+        self.assertEqual(chart.navamsa("Aries", 29.5)["rashi"], "Sagittarius")
+        self.assertEqual(chart.navamsa("Taurus", 0.1)["rashi"], "Capricorn")
+        self.assertEqual(chart.navamsa("Cancer", 0.1)["rashi"], "Cancer")
+        self.assertEqual(chart.navamsa("Gemini", 0.1)["rashi"], "Libra")
+        self.assertEqual(chart.navamsa("Virgo", 0.1)["rashi"], "Capricorn")
+
+    def test_nine_equal_parts_span_the_sign(self):
+        for rashi in chart.RASHIS:
+            ninths = {chart.navamsa(rashi, step * chart.NAVAMSA_SPAN + 0.01)["ninth"]
+                      for step in range(9)}
+            self.assertEqual(ninths, set(range(1, 10)))
+            self.assertEqual(chart.navamsa(rashi, 29.99)["ninth"], 9)
+
+    def test_the_mapping_is_a_partition(self):
+        counts = {sign: 0 for sign in chart.RASHIS}
+        for rashi in chart.RASHIS:
+            for step in range(9):
+                counts[chart.navamsa(rashi, step * chart.NAVAMSA_SPAN + 0.01)["rashi"]] += 1
+        self.assertEqual(sum(counts.values()), 108)
+        self.assertEqual(set(counts.values()), {9})
+
+    def test_the_navamsa_of_a_navamsa_sign_has_its_own_lord(self):
+        result = chart.navamsa("Scorpio", 13.0)
+        self.assertEqual(result["lord"], chart.RASHI_LORD[result["rashi"]])
+
+
+class TestNavamsaFrame(unittest.TestCase):
+    def setUp(self):
+        self.built = chart.build_chart(BIRTH)
+
+    def test_every_point_carries_a_navamsa(self):
+        for name, position in self.built["positions"].items():
+            self.assertIn("navamsa", position)
+            self.assertIn("rashi", position["navamsa"])
+        self.assertIn("navamsa", self.built["lagna"])
+
+    def test_the_navamsa_frame_is_a_whole_sign_chart(self):
+        frame = chart.facts(self.built, "navamsa")
+        self.assertEqual(frame["frame"], "navamsa")
+        lagna_index = chart.RASHIS.index(frame["lagna_rashi"])
+        for house in range(1, 13):
+            self.assertEqual(frame["lord_of_house"][str(house)],
+                             chart.RASHI_LORD[chart.RASHIS[(lagna_index + house - 1) % 12]])
+
+    def test_the_navamsa_frame_places_every_planet_in_a_house(self):
+        frame = chart.facts(self.built, "navamsa")
+        houses = set(frame["house_of"].values())
+        self.assertTrue(houses <= set(range(1, 13)))
+        for name, house in frame["house_of"].items():
+            self.assertIn(name, frame["occupants"][str(house)])
+
+    def test_the_rasi_frame_is_untouched(self):
+        rasi = chart.facts(self.built)
+        self.assertEqual(rasi["frame"], "rasi")
+        self.assertEqual(rasi["lagna_rashi"], self.built["lagna"]["rashi"])
+
+
 if __name__ == "__main__":
     unittest.main()

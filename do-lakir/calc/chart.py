@@ -214,6 +214,36 @@ def _boundary_warnings(planet: str, sidereal: float) -> list[str]:
     return warnings
 
 
+NAVAMSA_SPAN = 30.0 / 9.0
+MODALITY_START_OFFSET = {"movable": 0, "fixed": 8, "common": 4}
+
+
+def navamsa(rashi: str, degrees_in_rashi: float) -> dict:
+    """The navāṁśa (D9) position of a point with a known rāśi and degree within it.
+
+    The rule the corpus's own tradition uses: each rāśi divides into nine navāṁśas of
+    3°20', counted from the rāśi itself in a movable sign, from the ninth from it in a
+    fixed sign, and from the fifth from it in a common sign. Implemented here rather
+    than looked up per planet so the lagna can go through the same function.
+
+    This is a computation, not a convention: the three starting points are what make
+    the nine navāṁśas of one rāśi run continuously into the nine of the next.
+    """
+    index = RASHIS.index(rashi)
+    ninth = int(degrees_in_rashi // NAVAMSA_SPAN)
+    ninth = max(0, min(8, ninth))
+    offset = MODALITY_START_OFFSET[SIGN_MODALITY[rashi]]
+    sign = RASHIS[(index + offset + ninth) % 12]
+    return {
+        "rashi": sign,
+        "rashi_index": RASHIS.index(sign),
+        "ninth": ninth + 1,
+        "lord": RASHI_LORD[sign],
+        "deg_in_navamsa": round((degrees_in_rashi - ninth * NAVAMSA_SPAN)
+                                * 9.0, 6),
+    }
+
+
 def _position(name: str, tropical: float, jde: float, ayanamsa_model: str,
               lagna_rashi: int) -> dict:
     sidereal = astro.tropical_to_sidereal(tropical, jde, ayanamsa_model)
@@ -241,6 +271,7 @@ def _position(name: str, tropical: float, jde: float, ayanamsa_model: str,
         "house": (RASHIS.index(rashi) - lagna_rashi) % 12 + 1,
         "retrograde": retrograde,
         "dignity": dignity(name, sidereal),
+        "navamsa": navamsa(rashi, degrees_in_rashi),
     }
 
 
@@ -437,6 +468,7 @@ def build_chart(birth: dict, *, ayanamsa_model: str = "lahiri",
         "dms": units.format_dms(sidereal_asc % 30.0),
         "nakshatra": NAKSHATRAS[units.nakshatra_index(sidereal_asc)][0],
         "pada": units.pada(sidereal_asc),
+        "navamsa": navamsa(RASHIS[lagna_rashi], sidereal_asc % 30.0),
     }
 
     sun_sid = grahas["Sun"]["sidereal_deg"]
@@ -482,6 +514,9 @@ def build_chart(birth: dict, *, ayanamsa_model: str = "lahiri",
             "rahu_ketu_dignity": "not stated by the corpus and disputed between traditions; "
                                  "reported as not_stated",
             "node_type": "mean node, not true node",
+            "navamsa": "D9 by the standard rule: nine 3\u00b020' parts per r\u0101\u015bi, counted "
+                       "from the r\u0101\u015bi itself in a movable sign, the ninth from it in a "
+                       "fixed sign, the fifth from it in a common sign",
             "benefic_malefic": "outside convention, not stated by the corpus: Jupiter, Venus "
                                "and Mercury are benefics; Sun, Mars, Saturn and the nodes are "
                                "malefics; the Moon follows its pakṣa",
@@ -555,13 +590,37 @@ def benefic_malefic(chart: dict) -> dict[str, str]:
     return classes
 
 
-def facts(chart: dict) -> dict:
-    """The flat fact set the rule binder consumes. Book knowledge never enters here."""
+def facts(chart: dict, frame: str = "rasi") -> dict:
+    """The flat fact set the rule binder consumes. Book knowledge never enters here.
+
+    ``frame='navamsa'`` returns the same shape for the D9 chart: whole-sign houses from
+    the navāṁśa lagna, over navāṁśa signs. A rule written for the navāṁśa is then
+    evaluated in the chart it was written for, instead of being tested against the rāśi
+    chart or refused outright.
+    """
     positions = chart["positions"]
-    house_of = {name: data["house"] for name, data in positions.items()}
-    occupants = {str(h["house"]): list(h["occupants"]) for h in chart["houses"]}
-    lord_of_house = {str(h["house"]): h["lord"] for h in chart["houses"]}
-    sign_of = {name: data["rashi"] for name, data in positions.items()}
+
+    if frame == "navamsa":
+        sign_of = {name: data["navamsa"]["rashi"] for name, data in positions.items()}
+        lagna_rashi = chart["lagna"]["navamsa"]["rashi"]
+        lagna_index = RASHIS.index(lagna_rashi)
+        house_of = {name: (RASHIS.index(sign) - lagna_index) % 12 + 1
+                    for name, sign in sign_of.items()}
+        occupants = {str(house): [] for house in range(1, 13)}
+        for name, house in house_of.items():
+            occupants[str(house)].append(name)
+        lord_of_house = {str(house): RASHI_LORD[RASHIS[(lagna_index + house - 1) % 12]]
+                         for house in range(1, 13)}
+        houses = [{"house": house, "rashi": RASHIS[(lagna_index + house - 1) % 12],
+                   "lord": lord_of_house[str(house)], "occupants": occupants[str(house)]}
+                  for house in range(1, 13)]
+    else:
+        house_of = {name: data["house"] for name, data in positions.items()}
+        occupants = {str(h["house"]): list(h["occupants"]) for h in chart["houses"]}
+        lord_of_house = {str(h["house"]): h["lord"] for h in chart["houses"]}
+        sign_of = {name: data["rashi"] for name, data in positions.items()}
+        lagna_rashi = chart["lagna"]["rashi"]
+        houses = chart["houses"]
 
     relative = {}
     for name in positions:
@@ -569,7 +628,8 @@ def facts(chart: dict) -> dict:
             relative[f"{name}_from_{reference}"] = (house_of[name] - house_of[reference]) % 12 + 1
 
     return {
-        "lagna_rashi": chart["lagna"]["rashi"],
+        "frame": frame,
+        "lagna_rashi": lagna_rashi,
         "lagna_degree": chart["lagna"]["sidereal_deg"],
         "moon_nakshatra": positions["Moon"]["nakshatra"],
         "moon_rashi": positions["Moon"]["rashi"],
@@ -578,6 +638,9 @@ def facts(chart: dict) -> dict:
         "lord_of_house": lord_of_house,
         "sign_of": sign_of,
         "relative_house": relative,
+        "navamsa": {name: data.get("navamsa") for name, data in positions.items()},
+        "lagna_navamsa": chart["lagna"].get("navamsa"),
+        "houses": houses,
         "sign_index": {name: index for index, name in enumerate(RASHIS)},
         "sign_modality": dict(SIGN_MODALITY),
         "sign_element": dict(SIGN_ELEMENT),

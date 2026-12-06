@@ -124,9 +124,10 @@ class ContextBuilder:
                     "evidence": [], "limitations": [reason]}
 
         facts = chart_module.facts(chart)
+        frames = {"rasi": facts, "navamsa": chart_module.facts(chart, "navamsa")}
         reports = []
         for label, binder in self.binders:
-            for report in binder.bind_all(facts):
+            for report in binder.bind_all(facts, frames):
                 report["book"] = label
                 reports.append(report)
 

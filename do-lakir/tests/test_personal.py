@@ -363,11 +363,17 @@ class TestLordshipTarget(unittest.TestCase):
         other, _ = bind_module.derive_lordship_target(evidence, 10)
         self.assertEqual(other["houses"], [5])
 
-    def test_a_navamsa_statement_is_refused_not_approximated(self):
+    def test_a_divisional_chart_other_than_the_navamsa_is_refused(self):
+        target, reason = bind_module.derive_lordship_target(
+            "the lord of the 7th is in the shashtiamsa of the 10th", 7)
+        self.assertIsNone(target)
+        self.assertIn("other than the navamsa", reason)
+
+    def test_a_navamsa_statement_is_no_longer_refused_for_being_navamsa(self):
         target, reason = bind_module.derive_lordship_target(
             "the lord of the 7th is in the navamsa of the 10th", 7)
         self.assertIsNone(target)
-        self.assertIn("nav\u0101\u1e41\u015ba", reason)
+        self.assertNotIn("navamsa", (reason or "").lower())
 
     def test_a_relation_between_lords_is_refused_to_the_mutual_condition(self):
         target, reason = bind_module.derive_lordship_target(
@@ -507,11 +513,18 @@ class TestCoverageCap(unittest.TestCase):
         self.assertIsNone(self.binder._coverage_cap(rule))
 
     def test_a_divisional_chart_term_caps_the_rule(self):
+        rule = make_rule("Varga", "Venus in the shashtiamsa of the 10th lord.",
+                         [{"kind": "placement", "planet": "Venus",
+                           "location": {"type": "house", "house": 10},
+                           "evidence": "Venus in the shashtiamsa of the 10th lord."}])
+        self.assertIn("divisional chart", self.binder._coverage_cap(rule))
+
+    def test_the_navamsa_no_longer_caps_a_rule(self):
         rule = make_rule("Varga", "Venus in the navamsa of the 10th lord.",
                          [{"kind": "placement", "planet": "Venus",
                            "location": {"type": "house", "house": 10},
                            "evidence": "Venus in the navamsa of the 10th lord."}])
-        self.assertIn("divisional chart", self.binder._coverage_cap(rule))
+        self.assertIsNone(self.binder._coverage_cap(rule))
 
     def test_one_clause_of_a_benefic_malefic_pair_is_capped(self):
         rule = make_rule(
@@ -917,6 +930,91 @@ class TestRefusalCodes(unittest.TestCase):
     def test_the_binder_still_refuses_more_than_it_decides(self):
         self.assertGreater(self.summary["refused"], 0)
         self.assertGreater(self.summary["decided"], 250)
+
+
+class TestFrames(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.binder = bind_module.Binder(KNOWLEDGE)
+        cls.chart = chart.build_chart(BIRTH)
+        cls.frames = {"rasi": chart.facts(cls.chart),
+                      "navamsa": chart.facts(cls.chart, "navamsa")}
+
+    def _bind(self, definition: str, condition: dict) -> dict:
+        rule = make_rule("Probe", definition, [dict(condition, evidence=definition)])
+        return self.binder.bind(rule, self.frames["rasi"], self.frames)
+
+    def test_a_navamsa_lordship_is_evaluated_in_the_navamsa_chart(self):
+        definition = ("The lord of the navamsa occupied by the Moon should be disposed in "
+                      "a quadrant.")
+        report = self._bind(definition, {"kind": "lordship", "house": "lagna"})
+        self.assertEqual(report["conditions"][0].get("frame"), "navamsa")
+
+    def test_a_sentence_mixing_rasi_and_navamsa_is_refused(self):
+        definition = "Rahu in the 5th house, in a Navamsa other than that of Saturn, gives rise to this yoga"
+        report = self._bind(definition, {"kind": "statement"})
+        self.assertEqual(report["conditions"][0]["status"], "unknown")
+        self.assertEqual(report["conditions"][0]["reason"], "mixed_frame")
+
+    def test_the_rasi_frame_is_the_default(self):
+        report = self._bind("Saturn in the 7th.", {"kind": "placement", "planet": "Saturn",
+                                                   "location": {"type": "house", "house": 7}})
+        self.assertEqual(report["conditions"][0].get("frame"), "rasi")
+
+
+class TestClassPartner(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.binder = bind_module.Binder(KNOWLEDGE)
+
+    def _bind(self, definition: str, house: int, house_of: dict) -> dict:
+        facts = facts_from_houses(house_of)
+        facts["class"] = {"Sun": "malefic", "Mars": "malefic", "Saturn": "malefic",
+                          "Rahu": "malefic", "Ketu": "malefic", "Jupiter": "benefic",
+                          "Venus": "benefic", "Mercury": "benefic", "Moon": "benefic"}
+        rule = make_rule("Probe", definition,
+                         [{"kind": "lordship", "house": house, "evidence": definition}])
+        report = self.binder.bind(rule, facts)
+        return report["conditions"][0]
+
+    def test_a_benefic_needs_another_benefic_beside_it(self):
+        definition = "The lord of the 4th house should join benefics in a kendra or thrikona."
+        condition = self._bind(definition, 4, {"Moon": 10, "Jupiter": 2, "Venus": 2,
+                                              "Mercury": 2, "Sun": 2, "Mars": 2,
+                                              "Saturn": 2, "Rahu": 2, "Ketu": 2})
+        self.assertEqual(condition["status"], "false")
+        self.assertIn("benefics met: none", condition["detail"])
+
+    def test_the_lord_does_not_satisfy_its_own_class_requirement(self):
+        definition = "The lord of the 4th house should join benefics in a kendra or thrikona."
+        condition = self._bind(definition, 4, {"Moon": 10, "Venus": 10, "Jupiter": 2,
+                                              "Mercury": 2, "Sun": 2, "Mars": 2,
+                                              "Saturn": 2, "Rahu": 2, "Ketu": 2})
+        self.assertEqual(condition["status"], "true")
+        self.assertIn("Venus", condition["detail"])
+
+
+class TestStatedRequirementsCap(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.binder = bind_module.Binder(KNOWLEDGE)
+
+    def test_more_requirements_than_conditions_caps_the_rule(self):
+        rule = make_rule(
+            "Three-part",
+            "The lord of the 9th should be exalted, and aspected by a benefic, and the 9th "
+            "should be occupied by a benefic.",
+            [{"kind": "lordship", "house": 9, "evidence": "The lord of the 9th should be exalted"},
+             {"kind": "dignity", "planet": "Venus", "state": "exalted",
+              "evidence": "The lord of the 9th should be exalted"}])
+        self.assertIn("requirements", self.binder._coverage_cap(rule))
+
+    def test_a_single_requirement_is_not_capped(self):
+        rule = make_rule("Simple", "Saturn in the 7th.",
+                         [{"kind": "placement", "planet": "Saturn",
+                           "location": {"type": "house", "house": 7},
+                           "evidence": "Saturn in the 7th."}])
+        self.assertIsNone(self.binder._coverage_cap(rule))
 
 
 if __name__ == "__main__":

@@ -118,9 +118,10 @@ class Service:
         profile = self._profile(ref)
         result = self.builder.chart_for(profile["id"], as_of=as_of)
         facts = chart_module.facts(result["chart"])
+        frames = {"rasi": facts, "navamsa": chart_module.facts(result["chart"], "navamsa")}
         reports = []
         for _, binder in self.builder.binders:
-            reports.extend(binder.bind_all(facts))
+            reports.extend(binder.bind_all(facts, frames))
         summary = bind_module.coverage(reports)
         by_kind: dict[str, dict[str, int]] = {}
         for report in reports:

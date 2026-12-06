@@ -124,10 +124,15 @@ LORD_PARTNER_RE = re.compile(
     re.IGNORECASE)
 CLASS_RE = re.compile(r"\b(benefics?|malefics?)\b", re.IGNORECASE)
 NAVAMSA_RE = re.compile(r"navamsa|navamsha|nav\u0101\u1e41\u015ba|amsa", re.IGNORECASE)
+NAVAMSA_SCOPED_RE = re.compile(
+    r"lord\s+of\s+(?:the\s+)?navamsa|lord\s+of\s+navamsa|navamsa\s+lagna",
+    re.IGNORECASE)
 MUTUAL_RE = re.compile(r"from\s+each\s+other|mutual", re.IGNORECASE)
 
 VARGA_RE = re.compile(r"navamsa|navamsha|amsa|shashtiamsa|shastiamsa|dwatrimsamsa|"
                       r"trimsamsa|saptamsa|dasamsa|ashtakavarga|shadbala|vargas?", re.IGNORECASE)
+OTHER_VARGA_RE = re.compile(r"shashtiamsa|shastiamsa|dwatrimsamsa|trimsamsa|saptamsa|"
+                            r"dasamsa|ashtakavarga|shadbala|vargas?", re.IGNORECASE)
 COMPOUND_RE = re.compile(
     r"\bwhile\b|\beither\b|\bprovided\b|\bunless\b|"
     r"(?:\band\b|\bor\b)[^.]{0,45}?\b(?:should|must|has\s+to|have\s+to)\b|"
@@ -255,8 +260,8 @@ def derive_lordship_target(evidence: str, want: object) -> tuple[dict | None, st
     against a rāśi chart, and "in kendras from each other" is a relation between two
     lords that the separate ``mutual_relation`` condition already carries.
     """
-    if NAVAMSA_RE.search(evidence or ""):
-        return None, "the quote refers to a nav\u0101\u1e41\u015ba, which this engine does not compute"
+    if OTHER_VARGA_RE.search(evidence or ""):
+        return None, "the quote refers to a divisional chart other than the navamsa"
     if MUTUAL_RE.search(evidence or ""):
         return None, "the relation between lords is carried by the mutual_relation condition"
 
@@ -274,6 +279,14 @@ def derive_lordship_target(evidence: str, want: object) -> tuple[dict | None, st
             return None, "the clause still contains another lord reference"
 
     target = _parse_clause(clause, evidence)
+    class_partner = re.search(
+        r"\b(?:join\w*|with|associated\s+with|combined\s+with|aspected\s+by|"
+        r"in\s+association\s+with)\s+(?:the\s+)?"
+        r"(benefics?|malefics?|evil\s+planets?|good\s+planets?)\b",
+        evidence or "", re.IGNORECASE)
+    if class_partner:
+        word = class_partner.group(1).lower()
+        target["class_partner"] = "benefic" if word.startswith(("benefic", "good")) else "malefic"
     if len(keys) > 1:
         target["lords"] = keys
         if target.get("exchange") and len(keys) != 2:
@@ -351,7 +364,8 @@ def evaluate_statement(text: str, facts: dict, slot=None) -> tuple[str, str, str
             f"{first} in {facts['sign_of'][first]}, {second} in {facts['sign_of'][second]}"), "conjunction"
 
     match = CLASS_RE.search(text)
-    if match and not LORDS_RE.search(text) and re.search(
+    house_lord = re.search(r"\b\d{1,2}(?:st|nd|rd|th)\s+lord\b", text, re.IGNORECASE)
+    if match and not LORDS_RE.search(text) and not house_lord and re.search(
             r"\b(?:occupy|occupies|are\s+in|are\s+placed|disposed\s+in|in)\b", text, re.IGNORECASE):
         if not facts.get("class"):
             return (STATUS_UNKNOWN,
@@ -398,13 +412,13 @@ class Binder:
         path = Path(knowledge) / "rules.json"
         self.rules = json.loads(path.read_text(encoding="utf-8"))["rules"]
 
-    def bind_all(self, facts: dict) -> list[dict]:
-        return [self.bind(rule, facts) for rule in self.rules]
+    def bind_all(self, facts: dict, frames: dict | None = None) -> list[dict]:
+        return [self.bind(rule, facts, frames) for rule in self.rules]
 
-    def bind(self, rule: dict, facts: dict) -> dict:
+    def bind(self, rule: dict, facts: dict, frames: dict | None = None) -> dict:
         results = []
         for index, condition in enumerate(rule.get("conditions") or []):
-            results.append(self._condition(rule, condition, index, facts))
+            results.append(self._condition(rule, condition, index, facts, frames))
 
         statuses = [r["status"] for r in results]
         widened = any(r.get("widened") for r in results)
@@ -466,9 +480,9 @@ class Binder:
           without this cap both would be announced on the benefic half alone.
         """
         text = " ".join(filter(None, [rule.get("definition") or "", rule.get("remarks") or ""]))
-        if VARGA_RE.search(text):
-            return ("the quoted text refers to a divisional chart or a strength scheme this "
-                    "engine does not compute, so the extracted conditions cannot cover it")
+        if OTHER_VARGA_RE.search(text):
+            return ("the quoted text refers to a divisional chart other than the navamsa, "
+                    "or a strength scheme, which this engine does not compute")
         conditions = rule.get("conditions") or []
         definition = rule.get("definition") or ""
         if (len(conditions) == 1
@@ -476,6 +490,14 @@ class Binder:
                 and re.search(r"malefic", definition, re.IGNORECASE)):
             return ("the sentence defines two combinations, one by benefics and one by "
                     "malefics, and only one clause was extracted")
+        stated = len(re.findall(
+            r"\band\b[^.]{0,60}?\b(?:subjected|aspected|associated|conjoined|joined|"
+            r"posited|placed|occup(?:y|ies)|exalted|debilitated|should|must)\b",
+            definition, re.IGNORECASE))
+        if stated and stated + 1 > len(conditions):
+            return (f"the sentence states {stated + 1} requirements and only "
+                    f"{len(conditions)} were extracted, so the conditions shown are "
+                    "necessary, not sufficient")
         if len(conditions) == 1 and (COMPOUND_RE.search(definition) or definition.count(" or ") >= 2):
             return ("the sentence states more than one requirement and only one was "
                     "extracted, so the conditions shown are necessary, not sufficient")
@@ -509,9 +531,21 @@ class Binder:
                 tested.add(_canonical(condition["reference"]))
         return [planet for planet in named if planet not in tested and planet not in excluded]
 
-    def _condition(self, rule: dict, condition: dict, index: int, facts: dict) -> dict:
+    def _condition(self, rule: dict, condition: dict, index: int, facts: dict,
+                   frames: dict | None = None) -> dict:
         kind = condition.get("kind")
         evidence = condition.get("evidence") or ""
+        frame = facts
+        if NAVAMSA_RE.search(evidence):
+            if NAVAMSA_SCOPED_RE.search(evidence) and frames:
+                frame = frames.get("navamsa") or facts
+            else:
+                return _result(STATUS_UNKNOWN,
+                               "the sentence mixes a rāśi condition with a navāṁśa one in a "
+                               "single clause, so it cannot be scoped to either chart",
+                               kind=kind, index=index, evidence=evidence,
+                               reason="mixed_frame")
+        facts = frame
         handler = getattr(self, f"_kind_{kind}", None)
         if handler is None:
             return _result(STATUS_UNKNOWN,
@@ -524,7 +558,8 @@ class Binder:
             return _result(STATUS_UNKNOWN, f"binder error on {kind}: {type(exc).__name__}: {exc}",
                            kind=kind, index=index, evidence=evidence,
                            reason="binder_error")
-        outcome.update({"kind": kind, "index": index, "evidence": evidence})
+        outcome.update({"kind": kind, "index": index, "evidence": evidence,
+                        "frame": facts.get("frame", "rasi")})
         if outcome.get("status") == STATUS_UNKNOWN and not outcome.get("reason"):
             outcome["reason"] = refusal_code(evidence)
         return outcome
@@ -834,6 +869,24 @@ class Binder:
                                f"{owner} in {facts['sign_of'][owner]}, "
                                f"{partner} in {facts['sign_of'][partner]}"))
 
+        if target.get("class_partner") and not facts.get("class"):
+            return _result(STATUS_UNKNOWN,
+                           "the clause names a class of planets and the fact set carries no "
+                           "classification", lord=lord, reason="unresolvable_subject")
+        if target.get("class_partner"):
+            wanted = target["class_partner"]
+            for key, owner in subjects:
+                pool = [planet for planet in PLANETS
+                        if facts["class"].get(planet) == wanted and planet != owner]
+                together = [planet for planet in pool
+                            if facts["sign_of"][planet] == facts["sign_of"][owner]
+                            or facts["relative_house"][f"{planet}_from_{owner}"] == 7]
+                checks.append((f"the lord of the {key} is associated with a {wanted} other "
+                               f"than itself",
+                               bool(together),
+                               f"{owner} in {facts['sign_of'][owner]}; {wanted}s met: "
+                               + (", ".join(together) if together else "none")))
+
         partner_houses = target.get("partner_houses") or []
         if partner_houses:
             partner_planets = {facts["lord_of_house"][str(house)] for house in partner_houses}
@@ -916,6 +969,8 @@ REFUSAL_LABELS = {
                         "does not compute",
     "strength_scheme": "the sentence depends on a strength judgement (\'powerful\', \'strong\', "
                        "shadbala, vargas) that this engine does not compute",
+    "mixed_frame": "the sentence mixes a rāśi condition with a navāṁśa one in a single "
+                   "clause, so it cannot be scoped to either chart",
     "unmodelled_entity": "the sentence depends on a body the engine does not model (Mandi, "
                          "Gulika, a karaka)",
     "lord_target_not_in_quote": "the sentence names the lord but states no checkable target "
@@ -951,7 +1006,7 @@ def refusal_code(text: str) -> str:
     engine does not model cannot be placed at all. Anything left is a grammar gap.
     """
     body = text or ""
-    if NAVAMSA_RE.search(body) or VARGA_RE.search(body):
+    if OTHER_VARGA_RE.search(body):
         return "divisional_chart"
     if STRENGTH_RE.search(body):
         return "strength_scheme"
