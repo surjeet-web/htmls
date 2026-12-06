@@ -471,11 +471,113 @@ book: recognition is the bottleneck, not structure.
   arithmetic was reproduced or explicitly flagged, and all fourteen translator errors found
   along the way are recorded in `translation_report.md` rather than quietly patched.
 
+## Third book: a prose manual, where the unit of knowledge is the sentence
+
+`profiles/face-and-palm-2021.json` describes a 232-page digital-text PDF on Chinese
+physiognomy and palmistry: 230 pages carry text, 65 images were pulled out, no OCR was
+needed. Book 1 was digital text with rigid field labels and book 2 was a pure image scan,
+so recognition is no longer the interesting axis. This book's difficulty is that it has
+no fields at all.
+
+Book 1 states every rule inside a numbered yoga record with `Definition` / `Results` /
+`Remarks` labels, and `common.split_sections` is built for exactly that. This book states
+a claim as one ordinary sentence and moves on. So `pipeline/claim_extract.py` reads
+sentences rather than sections: it finds the interpretive verb, separates what is
+conditioned from what is asserted, keeps the whole sentence as the citation, and refuses
+to invent a structure the book does not have.
+
+### Every rule in that grammar is a defect it used to have
+
+The first version extracted 209 claims and most of them were fine. The rest were wrong in
+ways that are worth keeping as regressions, because each one silently produced a claim the
+book never made:
+
+| What the naive split produced | Cause | What the grammar does now |
+| --- | --- | --- |
+| condition `the mark they will`, result `keep for life` | a pronoun inside a relative clause was read as the main verb | a pronoun only opens a pivot at a clause boundary |
+| condition `the mark that`, result `the rest of the sentence` | the verb belonged to a relative clause | a bare verb preceded by `which`/`that`/`who` is refused |
+| condition `Family:** If the colour is pale, ...` | a bullet's bold label was treated as prose | labels are stripped before splitting |
+| condition `Lastly, if the chin is wide` | the lead-in before `if` survived | the condition starts at `if`, `when` or `where` |
+| condition `unlike other shapes` | a comparison frame read as a condition | comparison heads are refused |
+| result `... will find it hard to.` | the sentence was cut inside a subordinate clause | a dangling result is refused, not kept |
+| 341 sentences containing an interpretive verb but no pronoun were never split | the grammar assumed a pronoun subject | a bare verb is a pivot as well |
+
+The examples in that table are invented to show the shape of each defect; the corpus is
+where this book's own sentences are recorded, because they are the book's to publish. That
+last row is the recall half: this kind of book states a claim as often with no pronoun at
+all (`<feature> represents <consequence>`) as it does in an `if ... then` sentence. Adding
+the bare verb, then guarding it against relative clauses, moved the corpus from 209 to 236
+claims without reintroducing the false positives above.
+
+### Citations are checked, and say how they were checked
+
+A claim that crosses a page break has no 60-character window on either page. The first
+version reported 5 such claims as unverifiable and fell back to the section's first page
+— which filed a sentence printed on p.195 under p.189, i.e. it invented a citation. The
+locator now widens and narrows: it tries the full prefix, then shorter prefixes, then the
+two adjacent pages joined, and it records which of those worked.
+
+- 232 claims: the prefix matched inside a single page.
+- 4 claims: it matched only across the page break. The citation is the page the sentence
+  starts on, and `quote_scope` says `page break`.
+- 0 claims: not found. There is nothing left in this corpus whose citation is a guess.
+
+### Coverage, and what it does not cover
+
+| Metric | Value |
+| --- | --- |
+| Pages with text | 230 |
+| Sections detected | 255 |
+| Claims extracted | 236 |
+| Claims whose quote resolves on the cited page | 236 |
+| Claims taken from the book's own labelled blocks | 19 |
+| Distinct section headings | 105 |
+| Average confidence | 0.762 |
+
+Four limits, stated rather than averaged away:
+
+1. **The anchor is the book's heading, not an anatomical feature.** 208 claims sit under a
+   heading that names a feature. 17 sit under an age range (`31 to 40 Years`), 6 under a
+   gender scope (`In Men`), 5 under a task heading (`Practical Approach`). Those are
+   attributes of a claim, not the thing being read. `anchor_scope()` splits them out, but
+   it is a set of explicit patterns, so it is a floor: a heading outside those patterns
+   is counted as a feature even if it names something else.
+2. **One condition per claim.** A sentence carrying two independent claims yields one
+   record, and the second claim is folded into the first's result. Nothing merges across
+   sentences, but nothing splits within one either.
+3. **No exceptions are extracted: 0 of 236.** Unlike book 1, whose `Remarks` routinely
+   qualify a result, this book rarely states an exception in the same sentence. Emitting
+   an empty `exceptions` field is honest; inventing one would not be.
+4. **Confidence is provenance, not calibration.** Only two values occur: 0.9 when the
+   claim came from one of the book's own labelled blocks and verified, 0.75 when it came
+   from running prose and verified. It records where a claim came from. It is not a
+   probability that the claim is correct.
+
+### Rights
+
+This book is **© 2021 and in copyright**, and its own notice forbids reproduction,
+distribution, use, quotation and paraphrase without the rights holder's consent. The
+extractor, the profile and the tests are committed; the corpus is not. `knowledge/
+face-and-palm-2021/` is in `.gitignore` and is regenerated locally:
+
+```bash
+./run_claims.sh <transcript.md> profiles/face-and-palm-2021.json
+```
+
+Publishing the derived corpus needs the rights holder's permission first. That is the
+only reason this corpus is not in the repository, and it is not a statement that the
+other two are unencumbered. Book 2 is a 1897 imprint and is out of copyright. Book 1 is a
+1947 Motilal Banarsidass edition and **its rights status has not been verified here**;
+its corpus is already committed under `knowledge/three-hundred-important-combinations/`,
+so anyone reusing this repository should settle that question for book 1 too rather than
+read its presence as a clearance.
+
 ## Next milestones
 
 1. Human review of the 18 flagged rules, then set `validated = true`.
-2. Second book in a different genre (e.g. a Bhava-focused text) to test that the
-   section parser generalises beyond numbered yoga lists.
+2. ~~Second book in a different genre to test that the section parser generalises.~~
+   **Done twice** — a 1897 Tamil scan (recognition-bound) and a 2021 prose manual
+   (sentence-bound, see above). A Bhava-focused text is still outstanding.
 3. Embeddings for `knowledge_chunks.embedding`, with hybrid rank fusion over
    PostgreSQL FTS + pgvector.
 4. ~~Query-time assembly service: profile → chart → matching rules → cited answer.~~

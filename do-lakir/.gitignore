@@ -4,3 +4,8 @@ __pycache__/
 # personal store (regenerate with personal/cli.py)
 knowledge/personal.sqlite3
 knowledge/*.sqlite3-*
+
+# face-and-palm-2021 is in copyright and its own notice forbids redistribution, so the
+# corpus is generated locally and never committed. The extractor and the profile are.
+# Regenerate with: ./run_claims.sh <transcript.md> profiles/face-and-palm-2021.json
+knowledge/face-and-palm-2021/
