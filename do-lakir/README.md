@@ -702,6 +702,39 @@ bunx nx run worker:semgrep
 The unit tests stub the model at the plugin boundary, so they exercise orchestration
 without a network call. The first real model call is a deployed execution.
 
+### Running it across every book
+
+`pipeline/audit_all.py` runs whatever applies to each book in `knowledge/`. The books are
+not the same kind of artefact, so "audit them all" cannot mean one check everywhere:
+
+| Book | Kind | What runs |
+| --- | --- | --- |
+| `three-hundred-important-combinations` | claims | feed 435 claims into the council's deterministic auditor |
+| `face-and-palm-2021` | claims | feed 236 claims into the same auditor |
+| `jyotisha-ganita-1897` | translation | page coverage and disclosure checks; it has no claims to audit |
+
+The shape rules are not re-implemented for the runner. It calls
+`council/tools/shape_audit.py`, which imports the same activity the workflow uses, because
+two copies of the same rules would drift and the report would depend on which one ran.
+
+Latest run: **671 claims audited, 8 findings**, plus the translation checks.
+
+| Book | Result |
+| --- | --- |
+| 300 combinations | 435 claims, 7 findings — every one a result cut mid-phrase |
+| Face and Palm | 236 claims, 1 finding — a result that is a bare word |
+| 1897 Tamil manual | 190 source pages, 188 named by a heading, last page carried, 0 `[unclear]`, 3 `uncertain` mentions |
+
+The two unnamed pages are 1 and 2, which carry `[LOGO]` and a page number: the report says
+they carry no prose rather than listing them as a gap.
+
+**One check was measured and then withheld.** Whether every number on a source page survives
+into that page's translation sounds like the right invariant for a translation, and it is
+not usable here: after normalising thousands separators and Tamil digits it still flagged 49
+of 178 aligned pages, and p.96 was an exact match once `1,844,919` and `1844919` were compared
+as the same number. The residual flags are table restructuring, not altered values, so the
+number is reported and no verdict is attached.
+
 ## Next milestones
 
 1. Human review of the 18 flagged rules, then set `validated = true`.
