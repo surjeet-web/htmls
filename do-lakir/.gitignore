@@ -5,7 +5,8 @@ __pycache__/
 knowledge/personal.sqlite3
 knowledge/*.sqlite3-*
 
-# face-and-palm-2021 is in copyright and its own notice forbids redistribution, so the
-# corpus is generated locally and never committed. The extractor and the profile are.
-# Regenerate with: ./run_claims.sh <transcript.md> profiles/face-and-palm-2021.json
-knowledge/face-and-palm-2021/
+# face-and-palm-2021 is in copyright. Its extracted claims are committed with the rights
+# holder's permission; the full page-text dump is not, because it is the whole book
+# verbatim rather than a derived record. Regenerate with:
+#   ./run_claims.sh <transcript.md> profiles/face-and-palm-2021.json
+knowledge/face-and-palm-2021/chunks.jsonl

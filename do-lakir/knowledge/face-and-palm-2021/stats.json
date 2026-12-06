@@ -1,0 +1,18 @@
+{
+  "pages": 230,
+  "sections": 255,
+  "rules": 236,
+  "rules_quote_verified": 236,
+  "rules_from_structured_blocks": 19,
+  "rules_with_a_domain": 14,
+  "pages_referenced": 106,
+  "distinct_sections": 105,
+  "claims_by_anchor_scope": {
+    "feature": 208,
+    "age range": 17,
+    "gender": 6,
+    "discourse": 5
+  },
+  "quotes_found_across_a_page_break": 4,
+  "average_confidence": 0.762
+}

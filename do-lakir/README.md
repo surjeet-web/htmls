@@ -556,21 +556,29 @@ Four limits, stated rather than averaged away:
 ### Rights
 
 This book is **© 2021 and in copyright**, and its own notice forbids reproduction,
-distribution, use, quotation and paraphrase without the rights holder's consent. The
-extractor, the profile and the tests are committed; the corpus is not. `knowledge/
-face-and-palm-2021/` is in `.gitignore` and is regenerated locally:
+distribution, use, quotation and paraphrase without the rights holder's consent.
+
+The extracted claims are committed on the repository owner's statement that that
+permission has been obtained. That statement is recorded in
+`profiles/face-and-palm-2021.json` as `rights_basis`; this repository cannot verify it
+independently, so it says so rather than implying a clearance it did not check.
+
+Two things are still not committed:
+
+- `knowledge/face-and-palm-2021/chunks.jsonl`, which is the book's page text in full. A
+  copy of the whole work is a different act from a record of 236 extracted claims, so it
+  stays local and regenerates with `run_claims.sh`.
+- Nothing outside this directory.
 
 ```bash
 ./run_claims.sh <transcript.md> profiles/face-and-palm-2021.json
 ```
 
-Publishing the derived corpus needs the rights holder's permission first. That is the
-only reason this corpus is not in the repository, and it is not a statement that the
-other two are unencumbered. Book 2 is a 1897 imprint and is out of copyright. Book 1 is a
-1947 Motilal Banarsidass edition and **its rights status has not been verified here**;
-its corpus is already committed under `knowledge/three-hundred-important-combinations/`,
-so anyone reusing this repository should settle that question for book 1 too rather than
-read its presence as a clearance.
+Book 2 is a 1897 imprint and out of copyright. Book 1 is a 1947 Motilal Banarsidass
+edition and **its rights status has not been verified here**; its corpus is already
+committed under `knowledge/three-hundred-important-combinations/`, so anyone reusing this
+repository should settle that question for book 1 too rather than read its presence as a
+clearance.
 
 ## Next milestones
 
