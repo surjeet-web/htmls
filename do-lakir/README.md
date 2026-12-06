@@ -95,6 +95,7 @@ break; both are listed in the validation report rather than quietly passed.
 ## Run it
 
 ```bash
+python3 pipeline/intake.py        --pdf book.pdf --transcript extracted.md
 python3 pipeline/ingest.py       --pdf book.pdf --out knowledge/my-book
 python3 pipeline/extract_rules.py --transcript extracted.md --out knowledge/my-book
 python3 pipeline/validate.py      --knowledge knowledge/my-book
@@ -454,6 +455,63 @@ duplicate detection by passage checksum across editions.
   populated only where the book itself cross-references another yoga (captured per rule
   in `cross_references`).
 
+## Uploading a book
+
+Three books were added by hand, each needing a different extractor, and knowing which one
+applied was folklore. `pipeline/intake.py` answers it from the file itself:
+
+```bash
+python3 pipeline/intake.py --pdf book.pdf                     # do I need OCR at all?
+python3 pipeline/intake.py --pdf book.pdf --transcript t.md   # which extractor applies?
+```
+
+No PDF library is installed here, so the probe reads the file as bytes and counts object
+markers, inflating compressed object streams first. That inflation is not optional: book
+1's font objects live inside them, so the raw scan alone reports one font for a 350-page
+text book.
+
+| What the probe reports | Why it matters |
+| --- | --- |
+| font objects | zero means the pages are pictures, so OCR comes before anything else |
+| ToUnicode maps | a hint about whether text extraction will yield real characters |
+| image objects against page objects | one image per page is a scan *with* a text layer, not a scan |
+| declared pages against page objects | a file that disagrees with itself is reported, not silently resolved |
+| `/Encrypt` | nothing downstream can read an encrypted file |
+
+Routing uses two densities measured on the books in this repository rather than picked by
+hand, because label density separates the labelled book from the prose book by a factor
+of 24 and verb density separates it from the rest by a factor of 11:
+
+| Book | Record labels /1k words | Interpretive verbs /1k words | Route |
+| --- | --- | --- | --- |
+| 300 Important Combinations | 2.36 | 0.91 | `labelled-records` |
+| 1897 Tamil manual | 0.00 | 0.00 | `translation` |
+| Face and Palm Reading | 0.07 | 9.86 | `prose-claims` |
+
+The routes are a closed vocabulary, and each states whether it can actually run here:
+
+| Route | Meaning | Runs unattended? |
+| --- | --- | --- |
+| `awaiting-text` | no text layer, or a text layer with no transcript yet | no — produce a transcript first |
+| `translation` | under 30% of letters are Latin | no — `translate.py` is per-book |
+| `labelled-records` | the book tags every record | no — `extract_rules.py` keys on the 300-yoga shape |
+| `prose-claims` | the book states claims in prose | **yes** — `pipeline/claim_extract.py` via `run_claims.sh` |
+| `chunks-only` | Latin prose with neither signal | no — page chunks are all that can be made |
+
+Saying so is the point. Only one of the five routes generalises today. Reporting the other
+four as if they did would be the same error as a coverage figure that counts a refusal as
+a decision.
+
+So uploading a book is two steps, and the second only runs for one of the routes:
+
+```bash
+python3 pipeline/intake.py --pdf book.pdf --transcript t.md   # what kind of book is this?
+./run_claims.sh t.md profiles/book.json                       # when the route says prose-claims
+```
+
+`intake.py` writes nothing to `knowledge/`; it never creates a half-filled corpus for a
+book whose route cannot be served.
+
 ## Second book: an image-only Tamil scan
 
 `knowledge/jyotisha-ganita-1897/` holds a 1897 Tamil panchanga manual — 190 pages, all
@@ -588,6 +646,11 @@ clearance.
    (sentence-bound, see above). A Bhava-focused text is still outstanding.
 3. Embeddings for `knowledge_chunks.embedding`, with hybrid rank fusion over
    PostgreSQL FTS + pgvector.
-4. ~~Query-time assembly service: profile → chart → matching rules → cited answer.~~
-   **Built** — see "Layer four" below. Per-tradition comparison is still outstanding,
+4. ~~A front door for new books: probe, route, and say which extractor applies.~~
+   **Built** — `pipeline/intake.py`. Only the prose route generalises so far.
+5. Stage 2 of the rollout: run intake over a batch and track pages extracted, OCR
+   failures, duplicate passages, rules extracted, rules validated, missing citations,
+   conflicting interpretations, and cost per book.
+6. ~~Query-time assembly service: profile → chart → matching rules → cited answer.~~
+   **Built** — see "Layer four" above. Per-tradition comparison is still outstanding,
    because only one tradition has been ingested.
