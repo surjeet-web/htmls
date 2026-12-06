@@ -149,7 +149,7 @@ class PersonalStore:
         self._conn.execute("DELETE FROM periods WHERE profile_id=? AND chart_id=?",
                            (profile_id, chart_id))
         rows = []
-        for index, period in enumerate(dasha.get("mahadasha") or []):
+        for period in dasha.get("mahadasha") or []:
             rows.append((
                 str(uuid.uuid4()), profile_id, chart_id, "vimsottari",
                 f"mahadasha:{period['lord']}", period.get("start"), period.get("end"),
@@ -162,8 +162,6 @@ class PersonalStore:
                     antar.get("start"), antar.get("end"),
                     json.dumps(antar, ensure_ascii=False),
                 ))
-            if index > 3:
-                break
         self._conn.executemany(
             "INSERT INTO periods (id, profile_id, chart_id, system, label, starts_at, ends_at, "
             "payload) VALUES (?,?,?,?,?,?,?,?)", rows,

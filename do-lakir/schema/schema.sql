@@ -228,3 +228,19 @@ CREATE TABLE personal.periods (
     ends_at    timestamptz,
     payload    jsonb NOT NULL DEFAULT '{}'::jsonb
 );
+
+CREATE TABLE IF NOT EXISTS personal.queries (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    profile_id  uuid NOT NULL REFERENCES personal.profiles(id) ON DELETE CASCADE,
+    chart_id    uuid,
+    question    text NOT NULL,
+    as_of       timestamptz,
+    tradition   text,
+    verdicts    jsonb NOT NULL DEFAULT '{}'::jsonb,
+    evidence    jsonb NOT NULL DEFAULT '[]'::jsonb,
+    answer      text,
+    provider    text,
+    created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS queries_profile_idx ON personal.queries(profile_id, created_at DESC);

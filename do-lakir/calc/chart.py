@@ -70,6 +70,9 @@ OWN_SIGNS = {
     "Venus": ("Taurus", "Libra"), "Saturn": ("Capricorn", "Aquarius"),
 }
 
+BENEFICS = ("Jupiter", "Venus", "Mercury")
+MALEFICS = ("Sun", "Mars", "Saturn", "Rahu", "Ketu")
+
 COMBUSTION_ORB = {
     "Moon": 12.0, "Mars": 17.0, "Mercury": 14.0, "Jupiter": 11.0,
     "Venus": 10.0, "Saturn": 15.0,
@@ -274,6 +277,36 @@ def vimsottari(moon_sidereal: float, birth_jd: float,
     }
 
 
+def pratyantardasha(chart: dict, jd: float) -> list[dict]:
+    """Third level of the Vimśottarī tree for one moment, computed on demand.
+
+    Kept out of the chart payload: nine mahādaśās x nine antardaśās x nine pratyantardaśās
+    is 729 nodes, which no caller wants in every stored chart. This computes the single
+    branch that contains ``jd``.
+    """
+    dasha = chart["dasha"]
+    for maha in dasha["mahadasha"]:
+        if not (maha["start_jd"] <= jd < maha["end_jd"]):
+            continue
+        for antar in maha["antardasha"]:
+            if not (antar["start_jd"] <= jd < antar["end_jd"]):
+                continue
+            span = antar["end_jd"] - antar["start_jd"]
+            cursor = antar["start_jd"]
+            start = DASHA_ORDER.index(antar["lord"])
+            out = []
+            for step in range(9):
+                lord = DASHA_ORDER[(start + step) % 9]
+                length = span * DASHA_YEARS[lord] / DASHA_TOTAL
+                out.append({"lord": lord, "start_jd": round(cursor, 6),
+                            "end_jd": round(cursor + length, 6),
+                            "start": _iso(cursor), "end": _iso(cursor + length),
+                            "current": cursor <= jd < cursor + length})
+                cursor += length
+            return out
+    return []
+
+
 def current_periods(dasha: dict, jd: float) -> dict:
     """The mahādaśā and antardaśā in force at a Julian Day."""
     for period in dasha["mahadasha"]:
@@ -433,6 +466,9 @@ def build_chart(birth: dict, *, ayanamsa_model: str = "lahiri",
             "rahu_ketu_dignity": "not stated by the corpus and disputed between traditions; "
                                  "reported as not_stated",
             "node_type": "mean node, not true node",
+            "benefic_malefic": "outside convention, not stated by the corpus: Jupiter, Venus "
+                               "and Mercury are benefics; Sun, Mars, Saturn and the nodes are "
+                               "malefics; the Moon follows its pakṣa",
         },
         "accuracy": {
             "model": "mean elements plus dominant periodic terms",
@@ -487,6 +523,22 @@ def transits(chart: dict, as_of: str, include_outer: bool = False) -> dict:
             "current_periods": current_periods(chart["dasha"], jd)}
 
 
+def benefic_malefic(chart: dict) -> dict[str, str]:
+    """Classify each graha as benefic or malefic under a stated convention.
+
+    The corpus uses "benefic" and "malefic" as if they were fixed classes, and never
+    defines them. This is the common convention and it is recorded in
+    ``chart["conventions"]`` rather than presented as the books' own rule: Jupiter, Venus
+    and Mercury are benefics, the Sun, Mars, Saturn and the nodes are malefics, and the
+    Moon takes whichever class its pakṣa gives it.
+    """
+    paksha = (chart.get("panchanga") or {}).get("tithi", {}).get("paksha", "śukla")
+    classes = {name: "benefic" for name in BENEFICS}
+    classes.update({name: "malefic" for name in MALEFICS})
+    classes["Moon"] = "benefic" if paksha == "śukla" else "malefic"
+    return classes
+
+
 def facts(chart: dict) -> dict:
     """The flat fact set the rule binder consumes. Book knowledge never enters here."""
     positions = chart["positions"]
@@ -513,6 +565,7 @@ def facts(chart: dict) -> dict:
         "retrograde": {n: d.get("retrograde", False) for n, d in positions.items()},
         "dignity": {n: d.get("dignity") for n, d in positions.items()},
         "combust": {n: d.get("combust") for n, d in positions.items() if "combust" in d},
+        "class": benefic_malefic(chart),
         "panchanga": chart["panchanga"],
         "dasha": chart["dasha"],
     }

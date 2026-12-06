@@ -31,12 +31,14 @@ do-lakir/
 │   ├── store.py             profiles, charts, periods (SQLite mirror of `personal` schema)
 │   ├── bind.py              chart facts ⇄ rule conditions, with refusals
 │   ├── context.py           query-time join: chart + cited evidence + optional answer
-│   └── cli.py               profile-add / chart / ask / coverage / selfcheck
-├── tests/                   59 unit tests (python3 -m unittest discover -s tests)
+│   ├── cli.py               profile-add / chart / ask / coverage / selfcheck
+│   ├── api.py               JSON-in/JSON-out seam for the Go service
+│   └── load_postgres.py     SQLite store → `personal` schema, with a runnable --dry-run
+├── tests/                   107 unit tests (python3 -m unittest discover -s tests)
 ├── knowledge/jyotisha-ganita-1897/      Tamil, image-only scan, English translation layer
 │   ├── book.json / glossary.json / translation_report.md
 │   ├── ta/ocr_transcript.md             190 pages of OCR
-│   └── en/                              translated front matter + introduction
+│   └── en/                              19 parts, 190 pages, Tamil → English
 └── knowledge/three-hundred-important-combinations/
     ├── book.json            metadata, checksums, extraction mode
     ├── chapters.json        document structure with page ranges
@@ -160,6 +162,15 @@ Anything the corpus does not define is flagged in `chart["conventions"]` rather 
 presented as the book's own rule: combustion orbs are an outside convention, and the
 exaltation signs of Rāhu and Ketu are reported as `not_stated` instead of invented.
 
+Two more outside conventions matter for rule evaluation, and both are stated where they are
+used. **Benefic and malefic are not defined anywhere in the corpus**, so the usual
+classification is applied and recorded — Jupiter, Venus and Mercury benefic; Sun, Mars,
+Saturn and the nodes malefic; the Moon takes its pakṣa's class. A statement about benefics
+that arrives without that classification is returned `unknown`, never `false`. **Aspects are
+whole-sign only**: the 7th from a rāśi, with no orbs, because the book gives no orbs. And
+the nodes are counted as house occupants although the corpus never says whether a yoga
+counts them — the answer discloses that rather than quietly choosing.
+
 ### The model publishes its own error bar
 
 Mean elements plus dominant periodic terms — about a 19th-century almanac, which is what
@@ -205,14 +216,33 @@ Measured coverage on one real chart (1990-05-14 14:30, Chennai):
 
 | Verdict | Rules |
 | --- | --- |
-| `unevaluable` | 186 |
-| `conditions_unmet` | 89 |
-| `conditions_partial` | 21 |
-| `conditions_satisfied` | 4 |
+| `unevaluable` | 154 |
+| `conditions_unmet` | 105 |
+| `conditions_partial` | 39 |
+| `conditions_satisfied` | 2 |
 
-Of 472 extracted conditions the binder reached 203; the other 269 are prose, or name a
+Of 472 extracted conditions the binder reached 243; the other 229 are prose, or name a
 house lord without saying where it must sit. That number is published with every answer,
 because silence about a yoga is not evidence that it is absent.
+
+Three further guards were added after the output, not before it, each because a run showed
+the binder announcing something the sentence did not support:
+
+- **"in kendras from each other"** is a relation between two lords, carried by the
+  `mutual_relation` condition. It is not "in a kendra", and reading it that way tested each
+  lord separately and could satisfy a yoga that requires them to face one another.
+- **"all the benefics occupy the kendras"** was tested existentially, so one benefic in a
+  quadrant satisfied a sentence that asks for every one of them. It is now a universal
+  quantifier, and the answer names the benefics left outside.
+- **A compound sentence with one extracted clause** is capped. Srik Yoga and Sarpa Yoga share
+  a single sentence — one defined by benefics, one by malefics — so with only one clause
+  extracted each was being satisfied by the other's half.
+
+A `lordship` condition is likewise attributed per clause: in *"the lord of the 9th is in the
+10th and the lord of the 10th is in the 5th"* each predicate belongs to its own lord, and a
+fragment cut mid-phrase (*"of the 5th is in the 9th"*) belongs to the ordinal it opens with
+only when it names no planet. Without that last guard, *"Saturn in the 7th"* would have been
+read as evidence about the 7th lord.
 
 ### What it refuses
 
@@ -229,7 +259,7 @@ because silence about a yoga is not evidence that it is absent.
 
 ```bash
 python3 -m calc.selfcheck
-python3 -m unittest discover -s tests            # 59 tests
+python3 -m unittest discover -s tests            # 107 tests
 
 python3 personal/cli.py profile-add --ref me --date 1990-05-14 --time 14:30 \
     --tz Asia/Kolkata --lat 13.0827 --lon 80.2707
@@ -237,6 +267,17 @@ python3 personal/cli.py chart --ref me --as-of 2026-02-19T00:00:00Z
 python3 personal/cli.py coverage --ref me        # how far the binder reached
 python3 personal/cli.py ask --ref me "What does the chart indicate about marriage?"
 python3 personal/cli.py ask --ref me "what should I focus on this month?" --llm
+```
+
+The same surface is reachable as JSON, so a Go service can shell out to it without binding to
+any Python ABI. Every operation returns `{"ok": true, ...}` or `{"ok": false, "error": ...}`
+and nothing raises across the boundary:
+
+```bash
+echo '{"op":"health"}' | python3 personal/api.py
+echo '{"op":"chart.compute","ref":"me"}' | python3 personal/api.py
+echo '{"op":"periods.now","ref":"me","as_of":"2026-02-19T00:00:00Z"}' | python3 personal/api.py
+python3 personal/load_postgres.py --store knowledge/personal.sqlite3 --dry-run
 ```
 
 Without `--llm` (or without `LLM_API_KEY`) `ask` prints the evidence pack and nothing else:

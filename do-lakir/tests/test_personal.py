@@ -156,9 +156,9 @@ class TestBinder(unittest.TestCase):
 
     def test_second_planet_in_the_definition_demotes_the_verdict(self):
         facts = facts_from_houses({"Venus": 7})
-        rule = make_rule("Two-planet yoga", "Venus and Sun should occupy the 7th house.",
+        rule = make_rule("Two-planet yoga", "Venus and Sun in the 7th house.",
                          [{"kind": "house_occupancy", "house": 7,
-                           "evidence": "Venus and Sun should occupy the 7th house."}])
+                           "evidence": "Venus and Sun in the 7th house."}])
         report = self.binder.bind(rule, facts)
         self.assertEqual(report["verdict"], "conditions_partial")
         self.assertIn("Sun", report["reason"])
@@ -287,6 +287,396 @@ class TestContext(unittest.TestCase):
         text = context_module.render_markdown(pack, answer_note="no provider")
         self.assertIn("## Chart", text)
         self.assertIn("## What the binder could and could not reach", text)
+
+
+def facts_with_classes(house_of: dict) -> dict:
+    """Synthetic facts plus the benefic/malefic classification a real chart carries."""
+    facts = facts_from_houses(house_of)
+    facts["class"] = {
+        "Sun": "malefic", "Mars": "malefic", "Saturn": "malefic",
+        "Rahu": "malefic", "Ketu": "malefic",
+        "Jupiter": "benefic", "Venus": "benefic", "Mercury": "benefic",
+        "Moon": "benefic",
+    }
+    return facts
+
+
+class TestOrdinals(unittest.TestCase):
+    def test_written_ordinals_become_figures(self):
+        self.assertEqual(bind_module.normalise_ordinals("the seventh house"), "the 7th house")
+
+    def test_case_is_preserved_as_a_figure(self):
+        self.assertEqual(bind_module.normalise_ordinals("The Twelfth from the Sun"),
+                         "The 12th from the Sun")
+
+    def test_text_without_ordinals_is_unchanged(self):
+        self.assertEqual(bind_module.normalise_ordinals("Saturn in the 7th"), "Saturn in the 7th")
+
+
+class TestLordClauses(unittest.TestCase):
+    def test_each_lord_owns_the_clause_that_follows_it(self):
+        evidence = ("the lord of the 9th is in the 10th and the lord of the 10th "
+                    "is in the 5th")
+        clauses = bind_module.lord_clauses(evidence)
+        self.assertEqual([key for key, _ in clauses], [9, 10])
+        self.assertIn("10th", clauses[0][1])
+        self.assertIn("5th", clauses[1][1])
+
+    def test_the_9th_house_is_not_attributed_to_the_10th_lords_predicate(self):
+        evidence = "the lord of the 10th is in the 5th"
+        clauses = bind_module.lord_clauses(evidence)
+        self.assertEqual(len(clauses), 1)
+        self.assertEqual(clauses[0][0], 10)
+        self.assertNotIn("10th", clauses[0][1])
+
+    def test_a_fragment_cut_mid_phrase_belongs_to_its_leading_ordinal(self):
+        clauses = bind_module.lord_clauses("of the 5th is in the 9th")
+        self.assertEqual([key for key, _ in clauses], [5])
+        self.assertIn("9th", clauses[0][1])
+
+    def test_a_clause_about_a_planet_is_not_a_lord_clause(self):
+        self.assertEqual(bind_module.lord_clauses("Saturn in the 7th"), [])
+
+    def test_a_fragment_naming_a_planet_is_not_read_as_a_lord_either(self):
+        self.assertEqual(bind_module.lord_clauses("of the 5th is with Venus"), [])
+
+
+class TestLordshipTarget(unittest.TestCase):
+    def test_a_plain_placement_is_read_for_the_named_lord(self):
+        evidence = ("the lord of the 9th is in the 10th and the lord of the 10th "
+                    "is in the 5th")
+        target, reason = bind_module.derive_lordship_target(evidence, 9)
+        self.assertIsNone(reason)
+        self.assertEqual(target["house"], 10)
+        other, _ = bind_module.derive_lordship_target(evidence, 10)
+        self.assertEqual(other["house"], 5)
+
+    def test_a_navamsa_statement_is_refused_not_approximated(self):
+        target, reason = bind_module.derive_lordship_target(
+            "the lord of the 7th is in the navamsa of the 10th", 7)
+        self.assertIsNone(target)
+        self.assertIn("nav\u0101\u1e41\u015ba", reason)
+
+    def test_a_relation_between_lords_is_refused_to_the_mutual_condition(self):
+        target, reason = bind_module.derive_lordship_target(
+            "the lord of the 9th and the lord of the 10th are in kendras from each other", 9)
+        self.assertIsNone(target)
+        self.assertIn("mutual_relation", reason)
+
+    def test_a_house_placement_is_recorded(self):
+        target, reason = bind_module.derive_lordship_target(
+            "the lord of the 9th is in the 4th house", 9)
+        self.assertIsNone(reason)
+        self.assertEqual(target["house"], 4)
+
+    def test_a_kendra_requirement_is_recorded(
+            self):
+        target, reason = bind_module.derive_lordship_target(
+            "the lord of the 9th is in a kendra", 9)
+        self.assertIsNone(reason)
+        self.assertEqual(target["relation"], "kendra")
+        self.assertNotIn("house", target)
+
+    def test_a_named_partner_is_carried(self):
+        target, _ = bind_module.derive_lordship_target(
+            "the lord of the 7th is in the 10th with Venus", 7)
+        self.assertEqual(target["partners"], ["Venus"])
+
+    def test_a_lord_with_no_predicate_is_refused(self):
+        target, reason = bind_module.derive_lordship_target("the lord of the 9th", 9)
+        self.assertIsNone(target)
+        self.assertIn("no target", reason)
+
+    def test_an_unmentioned_lord_cannot_be_isolated(self):
+        target, reason = bind_module.derive_lordship_target(
+            "the lord of the 9th is in the 10th", 4)
+        self.assertIsNone(target)
+        self.assertIn("several lords", reason)
+
+
+class TestStatementGrammar(unittest.TestCase):
+    def test_either_side_true(self):
+        facts = facts_from_houses({"Sun": 1, "Venus": 2})
+        status, _, pattern = bind_module.evaluate_statement(
+            "planets on either side of the Sun", facts)
+        self.assertEqual((status, pattern), ("true", "either-side"))
+
+    def test_either_side_false(self):
+        facts = facts_from_houses({"Sun": 1, "Venus": 5})
+        status, _, _ = bind_module.evaluate_statement("planets on either side of the Sun", facts)
+        self.assertEqual(status, "false")
+
+    def test_negated_either_side_inverts_the_answer(self):
+        facts = facts_from_houses({"Sun": 1, "Venus": 2})
+        status, _, pattern = bind_module.evaluate_statement(
+            "no planets on either side of the Sun", facts)
+        self.assertEqual((status, pattern), ("false", "either-side/negated"))
+
+    def test_relative_house_counts_the_offset(self):
+        facts = facts_from_houses({"Sun": 1, "Saturn": 7})
+        status, detail, pattern = bind_module.evaluate_statement(
+            "planets in the 7th from the Sun", facts)
+        self.assertEqual((status, pattern), ("true", "relative-house"))
+        self.assertIn("Saturn", detail)
+
+    def test_all_kendras_needs_four_not_one(self):
+        three = facts_from_houses({"Sun": 1, "Moon": 4, "Mars": 7})
+        self.assertEqual(bind_module.evaluate_statement("all the kendras are occupied", three)[0],
+                         "false")
+        four = facts_from_houses({"Sun": 1, "Moon": 4, "Mars": 7, "Saturn": 10})
+        self.assertEqual(bind_module.evaluate_statement("all the kendras are occupied", four)[0],
+                         "true")
+
+    def test_a_malika_is_contiguous_or_it_is_not(self):
+        run = facts_from_houses({"Sun": 1, "Moon": 2, "Mars": 3, "Mercury": 4,
+                                 "Jupiter": 5, "Venus": 6, "Saturn": 7})
+        status, detail, pattern = bind_module.evaluate_statement(
+            "seven planets occupy the seven houses contiguously", run)
+        self.assertEqual((status, pattern), ("true", "malika"))
+        self.assertIn("contiguous from the 1st", detail)
+        broken = facts_from_houses({"Sun": 1, "Moon": 2, "Mars": 3, "Mercury": 4,
+                                    "Jupiter": 5, "Venus": 6, "Saturn": 9})
+        self.assertEqual(bind_module.evaluate_statement(
+            "seven planets occupy the seven houses contiguously", broken)[0], "false")
+
+    def test_conjunction_reads_the_signs(self):
+        together = facts_from_houses({"Sun": 1, "Mercury": 1})
+        self.assertEqual(bind_module.evaluate_statement("Mercury conjoins the Sun", together)[0],
+                         "true")
+        apart = facts_from_houses({"Sun": 1, "Mercury": 2})
+        self.assertEqual(bind_module.evaluate_statement("Mercury conjoins the Sun", apart)[0],
+                         "false")
+
+    def test_class_occupancy_uses_the_stated_class(self):
+        facts = facts_with_classes({"Mars": 6, "Jupiter": 2})
+        status, detail, pattern = bind_module.evaluate_statement(
+            "malefics occupy the 6th house", facts)
+        self.assertEqual((status, pattern), ("true", "class-occupancy"))
+        self.assertIn("Mars", detail)
+        self.assertNotIn("Jupiter", detail)
+
+    def test_all_the_benefics_is_universal_not_existential(self):
+        all_in = facts_with_classes({"Moon": 1, "Mercury": 4, "Jupiter": 7, "Venus": 10})
+        status, _, pattern = bind_module.evaluate_statement(
+            "all the benefics occupy the kendras", all_in)
+        self.assertEqual((status, pattern), ("true", "class-occupancy/all"))
+        one_out = facts_with_classes({"Moon": 2, "Mercury": 4, "Jupiter": 7, "Venus": 10})
+        status, detail, _ = bind_module.evaluate_statement(
+            "all the benefics occupy the kendras", one_out)
+        self.assertEqual(status, "false")
+        self.assertIn("Moon", detail)
+
+    def test_a_class_statement_without_classes_is_unknown_not_false(self):
+        facts = facts_from_houses({"Mars": 6})
+        status, detail, pattern = bind_module.evaluate_statement(
+            "malefics occupy the 6th house", facts)
+        self.assertEqual(status, "unknown")
+        self.assertIsNone(pattern)
+        self.assertIn("no benefic/malefic classification", detail)
+
+    def test_prose_outside_the_grammar_is_unknown_with_a_reason(self):
+        status, detail, pattern = bind_module.evaluate_statement(
+            "the native will be wealthy and famous", facts_with_classes({}))
+        self.assertEqual(status, "unknown")
+        self.assertIsNone(pattern)
+        self.assertIn("not in the statement grammar", detail)
+
+
+class TestCoverageCap(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.binder = bind_module.Binder(KNOWLEDGE)
+
+    def test_a_plain_rule_is_not_capped(self):
+        rule = make_rule("Plain", "Saturn in the 7th.",
+                         [{"kind": "placement", "planet": "Saturn",
+                           "location": {"type": "house", "house": 7},
+                           "evidence": "Saturn in the 7th."}])
+        self.assertIsNone(self.binder._coverage_cap(rule))
+
+    def test_a_divisional_chart_term_caps_the_rule(self):
+        rule = make_rule("Varga", "Venus in the navamsa of the 10th lord.",
+                         [{"kind": "placement", "planet": "Venus",
+                           "location": {"type": "house", "house": 10},
+                           "evidence": "Venus in the navamsa of the 10th lord."}])
+        self.assertIn("divisional chart", self.binder._coverage_cap(rule))
+
+    def test_one_clause_of_a_benefic_malefic_pair_is_capped(self):
+        rule = make_rule(
+            "Srik-Sarpa",
+            "If benefics occupy the kendras Srik Yoga arises, if malefics occupy them Sarpa.",
+            [{"kind": "statement", "evidence": "benefics occupy the kendras"}])
+        self.assertIn("two combinations", self.binder._coverage_cap(rule))
+
+    def test_one_clause_of_a_compound_sentence_is_capped(self):
+        rule = make_rule("Compound", "Venus should be in the 7th while Jupiter is exalted.",
+                         [{"kind": "placement", "planet": "Venus",
+                           "location": {"type": "house", "house": 7},
+                           "evidence": "Venus should be in the 7th"}])
+        self.assertIn("necessary, not sufficient", self.binder._coverage_cap(rule))
+
+
+class TestDashaTree(unittest.TestCase):
+    def test_pratyantardasha_returns_nine_nodes_with_one_current(self):
+        built = chart.build_chart(BIRTH)
+        jd = built["dasha"]["mahadasha"][0]["start_jd"] + 1.0
+        nodes = chart.pratyantardasha(built, jd)
+        self.assertEqual(len(nodes), 9)
+        self.assertEqual(sum(1 for node in nodes if node["current"]), 1)
+
+    def test_pratyantardasha_fills_its_parent_antardasha(self):
+        built = chart.build_chart(BIRTH)
+        maha = built["dasha"]["mahadasha"][2]
+        antar = maha["antardasha"][3]
+        nodes = chart.pratyantardasha(built, antar["start_jd"] + 0.5)
+        self.assertAlmostEqual(nodes[0]["start_jd"], antar["start_jd"], places=5)
+        self.assertAlmostEqual(nodes[-1]["end_jd"], antar["end_jd"], places=5)
+
+    def test_the_pradhana_lord_matches_its_antardasha(self):
+        built = chart.build_chart(BIRTH)
+        maha = built["dasha"]["mahadasha"][2]
+        antar = maha["antardasha"][3]
+        nodes = chart.pratyantardasha(built, antar["start_jd"] + 0.5)
+        self.assertEqual(nodes[0]["lord"], antar["lord"])
+
+
+class TestFullPeriodStorage(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.store = PersonalStore(Path(self.directory.name) / "personal.sqlite3")
+        self.profile_id = self.store.upsert_profile("me", BIRTH)
+
+    def tearDown(self):
+        self.store.close()
+        self.directory.cleanup()
+
+    def test_every_mahadasha_and_antardasha_is_stored(self):
+        built = chart.build_chart(BIRTH)
+        self.store.save_chart(self.profile_id, built)
+        rows = self.store._conn.execute("SELECT COUNT(*) AS n FROM periods").fetchone()["n"]
+        self.assertEqual(rows, 90)
+
+    def test_all_nine_mahadashas_are_present(self):
+        self.store.save_chart(self.profile_id, chart.build_chart(BIRTH))
+        rows = self.store._conn.execute(
+            "SELECT label FROM periods WHERE label LIKE 'mahadasha:%'").fetchall()
+        self.assertEqual(len(rows), 9)
+        self.assertEqual({row["label"] for row in rows},
+                         {f"mahadasha:{lord}" for lord in chart.DASHA_ORDER})
+
+    def test_rewriting_the_same_chart_does_not_duplicate_periods(self):
+        built = chart.build_chart(BIRTH)
+        self.store.save_chart(self.profile_id, built)
+        self.store.save_chart(self.profile_id, built)
+        rows = self.store._conn.execute("SELECT COUNT(*) AS n FROM periods").fetchone()["n"]
+        self.assertEqual(rows, 90)
+
+
+class TestService(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from personal import api
+        cls.api = api
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.service = self.api.Service(KNOWLEDGE, Path(self.directory.name) / "api.sqlite3")
+
+    def tearDown(self):
+        self.service.close()
+        self.directory.cleanup()
+
+    def _run(self, request: dict) -> dict:
+        return self.api.run(request, self.service)
+
+    def test_health_reports_the_engine_and_the_books(self):
+        response = self._run({"op": "health"})
+        self.assertTrue(response["ok"])
+        self.assertEqual(response["engine"], chart.ENGINE)
+        self.assertEqual(response["rules_loaded"], 300)
+        self.assertIn("three-hundred-important-combinations", response["books"])
+        self.assertFalse(response["llm_configured"])
+        self.assertEqual(response["accuracy"]["moon_arcmin"], 2)
+
+    def test_an_unknown_op_lists_what_is_supported(self):
+        response = self._run({"op": "bogus"})
+        self.assertFalse(response["ok"])
+        self.assertIn("unknown op", response["error"])
+        self.assertIn("chart.compute", response["operations"])
+
+    def test_a_missing_operation_is_refused(self):
+        response = self._run({})
+        self.assertFalse(response["ok"])
+        self.assertIn("op", response["error"])
+
+    def test_a_missing_request_key_is_refused_without_a_traceback(self):
+        response = self._run({"op": "chart.compute"})
+        self.assertFalse(response["ok"])
+        self.assertIn("missing or unknown key", response["error"])
+
+    def test_an_unknown_profile_names_the_ref_that_failed(self):
+        response = self._run({"op": "chart.compute", "ref": "nobody"})
+        self.assertFalse(response["ok"])
+        self.assertIn("nobody", response["error"])
+
+    def test_profile_to_chart_to_answer_round_trip(self):
+        created = self._run({"op": "profile.upsert", "ref": "me", "birth": BIRTH})
+        self.assertTrue(created["ok"])
+        listed = self._run({"op": "profile.list"})
+        self.assertEqual([row["ref"] for row in listed["profiles"]], ["me"])
+        computed = self._run({"op": "chart.compute", "ref": "me"})
+        self.assertEqual(computed["chart"]["lagna"]["rashi"], "Virgo")
+        self.assertEqual(computed["engine"], chart.ENGINE)
+        asked = self._run({"op": "ask", "ref": "me", "question": "marriage"})
+        self.assertTrue(asked["ok"])
+        self.assertIn("coverage", asked["pack"])
+        self.assertIsNone(asked["answer"])
+        coverage = self._run({"op": "coverage", "ref": "me"})
+        self.assertEqual(coverage["coverage"]["rules"], 300)
+
+    def test_periods_now_returns_the_current_branch(self):
+        self._run({"op": "profile.upsert", "ref": "me", "birth": BIRTH})
+        response = self._run({"op": "periods.now", "ref": "me",
+                              "as_of": "2026-02-19T00:00:00Z"})
+        self.assertTrue(response["ok"])
+        self.assertIn("mahadasha", response["current"])
+        self.assertEqual(len(response["pratyantardasha"]), 9)
+
+    def test_the_recorded_query_is_retrievable(self):
+        self._run({"op": "profile.upsert", "ref": "me", "birth": BIRTH})
+        self._run({"op": "ask", "ref": "me", "question": "marriage"})
+        profile = self.service.store.profile_by_ref("me")
+        rows = self.service.store.queries(profile["id"])
+        self.assertEqual(rows[0]["question"], "marriage")
+
+
+class TestPostgresMapping(unittest.TestCase):
+    def test_the_sqlite_schema_matches_the_postgres_tables(self):
+        from personal import load_postgres
+
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        with PersonalStore(Path(directory.name) / "store.sqlite3") as store:
+            profile_id = store.upsert_profile("me", BIRTH)
+            store.save_chart(profile_id, chart.build_chart(BIRTH))
+        data = load_postgres.read_store(Path(directory.name) / "store.sqlite3")
+        self.assertEqual(sorted(data), ["charts", "periods", "profiles", "queries"])
+        self.assertEqual(len(data["profiles"]), 1)
+        self.assertEqual(len(data["periods"]), 90)
+        self.assertEqual(data["profiles"][0]["external_ref"], "me")
+
+    def test_a_missing_store_is_refused(self):
+        from personal import load_postgres
+
+        with self.assertRaises(SystemExit):
+            load_postgres.read_store(Path(tempfile.gettempdir()) / "no-such-store.sqlite3")
+
+    def test_json_columns_round_trip(self):
+        from personal import load_postgres
+
+        self.assertEqual(load_postgres._json('{"a": 1}', {}), {"a": 1})
+        self.assertEqual(load_postgres._json(None, []), [])
+        self.assertEqual(load_postgres._json("not json", {}), {})
 
 
 if __name__ == "__main__":
