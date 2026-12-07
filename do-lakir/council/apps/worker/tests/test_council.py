@@ -203,6 +203,26 @@ class TestReplyMerging:
     def test_no_value_at_all_merges_to_nothing(self):
         assert council.merge_values([], MeaningReport) == {}
 
+    def test_an_empty_array_mean_the_auditor_found_nothing(self):
+        """A real run died twice here: the model said `[]`, which was read as a bad reply."""
+        values = council.json_values("[]")
+        report = ContradictionReport.model_validate(
+            council.merge_values(values, ContradictionReport))
+        assert report.pairs == []
+
+    def test_an_empty_object_means_the_auditor_found_nothing(self):
+        values = council.json_values("{}")
+        report = ContradictionReport.model_validate(
+            council.merge_values(values, ContradictionReport))
+        assert report.pairs == []
+
+    def test_an_array_of_words_is_not_read_as_nothing_found(self):
+        """Silently passing a malformed reply is worse than failing on it."""
+        values = council.json_values('["all consistent"]')
+        with pytest.raises(Exception):
+            ContradictionReport.model_validate(
+                council.merge_values(values, ContradictionReport))
+
 
 class TestAsk:
     """`ask` end to end: chunks in, a validated report out."""
@@ -232,6 +252,15 @@ class TestAsk:
         monkeypatch.setattr(council, "mistralai_chat_complete", fake_complete)
         with pytest.raises(ValueError, match="no JSON"):
             await council.ask(MeaningReport, None)
+
+    @pytest.mark.asyncio
+    async def test_a_prose_reply_names_what_it_said(self, monkeypatch):
+        async def fake_complete(request):
+            return FakeResponse(FakeMessage("These claims are consistent with one another."))
+
+        monkeypatch.setattr(council, "mistralai_chat_complete", fake_complete)
+        with pytest.raises(ValueError, match="consistent with one another"):
+            await council.ask(ContradictionReport, None)
 
     @pytest.mark.asyncio
     async def test_no_choices_is_refused(self, monkeypatch):

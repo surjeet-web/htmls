@@ -186,24 +186,37 @@ def sole_list_field(model_class) -> str | None:
 def merge_values(values: list, model_class=None) -> dict:
     """Fold several replies into one payload, concatenating the list fields they share.
 
-    Three shapes are accepted. One object holding the whole list is passed through. Several
+    Four shapes are accepted. One object holding the whole list is passed through. Several
     objects sharing that list field are joined. Entries that hold no list at all — one
     object per item, or a bare array of items — are collected under the report's single
-    list field. Folding scalar keys alone would keep only the first entry, which is why an
-    entry that cannot be placed is never silently dropped.
+    list field. A reply that is literally empty, `[]` or `{}`, means the auditor found
+    nothing and becomes an empty list field.
+
+    Folding scalar keys alone would keep only the first entry, so an entry that cannot be
+    placed is refused rather than dropped: the report fails validation and names the
+    missing field, which is a fault worth seeing.
     """
     entries: list[dict] = []
+    saw_empty = False
     for value in values:
-        for entry in (value if isinstance(value, list) else [value]):
-            if isinstance(entry, dict):
+        items = value if isinstance(value, list) else [value]
+        if not items:
+            saw_empty = True
+        for entry in items:
+            if not isinstance(entry, dict):
+                continue
+            if entry:
                 entries.append(entry)
+            else:
+                saw_empty = True
+    field = sole_list_field(model_class) if model_class is not None else None
     if not entries:
+        if field is not None and saw_empty:
+            return {field: []}
         return {}
     holds_list = any(isinstance(item, list) for entry in entries for item in entry.values())
-    if not holds_list and model_class is not None:
-        field = sole_list_field(model_class)
-        if field is not None:
-            return {field: entries}
+    if not holds_list and field is not None:
+        return {field: entries}
     merged: dict = {}
     for entry in entries:
         for key, item in entry.items():
@@ -223,7 +236,8 @@ async def ask(model_class, request: ChatCompletionRequest):
         raise ValueError("the model returned no choices")
     values = json_values(content_text(response.choices[0].message))
     if not values:
-        raise ValueError("the model reply held no JSON")
+        reply = content_text(response.choices[0].message).strip()
+        raise ValueError("the model reply held no JSON: " + reply[:200])
     return model_class.model_validate(merge_values(values, model_class))
 
 
@@ -326,6 +340,10 @@ async def audit_contradictions(claims: list[Claim]) -> list[Finding]:
             "when they describe different conditions, different degrees of the same "
             "feature, or different areas of a person's life. Return no pairs when there "
             "are none: that is a correct and common answer.\n\n"
+            "Answer with a single JSON object of the form "
+            '{\"pairs\": [{\"rule_id\": ..., \"other_rule_id\": ..., \"reason\": ...}]}. '
+            "One object for the whole batch. When there are no pairs, answer "
+            '{\"pairs\": []}.\n\n'
             "Claims:\n" + claims_payload(claims)))],
     )
     report = await ask(ContradictionReport, request)
@@ -358,6 +376,10 @@ async def adjudicate(findings: list[Finding]) -> list[Adjudication]:
             "does not state, or when it repeats another finding in substance. Uphold a "
             "finding when the claim really does carry the fault it names. Be willing to "
             "strike: an auditor that is never overruled is not being checked.\n\n"
+            "Answer with a single JSON object of the form "
+            '{\"items\": [{\"rule_id\": ..., \"auditor\": ..., \"uphold\": ..., '
+            '\"reason\": ...}]}. One object for the whole batch, holding one item for '
+            "every finding below.\n\n"
             "Findings:\n" + payload))],
     )
     report = await ask(AdjudicationReport, request)
