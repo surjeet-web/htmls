@@ -108,7 +108,7 @@ class TestShapeAuditor:
 
 
 class StubModels:
-    """Stands in for the model plugin. Records what it was asked."""
+    """Stands in for the model call. Records how often it was asked."""
 
     def __init__(self, meanings=None, contradictions=None, rulings=None):
         self.meanings = meanings or {}
@@ -128,8 +128,47 @@ class StubModels:
         raise AssertionError(f"unexpected model {model}")
 
 
+class FakeChunk:
+    """A content chunk as the API returns it: `text` for the answer, `thinking` for the rest."""
+
+    def __init__(self, text=None, thinking=None):
+        if text is not None:
+            self.text = text
+        if thinking is not None:
+            self.thinking = thinking
+
+
+class FakeMessage:
+    def __init__(self, content):
+        self.content = content
+
+
+class TestContentShapes:
+    def test_a_plain_string_answer_is_used_as_is(self):
+        assert council.content_text(FakeMessage('{"a": 1}')) == '{"a": 1}'
+
+    def test_a_list_of_chunks_keeps_only_the_answer_text(self):
+        message = FakeMessage([FakeChunk(thinking=[FakeChunk(text="reasoning here")]),
+                               FakeChunk(text='{"verdicts": []}')])
+        assert council.content_text(message) == '{"verdicts": []}'
+
+    def test_reasoning_is_never_taken_as_the_answer(self):
+        message = FakeMessage([FakeChunk(thinking=[FakeChunk(text='{"fake": true}')])])
+        assert council.content_text(message) == ""
+
+    def test_a_fenced_reply_is_unwrapped(self):
+        assert council.extract_json('```json\n{"a": 1}\n```') == '{"a": 1}'
+
+    def test_prose_around_the_object_is_dropped(self):
+        assert council.extract_json('Here you go: {"a": 1} hope that helps') == '{"a": 1}'
+
+    def test_a_reply_with_no_object_is_refused(self):
+        with pytest.raises(ValueError):
+            council.extract_json("no json at all")
+
+
 async def run_council(monkeypatch, claims_, stub, rulings=None):
-    monkeypatch.setattr(council, "chat_parse_to_model", stub)
+    monkeypatch.setattr(council, "ask", stub)
 
     async def fake_adjudicate(findings):
         if rulings is not None:

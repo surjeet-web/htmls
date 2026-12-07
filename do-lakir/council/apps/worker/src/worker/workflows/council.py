@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from datetime import timedelta
 from typing import Literal
 
@@ -37,7 +38,7 @@ import mistralai.workflows as workflows
 from mistralai.workflows.plugins.mistralai import (
     ChatCompletionRequest,
     UserMessage,
-    chat_parse_to_model,
+    mistralai_chat_complete,
 )
 from pydantic import BaseModel, Field
 
@@ -47,6 +48,8 @@ MIN_GROUP_FOR_CONTRADICTION = 2
 MAX_FINDINGS_TO_ADJUDICATE = 60
 ADJUDICATION_BATCH = 30
 MAX_CLAIMS = 200
+
+FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
 
 Severity = Literal["defect", "warning", "note"]
 
@@ -117,6 +120,45 @@ class CouncilOutput(BaseModel):
     unadjudicated: int
     adjudicator_omissions: int
     adjudication_skipped_reason: str | None = None
+
+
+def content_text(message) -> str:
+    """The answer as text, whichever shape the model returned.
+
+    A reasoning model answers with a list of content chunks rather than a string: a
+    `ThinkChunk` holding its reasoning and a `TextChunk` holding the answer. Stringifying
+    that list yields its repr, so a JSON parser sees `[ThinkChunk(thinking=[...` and every
+    model-backed activity dies. Only `text` is taken, so reasoning is not mistaken for
+    output.
+    """
+    content = getattr(message, "content", None)
+    if isinstance(content, str):
+        return content
+    parts: list[str] = []
+    for chunk in content or []:
+        text = getattr(chunk, "text", None)
+        if isinstance(text, str):
+            parts.append(text)
+    return "".join(parts)
+
+
+def extract_json(text: str) -> str:
+    """The outermost JSON object in a reply, tolerating fences and stray prose."""
+    fenced = FENCE.search(text or "")
+    if fenced:
+        text = fenced.group(1)
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end <= start:
+        raise ValueError(f"no JSON object in the model reply: {text[:200]!r}")
+    return text[start:end + 1]
+
+
+async def ask(model_class, request: ChatCompletionRequest):
+    """One model call, parsed into `model_class`."""
+    response = await mistralai_chat_complete(request)
+    if not response.choices:
+        raise ValueError("the model returned no choices")
+    return model_class.model_validate_json(extract_json(content_text(response.choices[0].message)))
 
 
 def batches(items: list, size: int) -> list[list]:
@@ -190,7 +232,7 @@ async def audit_meaning(claims: list[Claim]) -> list[Finding]:
             "and a short reason only when it is not faithful. Do not invent problems.\n\n"
             "Claims:\n" + claims_payload(claims)))],
     )
-    report = await chat_parse_to_model(MeaningReport, request)
+    report = await ask(MeaningReport, request)
     return [
         Finding(rule_id=verdict.rule_id, auditor="meaning", severity="defect",
                 reason=verdict.reason or
@@ -217,7 +259,7 @@ async def audit_contradictions(claims: list[Claim]) -> list[Finding]:
             "are none: that is a correct and common answer.\n\n"
             "Claims:\n" + claims_payload(claims)))],
     )
-    report = await chat_parse_to_model(ContradictionReport, request)
+    report = await ask(ContradictionReport, request)
     known = {claim.rule_id for claim in claims}
     found: list[Finding] = []
     for pair in report.pairs:
@@ -249,7 +291,7 @@ async def adjudicate(findings: list[Finding]) -> list[Adjudication]:
             "strike: an auditor that is never overruled is not being checked.\n\n"
             "Findings:\n" + payload))],
     )
-    report = await chat_parse_to_model(AdjudicationReport, request)
+    report = await ask(AdjudicationReport, request)
     raised = {(finding.rule_id, finding.auditor) for finding in findings}
     return [item for item in report.items if (item.rule_id, item.auditor) in raised]
 
