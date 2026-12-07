@@ -1,0 +1,1787 @@
+[
+  {
+    "chapter_id": "001",
+    "title": "FACE",
+    "level": 1,
+    "start_page": 1,
+    "end_page": 1
+  },
+  {
+    "chapter_id": "002",
+    "title": "LM",
+    "level": 1,
+    "start_page": 1,
+    "end_page": 1
+  },
+  {
+    "chapter_id": "003",
+    "title": "Face and Palm Reading",
+    "level": 1,
+    "start_page": 2,
+    "end_page": 2
+  },
+  {
+    "chapter_id": "004",
+    "title": "© Copyright 2021",
+    "level": 1,
+    "start_page": 3,
+    "end_page": 7
+  },
+  {
+    "chapter_id": "005",
+    "title": "Advantages of Face Reading",
+    "level": 2,
+    "start_page": 7,
+    "end_page": 11
+  },
+  {
+    "chapter_id": "006",
+    "title": "What is Physiognomy?",
+    "level": 1,
+    "start_page": 12,
+    "end_page": 12
+  },
+  {
+    "chapter_id": "007",
+    "title": "Ancient Greek Physiognomy",
+    "level": 1,
+    "start_page": 13,
+    "end_page": 14
+  },
+  {
+    "chapter_id": "008",
+    "title": "Sir Thomas Browne",
+    "level": 3,
+    "start_page": 14,
+    "end_page": 15
+  },
+  {
+    "chapter_id": "009",
+    "title": "John Kaspar Lavater",
+    "level": 3,
+    "start_page": 15,
+    "end_page": 15
+  },
+  {
+    "chapter_id": "010",
+    "title": "Taoist Mien Siang Ancient Practice and Finding the Wu Xing",
+    "level": 1,
+    "start_page": 16,
+    "end_page": 16
+  },
+  {
+    "chapter_id": "011",
+    "title": "The Principles of Mien Shiang Include",
+    "level": 2,
+    "start_page": 17,
+    "end_page": 17
+  },
+  {
+    "chapter_id": "012",
+    "title": "The History of its Popularity and Skepticism",
+    "level": 1,
+    "start_page": 18,
+    "end_page": 19
+  },
+  {
+    "chapter_id": "013",
+    "title": "Physiognomy as it is Perceived Today",
+    "level": 1,
+    "start_page": 20,
+    "end_page": 22
+  },
+  {
+    "chapter_id": "014",
+    "title": "Face Shapes",
+    "level": 2,
+    "start_page": 23,
+    "end_page": 23
+  },
+  {
+    "chapter_id": "015",
+    "title": "Square Shape",
+    "level": 3,
+    "start_page": 23,
+    "end_page": 23
+  },
+  {
+    "chapter_id": "016",
+    "title": "Common Attributes of a Square Face",
+    "level": 3,
+    "start_page": 23,
+    "end_page": 24
+  },
+  {
+    "chapter_id": "017",
+    "title": "Heart Shape",
+    "level": 3,
+    "start_page": 24,
+    "end_page": 24
+  },
+  {
+    "chapter_id": "018",
+    "title": "Common Attributes of a Heart Face",
+    "level": 3,
+    "start_page": 24,
+    "end_page": 26
+  },
+  {
+    "chapter_id": "019",
+    "title": "Round Shape",
+    "level": 2,
+    "start_page": 26,
+    "end_page": 26
+  },
+  {
+    "chapter_id": "020",
+    "title": "Common Attributes of a Round Face",
+    "level": 2,
+    "start_page": 26,
+    "end_page": 27
+  },
+  {
+    "chapter_id": "021",
+    "title": "Oval Shape",
+    "level": 3,
+    "start_page": 27,
+    "end_page": 28
+  },
+  {
+    "chapter_id": "022",
+    "title": "Common Attributes of an Oval Face",
+    "level": 3,
+    "start_page": 28,
+    "end_page": 29
+  },
+  {
+    "chapter_id": "023",
+    "title": "Diamond Shape",
+    "level": 3,
+    "start_page": 29,
+    "end_page": 30
+  },
+  {
+    "chapter_id": "024",
+    "title": "Rectangular Shape",
+    "level": 3,
+    "start_page": 30,
+    "end_page": 31
+  },
+  {
+    "chapter_id": "025",
+    "title": "Rectangle",
+    "level": 2,
+    "start_page": 31,
+    "end_page": 31
+  },
+  {
+    "chapter_id": "026",
+    "title": "Triangle Shape",
+    "level": 3,
+    "start_page": 31,
+    "end_page": 31
+  },
+  {
+    "chapter_id": "027",
+    "title": "Common Attributes of a Triangle Face",
+    "level": 3,
+    "start_page": 31,
+    "end_page": 33
+  },
+  {
+    "chapter_id": "028",
+    "title": "Understanding the Twelve Houses – One of the Prominent Jargons of Mien Shiang",
+    "level": 1,
+    "start_page": 34,
+    "end_page": 34
+  },
+  {
+    "chapter_id": "029",
+    "title": "Life House",
+    "level": 2,
+    "start_page": 34,
+    "end_page": 34
+  },
+  {
+    "chapter_id": "030",
+    "title": "Sibling House",
+    "level": 2,
+    "start_page": 34,
+    "end_page": 34
+  },
+  {
+    "chapter_id": "031",
+    "title": "Wealth House",
+    "level": 2,
+    "start_page": 34,
+    "end_page": 35
+  },
+  {
+    "chapter_id": "032",
+    "title": "Health House",
+    "level": 4,
+    "start_page": 35,
+    "end_page": 35
+  },
+  {
+    "chapter_id": "033",
+    "title": "Marriage House",
+    "level": 4,
+    "start_page": 35,
+    "end_page": 35
+  },
+  {
+    "chapter_id": "034",
+    "title": "Children's House",
+    "level": 4,
+    "start_page": 35,
+    "end_page": 35
+  },
+  {
+    "chapter_id": "035",
+    "title": "Career House",
+    "level": 4,
+    "start_page": 35,
+    "end_page": 36
+  },
+  {
+    "chapter_id": "036",
+    "title": "Traveling House",
+    "level": 3,
+    "start_page": 36,
+    "end_page": 36
+  },
+  {
+    "chapter_id": "037",
+    "title": "Assistant House",
+    "level": 3,
+    "start_page": 36,
+    "end_page": 36
+  },
+  {
+    "chapter_id": "038",
+    "title": "Parents House",
+    "level": 3,
+    "start_page": 36,
+    "end_page": 36
+  },
+  {
+    "chapter_id": "039",
+    "title": "Property House",
+    "level": 3,
+    "start_page": 36,
+    "end_page": 37
+  },
+  {
+    "chapter_id": "040",
+    "title": "Fortune and Emotion House",
+    "level": 2,
+    "start_page": 37,
+    "end_page": 37
+  },
+  {
+    "chapter_id": "041",
+    "title": "Heaven, Human, and Earth",
+    "level": 1,
+    "start_page": 38,
+    "end_page": 38
+  },
+  {
+    "chapter_id": "042",
+    "title": "Heaven",
+    "level": 2,
+    "start_page": 38,
+    "end_page": 39
+  },
+  {
+    "chapter_id": "043",
+    "title": "Human",
+    "level": 2,
+    "start_page": 39,
+    "end_page": 39
+  },
+  {
+    "chapter_id": "044",
+    "title": "Earth",
+    "level": 2,
+    "start_page": 39,
+    "end_page": 40
+  },
+  {
+    "chapter_id": "045",
+    "title": "Thirteen Divisions",
+    "level": 1,
+    "start_page": 41,
+    "end_page": 41
+  },
+  {
+    "chapter_id": "046",
+    "title": "Tien Chung",
+    "level": 3,
+    "start_page": 41,
+    "end_page": 41
+  },
+  {
+    "chapter_id": "047",
+    "title": "Tien Ting",
+    "level": 3,
+    "start_page": 41,
+    "end_page": 41
+  },
+  {
+    "chapter_id": "048",
+    "title": "Ssu K'ung",
+    "level": 3,
+    "start_page": 41,
+    "end_page": 42
+  },
+  {
+    "chapter_id": "049",
+    "title": "Chung Cheng",
+    "level": 4,
+    "start_page": 42,
+    "end_page": 42
+  },
+  {
+    "chapter_id": "050",
+    "title": "Yin T'ang",
+    "level": 4,
+    "start_page": 42,
+    "end_page": 43
+  },
+  {
+    "chapter_id": "051",
+    "title": "Shan Gen",
+    "level": 3,
+    "start_page": 43,
+    "end_page": 43
+  },
+  {
+    "chapter_id": "052",
+    "title": "Men Shang",
+    "level": 3,
+    "start_page": 43,
+    "end_page": 43
+  },
+  {
+    "chapter_id": "053",
+    "title": "Shou Shang",
+    "level": 3,
+    "start_page": 43,
+    "end_page": 44
+  },
+  {
+    "chapter_id": "054",
+    "title": "Chun T'ou",
+    "level": 3,
+    "start_page": 44,
+    "end_page": 44
+  },
+  {
+    "chapter_id": "055",
+    "title": "Jen Chung",
+    "level": 3,
+    "start_page": 44,
+    "end_page": 44
+  },
+  {
+    "chapter_id": "056",
+    "title": "Shui Hsing",
+    "level": 3,
+    "start_page": 45,
+    "end_page": 45
+  },
+  {
+    "chapter_id": "057",
+    "title": "Ch'eng Chiang",
+    "level": 3,
+    "start_page": 45,
+    "end_page": 45
+  },
+  {
+    "chapter_id": "058",
+    "title": "Ti ko",
+    "level": 3,
+    "start_page": 45,
+    "end_page": 48
+  },
+  {
+    "chapter_id": "059",
+    "title": "The 5 Elements and What they Mean",
+    "level": 1,
+    "start_page": 49,
+    "end_page": 49
+  },
+  {
+    "chapter_id": "060",
+    "title": "Wood",
+    "level": 2,
+    "start_page": 49,
+    "end_page": 49
+  },
+  {
+    "chapter_id": "061",
+    "title": "Fire",
+    "level": 2,
+    "start_page": 49,
+    "end_page": 49
+  },
+  {
+    "chapter_id": "062",
+    "title": "Earth",
+    "level": 2,
+    "start_page": 49,
+    "end_page": 50
+  },
+  {
+    "chapter_id": "063",
+    "title": "Metal",
+    "level": 4,
+    "start_page": 50,
+    "end_page": 50
+  },
+  {
+    "chapter_id": "064",
+    "title": "Water",
+    "level": 4,
+    "start_page": 50,
+    "end_page": 51
+  },
+  {
+    "chapter_id": "065",
+    "title": "How to Read the Elements (What Each Facial Feature Suggests)",
+    "level": 2,
+    "start_page": 52,
+    "end_page": 52
+  },
+  {
+    "chapter_id": "066",
+    "title": "Eyebrows",
+    "level": 3,
+    "start_page": 52,
+    "end_page": 52
+  },
+  {
+    "chapter_id": "067",
+    "title": "Common Traits Based on the Shape of Your Eyebrows",
+    "level": 3,
+    "start_page": 52,
+    "end_page": 54
+  },
+  {
+    "chapter_id": "068",
+    "title": "Eyes",
+    "level": 2,
+    "start_page": 54,
+    "end_page": 55
+  },
+  {
+    "chapter_id": "069",
+    "title": "Traits Based on the Size and Color of Your Eyes",
+    "level": 2,
+    "start_page": 55,
+    "end_page": 56
+  },
+  {
+    "chapter_id": "070",
+    "title": "Forehead",
+    "level": 1,
+    "start_page": 57,
+    "end_page": 57
+  },
+  {
+    "chapter_id": "071",
+    "title": "Additionally, a Broad or a High Forehead Also Denotes the Following Traits in a Person",
+    "level": 2,
+    "start_page": 57,
+    "end_page": 57
+  },
+  {
+    "chapter_id": "072",
+    "title": "The Size or Type of One's Forehead Declares",
+    "level": 2,
+    "start_page": 57,
+    "end_page": 58
+  },
+  {
+    "chapter_id": "073",
+    "title": "FOREHEAD SHAPES IN PROFILE",
+    "level": 2,
+    "start_page": 58,
+    "end_page": 58
+  },
+  {
+    "chapter_id": "074",
+    "title": "FOREHEAD SHAPES IN FULL FACE",
+    "level": 2,
+    "start_page": 58,
+    "end_page": 58
+  },
+  {
+    "chapter_id": "075",
+    "title": "Ears",
+    "level": 3,
+    "start_page": 58,
+    "end_page": 59
+  },
+  {
+    "chapter_id": "076",
+    "title": "The Thickness of the Ears Also Suggests Various Meanings",
+    "level": 3,
+    "start_page": 59,
+    "end_page": 59
+  },
+  {
+    "chapter_id": "077",
+    "title": "DIFFERENT HUMAN EAR SHAPES",
+    "level": 2,
+    "start_page": 59,
+    "end_page": 59
+  },
+  {
+    "chapter_id": "078",
+    "title": "Mouth and Lips",
+    "level": 3,
+    "start_page": 59,
+    "end_page": 60
+  },
+  {
+    "chapter_id": "079",
+    "title": "The Shape and Position of the Lips Also Suggest Various Meanings",
+    "level": 3,
+    "start_page": 60,
+    "end_page": 60
+  },
+  {
+    "chapter_id": "080",
+    "title": "Traits Based on the Size and Volume of a Person's Lips",
+    "level": 3,
+    "start_page": 60,
+    "end_page": 61
+  },
+  {
+    "chapter_id": "081",
+    "title": "LIP SHAPES",
+    "level": 1,
+    "start_page": 61,
+    "end_page": 61
+  },
+  {
+    "chapter_id": "082",
+    "title": "Nose",
+    "level": 3,
+    "start_page": 61,
+    "end_page": 61
+  },
+  {
+    "chapter_id": "083",
+    "title": "The Shape and Bridge of Your Nose Also Suggests Various Meanings",
+    "level": 3,
+    "start_page": 61,
+    "end_page": 61
+  },
+  {
+    "chapter_id": "084",
+    "title": "Traits Based on the Size and Shape of a Person's Nose",
+    "level": 2,
+    "start_page": 62,
+    "end_page": 62
+  },
+  {
+    "chapter_id": "085",
+    "title": "NOSE SHAPES",
+    "level": 1,
+    "start_page": 63,
+    "end_page": 63
+  },
+  {
+    "chapter_id": "086",
+    "title": "Tongue",
+    "level": 2,
+    "start_page": 63,
+    "end_page": 63
+  },
+  {
+    "chapter_id": "087",
+    "title": "The Shape and Length of the Tongue Denotes Various Meanings",
+    "level": 2,
+    "start_page": 63,
+    "end_page": 64
+  },
+  {
+    "chapter_id": "088",
+    "title": "Chin and Jaws",
+    "level": 3,
+    "start_page": 64,
+    "end_page": 64
+  },
+  {
+    "chapter_id": "089",
+    "title": "Traits Based on the Size of the Chin and Jaw",
+    "level": 3,
+    "start_page": 64,
+    "end_page": 65
+  },
+  {
+    "chapter_id": "090",
+    "title": "Hair",
+    "level": 3,
+    "start_page": 65,
+    "end_page": 65
+  },
+  {
+    "chapter_id": "091",
+    "title": "Traits Based on the Color of a Person's Hair",
+    "level": 3,
+    "start_page": 65,
+    "end_page": 66
+  },
+  {
+    "chapter_id": "092",
+    "title": "Examples",
+    "level": 2,
+    "start_page": 66,
+    "end_page": 66
+  },
+  {
+    "chapter_id": "093",
+    "title": "Wood",
+    "level": 3,
+    "start_page": 66,
+    "end_page": 67
+  },
+  {
+    "chapter_id": "094",
+    "title": "Earth",
+    "level": 2,
+    "start_page": 67,
+    "end_page": 67
+  },
+  {
+    "chapter_id": "095",
+    "title": "Water",
+    "level": 2,
+    "start_page": 67,
+    "end_page": 67
+  },
+  {
+    "chapter_id": "096",
+    "title": "Fire",
+    "level": 2,
+    "start_page": 67,
+    "end_page": 68
+  },
+  {
+    "chapter_id": "097",
+    "title": "Metal",
+    "level": 2,
+    "start_page": 68,
+    "end_page": 70
+  },
+  {
+    "chapter_id": "098",
+    "title": "0 to 14 Years",
+    "level": 2,
+    "start_page": 70,
+    "end_page": 70
+  },
+  {
+    "chapter_id": "099",
+    "title": "15 to 30 Years",
+    "level": 2,
+    "start_page": 70,
+    "end_page": 71
+  },
+  {
+    "chapter_id": "100",
+    "title": "31 to 40 Years",
+    "level": 3,
+    "start_page": 71,
+    "end_page": 72
+  },
+  {
+    "chapter_id": "101",
+    "title": "41 to 50 Years",
+    "level": 4,
+    "start_page": 72,
+    "end_page": 73
+  },
+  {
+    "chapter_id": "102",
+    "title": "51 to 55 Years",
+    "level": 3,
+    "start_page": 73,
+    "end_page": 73
+  },
+  {
+    "chapter_id": "103",
+    "title": "56 to 57 Years",
+    "level": 3,
+    "start_page": 73,
+    "end_page": 74
+  },
+  {
+    "chapter_id": "104",
+    "title": "58 to 59 Years",
+    "level": 3,
+    "start_page": 74,
+    "end_page": 74
+  },
+  {
+    "chapter_id": "105",
+    "title": "60th Year",
+    "level": 3,
+    "start_page": 74,
+    "end_page": 75
+  },
+  {
+    "chapter_id": "106",
+    "title": "61 to 75 Years",
+    "level": 3,
+    "start_page": 75,
+    "end_page": 76
+  },
+  {
+    "chapter_id": "107",
+    "title": "Practical Approach",
+    "level": 3,
+    "start_page": 76,
+    "end_page": 78
+  },
+  {
+    "chapter_id": "108",
+    "title": "Reading Moles, Lines, and Wrinkles",
+    "level": 1,
+    "start_page": 79,
+    "end_page": 79
+  },
+  {
+    "chapter_id": "109",
+    "title": "Reading Moles",
+    "level": 2,
+    "start_page": 79,
+    "end_page": 79
+  },
+  {
+    "chapter_id": "110",
+    "title": "Forehead",
+    "level": 2,
+    "start_page": 79,
+    "end_page": 80
+  },
+  {
+    "chapter_id": "111",
+    "title": "Eyebrows, Eyes, Cheeks, and Nose",
+    "level": 3,
+    "start_page": 80,
+    "end_page": 80
+  },
+  {
+    "chapter_id": "112",
+    "title": "Chin and Jaw",
+    "level": 3,
+    "start_page": 80,
+    "end_page": 81
+  },
+  {
+    "chapter_id": "113",
+    "title": "Moles on the Forehead",
+    "level": 3,
+    "start_page": 81,
+    "end_page": 81
+  },
+  {
+    "chapter_id": "114",
+    "title": "Moles on Eyelashes",
+    "level": 3,
+    "start_page": 81,
+    "end_page": 81
+  },
+  {
+    "chapter_id": "115",
+    "title": "Moles on the Hairline",
+    "level": 3,
+    "start_page": 81,
+    "end_page": 81
+  },
+  {
+    "chapter_id": "116",
+    "title": "Moles on Eyebrows",
+    "level": 3,
+    "start_page": 81,
+    "end_page": 82
+  },
+  {
+    "chapter_id": "117",
+    "title": "Moles on the White Area of the Eye",
+    "level": 3,
+    "start_page": 82,
+    "end_page": 82
+  },
+  {
+    "chapter_id": "118",
+    "title": "Moles on and around the Nose",
+    "level": 3,
+    "start_page": 82,
+    "end_page": 82
+  },
+  {
+    "chapter_id": "119",
+    "title": "Moles on Earlobes",
+    "level": 3,
+    "start_page": 82,
+    "end_page": 83
+  },
+  {
+    "chapter_id": "120",
+    "title": "Moles on Cheeks",
+    "level": 3,
+    "start_page": 83,
+    "end_page": 83
+  },
+  {
+    "chapter_id": "121",
+    "title": "Moles on the Lips and Around the Mouth",
+    "level": 3,
+    "start_page": 83,
+    "end_page": 83
+  },
+  {
+    "chapter_id": "122",
+    "title": "Moles on the Middle of the Chin",
+    "level": 3,
+    "start_page": 83,
+    "end_page": 83
+  },
+  {
+    "chapter_id": "123",
+    "title": "Reading Lines and Wrinkles",
+    "level": 1,
+    "start_page": 84,
+    "end_page": 84
+  },
+  {
+    "chapter_id": "124",
+    "title": "Forehead",
+    "level": 2,
+    "start_page": 84,
+    "end_page": 84
+  },
+  {
+    "chapter_id": "125",
+    "title": "Between Eyebrows",
+    "level": 2,
+    "start_page": 84,
+    "end_page": 84
+  },
+  {
+    "chapter_id": "126",
+    "title": "Crow's Feet",
+    "level": 2,
+    "start_page": 84,
+    "end_page": 85
+  },
+  {
+    "chapter_id": "127",
+    "title": "Under-Eye Wrinkles",
+    "level": 3,
+    "start_page": 85,
+    "end_page": 85
+  },
+  {
+    "chapter_id": "128",
+    "title": "Bunny Lines",
+    "level": 3,
+    "start_page": 85,
+    "end_page": 85
+  },
+  {
+    "chapter_id": "129",
+    "title": "Wrinkles on the Nose Bridge",
+    "level": 3,
+    "start_page": 85,
+    "end_page": 85
+  },
+  {
+    "chapter_id": "130",
+    "title": "Wrinkles on the Nose",
+    "level": 3,
+    "start_page": 85,
+    "end_page": 86
+  },
+  {
+    "chapter_id": "131",
+    "title": "Wrinkles on Cheekbones",
+    "level": 3,
+    "start_page": 86,
+    "end_page": 86
+  },
+  {
+    "chapter_id": "132",
+    "title": "Lines of Cheeks or Laugh Lines",
+    "level": 3,
+    "start_page": 86,
+    "end_page": 86
+  },
+  {
+    "chapter_id": "133",
+    "title": "Wrinkles at the Mouth Corner",
+    "level": 3,
+    "start_page": 86,
+    "end_page": 87
+  },
+  {
+    "chapter_id": "134",
+    "title": "The Most Common Types of Wrinkles",
+    "level": 2,
+    "start_page": 87,
+    "end_page": 87
+  },
+  {
+    "chapter_id": "135",
+    "title": "Reading Health",
+    "level": 1,
+    "start_page": 88,
+    "end_page": 88
+  },
+  {
+    "chapter_id": "136",
+    "title": "Forehead",
+    "level": 2,
+    "start_page": 88,
+    "end_page": 90
+  },
+  {
+    "chapter_id": "137",
+    "title": "Temple",
+    "level": 2,
+    "start_page": 90,
+    "end_page": 90
+  },
+  {
+    "chapter_id": "138",
+    "title": "Ears",
+    "level": 2,
+    "start_page": 90,
+    "end_page": 91
+  },
+  {
+    "chapter_id": "139",
+    "title": "Eyes (Particularly Under the Eyes)",
+    "level": 4,
+    "start_page": 91,
+    "end_page": 91
+  },
+  {
+    "chapter_id": "140",
+    "title": "Eyebrows",
+    "level": 4,
+    "start_page": 91,
+    "end_page": 92
+  },
+  {
+    "chapter_id": "141",
+    "title": "Cheeks",
+    "level": 2,
+    "start_page": 92,
+    "end_page": 93
+  },
+  {
+    "chapter_id": "142",
+    "title": "Mouth and Lips",
+    "level": 2,
+    "start_page": 93,
+    "end_page": 93
+  },
+  {
+    "chapter_id": "143",
+    "title": "Nose",
+    "level": 2,
+    "start_page": 93,
+    "end_page": 94
+  },
+  {
+    "chapter_id": "144",
+    "title": "Chin and Jaw",
+    "level": 3,
+    "start_page": 94,
+    "end_page": 95
+  },
+  {
+    "chapter_id": "145",
+    "title": "Neck",
+    "level": 3,
+    "start_page": 95,
+    "end_page": 95
+  },
+  {
+    "chapter_id": "146",
+    "title": "Facial Reflexology Chart",
+    "level": 1,
+    "start_page": 96,
+    "end_page": 96
+  },
+  {
+    "chapter_id": "147",
+    "title": "Consider These Signs as Indications of Possible Health Issues",
+    "level": 1,
+    "start_page": 96,
+    "end_page": 97
+  },
+  {
+    "chapter_id": "148",
+    "title": "Reading Wealth",
+    "level": 1,
+    "start_page": 98,
+    "end_page": 98
+  },
+  {
+    "chapter_id": "149",
+    "title": "First Wealth Spot – Symmetry Vital",
+    "level": 2,
+    "start_page": 98,
+    "end_page": 98
+  },
+  {
+    "chapter_id": "150",
+    "title": "Second Wealth Spot – Forehead High",
+    "level": 2,
+    "start_page": 98,
+    "end_page": 99
+  },
+  {
+    "chapter_id": "151",
+    "title": "Third Wealth Spot – Money Nose",
+    "level": 3,
+    "start_page": 99,
+    "end_page": 100
+  },
+  {
+    "chapter_id": "152",
+    "title": "Fourth Health Spot – Pearl Lip",
+    "level": 4,
+    "start_page": 100,
+    "end_page": 101
+  },
+  {
+    "chapter_id": "153",
+    "title": "Fifth Wealth Spot – Lotus Mouth",
+    "level": 3,
+    "start_page": 101,
+    "end_page": 101
+  },
+  {
+    "chapter_id": "154",
+    "title": "Sixth Wealth Spot – Strong Chin",
+    "level": 3,
+    "start_page": 101,
+    "end_page": 102
+  },
+  {
+    "chapter_id": "155",
+    "title": "Seventh Wealth Spot – Bright Eyes",
+    "level": 3,
+    "start_page": 102,
+    "end_page": 102
+  },
+  {
+    "chapter_id": "156",
+    "title": "Eighth Wealth Spot – Plump Cheekbones",
+    "level": 3,
+    "start_page": 102,
+    "end_page": 103
+  },
+  {
+    "chapter_id": "157",
+    "title": "Ninth Wealth Spot – Ears",
+    "level": 3,
+    "start_page": 103,
+    "end_page": 103
+  },
+  {
+    "chapter_id": "158",
+    "title": "Fertility and Gender Prediction",
+    "level": 1,
+    "start_page": 104,
+    "end_page": 104
+  },
+  {
+    "chapter_id": "159",
+    "title": "Temple",
+    "level": 2,
+    "start_page": 104,
+    "end_page": 104
+  },
+  {
+    "chapter_id": "160",
+    "title": "Eyes",
+    "level": 2,
+    "start_page": 104,
+    "end_page": 104
+  },
+  {
+    "chapter_id": "161",
+    "title": "Eyebrows",
+    "level": 2,
+    "start_page": 104,
+    "end_page": 104
+  },
+  {
+    "chapter_id": "162",
+    "title": "Ears",
+    "level": 2,
+    "start_page": 104,
+    "end_page": 104
+  },
+  {
+    "chapter_id": "163",
+    "title": "Lips",
+    "level": 2,
+    "start_page": 105,
+    "end_page": 105
+  },
+  {
+    "chapter_id": "164",
+    "title": "Chin and Jaw",
+    "level": 2,
+    "start_page": 105,
+    "end_page": 105
+  },
+  {
+    "chapter_id": "165",
+    "title": "Reading your Relationships and Marriage",
+    "level": 2,
+    "start_page": 106,
+    "end_page": 106
+  },
+  {
+    "chapter_id": "166",
+    "title": "In Women",
+    "level": 3,
+    "start_page": 106,
+    "end_page": 106
+  },
+  {
+    "chapter_id": "167",
+    "title": "In Men",
+    "level": 3,
+    "start_page": 106,
+    "end_page": 107
+  },
+  {
+    "chapter_id": "168",
+    "title": "Late Marriage Implications",
+    "level": 2,
+    "start_page": 108,
+    "end_page": 109
+  },
+  {
+    "chapter_id": "169",
+    "title": "Potential Partners",
+    "level": 1,
+    "start_page": 110,
+    "end_page": 111
+  },
+  {
+    "chapter_id": "170",
+    "title": "Reading Character Traits for Children",
+    "level": 2,
+    "start_page": 112,
+    "end_page": 112
+  },
+  {
+    "chapter_id": "171",
+    "title": "The Wood Child",
+    "level": 3,
+    "start_page": 112,
+    "end_page": 112
+  },
+  {
+    "chapter_id": "172",
+    "title": "Prominent Features of the Wood Child",
+    "level": 3,
+    "start_page": 112,
+    "end_page": 112
+  },
+  {
+    "chapter_id": "173",
+    "title": "The Fire Child",
+    "level": 3,
+    "start_page": 112,
+    "end_page": 112
+  },
+  {
+    "chapter_id": "174",
+    "title": "Prominent Features of the Fire Child",
+    "level": 3,
+    "start_page": 112,
+    "end_page": 113
+  },
+  {
+    "chapter_id": "175",
+    "title": "The Earth Child",
+    "level": 3,
+    "start_page": 113,
+    "end_page": 113
+  },
+  {
+    "chapter_id": "176",
+    "title": "Prominent Features of the Earth Child",
+    "level": 3,
+    "start_page": 113,
+    "end_page": 113
+  },
+  {
+    "chapter_id": "177",
+    "title": "The Water Child",
+    "level": 3,
+    "start_page": 113,
+    "end_page": 113
+  },
+  {
+    "chapter_id": "178",
+    "title": "Prominent Features of the Water Child",
+    "level": 3,
+    "start_page": 113,
+    "end_page": 114
+  },
+  {
+    "chapter_id": "179",
+    "title": "The Metal Child",
+    "level": 3,
+    "start_page": 114,
+    "end_page": 114
+  },
+  {
+    "chapter_id": "180",
+    "title": "Prominent Features of the Metal Child",
+    "level": 3,
+    "start_page": 114,
+    "end_page": 126
+  },
+  {
+    "chapter_id": "181",
+    "title": "Commonly Asked Questions About Palm Reading",
+    "level": 1,
+    "start_page": 127,
+    "end_page": 127
+  },
+  {
+    "chapter_id": "182",
+    "title": "Is Palmistry a New Psychic Gift?",
+    "level": 2,
+    "start_page": 127,
+    "end_page": 127
+  },
+  {
+    "chapter_id": "183",
+    "title": "Why are Palms so Important?",
+    "level": 2,
+    "start_page": 127,
+    "end_page": 128
+  },
+  {
+    "chapter_id": "184",
+    "title": "Is Palm Reading a Proven Science?",
+    "level": 3,
+    "start_page": 128,
+    "end_page": 128
+  },
+  {
+    "chapter_id": "185",
+    "title": "Is There a Connection Between Palm Reading and Astrology?",
+    "level": 4,
+    "start_page": 129,
+    "end_page": 129
+  },
+  {
+    "chapter_id": "186",
+    "title": "How Long Does Palm Reading Take?",
+    "level": 4,
+    "start_page": 129,
+    "end_page": 133
+  },
+  {
+    "chapter_id": "187",
+    "title": "Benefits of Palm Reading",
+    "level": 1,
+    "start_page": 134,
+    "end_page": 135
+  },
+  {
+    "chapter_id": "188",
+    "title": "Other Benefits of Palm Reading",
+    "level": 2,
+    "start_page": 136,
+    "end_page": 137
+  },
+  {
+    "chapter_id": "189",
+    "title": "\"Which hand do I read in palm reading?\"",
+    "level": 3,
+    "start_page": 137,
+    "end_page": 140
+  },
+  {
+    "chapter_id": "190",
+    "title": "Superstitions that Influence Hand Choices in Palm Reading",
+    "level": 1,
+    "start_page": 141,
+    "end_page": 146
+  },
+  {
+    "chapter_id": "191",
+    "title": "Types of Hands",
+    "level": 2,
+    "start_page": 147,
+    "end_page": 147
+  },
+  {
+    "chapter_id": "192",
+    "title": "Elementary Hand",
+    "level": 3,
+    "start_page": 147,
+    "end_page": 148
+  },
+  {
+    "chapter_id": "193",
+    "title": "Square Hand",
+    "level": 3,
+    "start_page": 148,
+    "end_page": 148
+  },
+  {
+    "chapter_id": "194",
+    "title": "Conic Hand",
+    "level": 1,
+    "start_page": 149,
+    "end_page": 149
+  },
+  {
+    "chapter_id": "195",
+    "title": "Spatulate Hand",
+    "level": 1,
+    "start_page": 149,
+    "end_page": 150
+  },
+  {
+    "chapter_id": "196",
+    "title": "Philosophic Hand",
+    "level": 3,
+    "start_page": 150,
+    "end_page": 150
+  },
+  {
+    "chapter_id": "197",
+    "title": "Psychic Hand",
+    "level": 3,
+    "start_page": 150,
+    "end_page": 152
+  },
+  {
+    "chapter_id": "198",
+    "title": "• Slightly Smooth",
+    "level": 1,
+    "start_page": 152,
+    "end_page": 152
+  },
+  {
+    "chapter_id": "199",
+    "title": "• Slightly Coarse",
+    "level": 1,
+    "start_page": 153,
+    "end_page": 153
+  },
+  {
+    "chapter_id": "200",
+    "title": "• Thin Skin",
+    "level": 1,
+    "start_page": 153,
+    "end_page": 153
+  },
+  {
+    "chapter_id": "201",
+    "title": "• Smooth and Delicate",
+    "level": 1,
+    "start_page": 153,
+    "end_page": 153
+  },
+  {
+    "chapter_id": "202",
+    "title": "• Coarse Skin",
+    "level": 1,
+    "start_page": 153,
+    "end_page": 154
+  },
+  {
+    "chapter_id": "203",
+    "title": "• Thick Skin",
+    "level": 1,
+    "start_page": 154,
+    "end_page": 154
+  },
+  {
+    "chapter_id": "204",
+    "title": "• Soft and Flabby",
+    "level": 1,
+    "start_page": 154,
+    "end_page": 155
+  },
+  {
+    "chapter_id": "205",
+    "title": "Color",
+    "level": 1,
+    "start_page": 156,
+    "end_page": 157
+  },
+  {
+    "chapter_id": "206",
+    "title": "White hands",
+    "level": 3,
+    "start_page": 157,
+    "end_page": 157
+  },
+  {
+    "chapter_id": "207",
+    "title": "Pink Hand",
+    "level": 3,
+    "start_page": 157,
+    "end_page": 158
+  },
+  {
+    "chapter_id": "208",
+    "title": "Red Hand",
+    "level": 3,
+    "start_page": 158,
+    "end_page": 159
+  },
+  {
+    "chapter_id": "209",
+    "title": "Blue or Purple Hand",
+    "level": 3,
+    "start_page": 159,
+    "end_page": 159
+  },
+  {
+    "chapter_id": "210",
+    "title": "Yellow Hand",
+    "level": 3,
+    "start_page": 159,
+    "end_page": 160
+  },
+  {
+    "chapter_id": "211",
+    "title": "Black or Muddy Hand",
+    "level": 3,
+    "start_page": 160,
+    "end_page": 161
+  },
+  {
+    "chapter_id": "212",
+    "title": "Flexibility",
+    "level": 1,
+    "start_page": 162,
+    "end_page": 163
+  },
+  {
+    "chapter_id": "213",
+    "title": "Stiff Hand",
+    "level": 3,
+    "start_page": 163,
+    "end_page": 163
+  },
+  {
+    "chapter_id": "214",
+    "title": "Average Flexible Hand",
+    "level": 3,
+    "start_page": 163,
+    "end_page": 164
+  },
+  {
+    "chapter_id": "215",
+    "title": "Very Flexible Hand",
+    "level": 3,
+    "start_page": 164,
+    "end_page": 164
+  },
+  {
+    "chapter_id": "216",
+    "title": "Hair on Hand",
+    "level": 3,
+    "start_page": 164,
+    "end_page": 168
+  },
+  {
+    "chapter_id": "217",
+    "title": "• Large and Broad Nails",
+    "level": 1,
+    "start_page": 168,
+    "end_page": 168
+  },
+  {
+    "chapter_id": "218",
+    "title": "• Long and Narrow Nails",
+    "level": 1,
+    "start_page": 168,
+    "end_page": 169
+  },
+  {
+    "chapter_id": "219",
+    "title": "• Small Nails",
+    "level": 1,
+    "start_page": 169,
+    "end_page": 169
+  },
+  {
+    "chapter_id": "220",
+    "title": "• Short Nails",
+    "level": 1,
+    "start_page": 169,
+    "end_page": 169
+  },
+  {
+    "chapter_id": "221",
+    "title": "• Oval/Round Nails",
+    "level": 1,
+    "start_page": 169,
+    "end_page": 169
+  },
+  {
+    "chapter_id": "222",
+    "title": "• Fan-Shaped Nails",
+    "level": 1,
+    "start_page": 170,
+    "end_page": 170
+  },
+  {
+    "chapter_id": "223",
+    "title": "• Rectangle-Shaped Nails",
+    "level": 1,
+    "start_page": 170,
+    "end_page": 170
+  },
+  {
+    "chapter_id": "224",
+    "title": "• Squarish Nails",
+    "level": 1,
+    "start_page": 170,
+    "end_page": 170
+  },
+  {
+    "chapter_id": "225",
+    "title": "Nail Colors",
+    "level": 1,
+    "start_page": 171,
+    "end_page": 171
+  },
+  {
+    "chapter_id": "226",
+    "title": "• Bluish or Purplish Nail",
+    "level": 1,
+    "start_page": 171,
+    "end_page": 171
+  },
+  {
+    "chapter_id": "227",
+    "title": "• Whitish Nail",
+    "level": 1,
+    "start_page": 171,
+    "end_page": 171
+  },
+  {
+    "chapter_id": "228",
+    "title": "• Yellow or Brown Nail",
+    "level": 1,
+    "start_page": 171,
+    "end_page": 172
+  },
+  {
+    "chapter_id": "229",
+    "title": "• Red Nail",
+    "level": 1,
+    "start_page": 172,
+    "end_page": 172
+  },
+  {
+    "chapter_id": "230",
+    "title": "Signs on the Nail",
+    "level": 2,
+    "start_page": 173,
+    "end_page": 174
+  },
+  {
+    "chapter_id": "231",
+    "title": "Nail Quality",
+    "level": 2,
+    "start_page": 175,
+    "end_page": 175
+  },
+  {
+    "chapter_id": "232",
+    "title": "Pitting",
+    "level": 2,
+    "start_page": 175,
+    "end_page": 176
+  },
+  {
+    "chapter_id": "233",
+    "title": "Ridges",
+    "level": 3,
+    "start_page": 176,
+    "end_page": 177
+  },
+  {
+    "chapter_id": "234",
+    "title": "Beau's Lines",
+    "level": 3,
+    "start_page": 177,
+    "end_page": 178
+  },
+  {
+    "chapter_id": "235",
+    "title": "Clubbing",
+    "level": 3,
+    "start_page": 178,
+    "end_page": 179
+  },
+  {
+    "chapter_id": "236",
+    "title": "Spooned Nails",
+    "level": 3,
+    "start_page": 179,
+    "end_page": 181
+  },
+  {
+    "chapter_id": "237",
+    "title": "Air Hand",
+    "level": 1,
+    "start_page": 182,
+    "end_page": 183
+  },
+  {
+    "chapter_id": "238",
+    "title": "Earth Hand",
+    "level": 1,
+    "start_page": 184,
+    "end_page": 186
+  },
+  {
+    "chapter_id": "239",
+    "title": "Water Hand",
+    "level": 1,
+    "start_page": 187,
+    "end_page": 188
+  },
+  {
+    "chapter_id": "240",
+    "title": "Fire Hand",
+    "level": 1,
+    "start_page": 189,
+    "end_page": 199
+  },
+  {
+    "chapter_id": "241",
+    "title": "Reading the Thumb",
+    "level": 2,
+    "start_page": 200,
+    "end_page": 204
+  },
+  {
+    "chapter_id": "242",
+    "title": "Mount of Jupiter",
+    "level": 3,
+    "start_page": 204,
+    "end_page": 205
+  },
+  {
+    "chapter_id": "243",
+    "title": "Mount of Saturn",
+    "level": 3,
+    "start_page": 205,
+    "end_page": 206
+  },
+  {
+    "chapter_id": "244",
+    "title": "Mount of Sun",
+    "level": 2,
+    "start_page": 206,
+    "end_page": 207
+  },
+  {
+    "chapter_id": "245",
+    "title": "Mount of Mercury",
+    "level": 3,
+    "start_page": 207,
+    "end_page": 207
+  },
+  {
+    "chapter_id": "246",
+    "title": "Mount of Venus",
+    "level": 3,
+    "start_page": 207,
+    "end_page": 208
+  },
+  {
+    "chapter_id": "247",
+    "title": "Mount of Mars",
+    "level": 3,
+    "start_page": 208,
+    "end_page": 208
+  },
+  {
+    "chapter_id": "248",
+    "title": "Mount of Moon",
+    "level": 3,
+    "start_page": 208,
+    "end_page": 209
+  },
+  {
+    "chapter_id": "249",
+    "title": "Checking Your Health Through the Mounts",
+    "level": 2,
+    "start_page": 210,
+    "end_page": 213
+  },
+  {
+    "chapter_id": "250",
+    "title": "Lifeline",
+    "level": 2,
+    "start_page": 213,
+    "end_page": 215
+  },
+  {
+    "chapter_id": "251",
+    "title": "Heart Line",
+    "level": 3,
+    "start_page": 215,
+    "end_page": 218
+  },
+  {
+    "chapter_id": "252",
+    "title": "Headline",
+    "level": 3,
+    "start_page": 218,
+    "end_page": 221
+  },
+  {
+    "chapter_id": "253",
+    "title": "Simian Line on Left Hand",
+    "level": 3,
+    "start_page": 221,
+    "end_page": 221
+  },
+  {
+    "chapter_id": "254",
+    "title": "Fate Line",
+    "level": 4,
+    "start_page": 221,
+    "end_page": 223
+  },
+  {
+    "chapter_id": "255",
+    "title": "Marriage Line",
+    "level": 3,
+    "start_page": 223,
+    "end_page": 230
+  }
+]

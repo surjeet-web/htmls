@@ -1,0 +1,23 @@
+{
+  "sections": 204,
+  "llm_used": 0,
+  "llm_failed": 0,
+  "heuristic": 300,
+  "duplicates_dropped": 0,
+  "recovered_members": [
+    {
+      "yoga_no": 85,
+      "name": "Yava Yoga",
+      "host_section": "Vajra Yoga",
+      "host_pdf_page": 120,
+      "reason": "heading absent from source; yoga named inside neighbouring section"
+    },
+    {
+      "yoga_no": 102,
+      "name": "Sarpa Yoga",
+      "host_section": "Srik Yoga",
+      "host_pdf_page": 135,
+      "reason": "heading absent from source; yoga named inside neighbouring section"
+    }
+  ]
+}

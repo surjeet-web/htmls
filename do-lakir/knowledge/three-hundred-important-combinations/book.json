@@ -1,0 +1,17 @@
+{
+  "book_id": "tic-1947-bvraman",
+  "title": "Three Hundred Important Combinations",
+  "author": "B. V. Raman",
+  "publisher": "Motilal Banarsidass",
+  "year": 1947,
+  "tradition": "vedic",
+  "language": "en",
+  "source_file": "tic_transcript.md",
+  "source_bytes": 456229,
+  "source_sha256": "b67d58f3cf38f861d1e6bc9353aca920c78924ab033c76f87ef173a8d1839706",
+  "pages": 350,
+  "chunks": 350,
+  "sections": 220,
+  "extraction_mode": "text-layer",
+  "notes": "Digital PDF with a clean text layer; no image OCR required."
+}
