@@ -4,7 +4,7 @@ A snapshot of everything built here: three books ingested, the knowledge records
 
 - **Built from**: `ab257ecde14695e6b1a08439ca19ce58d779904a` — the archive is committed in the next commit, because a commit cannot contain its own hash and the files it adds
 - **Built**: 2026-12-07
-- **Files**: 188 (6.69 MB unpacked)
+- **Files**: 188 plus this manifest, 6.69 MB unpacked, 1.4 MB zipped
 
 ## The three books
 
