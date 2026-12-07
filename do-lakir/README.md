@@ -735,6 +735,57 @@ of 178 aligned pages, and p.96 was an exact match once `1,844,919` and `1844919`
 as the same number. The residual flags are table restructuring, not altered values, so the
 number is reported and no verdict is attached.
 
+## The knowledge router: what each passage should become
+
+A book is not one thing. One chapter can state a formula, explain what a placement means and
+tell the reader to go and look at five charts. Routing the book to a single destination
+throws two of those away, so `pipeline/route_content.py` classifies **passages**, never books,
+and every unit keeps its source passage as the parent record.
+
+| Content type | Destination |
+| --- | --- |
+| calculation, prediction rule | `algorithm` |
+| interpretation, correspondence, classification | `ai_knowledge` |
+| practice, procedure | `practice` |
+| reference | `reference_only` |
+| example | `training_data` |
+| media | `asset_library` |
+| evidence | `source_database` |
+
+Two rules override any signal:
+
+1. **Nothing is published.** Every unit leaves with `validation_status: "pending"`, or
+   `needs_review` when the record is demonstrably incomplete. The router proposes; it does
+   not approve.
+2. **An algorithm component is `needs_specification`, never ready.** A formula printed in a
+   book is not executable code. It needs declared inputs, operations, outputs, assumptions
+   and test cases first.
+
+Run over all three books: **714 units, 345 of them hybrid, 1 record skipped.**
+
+| Book | Units | Where they go |
+| --- | --- | --- |
+| 300 combinations | 299 | algorithm 281, reference_only 18, ai_knowledge 14 |
+| Face and Palm | 236 | algorithm 236, ai_knowledge 216, practice 5 |
+| 1897 Tamil manual | 179 | asset_library 94, practice 91, algorithm 87, training_data 40 |
+
+The classifier is deterministic and calls no model, so no claim is made that these labels
+are what a model would say. Confidence is capped at 0.8 for exactly that reason.
+
+### Two defects this caught while being built
+
+- **112 of the 300 yoga rules were routed to `reference_only`,** which would have quietly
+  kept them out of the knowledge base. The cause was counting only conditions the parser had
+  *typed*, treating a condition captured as a whole statement as if there were none. A stated
+  condition is still a condition.
+- **Yoga 259 produced a unit with an empty parent passage.** It has no definition, no
+  condition and no result, so there is nothing to route. The router now skips it and names
+  it rather than emitting a record with no evidence.
+
+That leaves 714 units from 715 passages, and 18 records flagged `needs_review` — the same
+incomplete rules the deterministic auditor found, reached here by classification instead of
+auditing.
+
 ## Next milestones
 
 1. Human review of the 18 flagged rules, then set `validated = true`.
