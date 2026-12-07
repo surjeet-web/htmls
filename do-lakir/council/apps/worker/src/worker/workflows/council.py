@@ -376,6 +376,13 @@ async def adjudicate(findings: list[Finding]) -> list[Adjudication]:
             "does not state, or when it repeats another finding in substance. Uphold a "
             "finding when the claim really does carry the fault it names. Be willing to "
             "strike: an auditor that is never overruled is not being checked.\n\n"
+            "The auditors are not equal in kind. A finding from the shape auditor was read "
+            "mechanically from the claim text: that a result ends on a function word, for "
+            "instance, is visible in the text itself. Strike one only when it repeats "
+            "another finding in substance, never by disputing what the text says — and "
+            "quote the result exactly as given before you decide it. A finding from the "
+            "meaning or contradiction auditor is a reading of what a sentence means, and "
+            "that is what you weigh.\n\n"
             "Answer with a single JSON object of the form "
             '{\"items\": [{\"rule_id\": ..., \"auditor\": ..., \"uphold\": ..., '
             '\"reason\": ...}]}. One object for the whole batch, holding one item for '
