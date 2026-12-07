@@ -143,6 +143,11 @@ class FakeMessage:
         self.content = content
 
 
+class FakeResponse:
+    def __init__(self, message):
+        self.choices = [type("Choice", (), {"message": message})()]
+
+
 class TestContentShapes:
     def test_a_plain_string_answer_is_used_as_is(self):
         assert council.content_text(FakeMessage('{"a": 1}')) == '{"a": 1}'
@@ -156,15 +161,86 @@ class TestContentShapes:
         message = FakeMessage([FakeChunk(thinking=[FakeChunk(text='{"fake": true}')])])
         assert council.content_text(message) == ""
 
-    def test_a_fenced_reply_is_unwrapped(self):
-        assert council.extract_json('```json\n{"a": 1}\n```') == '{"a": 1}'
+    def test_a_fenced_reply_is_decoded(self):
+        assert council.json_values('```json\n{"a": 1}\n```') == [{"a": 1}]
 
     def test_prose_around_the_object_is_dropped(self):
-        assert council.extract_json('Here you go: {"a": 1} hope that helps') == '{"a": 1}'
+        assert council.json_values('Here you go: {"a": 1} hope that helps') == [{"a": 1}]
 
-    def test_a_reply_with_no_object_is_refused(self):
-        with pytest.raises(ValueError):
-            council.extract_json("no json at all")
+    def test_a_reply_with_no_object_decodes_to_nothing(self):
+        assert council.json_values("no json at all") == []
+
+
+class TestReplyMerging:
+    def test_a_single_object_is_passed_through(self):
+        values = council.json_values('{"verdicts": [{"rule_id": "a"}]}')
+        assert council.merge_values(values, MeaningReport) == values[0]
+
+    def test_two_objects_sharing_a_list_field_are_joined(self):
+        values = council.json_values('{"verdicts": [{"rule_id": "a"}]}'
+                                     '{"verdicts": [{"rule_id": "b"}]}')
+        merged = council.merge_values(values, MeaningReport)
+        assert [verdict["rule_id"] for verdict in merged["verdicts"]] == ["a", "b"]
+
+    def test_one_object_per_item_is_collected_under_the_list_field(self):
+        values = council.json_values('{"rule_id": "a", "faithful": true, "reason": "x"}\n'
+                                     '{"rule_id": "b", "faithful": false, "reason": "y"}')
+        report = MeaningReport.model_validate(council.merge_values(values, MeaningReport))
+        assert [verdict.rule_id for verdict in report.verdicts] == ["a", "b"]
+
+    def test_an_array_of_items_is_placed_under_the_list_field(self):
+        values = council.json_values('[{"rule_id": "a", "other_rule_id": "b", "reason": "x"}]')
+        report = ContradictionReport.model_validate(
+            council.merge_values(values, ContradictionReport))
+        assert report.pairs[0].rule_id == "a"
+
+    def test_prose_between_objects_does_not_stop_the_second(self):
+        values = council.json_values('{"verdicts": [{"rule_id": "a"}]}\n'
+                                     'Here is the rest:\n{"verdicts": [{"rule_id": "b"}]}')
+        merged = council.merge_values(values, MeaningReport)
+        assert [verdict["rule_id"] for verdict in merged["verdicts"]] == ["a", "b"]
+
+    def test_no_value_at_all_merges_to_nothing(self):
+        assert council.merge_values([], MeaningReport) == {}
+
+
+class TestAsk:
+    """`ask` end to end: chunks in, a validated report out."""
+
+    @pytest.mark.asyncio
+    async def test_a_reply_split_into_several_objects_is_parsed(self, monkeypatch):
+        reply = ('{"verdicts": [{"rule_id": "a", "faithful": true, "reason": "x"}]}'
+                 '{"verdicts": [{"rule_id": "b", "faithful": false, "reason": "y"}]}')
+        message = FakeMessage([FakeChunk(thinking=[FakeChunk(text="weighing it up")]),
+                               FakeChunk(text=reply)])
+
+        async def fake_complete(request):
+            return FakeResponse(message)
+
+        monkeypatch.setattr(council, "mistralai_chat_complete", fake_complete)
+        report = await council.ask(MeaningReport, None)
+        assert [(verdict.rule_id, verdict.faithful) for verdict in report.verdicts] == [
+            ("a", True), ("b", False)]
+
+    @pytest.mark.asyncio
+    async def test_reasoning_alone_is_not_a_reply(self, monkeypatch):
+        message = FakeMessage([FakeChunk(thinking=[FakeChunk(text='{"verdicts": []}')])])
+
+        async def fake_complete(request):
+            return FakeResponse(message)
+
+        monkeypatch.setattr(council, "mistralai_chat_complete", fake_complete)
+        with pytest.raises(ValueError, match="no JSON"):
+            await council.ask(MeaningReport, None)
+
+    @pytest.mark.asyncio
+    async def test_no_choices_is_refused(self, monkeypatch):
+        async def fake_complete(request):
+            return type("Response", (), {"choices": []})()
+
+        monkeypatch.setattr(council, "mistralai_chat_complete", fake_complete)
+        with pytest.raises(ValueError, match="no choices"):
+            await council.ask(MeaningReport, None)
 
 
 async def run_council(monkeypatch, claims_, stub, rulings=None):

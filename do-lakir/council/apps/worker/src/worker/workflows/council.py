@@ -32,7 +32,7 @@ import asyncio
 import json
 import re
 from datetime import timedelta
-from typing import Literal
+from typing import Literal, get_origin
 
 import mistralai.workflows as workflows
 from mistralai.workflows.plugins.mistralai import (
@@ -142,15 +142,78 @@ def content_text(message) -> str:
     return "".join(parts)
 
 
-def extract_json(text: str) -> str:
-    """The outermost JSON object in a reply, tolerating fences and stray prose."""
+def json_values(text: str) -> list:
+    """Every top-level JSON value in a reply, in order.
+
+    Assuming one object and slicing from the first `{` to the last `}` fails the moment a
+    model answers with one object per claim instead of a single object holding them: the
+    slice then contains two objects and the parser reports trailing characters. Decoding
+    each value in turn accepts both shapes and still refuses a reply with no JSON at all.
+    """
     fenced = FENCE.search(text or "")
     if fenced:
         text = fenced.group(1)
-    start, end = text.find("{"), text.rfind("}")
-    if start == -1 or end <= start:
-        raise ValueError(f"no JSON object in the model reply: {text[:200]!r}")
-    return text[start:end + 1]
+    decoder = json.JSONDecoder()
+    values: list = []
+    index = 0
+    while index < len(text):
+        start = text.find("{", index)
+        array = text.find("[", index)
+        if start == -1 and array == -1:
+            break
+        start = start if start != -1 else len(text)
+        array = array if array != -1 else len(text)
+        origin = min(start, array)
+        try:
+            value, end = decoder.raw_decode(text[origin:])
+        except json.JSONDecodeError:
+            index = origin + 1
+            continue
+        values.append(value)
+        index = origin + end
+    return values
+
+
+def sole_list_field(model_class) -> str | None:
+    """The one field of a report that holds a list, if it has exactly one."""
+    names = [
+        name for name, field in model_class.model_fields.items()
+        if get_origin(field.annotation) is list
+    ]
+    return names[0] if len(names) == 1 else None
+
+
+def merge_values(values: list, model_class=None) -> dict:
+    """Fold several replies into one payload, concatenating the list fields they share.
+
+    Three shapes are accepted. One object holding the whole list is passed through. Several
+    objects sharing that list field are joined. Entries that hold no list at all — one
+    object per item, or a bare array of items — are collected under the report's single
+    list field. Folding scalar keys alone would keep only the first entry, which is why an
+    entry that cannot be placed is never silently dropped.
+    """
+    entries: list[dict] = []
+    for value in values:
+        for entry in (value if isinstance(value, list) else [value]):
+            if isinstance(entry, dict):
+                entries.append(entry)
+    if not entries:
+        return {}
+    holds_list = any(isinstance(item, list) for entry in entries for item in entry.values())
+    if not holds_list and model_class is not None:
+        field = sole_list_field(model_class)
+        if field is not None:
+            return {field: entries}
+    merged: dict = {}
+    for entry in entries:
+        for key, item in entry.items():
+            if isinstance(item, list):
+                merged.setdefault(key, [])
+                if isinstance(merged[key], list):
+                    merged[key].extend(item)
+            else:
+                merged.setdefault(key, item)
+    return merged
 
 
 async def ask(model_class, request: ChatCompletionRequest):
@@ -158,7 +221,10 @@ async def ask(model_class, request: ChatCompletionRequest):
     response = await mistralai_chat_complete(request)
     if not response.choices:
         raise ValueError("the model returned no choices")
-    return model_class.model_validate_json(extract_json(content_text(response.choices[0].message)))
+    values = json_values(content_text(response.choices[0].message))
+    if not values:
+        raise ValueError("the model reply held no JSON")
+    return model_class.model_validate(merge_values(values, model_class))
 
 
 def batches(items: list, size: int) -> list[list]:
@@ -228,8 +294,11 @@ async def audit_meaning(claims: list[Claim]) -> list[Finding]:
             "adds something the sentence does not say, or when the split lands inside a "
             "relative or subordinate clause so that neither part means anything.\n\n"
             "The book often writes elliptically, and a claim that repeats an elliptical "
-            "sentence is still faithful. Return one verdict per claim with faithful=true "
-            "and a short reason only when it is not faithful. Do not invent problems.\n\n"
+            "sentence is still faithful. Give one verdict per claim, with faithful=true and "
+            "a short reason only when it is not faithful. Do not invent problems.\n\n"
+            "Answer with a single JSON object of the form "
+            '{\"verdicts\": [{\"rule_id\": ..., \"faithful\": ..., \"reason\": ...}]}. '
+            "One object for the whole batch, not one object per claim.\n\n"
             "Claims:\n" + claims_payload(claims)))],
     )
     report = await ask(MeaningReport, request)
