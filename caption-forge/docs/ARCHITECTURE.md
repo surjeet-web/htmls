@@ -83,7 +83,9 @@ Per-word motion is drawn from the emotion's pool with seeded rotation, and adjac
 
 ## Verification strategy
 
-* `tests/*.test.js` — 107 unit tests covering every algorithm that does not need a GPU: EDT against brute force,
+* `tests/studio-smoke.test.js` — installs a DOM + WebGL2 shim (`tests/support/browser-shim.js`) and imports the real
+  studio module, so boot, rebuild, render, subframe accumulation and the determinism check all execute headlessly.
+* `tests/*.test.js` — 117 unit tests covering every algorithm that does not need a GPU: EDT against brute force,
   DTW monotonicity, YIN on synthetic tones, FFT round trips, optical flow on known translations, cloth strain
   bounds, soft-body area recovery, Voronoi area conservation, particle convergence, plan determinism, per-word
   motion variety, instance packing, frame manifests at 24–120 fps.

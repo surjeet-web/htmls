@@ -13,7 +13,7 @@ optical flow, YIN pitch tracking, DTW alignment, separable bloom pyramids and sh
 
 ```
 npm start        # zero dependency static server on http://127.0.0.1:8080
-npm test         # 107 unit tests, no browser required
+npm test         # 117 tests, no browser required
 npm run check    # GLSL contract audit + import graph audit + tests
 ```
 
