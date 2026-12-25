@@ -13,6 +13,7 @@ import { spectralResidual } from '../cv/saliency.js';
 import { KEYWORDS, keywordCoverage } from './keywords.js';
 import { frameManifest, verifyDeterministicFrame, encoderPlan, estimateExportSize, hashImageData } from '../export/frames.js';
 import { clamp } from '../core/math.js';
+import { BUILD } from './build.js';
 
 const canvas = document.getElementById('stage');
 const $ = (id) => document.getElementById(id);
@@ -52,6 +53,15 @@ function log(line) {
   state.log.push(line);
   if (state.log.length > 60) state.log.shift();
   if (logEl) logEl.textContent = state.log.join('\n');
+}
+
+function showBuild() {
+  const el = document.getElementById('build');
+  if (el) {
+    el.textContent = `build ${BUILD}`;
+    el.dataset.build = BUILD;
+  }
+  return BUILD;
 }
 
 function status(text, tone = '') {
@@ -586,6 +596,8 @@ async function boot() {
   renderer.setScene([], {});
   status('Engine ready. Decoding audio…');
 
+  showBuild();
+  log(`build ${BUILD}`);
   $('transcript').value = transcriptText();
   buildStyleGrid();
   renderKeywordList();
@@ -616,6 +628,7 @@ async function boot() {
     status('Running. Drop a clip for real subject occlusion.', 'ok');
   }
   window.__forge = {
+    build: BUILD,
     state,
     rebuild,
     drawAt,

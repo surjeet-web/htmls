@@ -6,8 +6,9 @@
   "description": "Cinematic caption and typography rendering engine: SDF/MSDF type, material shaders, subject-aware compositing, speech intelligence, camera rig and deterministic export.",
   "scripts": {
     "start": "node tools/serve.js",
-    "test": "node --test tests/*.test.js",
-    "check": "node tools/check-shaders.js && node tools/check-imports.js && node --test tests/*.test.js"
+    "test": "node tools/stamp-build.js --verify && node --test tests/*.test.js",
+    "check": "node tools/stamp-build.js --verify && node tools/check-shaders.js && node tools/check-imports.js && node --test tests/*.test.js",
+    "stamp": "node tools/stamp-build.js"
   },
   "engines": {
     "node": ">=20"

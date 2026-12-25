@@ -48,3 +48,13 @@ test('shader contract audit passes', async () => {
   assert.match(output, /shader check ok/);
   assert.match(output, /uniform audit ok/);
 });
+
+test('the studio exposes a content-hashed build stamp', async () => {
+  const { BUILD } = await import('../src/app/build.js');
+  assert.match(BUILD, /^[0-9a-f]{8}$/);
+  const html = await read('index.html');
+  assert.ok(html.includes(`src="src/app/main.js?v=${BUILD}"`), 'index.html entry must carry the build stamp');
+  assert.ok(html.includes('id="build"'), 'header must show the build id');
+  const script = await read('src/app/main.js');
+  assert.ok(script.includes('BUILD'), 'main.js must import and display the build id');
+});
