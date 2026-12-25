@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Caption Forge — cinematic caption engine</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Deterministic cinematic caption and typography engine: MSDF type, material shaders, subject-aware compositing, speech intelligence, camera rig and PNG-sequence export.">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #08080b;
+    --panel: #101018;
+    --panel-2: #16161f;
+    --line: #262633;
+    --ink: #f2f2f7;
+    --dim: #9a9aab;
+    --accent: #6ef2c1;
+    --hot: #ff2f6d;
+    --warn: #ffd166;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 700px at 15% -10%, #141427 0%, var(--bg) 60%);
+    color: var(--ink);
+    font: 400 14px/1.5 ui-sans-serif, "SF Pro Text", Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  header {
+    display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;
+    padding: 18px 22px 10px;
+  }
+  h1 { font-size: 19px; letter-spacing: -0.02em; margin: 0; font-weight: 800; }
+  .tag { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; }
+  #status { margin-left: auto; color: var(--dim); font-size: 12.5px; max-width: 60ch; text-align: right; }
+  #status[data-tone="error"] { color: var(--hot); }
+  #status[data-tone="ok"] { color: var(--accent); }
+  main { display: grid; grid-template-columns: minmax(320px, 42vw) minmax(0, 1fr); gap: 20px; padding: 6px 22px 26px; align-items: start; }
+  .stage { position: sticky; top: 12px; display: grid; gap: 10px; }
+  .stage-canvas { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 70px #000c, 0 0 0 1px #ffffff12; background: #05050a; }
+  canvas#stage { display: block; width: 100%; aspect-ratio: 9 / 16; }
+  .badges { position: absolute; inset: 10px 10px auto auto; display: grid; gap: 6px; justify-items: end; pointer-events: none; }
+  .badge { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; background: #000000a8; border: 1px solid #ffffff24; padding: 3px 7px; border-radius: 6px; backdrop-filter: blur(8px); }
+  .transport { display: flex; gap: 8px; align-items: center; }
+  .transport input[type=range] { flex: 1; accent-color: var(--accent); }
+  .transport output { font-variant-numeric: tabular-nums; color: var(--dim); font-size: 12.5px; width: 8.5ch; text-align: right; }
+  button {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 12px; cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .15s ease;
+  }
+  button:hover { background: #1e1e2b; border-color: #3a3a4d; }
+  button:active { transform: translateY(1px); }
+  button[aria-pressed="true"] { background: #0f2f26; border-color: #2f6b52; color: var(--accent); }
+  button.primary { background: var(--accent); color: #04140f; border-color: transparent; font-weight: 700; }
+  .panel { background: linear-gradient(180deg, #12121a, #0d0d14); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs button { padding: 6px 11px; font-size: 12.5px; }
+  section[data-tab] { display: none; }
+  section[data-tab].active { display: block; }
+  h2 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin: 18px 0 8px; font-weight: 700; }
+  h2:first-child { margin-top: 0; }
+  .grid { display: grid; gap: 8px; }
+  .styles { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); }
+  .style-card { text-align: left; display: grid; gap: 3px; padding: 10px; }
+  .style-card b { font-size: 12.5px; }
+  .style-card span { font-size: 11px; color: var(--dim); line-height: 1.35; }
+  .style-card small { font-size: 10px; color: #6f6f82; font-variant-numeric: tabular-nums; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin: 10px 0; }
+  label { display: grid; gap: 4px; font-size: 12px; color: var(--dim); }
+  label.grow { flex: 1 1 220px; }
+  select, textarea, input[type=text], input[type=number] { background: #0b0b12; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; width: 100%; }
+  textarea { min-height: 132px; resize: vertical; line-height: 1.45; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #1e1e29; vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+  td.num { font-variant-numeric: tabular-nums; color: var(--dim); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; color: var(--dim); }
+  .chip.hot { color: var(--hot); border-color: #4a1f2c; }
+  .keywords { display: grid; gap: 4px; max-height: 44vh; overflow: auto; padding-right: 4px; }
+  .kw { display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 5px 6px; border-radius: 7px; font-size: 12px; }
+  .kw:nth-child(odd) { background: #ffffff05; }
+  .kw em { color: var(--accent); font-style: normal; font-variant-numeric: tabular-nums; }
+  .kw span { color: var(--dim); }
+  .kv { display: grid; grid-template-columns: 160px 1fr; gap: 6px 12px; font-size: 12.5px; }
+  .kv dt { color: var(--dim); }
+  .kv dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+  .hint { color: #7a7a8d; font-size: 11.5px; }
+  .drop-hint { border: 1px dashed #33334a; border-radius: 10px; padding: 12px; text-align: center; color: var(--dim); font-size: 12px; }
+  .drop-hint.over { border-color: var(--accent); color: var(--accent); }
+  @media (max-width: 900px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .stage { position: static; max-width: 520px; }
+    #status { text-align: left; margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Caption Forge</h1>
+  <span class="tag">100 keywords</span>
+  <span class="tag">12 premium styles</span>
+  <span class="tag">deterministic</span>
+  <span id="status" role="status" aria-live="polite">Booting engine…</span>
+</header>
+<main>
+  <section class="stage" aria-label="Preview">
+    <div class="stage-canvas">
+      <canvas id="stage" role="img" aria-label="Animated cinematic captions over footage"></canvas>
+      <div class="badges">
+        <span class="badge" id="badge-style">auto</span>
+        <span class="badge" id="badge-emotion">—</span>
+        <span class="badge" id="badge-fps">60 fps</span>
+      </div>
+    </div>
+    <div class="transport">
+      <button id="play" class="primary" aria-pressed="true">Pause</button>
+      <input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Scrub timeline">
+      <output id="tc">0.00 s</output>
+    </div>
+    <div class="drop-hint" id="drop">Drop a vertical clip here to run real subject segmentation, or keep the bundled plate.</div>
+  </section>
+
+  <section class="panel">
+    <div class="tabs" role="tablist">
+      <button data-tab-btn="styles" aria-pressed="true">Styles</button>
+      <button data-tab-btn="sequence" aria-pressed="false">Sequence</button>
+      <button data-tab-btn="intelligence" aria-pressed="false">Intelligence</button>
+      <button data-tab-btn="export" aria-pressed="false">Export</button>
+      <button data-tab-btn="keywords" aria-pressed="false">Keywords</button>
+      <button data-tab-btn="diagnostics" aria-pressed="false">Diagnostics</button>
+    </div>
+
+    <section data-tab="styles" class="active">
+      <h2>Premium styles</h2>
+      <div class="grid styles" id="style-grid"></div>
+      <p class="hint">Auto follows the spoken emotion of each block. Picking a style locks the whole reel to it while word level motion stays prosody driven.</p>
+      <div class="row">
+        <label>Platform<select id="platform">
+          <option value="reels">Reels</option>
+          <option value="tiktok">TikTok</option>
+          <option value="shorts">Shorts</option>
+          <option value="feed">Feed (4:5)</option>
+          <option value="youtube">YouTube</option>
+        </select></label>
+        <label>Export fps<select id="fps">
+          <option>30</option><option selected>60</option><option>90</option><option>120</option>
+        </select></label>
+        <label>Subframes<select id="subframes">
+          <option value="1">1 (fast)</option><option value="2" selected>2</option><option value="3">3 (motion blur)</option>
+        </select></label>
+      </div>
+    </section>
+
+    <section data-tab="sequence">
+      <h2>Transcript</h2>
+      <label class="grow">One caption block per line
+        <textarea id="transcript" spellcheck="false"></textarea>
+      </label>
+      <div class="row">
+        <button id="rebuild" class="primary">Rebuild plan</button>
+        <button id="analyze">Align to audio</button>
+        <button id="demo">Load demo reel</button>
+      </div>
+      <h2>Caption blocks</h2>
+      <table id="blocks-table"><thead><tr><th>#</th><th>Text</th><th>Emotion</th><th>Style</th><th class="num">In</th><th class="num">Out</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <section data-tab="intelligence">
+      <h2>Speech analysis</h2>
+      <dl class="kv" id="speech-kv"></dl>
+      <h2>Emotion table</h2>
+      <table id="emotion-table"><thead><tr><th>Block</th><th>Emotion</th><th>Techniques</th></tr></thead><tbody></tbody></table>
+      <p class="hint">Prosody comes from the bundled audio: RMS envelope, YIN pitch, pause detection, syllable nuclei and DTW alignment of the transcript.</p>
+    </section>
+
+    <section data-tab="export">
+      <h2>Deterministic export</h2>
+      <div class="row">
+        <button id="verify" class="primary">Verify determinism</button>
+        <button id="export-frame">PNG frame</button>
+        <button id="export-seq">PNG sequence (48)</button>
+      </div>
+      <dl class="kv" id="export-kv"></dl>
+      <p class="hint">Frames are sampled from the same pure timeline, so a repeated render of the same frame must hash identically. PNG sequences are the deterministic path; MediaRecorder output is real time and therefore not bit exact.</p>
+    </section>
+
+    <section data-tab="keywords">
+      <h2>100 rendering keywords</h2>
+      <label>Filter<input id="kw-filter" type="text" placeholder="saliency, diffuse, bloom, matte…"></label>
+      <div class="keywords" id="kw-list"></div>
+    </section>
+
+    <section data-tab="diagnostics">
+      <h2>Engine</h2>
+      <dl class="kv" id="diag-kv"></dl>
+      <h2>Coverage</h2>
+      <div class="chips" id="coverage"></div>
+      <h2>Console</h2>
+      <pre class="mono" id="console" style="max-height:26vh;overflow:auto;background:#0b0b12;border:1px solid var(--line);border-radius:10px;padding:10px"></pre>
+    </section>
+  </section>
+</main>
+<script src="vendor/assets.js"></script>
+<script type="module" src="src/app/main.js"></script>
+</body>
+</html>
