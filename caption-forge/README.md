@@ -14,7 +14,7 @@ optical flow, YIN pitch tracking, DTW alignment, separable bloom pyramids and sh
 ```
 npm start        # zero dependency static server on http://127.0.0.1:8080
 npm test         # 107 unit tests, no browser required
-npm run check    # GLSL contract audit + tests
+npm run check    # GLSL contract audit + import graph audit + tests
 ```
 
 Open the studio, press **Align to audio** to run speech intelligence on the bundled reel, drop a vertical clip to
@@ -130,3 +130,4 @@ Bundled plates, audio and font come from the original lab in this repository. Se
 | `npm run check` | shader/uniform audit + unit tests |
 | `node tools/gen-docs.js` | regenerate `docs/KEYWORDS.md` and `docs/STYLES.md` from code |
 | `node tools/check-shaders.js` | GLSL version/legacy-token/uniform-contract audit |
+| `node tools/check-imports.js` | every relative import resolves to a module that exports the named binding |

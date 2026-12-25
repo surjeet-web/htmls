@@ -1,7 +1,7 @@
 import { CaptionRenderer } from '../render/renderer.js';
-import { buildCaptionPlan, planDigest, styleByName } from '../compose/plan.js';
+import { buildCaptionPlan, planDigest } from '../compose/plan.js';
 import { buildLines, buildCaptionTimeline, sceneDigest } from '../render/motion.js';
-import { STYLE_ORDER, STYLES } from '../styles/index.js';
+import { STYLE_ORDER, STYLES, styleByName } from '../styles/index.js';
 import { analyzeProsody } from '../speech/prosody.js';
 import { forcedAlign } from '../speech/align.js';
 import { baselineFromAnalysis } from '../speech/emotion.js';

@@ -90,5 +90,7 @@ Per-word motion is drawn from the emotion's pool with seeded rotation, and adjac
 * `tools/check-shaders.js` — GLSL ES 3.00 version banner, brace balance, legacy token ban, uniform contract
   completeness in both directions (shader ↔ contract), renderer ↔ shader uniform audit, sampler binding audit.
 * `tests/render.test.js` — asserts the vertex attribute layout in `VS_GLYPH` matches the buffers the renderer binds.
+* `tools/check-imports.js` — parses every `import ... from './x'` in `src/` and `tools/`, resolves it, and fails when a named binding is not exported by the target module (the class of bug that no runtime test catches in a headless sandbox).
+* `tests/dom.test.js` — every `$('id')` the studio uses must exist in `index.html`, and tab buttons must pair with their panels.
 * Browser smoke path — `window.__forge` exposes the plan digest, scene digest and `verifyDeterminism()` for
   automated checks on a machine with a GPU.
