@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { checkAllShaders } from './check-glsl-types.js';
 import { SHADERS, UNIFORM_CONTRACTS } from '../src/gl/shaders.js';
 
 const LEGACY = ['texture2D', 'gl_FragColor', 'gl_FragData', 'varying ', 'attribute ', 'textureCube'];
@@ -69,6 +70,11 @@ for (const v of vsOuts) {
   if (!fsIns.includes(v)) problems.push(`glyph stage: vertex output ${v} is unused by the fragment stage`);
 }
 
+const typeProblems = checkAllShaders(SHADERS);
+for (const p of typeProblems) {
+  problems.push(`${p.shader}: ${p.call}(${p.argTypes.join(', ')}) has no matching GLSL ES 3.00 overload -> ${p.snippet}`);
+}
+
 if (problems.length) {
   console.error(`shader check failed with ${problems.length} problem(s):`);
   for (const p of problems) console.error(` - ${p}`);
@@ -105,5 +111,6 @@ for (const source of Object.values(SHADERS)) {
   for (const m of source.matchAll(/uniform\s+(?:highp\s+)?(?:float|vec2|vec3|vec4)\s+(\w+)/g)) numeric.add(m[1]);
 }
 const unset = [...numeric].filter((name) => !setKeys.has(name));
+console.log(`builtin type audit ok: 0 mismatched overloads`);
 console.log(`uniform audit ok: ${setKeys.size} uniforms wired, ${samplers.size} samplers bound, ${unset.length} declared defaults`);
 if (unset.length) console.log(`  defaults in shader: ${unset.join(', ')}`);

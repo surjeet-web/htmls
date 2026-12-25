@@ -273,7 +273,7 @@ vec2 transform(vec2 uv) {
   vec2 p = uv - 0.5;
   float c = cos(uRotate); float s = sin(uRotate);
   p = mat2(c, -s, s, c) * p;
-  p /= max(0.0001, uZoom);
+  p /= max(vec2(0.0001), uZoom);
   return clamp(p + 0.5 + vec2(uPanX, uPanY), 0.0, 1.0);
 }
 vec3 grade(vec3 c) {
@@ -303,8 +303,8 @@ void main() {
   }
   c = grade(c);
   if (uHasMatte > 0.5) {
-    float near = texture(uDepthMap, uv).r;
-    if (near < 0.55) {
+    float subjectNear = texture(uDepthMap, uv).r;
+    if (subjectNear < 0.55) {
       vec2 ca = normalize(uv - 0.5 + 0.0001) * blur * texel * 6.0;
       c.r = texture(uPlate, uv + ca).r;
       c.b = texture(uPlate, uv - ca).b;
